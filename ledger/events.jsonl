@@ -306,3 +306,6 @@
 {"ts": "2026-11-28T07:40:12+00:00", "kind": "sketch", "step": "conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure", "actor": "Allgoerithm/t1", "path": "notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure/t1.md"}
 {"ts": "2026-11-28T07:40:12+00:00", "kind": "sketch", "step": "conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure", "actor": "Allgoerithm/t2", "path": "notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure/t2.md"}
 {"ts": "2026-11-28T07:40:12+00:00", "kind": "sketch", "step": "conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure", "actor": "Allgoerithm/reducer", "path": "notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure/alt_triangle.md"}
+{"ts": "2026-12-01T14:39:49+00:00", "kind": "proposed", "step": "kelly_fixed_point_parity", "actor": "debe/debe", "title": "Fixed-point Kelly parity"}
+{"ts": "2026-12-01T14:40:45+00:00", "kind": "fidelity", "step": "kelly_fixed_point_parity", "actor": "debe/astra-fpk-translation", "verdict": "pass"}
+{"ts": "2026-12-01T14:40:56+00:00", "kind": "fidelity", "step": "kelly_fixed_point_parity", "actor": "debe/astra-fpk-cases", "verdict": "pass"}
