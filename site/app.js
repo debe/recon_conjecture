@@ -42,12 +42,13 @@ const who = actor => (actor || "?").split("/")[0];
 
 const NR = 6, ROW = 26, COL = 196, PAD = 22, PGAP = 14, LABEL = 26;
 const CLOSED = new Set(["checked", "refuted", "withdrawn"]);
-const METRICS = { notes: "paper notes (KB)", lean: "Lean lines", activity: "ledger events", off: "off" };
+const METRICS = { steps: "steps", notes: "paper notes (KB)", lean: "Lean lines", activity: "ledger events" };
 const store = {
   get(k, d) { try { return localStorage.getItem(k) ?? d; } catch (_) { return d; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* private mode */ } },
 };
-let metric = METRICS[store.get("recon.metric", "notes")] ? store.get("recon.metric", "notes") : "notes";
+let metric = METRICS[store.get("recon.metric", "steps")] ? store.get("recon.metric", "steps") : "steps";
+let mode = store.get("recon.view", "flow") === "tree" ? "tree" : "flow";   // flow: branch thickness = weight
 const collapsed = new Set();
 let onlyOpen = false;   // show only the paths that lead to open (frozen) steps
 const shown = id => (onlyOpen && !id.startsWith("prog:") ? kids(id).filter(c => statusOf(c) === "frozen" || openCount(c) > 0) : kids(id));
@@ -67,13 +68,15 @@ function kids(id) {
   return [...set].filter(c => S.steps.has(c)).sort();
 }
 const statusOf = id => id.startsWith("prog:") ? null : (S.steps.get(id) || {}).status;
-const own = id => id.startsWith("prog:") || metric === "off" ? 0 : (((S.steps.get(id) || {}).weight || {})[metric] || 0);
+const own = id => id.startsWith("prog:") || id === "root" ? 0
+  : metric === "steps" ? 1 : (((S.steps.get(id) || {}).weight || {})[metric] || 0);
 function subtree(id, f) { return kids(id).reduce((a, c) => a + subtree(c, f), f(id)); }
 function allClosed(id) { return kids(id).every(c => CLOSED.has(statusOf(c)) && allClosed(c)); }
 const openCount = id => subtree(id, x => (statusOf(x) === "frozen" ? 1 : 0));
 const stepCount = id => subtree(id, x => (x.startsWith("prog:") ? 0 : 1)) - (id.startsWith("prog:") ? 0 : 1);
 
 function computeLayout() {
+  if (mode === "flow") return computeFlow();
   const nodes = new Map(), regions = [];
   const progs = S.programs.length ? S.programs
     : [...new Set([...S.steps.values()].map(s => s.program))].map(id => ({ id, title: id }));
@@ -131,10 +134,175 @@ function computeLayout() {
   if (!view.fitted) fit();
 }
 
+// ------------------------------------------------------------------ flow view
+// One trunk, from the conjecture down through programs and reductions. Every branch is as
+// thick as the weight it carries (steps, paper notes, Lean lines or ledger activity), so the
+// heavy parts of the work read at a glance. Siblings split off their parent's bottom edge
+// side by side, in proportion, like a Sankey diagram; colour runs from the parent's status to
+// the child's. Horizontal room is shared out by weight and by leaf count, so thin twigs keep
+// enough space for their labels.
+
+const F = { TOP: 70, DY: 112, KH: 10, TW: 2300, TRUNK: 230, ALPHA: 0.55 };
+
+function flowKids(id) {
+  if (id === "root") {
+    const progs = S.programs.length ? S.programs.map(p => p.id)
+      : [...new Set([...S.steps.values()].map(s => s.program))];
+    return progs.map(p => "prog:" + p).filter(p => kids(p).length);
+  }
+  return id.startsWith("prog:") && onlyOpen ? kids(id).filter(c => statusOf(c) === "frozen" || openCount(c) > 0) : shown(id);
+}
+
+function computeFlow() {
+  const W = new Map(), LC = new Map();
+  let total = 0;
+  for (const s of S.steps.values()) total += own(s.id);
+  const floor = metric === "steps" ? 0 : Math.max(1, total * 0.006);   // a zero-weight step still shows as a twig
+  const weigh = id => {
+    const k = flowKids(id);
+    const ws = k.map(weigh);
+    const w = (id === "root" || id.startsWith("prog:") ? 0 : own(id) + floor) + ws.reduce((a, b) => a + b, 0);
+    W.set(id, w); LC.set(id, k.length ? k.reduce((a, c) => a + LC.get(c), 0) : 1);
+    return w;
+  };
+  weigh("root");
+  const wr = W.get("root") || 1, lr = LC.get("root") || 1;
+  const terr = id => F.TW * ((1 - F.ALPHA) * W.get(id) / wr + F.ALPHA * LC.get(id) / lr);
+  const scale = F.TRUNK / wr;
+  const nodes = new Map();
+  let maxD = 0;
+  const place = (id, x0, d) => {
+    maxD = Math.max(maxD, d);
+    const k = flowKids(id);
+    const w = Math.max(1.6, W.get(id) * scale);
+    nodes.set(id, { x: x0 + terr(id) / 2, y: F.TOP + d * F.DY, w, d, kids: k, leaf: !k.length, weight: W.get(id) });
+    let x = x0;
+    for (const c of k) { place(c, x, d + 1); x += terr(c); }
+  };
+  place("root", 0, 0);
+  // slice each node's bottom edge among its children, in order, by weight
+  for (const n of nodes.values()) {
+    let x = n.x - n.w / 2;
+    n.slices = n.kids.map(c => { const cw = nodes.get(c).w; const sl = [x, x + cw]; x += cw; return sl; });
+    const used = x - (n.x - n.w / 2);   // centre the children's slices when the node keeps some weight itself
+    const shift = (n.w - used) / 2;
+    n.slices.forEach(sl => { sl[0] += shift; sl[1] += shift; });
+  }
+  L = { nodes, regions: [], w: F.TW, h: F.TOP + maxD * F.DY + 190, hmax: 1, flow: true };
+  if (!view.fitted) fit();
+}
+
+const flowColor = id => (id === "root" || id.startsWith("prog:")) ? cssVar("--trunk") : color(statusOf(id));
+
+function ribbon(a0, a1, ya, b0, b1, yb, ca, cb) {
+  const ym = (ya + yb) / 2;
+  const g = ctx.createLinearGradient(0, ya, 0, yb);
+  g.addColorStop(0, ca); g.addColorStop(1, cb);
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(a0, ya); ctx.bezierCurveTo(a0, ym, b0, ym, b0, yb);
+  ctx.lineTo(b1, yb); ctx.bezierCurveTo(b1, ym, a1, ym, a1, ya);
+  ctx.closePath(); ctx.fill();
+}
+
+function drawFlow(t, now, ink, muted, font) {
+  const N = L.nodes;
+  // branches
+  for (const [id, n] of N) {
+    n.kids.forEach((c, i) => {
+      const b = N.get(c);
+      const [a0, a1] = n.slices[i];
+      ctx.globalAlpha = hover && hover !== id && hover !== c ? 0.9 : 1;
+      ribbon(a0, a1, n.y + F.KH / 2, b.x - b.w / 2, b.x + b.w / 2, b.y - F.KH / 2, flowColor(id), flowColor(c));
+    });
+  }
+  ctx.globalAlpha = 1;
+  // knots, labels, overlays
+  for (const [id, n] of N) {
+    const isStep = id !== "root" && !id.startsWith("prog:");
+    const s = isStep ? S.steps.get(id) : null;
+    const st = s ? s.status : null;
+    ctx.fillStyle = flowColor(id);
+    roundRect(n.x - n.w / 2, n.y - F.KH / 2 - 0.5, n.w, F.KH + 1, Math.min(5, n.w / 2)); ctx.fill();
+    if (st === "frozen") {   // open work: a ring that breathes
+      const r = 7 + n.w / 2 + 1.5 * Math.sin(t / 380);
+      ctx.strokeStyle = color("frozen"); ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.ellipse(n.x, n.y, r, 9 + 1.5 * Math.sin(t / 380), 0, 0, 2 * Math.PI); ctx.stroke();
+    }
+    const pend = S.pending.get(id);
+    if (isStep && ahead(pend, st)) {
+      ctx.strokeStyle = color(pend); ctx.lineWidth = 2; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.ellipse(n.x, n.y, n.w / 2 + 10, 12, 0, 0, 2 * Math.PI); ctx.stroke(); ctx.setLineDash([]);
+    }
+    // label: inside a thick branch, beside a thin one, hanging below a leaf
+    const name = id === "root" ? "Kelly–Ulam conjecture" : tail(id);
+    const hot = hover === id;
+    if (id === "root") {   // the crown: dark title above the trunk
+      ctx.font = `700 20px ${font}`; ctx.textAlign = "center"; ctx.fillStyle = ink;
+      ctx.fillText(name, n.x, n.y - F.KH / 2 - 14); ctx.textAlign = "left";
+    } else if (n.w >= 46 && !n.leaf) {   // thick branch: white text inside the ribbon, just below the knot
+      const fs = Math.max(11, Math.min(20, n.w / 9));
+      let txt = name;
+      ctx.font = `700 ${fs}px ${font}`;
+      while (txt.length > 4 && ctx.measureText(txt).width > n.w - 10) txt = txt.slice(0, -2);
+      if (txt !== name) txt = txt.slice(0, -1) + "…";
+      ctx.textAlign = "center"; ctx.fillStyle = "#fff";
+      ctx.shadowColor = "rgba(0,0,0,0.35)"; ctx.shadowBlur = 3;
+      ctx.fillText(txt, n.x, n.y + F.KH / 2 + fs + 3);
+      ctx.shadowBlur = 0; ctx.textAlign = "left";
+    } else if (n.leaf) {
+      ctx.save(); ctx.translate(n.x + 3.5, n.y + F.KH / 2 + 6); ctx.rotate(Math.PI / 2);
+      ctx.fillStyle = st === "frozen" || hot ? ink : cssVar("--ink-soft");
+      ctx.font = `${st === "frozen" || hot ? 700 : 500} 11px ${font}`;
+      ctx.fillText(clip(name, LABEL), 0, 0); ctx.restore();
+    } else {
+      ctx.fillStyle = hot || st === "frozen" ? ink : cssVar("--ink-soft");
+      ctx.font = `${hot || st === "frozen" ? 700 : 600} 11px ${font}`;
+      ctx.fillText(clip(name, LABEL), n.x + n.w / 2 + 6, n.y - 3);
+    }
+    if (hot && isStep) {
+      const w = n.weight;
+      ctx.fillStyle = muted; ctx.font = `11px ${font}`;
+      ctx.fillText(`${Math.round(w)} ${METRICS[metric]} in this branch`, n.x + n.w / 2 + 6, n.y + 12);
+    }
+    // agents: breathing dots just above the knot
+    if (isStep) {
+      const crew = agentsOn(id);
+      crew.forEach((a, i) => {
+        const ax = n.x - (crew.length - 1) * 5 + i * 10, ay = n.y - F.KH / 2 - 8;
+        ctx.fillStyle = roleColor(a.role); ctx.strokeStyle = cssVar("--surface"); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(ax, ay, 3 + 0.6 * Math.sin(t / 420 + i * 1.7), 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+      });
+      const lease = S.leases.get(id);
+      if (lease && Date.parse(lease.expires) > now) {
+        const txt = clip(`${who(lease.holder)}${lease.note ? " · " + lease.note : ""}`, 34);
+        ctx.font = `600 10.5px ${font}`;
+        const w = ctx.measureText(txt).width + 12, lx = n.x + n.w / 2 + 12, ly = n.y - 20;
+        ctx.fillStyle = cssVar("--lease"); roundRect(lx, ly, w, 16, 8); ctx.fill();
+        ctx.fillStyle = "#1d1f24"; ctx.fillText(txt, lx + 6, ly + 11.5);
+      }
+    }
+  }
+}
+
+function flowHit(wx, wy) {
+  let best = null, bd = 1e9;
+  for (const [id, n] of L.nodes) {
+    if (id === "root") continue;
+    const dx = Math.max(0, Math.abs(wx - n.x) - n.w / 2), dy = Math.abs(wy - n.y);
+    let d = dx + dy;
+    if (n.leaf && wx > n.x - 6 && wx < n.x + 12 && wy > n.y && wy < n.y + 170) d = Math.min(d, Math.abs(wx - n.x) * 0.5);
+    if (d < bd) { bd = d; best = id; }
+  }
+  if (bd > 14) return null;
+  return { id: best, chevron: false };
+}
+
 function fit(whole) {
   const cw = canvas.clientWidth || 800, ch = canvas.clientHeight || 600;
   const top = ($("mapbar").offsetHeight || 36) + 18;
   const kw = (cw - 24) / L.w, kh = (ch - top - 28) / L.h;
+  if (L.flow) { view.k = Math.min(1.2, Math.max(0.25, Math.min(kw, kh))); view.x = (cw - L.w * view.k) / 2; view.y = top - 30 * view.k; view.fitted = true; return; }
   // the fit button shows everything; the automatic fit keeps text readable (pan for the rest)
   view.k = Math.min(1.25, Math.max(whole ? 0.35 : 0.62, Math.min(kw, kh)));
   view.x = 8; view.y = top; view.fitted = true;   // below the legend and toolbar
@@ -162,6 +330,8 @@ function draw() {
   const ink = cssVar("--ink"), muted = cssVar("--muted"), line = cssVar("--line");
   const font = cssVar("--font");
 
+  if (mode === "flow") drawFlow(t, now, ink, muted, font);
+  else {
   // program bands
   for (const r of L.regions) {
     ctx.fillStyle = cssVar("--region");
@@ -191,7 +361,7 @@ function draw() {
   ctx.setLineDash([]); ctx.globalAlpha = 1;
 
   // heat halos underneath the nodes: own weight, or the whole folded branch for a folded node
-  if (metric !== "off") {
+  if (metric !== "steps") {
     const heat = cssVar("--heat");
     for (const [id, p] of L.nodes) {
       if (id.startsWith("prog:")) continue;
@@ -274,7 +444,7 @@ function draw() {
       ctx.fillStyle = muted; ctx.fillText(txt, lx + 5, ly - 0.5);
       lx += w + 6;
     }
-    if (metric !== "off" && hot) {
+    if (metric !== "steps" && hot) {
       const w = fold ? subtree(id, own) : own(id);
       ctx.fillStyle = muted; ctx.font = `11px ${font}`;
       const txt = `${w} ${METRICS[metric]}`; ctx.fillText(txt, lx, ly); lx += ctx.measureText(txt).width + 6;
@@ -309,6 +479,7 @@ function draw() {
     }
   }
 
+  }
   S.fx = S.fx.filter(f => t - f.t0 < 1600);
   for (const f of S.fx) {
     const p = visibleNode(f.step);
@@ -364,6 +535,7 @@ const tip = $("tip");
 function hit(e) {
   const r = canvas.getBoundingClientRect();
   const wx = (e.clientX - r.left - view.x) / view.k, wy = (e.clientY - r.top - view.y) / view.k;
+  if (mode === "flow") return flowHit(wx, wy);
   for (const [id, p] of L.nodes) {
     if (p.hasKids && Math.hypot(p.x - 13 - wx, p.y - wy) <= 8) return { id, chevron: true };
     if (Math.abs(p.y - wy) <= ROW / 2 - 1 && wx >= p.x - NR - 4 && wx <= p.x + NR + 8 + LABEL * 7) return { id, chevron: false };
@@ -371,7 +543,7 @@ function hit(e) {
   return null;
 }
 function showTip(e, id) {
-  if (!id || id.startsWith("prog:")) { tip.hidden = true; return; }
+  if (!id || id === "root" || id.startsWith("prog:")) { tip.hidden = true; return; }
   const s = S.steps.get(id), w = s.weight || {};
   const fold = collapsed.has(id);
   const agg = f => subtree(id, x => (((S.steps.get(x) || {}).weight || {})[f] || 0));
@@ -442,7 +614,8 @@ function toggle(id) {
 function pick(e) {
   const h = hit(e);
   if (!h) return;
-  if (h.chevron || h.id.startsWith("prog:")) toggle(h.id); else openDrawer(h.id);
+  if (h.id.startsWith("prog:")) { if (mode === "tree") toggle(h.id); return; }
+  if (h.chevron) toggle(h.id); else openDrawer(h.id);
 }
 
 // toolbar: fit, expand / fold, heat metric
@@ -452,7 +625,16 @@ function setMetric(m) {
   computeLayout();
 }
 $("metric").replaceChildren(...Object.keys(METRICS).map(m =>
-  el("button", { "data-m": m, "aria-pressed": String(m === metric), title: `heat: ${METRICS[m]}` }, m === "off" ? "off" : m)));
+  el("button", { "data-m": m, "aria-pressed": String(m === metric), title: `weight: ${METRICS[m]}` }, m)));
+function setMode(m) {
+  mode = m; store.set("recon.view", m); view.fitted = false; view.moved = false;
+  document.querySelectorAll("#viewmode button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === m)));
+  document.body.dataset.view = m;
+  computeLayout();
+}
+$("viewmode").replaceChildren(...["flow", "tree"].map(v => el("button", { "data-v": v, "aria-pressed": String(v === mode) }, v)));
+$("viewmode").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setMode(b.dataset.v); });
+document.body.dataset.view = mode;
 $("metric").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setMetric(b.dataset.m); });
 $("btn-fit").addEventListener("click", () => { view.moved = false; fit(true); });
 $("btn-expand").addEventListener("click", () => { collapsed.clear(); view.fitted = false; computeLayout(); });
@@ -591,7 +773,7 @@ setInterval(() => { panelsDirty = true; renderPanels(); }, 15000);
 function legend() {
   $("legend").replaceChildren(...STATUSES.map(s => el("span", {}, el("i", { style: `background:${color(s)}` }), s)),
     el("span", {}, el("i", { style: `background:${cssVar("--lease")}` }), "leased"),
-    el("span", {}, el("i", { class: "heat" }), "heat = work spent"),
+    el("span", {}, el("i", { class: "heat" }), "heat / thickness = weight"),
     el("span", { class: "sep" }, "|"),
     ...ROLES.map(r => el("span", { class: "role" }, el("i", { style: `background:${roleColor(r)}` }), r)));
 }

@@ -12,7 +12,7 @@
   --refuted: #d4572a;
   --withdrawn: #c9c6bd;
   --lease: #e3a008;
-  --heat: #ff7a1a; --ink-soft: #3d4048; --chip: #e4e1d8;
+  --heat: #ff7a1a; --ink-soft: #3d4048; --chip: #e4e1d8; --trunk: #8a6bbf;
   --accent: #2f6fdb;
   --role-builder: #2f6fdb; --role-thinker: #7a4fd0; --role-red-team: #d4572a;
   --role-fidelity-reviewer: #0f8b8d; --role-librarian: #b7791f; --role-strategist: #1d1f24;
@@ -26,7 +26,7 @@
     --bg: #121418; --surface: #1a1d23; --ink: #e8e6e1; --muted: #9a9ea8; --line: #2c3038;
     --region: #181b20; --proposed: #7b818b; --frozen: #5b93f0; --reduced: #a27ef0;
     --checked: #3cc47a; --refuted: #f07a4c; --withdrawn: #3a3e46; --lease: #f2b938;
-    --heat: #ff8a3d; --ink-soft: #c9c7c2; --chip: #2a2e36;
+    --heat: #ff8a3d; --ink-soft: #c9c7c2; --chip: #2a2e36; --trunk: #9b80d6;
     --accent: #5b93f0; color-scheme: dark;
     --role-builder: #5b93f0; --role-thinker: #a27ef0; --role-red-team: #f07a4c;
     --role-fidelity-reviewer: #3bb8ba; --role-librarian: #e0a840; --role-strategist: #e8e6e1;
@@ -37,7 +37,7 @@
   --bg: #121418; --surface: #1a1d23; --ink: #e8e6e1; --muted: #9a9ea8; --line: #2c3038;
   --region: #181b20; --proposed: #7b818b; --frozen: #5b93f0; --reduced: #a27ef0;
   --checked: #3cc47a; --refuted: #f07a4c; --withdrawn: #3a3e46; --lease: #f2b938;
-  --heat: #ff8a3d; --ink-soft: #c9c7c2; --chip: #2a2e36;
+  --heat: #ff8a3d; --ink-soft: #c9c7c2; --chip: #2a2e36; --trunk: #9b80d6;
   --accent: #5b93f0; color-scheme: dark;
   --role-builder: #5b93f0; --role-thinker: #a27ef0; --role-red-team: #f07a4c;
   --role-fidelity-reviewer: #3bb8ba; --role-librarian: #e0a840; --role-strategist: #e8e6e1;
@@ -96,10 +96,13 @@ canvas#map.dragging { cursor: grabbing; }
 .seg button { border: 0; border-radius: 0; border-right: 1px solid var(--line); }
 .seg button:last-child { border-right: 0; }
 .seg::before {
-  content: "heat"; font: 600 11px/1 var(--font); color: var(--muted); padding: 7px 8px 0;
+  content: "weight"; font: 600 11px/1 var(--font); color: var(--muted); padding: 7px 8px 0;
   background: color-mix(in srgb, var(--surface) 92%, transparent); text-transform: uppercase; letter-spacing: 0.05em;
 }
+#viewmode::before { content: "view"; }
 .seg button[aria-pressed="true"] { background: var(--heat); color: #1d1f24; font-weight: 600; }
+#viewmode button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+body[data-view="flow"] #btn-fold, body[data-view="flow"] #btn-expand { display: none; }
 
 .tip {
   position: absolute; z-index: 5; max-width: 380px; pointer-events: none;
