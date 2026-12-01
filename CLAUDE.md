@@ -314,6 +314,7 @@ bounded fan-out; read its result before deciding the next one.
 | `redteam` | `{step}` | 1–2 | small-graph hunt; if a witness turns up, a builder proves `<id>_neg` |
 | `reduce` | `{step, hints?}` | 3 | children + R-file (`--dry` loop) → red-team screen → submit |
 | `campaign` | `{maxSteps?: 1, steps?, round?}` | ≤ 12 per step | strategist select → think → build / redteam → reduce on `missing_lemma` → round report |
+| `deepthink` | `{step, goal, phase: ideas\|deep, context?, holder?, ideators?, lines?, sittings?}` | ideas: ≤ 7 (Opus); deep: 2 per sitting per line | ideas: lens ideators → triage ranks top 5; deep: chained Fable sittings on a notebook per line, an Opus referee after each. Only with a user-approved campaign budget; the user picks lines between invocations |
 
 Size: the default is 1 step per campaign (at most about 12 agents). Raise `maxSteps` only
 when the user asks. Workflows run only when the user asks for them (see the Workflow tool

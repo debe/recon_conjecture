@@ -59,6 +59,12 @@
       "reason": "missing_lemma",
       "by": "debe/round16",
       "at": "2026-11-27T16:22:45+00:00"
+    },
+    {
+      "approach": "round 17 deep campaign paused at budget; ML open; notebooks in deep/, see notes/rounds/17.md",
+      "reason": "out_of_time",
+      "by": "debe/round17",
+      "at": "2026-12-01T11:42:47+00:00"
     }
   ],
   "sketches": [
@@ -90,6 +96,18 @@
       "path": "notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/t5.md",
       "by": "round16-t5",
       "at": "2026-11-27T16:22:41+00:00",
+      "survived_refutation": false
+    },
+    {
+      "path": "notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/deep/quotient_descent/notebook.md",
+      "by": "round17",
+      "at": "2026-12-01T11:42:44+00:00",
+      "survived_refutation": false
+    },
+    {
+      "path": "notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/deep/pinned_pair_sep/notebook.md",
+      "by": "round17",
+      "at": "2026-12-01T11:42:44+00:00",
       "survived_refutation": false
     }
   ],

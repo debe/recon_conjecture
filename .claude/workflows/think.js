@@ -59,13 +59,15 @@ const results = await pipeline(
     `Return the structured summary.` + HB,
     { label: `thinker:${step}:t${i + 1}`, phase: 'Sketch', agentType: 'thinker', schema: SKETCH }),
   (sk, _a, i) => {
-    if (!sk || sk.verdict === 'stuck') return { sketch: sk, verdict: null }
+    if (!sk) return { sketch: sk, verdict: null }
     return agent(
       `Attack the sketch at ${sk.sketch_path} for step ${step} ` +
       `(the statement is in the file named by \`python3 tools/desk.py status ${step}\`). ` +
       (sk.verdict === 'believe_false'
         ? 'The thinker believes the statement is FALSE. Try to confirm with a small-graph witness. Report refuted=true if the falsity argument is wrong. '
-        : 'Find the first step that fails. ') +
+        : sk.verdict === 'stuck'
+          ? 'The thinker reports STUCK, but its partial lemmas will be built on later. Check every lemma the sketch claims to prove. Report refuted=true if any claimed lemma is false or its argument has a gap, and name it. '
+          : 'Find the first step that fails. ') +
       'Mark it refuted only with a concrete flaw.' + HB,
       { label: `refuter:${step}:t${i + 1}`, phase: 'Refute', agentType: 'red-team', schema: VERDICT })
       .then(v => ({ sketch: sk, verdict: v }))
@@ -75,12 +77,14 @@ const results = await pipeline(
 const all = results.filter(Boolean)
 const surviving = all.filter(r => r.sketch && r.sketch.verdict === 'route' && r.verdict && !r.verdict.refuted)
 const believeFalse = all.filter(r => r.sketch && r.sketch.verdict === 'believe_false' && r.verdict && !r.verdict.refuted)
-log(`${step}: ${surviving.length} surviving sketch(es), ${believeFalse.length} falsity claim(s) standing`)
+const stuckChecked = all.filter(r => r.sketch && r.sketch.verdict === 'stuck' && r.verdict)
+log(`${step}: ${surviving.length} surviving sketch(es), ${believeFalse.length} falsity claim(s) standing, ${stuckChecked.length} stuck sketch(es) refereed`)
 
 return {
   step,
   surviving: surviving.map(r => ({ path: r.sketch.sketch_path, summary: r.sketch.summary, lemmas: r.sketch.lemmas_needed, risk: r.sketch.formalization_risk, flaw_notes: r.verdict.flaw })),
   believe_false: believeFalse.map(r => ({ path: r.sketch.sketch_path, evidence: r.verdict.counterexample || r.sketch.summary })),
   killed: all.filter(r => r.verdict && r.verdict.refuted).map(r => ({ path: r.sketch.sketch_path, flaw: r.verdict.flaw })),
+  stuck: stuckChecked.map(r => ({ path: r.sketch.sketch_path, summary: r.sketch.summary, partial_lemmas_ok: !r.verdict.refuted, flaw: r.verdict.flaw })),
   note: 'Record surviving sketches with: python3 tools/desk.py sketch <step> --path <p> --by <label> --survived',
 }
