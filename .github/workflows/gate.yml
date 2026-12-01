@@ -25,19 +25,43 @@ jobs:
         with:
           fetch-depth: 0
 
+      # Viewer, notes and docs changes cannot change what Lean checks, so they skip the
+      # 20-minute rebuild. Any path outside this allowlist (lean/, ledger/, the judge, ...)
+      # runs the full audit. The policy check below always runs.
+      - name: Scope (does this change need Lean?)
+        id: scope
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            echo "lean=true" >> "$GITHUB_OUTPUT"; echo "tools=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          VIEW='^(site/|docs/|notes/|relay/|tasks/|\.claude/(workflows|agents)/|tools/snapshot\.py$|tools/ship\.py$|[^/]+\.md$)'
+          OTHER=$(git diff --name-only "$BASE" HEAD | grep -Ev "$VIEW" || true)
+          if [ -n "$OTHER" ]; then
+            echo "lean=true" >> "$GITHUB_OUTPUT"; echo "needs Lean:"; echo "$OTHER"
+          else
+            echo "lean=false" >> "$GITHUB_OUTPUT"; echo "viewer, notes or docs only: skipping the Lean audit"
+          fi
+          TOOLS=$(git diff --name-only "$BASE" HEAD -- tools/ | grep -Ev '^tools/(snapshot|ship)\.py$' || true)
+          if [ -n "$TOOLS" ]; then echo "tools=true" >> "$GITHUB_OUTPUT"; else echo "tools=false" >> "$GITHUB_OUTPUT"; fi
+
       - name: Install elan (toolchain from lean/lean-toolchain)
+        if: steps.scope.outputs.lean == 'true'
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
             | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Restore Mathlib packages
+        if: steps.scope.outputs.lean == 'true'
         uses: actions/cache@v4
         with:
           path: lean/.lake/packages
           key: lake-packages-${{ hashFiles('lean/lake-manifest.json', 'lean/lean-toolchain') }}
 
       - name: Fetch Mathlib build cache
+        if: steps.scope.outputs.lean == 'true'
         working-directory: lean
         run: |
           lake exe cache get
@@ -59,19 +83,15 @@ jobs:
           fi
 
       - name: Audit (rebuild and re-verify every checked result)
+        if: steps.scope.outputs.lean == 'true'
         run: python3 tools/audit.py --clean
 
-      - name: Tool tests (only when tools/ changed)
-        env:
-          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+      - name: Tool tests (only when the tested tools changed)
+        if: steps.scope.outputs.tools == 'true'
         run: |
-          if git diff --quiet "${BASE:-HEAD~1}" HEAD -- tools/ 2>/dev/null; then
-            echo "tools/ unchanged; skipping"
-          else
-            python3 -m pip install --quiet pytest
-            git config --global user.name ci && git config --global user.email ci@invalid
-            python3 -m pytest tools/tests -q
-          fi
+          python3 -m pip install --quiet pytest
+          git config --global user.name ci && git config --global user.email ci@invalid
+          python3 -m pytest tools/tests -q
 
       - name: Tell the live view (CI verdict)
         if: always() && github.event_name == 'pull_request'
