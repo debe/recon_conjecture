@@ -316,3 +316,5 @@
 {"ts": "2026-12-01T14:51:15+00:00", "kind": "verdict", "step": "kelly_fixed_point_parity", "actor": "debe/fpk-build", "target": "kelly_fixed_point_parity", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_kelly_fixed_point_parity.lean"}
 {"ts": "2026-12-01T14:51:15+00:00", "kind": "checked", "step": "kelly_fixed_point_parity", "actor": "debe/fpk-build", "file": "lean/Recon/Checked/L_kelly_fixed_point_parity.lean"}
 {"ts": "2026-12-01T15:28:17+00:00", "kind": "proposed", "step": "kelly_fixed_point_localization", "actor": "debe/debe", "title": "Localizing an invariant induced copy by fixed-point Kelly parity"}
+{"ts": "2026-12-01T15:29:35+00:00", "kind": "fidelity", "step": "kelly_fixed_point_localization", "actor": "debe/astra-localization-translation", "verdict": "pass"}
+{"ts": "2026-12-01T15:30:03+00:00", "kind": "fidelity", "step": "kelly_fixed_point_localization", "actor": "debe/astra-localization-cases", "verdict": "pass"}
