@@ -318,3 +318,8 @@
 {"ts": "2026-12-01T15:28:17+00:00", "kind": "proposed", "step": "kelly_fixed_point_localization", "actor": "debe/debe", "title": "Localizing an invariant induced copy by fixed-point Kelly parity"}
 {"ts": "2026-12-01T15:29:35+00:00", "kind": "fidelity", "step": "kelly_fixed_point_localization", "actor": "debe/astra-localization-translation", "verdict": "pass"}
 {"ts": "2026-12-01T15:30:03+00:00", "kind": "fidelity", "step": "kelly_fixed_point_localization", "actor": "debe/astra-localization-cases", "verdict": "pass"}
+{"ts": "2026-12-01T16:58:18+00:00", "kind": "approved", "step": "kelly_fixed_point_localization", "actor": "debe/human"}
+{"ts": "2026-12-01T16:58:34+00:00", "kind": "frozen", "step": "kelly_fixed_point_localization", "actor": "debe/desk"}
+{"ts": "2026-12-01T16:58:37+00:00", "kind": "leased", "step": "kelly_fixed_point_localization", "actor": "debe/localization-build", "minutes": 120, "note": null}
+{"ts": "2026-12-01T16:59:15+00:00", "kind": "verdict", "step": "kelly_fixed_point_localization", "actor": "debe/localization-build", "target": "kelly_fixed_point_localization", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_kelly_fixed_point_localization.lean"}
+{"ts": "2026-12-01T16:59:15+00:00", "kind": "checked", "step": "kelly_fixed_point_localization", "actor": "debe/localization-build", "file": "lean/Recon/Checked/L_kelly_fixed_point_localization.lean"}

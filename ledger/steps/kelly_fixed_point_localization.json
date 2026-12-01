@@ -7,12 +7,12 @@
   "statement_imports": [],
   "statement_file": "lean/Recon/Statements/S_kelly_fixed_point_localization.lean",
   "statement_sha256": "8d70ae913ad4d9ebf97550f34bd93ab8204fa4aa87590f9dc8af6898f2fc37b2",
-  "status": "proposed",
+  "status": "checked",
   "author": "debe",
   "created": "2026-12-01T15:28:17+00:00",
   "parent": null,
   "is_root": true,
-  "human_approved": false,
+  "human_approved": true,
   "fidelity": [
     {
       "reviewer": "astra-localization-translation",
@@ -34,7 +34,22 @@
   "negated_twin": "kelly_fixed_point_localization_neg",
   "dead_ends": [],
   "sketches": [],
-  "checked": null,
+  "checked": {
+    "file": "lean/Recon/Checked/L_kelly_fixed_point_localization.lean",
+    "sha256": "ddcc96c5c192d555b4c13c7fa530f3b56fd19bdacc88729f8d372bed490a670e",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "at": "2026-12-01T16:59:15+00:00",
+    "by": "localization-build",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
   "refuted": null,
-  "priority": 50
+  "priority": 50,
+  "human_approved_sha256": "8d70ae913ad4d9ebf97550f34bd93ab8204fa4aa87590f9dc8af6898f2fc37b2",
+  "approved_by": "debe",
+  "frozen_at": "2026-12-01T16:58:34+00:00"
 }
