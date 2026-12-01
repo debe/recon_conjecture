@@ -324,3 +324,5 @@
 {"ts": "2026-12-01T16:59:15+00:00", "kind": "verdict", "step": "kelly_fixed_point_localization", "actor": "debe/localization-build", "target": "kelly_fixed_point_localization", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_kelly_fixed_point_localization.lean"}
 {"ts": "2026-12-01T16:59:15+00:00", "kind": "checked", "step": "kelly_fixed_point_localization", "actor": "debe/localization-build", "file": "lean/Recon/Checked/L_kelly_fixed_point_localization.lean"}
 {"ts": "2026-12-01T17:25:21+00:00", "kind": "proposed", "step": "found_orbit_deletion_separation", "actor": "debe/debe", "title": "Distinct involution orbits have distinct decorated quotient deletions under H1"}
+{"ts": "2026-12-01T17:26:30+00:00", "kind": "fidelity", "step": "found_orbit_deletion_separation", "actor": "debe/astra-c13-translation", "verdict": "pass"}
+{"ts": "2026-12-01T17:27:56+00:00", "kind": "fidelity", "step": "found_orbit_deletion_separation", "actor": "debe/astra-c13-cases", "verdict": "pass"}
