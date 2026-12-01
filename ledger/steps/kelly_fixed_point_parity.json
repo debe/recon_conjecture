@@ -1,0 +1,55 @@
+{
+  "id": "kelly_fixed_point_parity",
+  "program": "kelly",
+  "title": "Fixed-point Kelly parity",
+  "statement_en": "For hypomorphic finite graphs G and H on the same vertices, with a common involutive permutation preserving both graphs, the numbers of invariant vertex subsets inducing a given graph of order less than n agree modulo two.",
+  "statement_lean": "∀ n : ℕ, ∀ G H : SimpleGraph (Fin n), Recon.Hypomorphic G H → ∀ τ : Equiv.Perm (Fin n), Function.Involutive τ → (∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) → (∀ x y, H.Adj (τ x) (τ y) ↔ H.Adj x y) → ∀ k : ℕ, k < n → ∀ F : SimpleGraph (Fin k), {S : Finset (Fin n) | S.map τ.toEmbedding = S ∧ Nonempty (G.induce (S : Set (Fin n)) ≃g F)}.ncard % 2 = {S : Finset (Fin n) | S.map τ.toEmbedding = S ∧ Nonempty (H.induce (S : Set (Fin n)) ≃g F)}.ncard % 2",
+  "statement_imports": [],
+  "statement_file": "lean/Recon/Statements/S_kelly_fixed_point_parity.lean",
+  "statement_sha256": "3a98ba5e55211734fe39c299979f8e529d146f64fa2731d347ec3011e5f5c0f8",
+  "status": "checked",
+  "author": "debe",
+  "created": "2026-12-01T14:39:49+00:00",
+  "parent": null,
+  "is_root": true,
+  "human_approved": true,
+  "fidelity": [
+    {
+      "reviewer": "astra-fpk-translation",
+      "verdict": "pass",
+      "notes": "Back-translation: Take any n and two simple graphs on the same Fin n whose vertex-deleted cards can be matched bijectively up to graph isomorphism. For every permutation τ of those vertices with τ² = id that preserves and reflects adjacency in each graph, take any k < n and any simple graph F on Fin k. Count the subsets S with τ(S) = S whose induced graph is isomorphic to F, once using G and once using H. The two natural counts have equal remainders modulo 2.\n\nComparison: This matches the English. A shared labeling by Fin n transports both graphs and τ together; the card-matching bijection need not equal or commute with τ. The same τ and F occur on both sides. Finset image equality means setwise, not pointwise, invariance. Coercion to Set keeps exactly the vertices in S. Nonempty of a graph isomorphism forces |S| = k and counts each qualifying subset once, not once per labeling. The universe of finsets is finite, so ncard is the ordinary count. There is no 3 ≤ n requirement in the English: n = 0 admits no k, and k = 0 for positive n counts the empty subset on each side. The hypotheses admit nonidentity permutations (for example a transposition preserving both the two-vertex edge and the two-vertex nonedge, which are hypomorphic). Verdict: pass.",
+      "sha256": "3a98ba5e55211734fe39c299979f8e529d146f64fa2731d347ec3011e5f5c0f8",
+      "at": "2026-12-01T14:40:45+00:00"
+    },
+    {
+      "reviewer": "astra-fpk-cases",
+      "verdict": "pass",
+      "notes": "**Verdict: pass (testing lens).** The English and `S_kelly_fixed_point_parity` count vertex subsets, not fixed vertices or embeddings. `S.map τ.toEmbedding = S` is setwise invariance; `Nonempty (G.induce ↑S ≃g F)` tests induced isomorphism once per subset and forces `S.card = k`. The counted set is finite. A single numbering by `Fin n` represents the shared finite vertex set. The same `τ` acts on both graphs, squares to the identity (the identity is allowed), and preserves each adjacency relation. The vertex-deck matching need not commute with `τ` or match cards at identical labels. The only size restriction is `k < n`, as in the English.\n\nI compared two Python readings exhaustively on labelled simple graphs for `0 ≤ n ≤ 4`. The literal reading matched cards by trying vertex bijections, tested involutivity and adjacency on vertices, enumerated all subsets with image equal to themselves, and tried bijections to each labelled `F` preserving adjacency and nonadjacency. The English reading compared multisets of canonical card types, checked cycle lengths and preservation of each edge set, then classified unions of permutation cycles by their canonical induced graph types (lexicographically least adjacency string over relabellings, together with the order). The hypotheses and exact counts agreed between readings. All 10,417 admissible ordered `(G,H,τ,F)` cases agreed modulo two; 144 had different raw counts between `G` and `H`.\n\nFor example, take `τ = (01)(23)`, the matching `G = {01,23}`, the matching `H = {02,13}`, and `F = K₂`. All four cards in each deck are a single edge plus an isolated vertex. Only the two transposition pairs are invariant two-sets: the counts are **2 versus 0**, not equal as integers. Neither pair consists of pointwise fixed vertices. At `n = 2`, an edge and a nonedge have identical decks: `k = 2` would distinguish them for `F = K₂`, but is excluded. No `n ≥ 3` bound is missing. At `n = 0` no order qualifies; for `n > 0`, `k = 0` counts the empty subset once. These tests assess fidelity, not a gate verdict.\n",
+      "sha256": "3a98ba5e55211734fe39c299979f8e529d146f64fa2731d347ec3011e5f5c0f8",
+      "at": "2026-12-01T14:40:56+00:00"
+    }
+  ],
+  "children": [],
+  "reductions": [],
+  "negated_twin": "kelly_fixed_point_parity_neg",
+  "dead_ends": [],
+  "sketches": [],
+  "checked": {
+    "file": "lean/Recon/Checked/L_kelly_fixed_point_parity.lean",
+    "sha256": "6150e0a4222023bc0036a43795b517f2d20c20a7641d6dab67bd99131d35a7be",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "at": "2026-12-01T14:51:15+00:00",
+    "by": "fpk-build",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
+  "refuted": null,
+  "priority": 50,
+  "human_approved_sha256": "3a98ba5e55211734fe39c299979f8e529d146f64fa2731d347ec3011e5f5c0f8",
+  "approved_by": "debe",
+  "frozen_at": "2026-12-01T14:48:21+00:00"
+}
