@@ -39,10 +39,36 @@ def step_view(s: dict) -> dict:
     return v
 
 
+def lines_of(path: Path) -> int:
+    try:
+        return len(path.read_text(errors="replace").splitlines())
+    except OSError:
+        return 0
+
+
+def weights(s: dict, activity: dict) -> dict:
+    """Where the work went, per step: Lean lines (proof + reduction files), paper notes (KB of
+    notes/sketches/<id>/), and ledger activity (events naming the step)."""
+    root = desk.ROOT
+    lean = lines_of(root / s["checked"]["file"]) if s.get("checked") else 0
+    lean += sum(lines_of(p) for p in (root / "lean" / "Recon" / "Checked").glob(f"R_{s['id']}_r*.lean"))
+    notes_dir = root / "notes" / "sketches" / s["id"]
+    notes = sum(p.stat().st_size for p in notes_dir.rglob("*") if p.is_file()) if notes_dir.is_dir() else 0
+    return {"lean": lean, "notes": round(notes / 1024), "activity": activity.get(s["id"], 0)}
+
+
 def build(n_events: int) -> dict:
-    events = []
+    events, activity = [], {}
     if desk.EVENTS.exists():
-        for line in desk.EVENTS.read_text().splitlines()[-n_events:]:
+        all_lines = desk.EVENTS.read_text().splitlines()
+        for line in all_lines:
+            try:
+                e = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if e.get("step"):
+                activity[e["step"]] = activity.get(e["step"], 0) + 1
+        for line in all_lines[-n_events:]:
             try:
                 events.append(json.loads(line))
             except json.JSONDecodeError:
@@ -56,7 +82,7 @@ def build(n_events: int) -> dict:
         "commit": os.environ.get("GITHUB_SHA", ""),
         "repo": os.environ.get("GITHUB_REPOSITORY", "debe/recon_conjecture"),
         "programs": desk.load_programs(),
-        "steps": [step_view(s) for s in desk.all_steps()],
+        "steps": [{**step_view(s), "weight": weights(s, activity)} for s in desk.all_steps()],
         "leases": {k: {x: v.get(x) for x in ("holder", "since", "expires", "note")}
                    for k, v in leases.items()},
         "events": events,

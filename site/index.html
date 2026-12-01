@@ -23,8 +23,18 @@
 <main>
   <section class="map" aria-label="Map of programs and steps">
     <canvas id="map"></canvas>
+    <div class="mapbar" id="mapbar">
     <div class="legend" id="legend"></div>
-    <div class="hint">drag to pan · wheel or pinch to zoom · click a step</div>
+    <div class="toolbar" role="toolbar" aria-label="Map controls">
+      <div class="seg" id="metric" aria-label="Heat shows"></div>
+      <button id="btn-open" aria-pressed="false" title="Show only the paths to open steps">open work only</button>
+      <button id="btn-fold" title="Fold finished branches">fold done</button>
+      <button id="btn-expand" title="Show every step">expand all</button>
+      <button id="btn-fit" title="Fit the tree to the window">fit</button>
+    </div>
+    </div>
+    <div id="tip" class="tip" hidden></div>
+    <div class="hint">drag to pan · wheel or pinch to zoom · ▸ or a program folds and unfolds · click a step for details</div>
   </section>
   <aside>
     <section class="panel">
@@ -43,6 +53,10 @@
       <h2>Events</h2>
       <ul id="ticker" class="list ticker"></ul>
     </section>
+    <section class="panel grave-panel">
+      <h2>Graveyard <span class="h2-note">released steps and dead ends</span></h2>
+      <ul id="grave" class="list grave"></ul>
+    </section>
   </aside>
 </main>
 <section id="drawer" class="drawer" hidden>
@@ -54,7 +68,7 @@
   <span class="sep">·</span>
   <a href="https://github.com/debe/recon_conjecture">source and ledger</a>
   <span class="sep">·</span>
-  <span>graveyard below the map: released steps and dead ends</span>
+  <span>heat: KB of paper notes, Lean lines or ledger events per step</span>
 </footer>
 <script src="app.js"></script>
 </body>
