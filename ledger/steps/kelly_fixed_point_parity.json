@@ -7,12 +7,12 @@
   "statement_imports": [],
   "statement_file": "lean/Recon/Statements/S_kelly_fixed_point_parity.lean",
   "statement_sha256": "3a98ba5e55211734fe39c299979f8e529d146f64fa2731d347ec3011e5f5c0f8",
-  "status": "proposed",
+  "status": "checked",
   "author": "debe",
   "created": "2026-12-01T14:39:49+00:00",
   "parent": null,
   "is_root": true,
-  "human_approved": false,
+  "human_approved": true,
   "fidelity": [
     {
       "reviewer": "astra-fpk-translation",
@@ -34,7 +34,22 @@
   "negated_twin": "kelly_fixed_point_parity_neg",
   "dead_ends": [],
   "sketches": [],
-  "checked": null,
+  "checked": {
+    "file": "lean/Recon/Checked/L_kelly_fixed_point_parity.lean",
+    "sha256": "6150e0a4222023bc0036a43795b517f2d20c20a7641d6dab67bd99131d35a7be",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "at": "2026-12-01T14:51:15+00:00",
+    "by": "fpk-build",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
   "refuted": null,
-  "priority": 50
+  "priority": 50,
+  "human_approved_sha256": "3a98ba5e55211734fe39c299979f8e529d146f64fa2731d347ec3011e5f5c0f8",
+  "approved_by": "debe",
+  "frozen_at": "2026-12-01T14:48:21+00:00"
 }

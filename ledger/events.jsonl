@@ -309,3 +309,9 @@
 {"ts": "2026-12-01T14:39:49+00:00", "kind": "proposed", "step": "kelly_fixed_point_parity", "actor": "debe/debe", "title": "Fixed-point Kelly parity"}
 {"ts": "2026-12-01T14:40:45+00:00", "kind": "fidelity", "step": "kelly_fixed_point_parity", "actor": "debe/astra-fpk-translation", "verdict": "pass"}
 {"ts": "2026-12-01T14:40:56+00:00", "kind": "fidelity", "step": "kelly_fixed_point_parity", "actor": "debe/astra-fpk-cases", "verdict": "pass"}
+{"ts": "2026-12-01T14:47:58+00:00", "kind": "approved", "step": "kelly_fixed_point_parity", "actor": "debe/human"}
+{"ts": "2026-12-01T14:48:21+00:00", "kind": "frozen", "step": "kelly_fixed_point_parity", "actor": "debe/desk"}
+{"ts": "2026-12-01T14:48:25+00:00", "kind": "leased", "step": "kelly_fixed_point_parity", "actor": "debe/fpk-build", "minutes": 120, "note": null}
+{"ts": "2026-12-01T14:50:22+00:00", "kind": "verdict", "step": "kelly_fixed_point_parity", "actor": "debe/fpk-build", "target": "kelly_fixed_point_parity", "verdict": "REJECTED", "reason": "lake build failed:\ng `module` to the start of this file\n⚠ [18254/18259] Replayed Recon.Statements.S_conj_kelly_ulam__disconnected__kelly_induced_count\nwarning: Recon/Statements/S_conj_kelly_ulam__disconnected__kelly_induced_count.lean:13:4: The declaration 'S_conj_kelly_ulam__disconnected__kelly_induced_count' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.\n\nNote: This linter can be disabled with `set_option linter.style.nameCheck f"}
+{"ts": "2026-12-01T14:51:15+00:00", "kind": "verdict", "step": "kelly_fixed_point_parity", "actor": "debe/fpk-build", "target": "kelly_fixed_point_parity", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_kelly_fixed_point_parity.lean"}
+{"ts": "2026-12-01T14:51:15+00:00", "kind": "checked", "step": "kelly_fixed_point_parity", "actor": "debe/fpk-build", "file": "lean/Recon/Checked/L_kelly_fixed_point_parity.lean"}
