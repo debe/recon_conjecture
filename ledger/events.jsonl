@@ -323,3 +323,11 @@
 {"ts": "2026-12-01T16:58:37+00:00", "kind": "leased", "step": "kelly_fixed_point_localization", "actor": "debe/localization-build", "minutes": 120, "note": null}
 {"ts": "2026-12-01T16:59:15+00:00", "kind": "verdict", "step": "kelly_fixed_point_localization", "actor": "debe/localization-build", "target": "kelly_fixed_point_localization", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_kelly_fixed_point_localization.lean"}
 {"ts": "2026-12-01T16:59:15+00:00", "kind": "checked", "step": "kelly_fixed_point_localization", "actor": "debe/localization-build", "file": "lean/Recon/Checked/L_kelly_fixed_point_localization.lean"}
+{"ts": "2026-12-01T17:25:21+00:00", "kind": "proposed", "step": "found_orbit_deletion_separation", "actor": "debe/debe", "title": "Distinct involution orbits have distinct decorated quotient deletions under H1"}
+{"ts": "2026-12-01T17:26:30+00:00", "kind": "fidelity", "step": "found_orbit_deletion_separation", "actor": "debe/astra-c13-translation", "verdict": "pass"}
+{"ts": "2026-12-01T17:27:56+00:00", "kind": "fidelity", "step": "found_orbit_deletion_separation", "actor": "debe/astra-c13-cases", "verdict": "pass"}
+{"ts": "2026-12-01T17:38:13+00:00", "kind": "approved", "step": "found_orbit_deletion_separation", "actor": "debe/human"}
+{"ts": "2026-12-01T17:38:29+00:00", "kind": "frozen", "step": "found_orbit_deletion_separation", "actor": "debe/desk"}
+{"ts": "2026-12-01T17:38:31+00:00", "kind": "leased", "step": "found_orbit_deletion_separation", "actor": "debe/c13-build", "minutes": 120, "note": null}
+{"ts": "2026-12-01T17:42:11+00:00", "kind": "verdict", "step": "found_orbit_deletion_separation", "actor": "debe/c13-build", "target": "found_orbit_deletion_separation", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_orbit_deletion_separation.lean"}
+{"ts": "2026-12-01T17:42:11+00:00", "kind": "checked", "step": "found_orbit_deletion_separation", "actor": "debe/c13-build", "file": "lean/Recon/Checked/L_found_orbit_deletion_separation.lean"}
