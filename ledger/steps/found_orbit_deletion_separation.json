@@ -7,12 +7,12 @@
   "statement_imports": [],
   "statement_file": "lean/Recon/Statements/S_found_orbit_deletion_separation.lean",
   "statement_sha256": "e8c5e44f74de69064ccb25a5b131d47a21e09427981f42f3089e836b8748ca87",
-  "status": "proposed",
+  "status": "checked",
   "author": "debe",
   "created": "2026-12-01T17:25:21+00:00",
   "parent": null,
   "is_root": true,
-  "human_approved": false,
+  "human_approved": true,
   "fidelity": [
     {
       "reviewer": "astra-c13-translation",
@@ -34,7 +34,22 @@
   "negated_twin": "found_orbit_deletion_separation_neg",
   "dead_ends": [],
   "sketches": [],
-  "checked": null,
+  "checked": {
+    "file": "lean/Recon/Checked/L_found_orbit_deletion_separation.lean",
+    "sha256": "7bcfceca7d84d88b06ec2170aed477e859e6e4f09a47a8de8602558bf4cc0985",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "at": "2026-12-01T17:42:11+00:00",
+    "by": "c13-build",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
   "refuted": null,
-  "priority": 50
+  "priority": 50,
+  "human_approved_sha256": "e8c5e44f74de69064ccb25a5b131d47a21e09427981f42f3089e836b8748ca87",
+  "approved_by": "debe",
+  "frozen_at": "2026-12-01T17:38:29+00:00"
 }
