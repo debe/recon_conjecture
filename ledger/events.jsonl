@@ -347,3 +347,4 @@
 {"ts": "2026-12-02T15:12:17+00:00", "kind": "fidelity", "step": "found_intertwining_card_extension", "actor": "debe/ext3-cases", "verdict": "pass"}
 {"ts": "2026-12-02T15:13:08+00:00", "kind": "fidelity", "step": "found_matching_twist_normal_form", "actor": "debe/pm3-cases", "verdict": "pass"}
 {"ts": "2026-12-02T15:21:03+00:00", "kind": "fidelity", "step": "found_matching_twist_normal_form", "actor": "debe/pm-final-translation", "verdict": "pass"}
+{"ts": "2026-12-02T15:23:56+00:00", "kind": "fidelity", "step": "found_pair_deletion_descent", "actor": "debe/qd-final-cases", "verdict": "pass"}
