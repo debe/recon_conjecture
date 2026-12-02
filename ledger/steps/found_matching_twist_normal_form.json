@@ -7,19 +7,49 @@
   "statement_imports": [],
   "statement_file": "lean/Recon/Statements/S_found_matching_twist_normal_form.lean",
   "statement_sha256": "85ec8d8973bb6600cc03761f528a7afe665a5e615ca35be172ee6300667a5406",
-  "status": "proposed",
+  "status": "checked",
   "author": "debe",
   "created": "2026-12-01T18:05:47+00:00",
   "parent": null,
   "is_root": true,
-  "human_approved": false,
-  "fidelity": [],
+  "human_approved": true,
+  "fidelity": [
+    {
+      "reviewer": "pm3-cases",
+      "verdict": "pass",
+      "notes": "# Cases review: `found_matching_twist_normal_form` — pass\n\nCompared the proposed root against [t2 §§5.1–5.2, Theorem PM](../conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/t2.md) and `Recon.Basic`. The three conclusions have the scope of PM. In particular, the first is **one-way**: an identity-aligned hypomorph is a twist; an arbitrary twist need not admit aligned card isomorphisms.\n\n- The walk recurrence has one solution, `w k = A^k 1`, including the length-zero vector. Summing the indicator of a degree class weights each vertex in it by `f x`. Using integral vectors rather than real vectors does not weaken the paper's H1: the orthogonality equations have integer coefficients, only finitely many independent rows, and hence a rational nullspace basis whose denominators can be cleared. Antisymmetry on that basis suffices over the reals.\n- `fromRel` removes loops and symmetrizes. On distinct lesser representatives the automorphism condition makes the block `[[a,b],[b,a]]`; `¬ (a ↔ b)` selects its two matching cases only. Fixed labels and larger partners are isolated in `M`, even if not isolated in `G`. Pulling an unordered representative edge back along `min x (τ x)` selects all four cross-pairs, no internal edge. Symmetric difference therefore flips a whole matching, not just its present edges. In the cut, symmetrization includes both orientations. Selecting a larger partner alone does not swap the orbit, and selecting a fixed label has no effect.\n- `Nonempty` on the two deletions at each **same** label asks for independent card isomorphisms, not a simultaneous vertex map. `K = twist Q` is literal equality on these labels. In contrast, `Recon.Reconstructible G` uses any card-matching bijection and asks for a full graph isomorphism, exactly as in the forest conclusion. Extra isolated labels do not change cycles. Order three is included. At order two the empty graph, its vertex transposition and the single-edge graph would violate the normal form despite aligned singleton cards; the lower bound matters.\n\n**Python case search.** For all 8 labelled graphs of order 3 and all 64 of order 4, I enumerated all involutory automorphisms. I compared the antisymmetry test on an exact rational nullspace basis with the paper predicate `rank(U) = number of orbits` (walks through length `n−1` suffice by Cayley–Hamilton). For every H1 case I compared the Lean relation with an independent test that every one of the four vertices has degree one across the block. For every eligible `Q` I compared the representative pullback/XOR with toggling the corresponding Cartesian blocks. For every label selection I compared the resulting cut twist with relabelling by the selected two-cycles. I enumerated `K` independently, comparing deletion graphs by minimum adjacency string over all permutations: ordered card strings for alignment, sorted strings for the deck. Each aligned `K` was a twist; each deck mate was isomorphic (at these orders `M` has at most one edge).\n\n| Order | Involutory automorphism cases | H1 cases | Label selections | Aligned `(G,τ,K)` cases | Of these, `K ≠ G` |\n|---|---:|---:|---:|---:|---:|\n| 3 | 20 | 6 | 48 | 6 | 0 |\n| 4 | 208 | 48 | 768 | 60 | 12 |\n\n**Cycle boundary.** On pairs `01,23,45` use parallel matchings around their triangle, add inner edges `01,23`, and join fixed vertex `6` to `0,1`. Pair degrees are `4,3,2`, and the degree-2 fixed vertex has second walk value 8 versus 7 on the degree-2 pair. The degree indicators and second walk thus span the four orbit indicators, so H1 holds. Enumerating all 128 label selections gave exactly the empty cut and the three two-edge cuts, each with the specified pullback; a one-edge twist is not claimed to be a cut. No mismatch found. These finite cases are fidelity evidence, not a Lean verdict.\n",
+      "sha256": "85ec8d8973bb6600cc03761f528a7afe665a5e615ca35be172ee6300667a5406",
+      "at": "2026-12-02T15:13:08+00:00"
+    },
+    {
+      "reviewer": "pm-final-translation",
+      "verdict": "pass",
+      "notes": "# Back-translation: `found_matching_twist_normal_form` — pass\n\n**Reading of the Lean.** Fix any simple graph on `Fin n`, with `3 ≤ n`, and a permutation τ preserving adjacency in both directions and squaring to the identity. Starting with the all-ones vector, repeatedly sum the previous vector over each vertex's neighbors. Assume that every integer-valued function perpendicular to all the resulting vectors and summing to zero on each degree class satisfies `f (τ x) = -f x` at every vertex. Put each two-vertex orbit's label at its smaller member. Form a graph M on all labels: two distinct smaller members are adjacent when the first is adjacent in G to exactly one vertex of the second orbit. The conclusions are:\n\n1. If for each label v the two cards obtained by deleting v from G and K are isomorphic, then K equals G with all adjacencies between the endpoint orbits of some edge subset Q of M toggled. These card isomorphisms need not agree with one another, or fix the surviving labels. There is no converse for arbitrary Q.\n2. For every set S of labels, pulling G back by the map which applies τ on orbits represented in S and fixes all other vertices gives exactly the twist by the M-edges with just one endpoint in S. There exists a graph isomorphism from G to that twist.\n3. If M has no cycles, then every graph on `Fin n` admitting *some* bijection matching its cards to those of G is isomorphic to G (`Recon.Reconstructible`, not merely the identity-aligned condition of clause 1).\n\n**Comparison with [t2 §§5.1–5.2](../conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/t2.md).** The universal quantifier over walk sequences is not vacuous: the recursion exists and uniquely gives `w k = A^k 1`. Its rows and the degree-class indicators are integral. Take a maximal real-linearly independent subfamily of these constraint rows (at most n rows); it spans all of them, including the infinitely indexed walk rows. Its common real kernel is therefore exactly 𝒰(G)⊥. Row reduction over the rationals yields a rational basis of that real kernel; clearing denominators separately in each basis vector gives integral kernel vectors spanning it over the reals. The equations `f (τ x) + f x = 0` are real-linear, so the Lean assumption on integral solutions holds on the entire real kernel; the reverse implication is restriction. This is precisely H1, not a weaker lattice condition.\n\nBetween distinct two-vertex orbits, τ-invariance makes the block have rows `(a,b)` and `(b,a)`, so the exclusive adjacency test selects exactly the perfect matchings and is independent of endpoint order. `fromRel` removes loops and symmetrizes; the extra nonrepresentative labels and fixed points in M are isolated. Pulling an edge subset back along `rep` thus selects whole matching blocks and no internal orbit edges. Graph symmetric difference replaces the selected matching by its opposite. Symmetrizing the in-S/outside-S relation and intersecting with M gives the ordinary cut; nonrepresentative membership has no effect, and swapping a fixed point does nothing. The extra isolated labels do not change acyclicity. On P₄ with path reversal, the degree indicators span both orbit indicators, M has one matching edge, and selecting just the endpoint orbit flips that edge’s block while keeping the middle edge. The hypotheses permit a nonempty cut and a genuine labelled change. All three clauses match the proposed English and Theorem PM §5.2; no conclusion about arbitrary non-cut twists is required.",
+      "sha256": "85ec8d8973bb6600cc03761f528a7afe665a5e615ca35be172ee6300667a5406",
+      "at": "2026-12-02T15:21:03+00:00"
+    }
+  ],
   "children": [],
   "reductions": [],
   "negated_twin": "found_matching_twist_normal_form_neg",
   "dead_ends": [],
   "sketches": [],
-  "checked": null,
+  "checked": {
+    "file": "lean/Recon/Checked/L_found_matching_twist_normal_form.lean",
+    "sha256": "499d75d5bb67cbed04b7ab0effcf127e725f412232e7da196f24d80ff81b352b",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "at": "2026-12-02T21:31:21+00:00",
+    "by": "foundations-build",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
   "refuted": null,
-  "priority": 50
+  "priority": 50,
+  "human_approved_sha256": "85ec8d8973bb6600cc03761f528a7afe665a5e615ca35be172ee6300667a5406",
+  "approved_by": "debe",
+  "frozen_at": "2026-12-02T21:30:41+00:00"
 }

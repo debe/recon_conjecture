@@ -7,19 +7,49 @@
   "statement_imports": [],
   "statement_file": "lean/Recon/Statements/S_found_pair_deletion_descent.lean",
   "statement_sha256": "9a7b6e18f342d18ac6facdfa0847bb63d478985b51bcfd1da5ea533ae8095464",
-  "status": "proposed",
+  "status": "checked",
   "author": "debe",
   "created": "2026-12-01T18:05:55+00:00",
   "parent": null,
   "is_root": true,
-  "human_approved": false,
-  "fidelity": [],
+  "human_approved": true,
+  "fidelity": [
+    {
+      "reviewer": "qd3-translation",
+      "verdict": "pass",
+      "notes": "# Pair-deletion descent — qd3-translation\n\n**Back-translation.** Label two finite simple graphs on the same vertex set. Let τ be a permutation squaring to the identity and preserving adjacency in both graphs. Suppose every real function constant on its orbits belongs to the span of the vectors `A_G^k 1` and the indicators of individual G-degree classes. Choose any symmetric relation Q on the actual τ-orbits. It may relate only distinct two-element orbits joined by a perfect matching in G. On a related block K has the other matching; everywhere else it has G's adjacency. For each vertex x separately, require an isomorphism between the G and K cards missing that same x.\n\nFor **each** size-two orbit i, delete its two vertices from both graphs. The conclusion is a conjunction of two implications:\n\n1. If every automorphism of the remaining G commuting with τ fixes each surviving orbit as a set, there is an isomorphism from the remaining K to the remaining G commuting with τ. This is not a requirement that the isomorphism fix each orbit.\n2. If the identity is the only permutation of the remaining orbits preserving their sizes and all ordered G-block adjacency totals, there is a choice of two sides such that a surviving matching is in Q exactly when its endpoints lie on different sides.\n\n**Comparison.** I used the original `deep/quotient_descent/notebook.md` under the `walk_degenerate` sketch: Goal (H1 and alignment), Sitting 1 conventions and definition of CO, and C1.4(a,b). Both implications match the English and this source, including the stronger *unsigned* rigidity needed for the cut conclusion.\n\n- H1 gives one span inclusion explicitly; the reverse holds because τ preserves degrees and adjacency, hence fixes every generator. Labeling by `Fin n` is harmless for a common finite vertex set. No reconstruction lower bound is needed here: a two-vertex orbit is an explicit premise, and if it is the entire graph, its deletion is empty and its surviving cut empty.\n- Between distinct pairs, involutivity and adjacency invariance force a block with rows `(a,b)` and `(b,a)`. The negated biconditional in `matching` means exactly `a ≠ b`, so sampling representatives neither adds nor loses edges of the matching graph. `Recon.card` in `Basic.lean` deletes just x; `Nonempty` asks for existence for each x, not a simultaneous equivariant family or an arbitrarily permuted deck.\n- The complement of i is τ-stable, so the two-argument implication defining `equivariant` tests commutation on every remaining vertex. A permutation fixing each orbit setwise can still swap its two vertices, as CO permits.\n- `block p p` counts an internal edge twice, retaining its presence. Off-diagonal totals with the sizes distinguish the unsigned block types, not matching orientations. The cut witness may include i or fixed points, but membership is compared only on surviving matching edges; restricting it to the surviving pair orbits gives exactly the desired cut.\n\n**Non-vacuity example (by inspection).** Take the path `1–2–3–4` and two isolated vertices `5,6`, with τ reversing the path and exchanging the isolates. The three orbits are distinguished by degree, so their indicators already span all orbit-constant functions. Flip the sole matching, between the endpoints and middle pair. Swapping either of those pairs alone carries G to K; for any chosen hole pick a swap avoiding it, giving alignment. Delete `{5,6}`. The surviving pair with an internal edge cannot be exchanged with the pair without one, so unsigned rigidity holds; the surviving Q is the nonempty one-edge cut. This tests that the conclusion is not merely about edges incident to the deleted orbit.\n\n**Verdict: pass (statement fidelity only).**\n",
+      "sha256": "9a7b6e18f342d18ac6facdfa0847bb63d478985b51bcfd1da5ea533ae8095464",
+      "at": "2026-12-02T15:11:28+00:00"
+    },
+    {
+      "reviewer": "qd-final-cases",
+      "verdict": "pass",
+      "notes": "# Cases review: found_pair_deletion_descent — qd-final-cases\n\n**Pass.** The two implications match `deep/quotient_descent/notebook.md`, C1.4(a,b), including the distinction between signed and unsigned symmetry **after** deleting the pair. This is a fidelity verdict, not a result on the statement.\n\n**Independent predicates.** I implemented two Python readings and compared the clauses separately, before taking implications. For the Lean reading I expanded the finite cover: count ordered adjacent vertex pairs for each quotient block (including diagonal blocks), enumerate graph isomorphisms on the deleted covers, filter by commutation with τ, and test the cut by enumerating Boolean sides on all orbits. For C1.4 I kept orbit sizes, inner edges and inter-orbit types (empty, complete or matching), with a sign on each matching. Enumerate type-preserving permutations of surviving orbits. Such a permutation lifts exactly when source and pulled-back target signs have equal parity on a cycle basis of the surviving matching graph: one can choose switches successively along a spanning forest, with each remaining edge imposing its fundamental cycle equation. I used this parity test for both signed asymmetry and existence of a twist-carrying permutation; with the identity permutation it tests whether the surviving twist is a cut. Unsigned asymmetry counts the decorated permutations *without* the parity filter.\n\nThe global H1 tests compared exact ranks on the full adjacency matrix and the quotient neighbour-count matrix, starting at the all-ones vector and adjoining degree indicators. Powers below the matrix dimension suffice by Cayley–Hamilton. All generators on the cover are orbit-constant because τ preserves adjacency. For alignment I compared same-label card isomorphism by graph matching with a direct search over degree-compatible bijections of each card; neither test imposed equivariance on the card maps.\n\n**Cases.** Exhaustive for ordered orbit sizes `(2)`, `(2,1,1)`, `(2,2)`, `(2,2,1)`: all inner edges, legal block types and matching signs, all subsets of matching blocks as twists, every pair deletion. Including the five larger controls below, there were 263 `(G,Q,i)` cases, 136 satisfying H1 and alignment, 132 exercising the antecedent of (a) and 130 that of (b) with both global hypotheses met. No predicate disagreement. The one-pair case tests the empty survivor, and the cases with singleton orbits test that a fixed point is not a vertex of the matching graph.\n\n**Scope controls.** Use five paired orbits `0,…,4`. Give `0` an inner edge; take matching blocks `01,02,03,12,13`, all parallel except `13`, complete block `24`, and everything else empty. Global H1 holds. After deleting `4`, the unsigned quotient can exchange `2,3`, so H1 would not hold on this deletion (all its walk and degree generators agree on these wings). The two triangles have opposite sign parity, so the exchange does not lift as an automorphism: local signed asymmetry holds but unsigned asymmetry does not. Both the empty twist and `Q={02,12}` satisfy alignment here and have an equivariant pair-deletion isomorphism. As negative controls, still deleting `4`, `Q={12}` gives neither an equivariant isomorphism nor a local cut, whereas `Q={12,13}` gives an equivariant isomorphism by wing exchange but no local cut. Neither negative control has global alignment. Finally `Q={12}` is not a global cut (triangle `012`), but deleting `2` gives an empty restricted twist, hence a local cut. These cases distinguish the raw predicates even when an implication would pass vacuously.\n\n`U` deletes the whole orbit, so is τ-stable and the quantified mate equation really expresses commutation. The existential is for *some* equivariant map, not an orbitwise map in (a). In (b) summing over an orbit against itself counts an inner edge twice, which distinguishes presence from absence; off-diagonal counts plus orbit sizes distinguish the unsigned types. Side membership for the deleted orbit, singletons and isolated surviving matching vertices imposes no extra cut condition. H1 and all corresponding single-card isomorphisms concern the original labelled graphs, not their pair deletions; asymmetry is required only for the selected deletion and separately in each implication. No global cut, global signed/unsigned asymmetry hypothesis, or reconstruction-order bound is implicit in C1.4.\n",
+      "sha256": "9a7b6e18f342d18ac6facdfa0847bb63d478985b51bcfd1da5ea533ae8095464",
+      "at": "2026-12-02T15:23:56+00:00"
+    }
+  ],
   "children": [],
   "reductions": [],
   "negated_twin": "found_pair_deletion_descent_neg",
   "dead_ends": [],
   "sketches": [],
-  "checked": null,
+  "checked": {
+    "file": "lean/Recon/Checked/L_found_pair_deletion_descent.lean",
+    "sha256": "84c6d24102a213a1ef7c06e5aab078bcdaf1ac46da716513f809b9ee696b7c62",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "at": "2026-12-02T21:32:12+00:00",
+    "by": "foundations-build",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
   "refuted": null,
-  "priority": 50
+  "priority": 50,
+  "human_approved_sha256": "9a7b6e18f342d18ac6facdfa0847bb63d478985b51bcfd1da5ea533ae8095464",
+  "approved_by": "debe",
+  "frozen_at": "2026-12-02T21:31:34+00:00"
 }
