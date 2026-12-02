@@ -342,3 +342,7 @@
 {"ts": "2026-12-02T07:23:23+00:00", "kind": "leased", "step": "found_orbitwise_involution_rigidity", "actor": "debe/lemma-s-build", "minutes": 120, "note": null}
 {"ts": "2026-12-02T07:23:35+00:00", "kind": "verdict", "step": "found_orbitwise_involution_rigidity", "actor": "debe/lemma-s-build", "target": "found_orbitwise_involution_rigidity", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_orbitwise_involution_rigidity.lean"}
 {"ts": "2026-12-02T07:23:35+00:00", "kind": "checked", "step": "found_orbitwise_involution_rigidity", "actor": "debe/lemma-s-build", "file": "lean/Recon/Checked/L_found_orbitwise_involution_rigidity.lean"}
+{"ts": "2026-12-02T15:11:25+00:00", "kind": "fidelity", "step": "found_intertwining_card_extension", "actor": "debe/ext3-translation", "verdict": "pass"}
+{"ts": "2026-12-02T15:11:28+00:00", "kind": "fidelity", "step": "found_pair_deletion_descent", "actor": "debe/qd3-translation", "verdict": "pass"}
+{"ts": "2026-12-02T15:12:17+00:00", "kind": "fidelity", "step": "found_intertwining_card_extension", "actor": "debe/ext3-cases", "verdict": "pass"}
+{"ts": "2026-12-02T15:13:08+00:00", "kind": "fidelity", "step": "found_matching_twist_normal_form", "actor": "debe/pm3-cases", "verdict": "pass"}
