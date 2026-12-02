@@ -331,3 +331,14 @@
 {"ts": "2026-12-01T17:38:31+00:00", "kind": "leased", "step": "found_orbit_deletion_separation", "actor": "debe/c13-build", "minutes": 120, "note": null}
 {"ts": "2026-12-01T17:42:11+00:00", "kind": "verdict", "step": "found_orbit_deletion_separation", "actor": "debe/c13-build", "target": "found_orbit_deletion_separation", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_orbit_deletion_separation.lean"}
 {"ts": "2026-12-01T17:42:11+00:00", "kind": "checked", "step": "found_orbit_deletion_separation", "actor": "debe/c13-build", "file": "lean/Recon/Checked/L_found_orbit_deletion_separation.lean"}
+{"ts": "2026-12-01T18:03:41+00:00", "kind": "proposed", "step": "found_orbitwise_involution_rigidity", "actor": "debe/debe", "title": "Lemma S: orbitwise centralizer and equivariant isomorphisms"}
+{"ts": "2026-12-01T18:05:06+00:00", "kind": "fidelity", "step": "found_orbitwise_involution_rigidity", "actor": "debe/astra-s-translation", "verdict": "pass"}
+{"ts": "2026-12-01T18:05:38+00:00", "kind": "proposed", "step": "found_intertwining_card_extension", "actor": "debe/debe", "title": "Extending intertwining vertex-card isomorphisms"}
+{"ts": "2026-12-01T18:05:38+00:00", "kind": "fidelity", "step": "found_orbitwise_involution_rigidity", "actor": "debe/astra-s-cases", "verdict": "pass"}
+{"ts": "2026-12-01T18:05:47+00:00", "kind": "proposed", "step": "found_matching_twist_normal_form", "actor": "debe/debe", "title": "Matching twist normal form for a walk-and-degree involution"}
+{"ts": "2026-12-01T18:05:55+00:00", "kind": "proposed", "step": "found_pair_deletion_descent", "actor": "debe/debe", "title": "Pair-deletion descent for an aligned matching twist"}
+{"ts": "2026-12-02T07:19:05+00:00", "kind": "approved", "step": "found_orbitwise_involution_rigidity", "actor": "debe/human"}
+{"ts": "2026-12-02T07:23:21+00:00", "kind": "frozen", "step": "found_orbitwise_involution_rigidity", "actor": "debe/desk"}
+{"ts": "2026-12-02T07:23:23+00:00", "kind": "leased", "step": "found_orbitwise_involution_rigidity", "actor": "debe/lemma-s-build", "minutes": 120, "note": null}
+{"ts": "2026-12-02T07:23:35+00:00", "kind": "verdict", "step": "found_orbitwise_involution_rigidity", "actor": "debe/lemma-s-build", "target": "found_orbitwise_involution_rigidity", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_orbitwise_involution_rigidity.lean"}
+{"ts": "2026-12-02T07:23:35+00:00", "kind": "checked", "step": "found_orbitwise_involution_rigidity", "actor": "debe/lemma-s-build", "file": "lean/Recon/Checked/L_found_orbitwise_involution_rigidity.lean"}
