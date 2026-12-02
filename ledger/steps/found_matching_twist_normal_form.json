@@ -7,12 +7,12 @@
   "statement_imports": [],
   "statement_file": "lean/Recon/Statements/S_found_matching_twist_normal_form.lean",
   "statement_sha256": "85ec8d8973bb6600cc03761f528a7afe665a5e615ca35be172ee6300667a5406",
-  "status": "proposed",
+  "status": "checked",
   "author": "debe",
   "created": "2026-12-01T18:05:47+00:00",
   "parent": null,
   "is_root": true,
-  "human_approved": false,
+  "human_approved": true,
   "fidelity": [
     {
       "reviewer": "pm3-cases",
@@ -34,7 +34,22 @@
   "negated_twin": "found_matching_twist_normal_form_neg",
   "dead_ends": [],
   "sketches": [],
-  "checked": null,
+  "checked": {
+    "file": "lean/Recon/Checked/L_found_matching_twist_normal_form.lean",
+    "sha256": "499d75d5bb67cbed04b7ab0effcf127e725f412232e7da196f24d80ff81b352b",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "at": "2026-12-02T21:31:21+00:00",
+    "by": "foundations-build",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
   "refuted": null,
-  "priority": 50
+  "priority": 50,
+  "human_approved_sha256": "85ec8d8973bb6600cc03761f528a7afe665a5e615ca35be172ee6300667a5406",
+  "approved_by": "debe",
+  "frozen_at": "2026-12-02T21:30:41+00:00"
 }

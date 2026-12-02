@@ -348,3 +348,19 @@
 {"ts": "2026-12-02T15:13:08+00:00", "kind": "fidelity", "step": "found_matching_twist_normal_form", "actor": "debe/pm3-cases", "verdict": "pass"}
 {"ts": "2026-12-02T15:21:03+00:00", "kind": "fidelity", "step": "found_matching_twist_normal_form", "actor": "debe/pm-final-translation", "verdict": "pass"}
 {"ts": "2026-12-02T15:23:56+00:00", "kind": "fidelity", "step": "found_pair_deletion_descent", "actor": "debe/qd-final-cases", "verdict": "pass"}
+{"ts": "2026-12-02T15:33:54+00:00", "kind": "approved", "step": "found_matching_twist_normal_form", "actor": "debe/human"}
+{"ts": "2026-12-02T15:34:00+00:00", "kind": "approved", "step": "found_intertwining_card_extension", "actor": "debe/human"}
+{"ts": "2026-12-02T15:46:07+00:00", "kind": "approved", "step": "found_pair_deletion_descent", "actor": "debe/human"}
+{"ts": "2026-12-02T21:30:41+00:00", "kind": "frozen", "step": "found_matching_twist_normal_form", "actor": "debe/desk"}
+{"ts": "2026-12-02T21:30:44+00:00", "kind": "leased", "step": "found_matching_twist_normal_form", "actor": "debe/foundations-build", "minutes": 120, "note": null}
+{"ts": "2026-12-02T21:31:21+00:00", "kind": "verdict", "step": "found_matching_twist_normal_form", "actor": "debe/foundations-build", "target": "found_matching_twist_normal_form", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_matching_twist_normal_form.lean"}
+{"ts": "2026-12-02T21:31:21+00:00", "kind": "checked", "step": "found_matching_twist_normal_form", "actor": "debe/foundations-build", "file": "lean/Recon/Checked/L_found_matching_twist_normal_form.lean"}
+{"ts": "2026-12-02T21:31:21+00:00", "kind": "frozen", "step": "found_intertwining_card_extension", "actor": "debe/desk"}
+{"ts": "2026-12-02T21:31:24+00:00", "kind": "leased", "step": "found_intertwining_card_extension", "actor": "debe/foundations-build", "minutes": 120, "note": null}
+{"ts": "2026-12-02T21:31:33+00:00", "kind": "verdict", "step": "found_intertwining_card_extension", "actor": "debe/foundations-build", "target": "found_intertwining_card_extension", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_intertwining_card_extension.lean"}
+{"ts": "2026-12-02T21:31:33+00:00", "kind": "checked", "step": "found_intertwining_card_extension", "actor": "debe/foundations-build", "file": "lean/Recon/Checked/L_found_intertwining_card_extension.lean"}
+{"ts": "2026-12-02T21:31:34+00:00", "kind": "frozen", "step": "found_pair_deletion_descent", "actor": "debe/desk"}
+{"ts": "2026-12-02T21:31:36+00:00", "kind": "leased", "step": "found_pair_deletion_descent", "actor": "debe/foundations-build", "minutes": 120, "note": null}
+{"ts": "2026-12-02T21:31:36+00:00", "kind": "verdict", "step": "found_pair_deletion_descent", "actor": "debe/foundations-build", "target": "found_pair_deletion_descent", "verdict": "REJECTED", "reason": "forbidden word: 'include' near line 20"}
+{"ts": "2026-12-02T21:32:12+00:00", "kind": "verdict", "step": "found_pair_deletion_descent", "actor": "debe/foundations-build", "target": "found_pair_deletion_descent", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_pair_deletion_descent.lean"}
+{"ts": "2026-12-02T21:32:12+00:00", "kind": "checked", "step": "found_pair_deletion_descent", "actor": "debe/foundations-build", "file": "lean/Recon/Checked/L_found_pair_deletion_descent.lean"}
