@@ -7,12 +7,12 @@
   "statement_imports": [],
   "statement_file": "lean/Recon/Statements/S_found_pinned_pair_separation.lean",
   "statement_sha256": "de121426f2713133e1a448169a14360728262fb8b616a1bd9e4f38bb7a93e6c0",
-  "status": "proposed",
+  "status": "checked",
   "author": "astra",
   "created": "2026-12-03T10:00:31+00:00",
   "parent": null,
   "is_root": true,
-  "human_approved": false,
+  "human_approved": true,
   "fidelity": [
     {
       "reviewer": "sp-cases",
@@ -34,7 +34,22 @@
   "negated_twin": "found_pinned_pair_separation_neg",
   "dead_ends": [],
   "sketches": [],
-  "checked": null,
+  "checked": {
+    "file": "lean/Recon/Checked/L_found_pinned_pair_separation.lean",
+    "sha256": "11de71838c31c5fef1de1844af0c3ad6cc55afc8c9a73fe6284992b2f7720d17",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "at": "2026-12-03T17:26:59+00:00",
+    "by": "pinned-build",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
   "refuted": null,
-  "priority": 50
+  "priority": 50,
+  "human_approved_sha256": "de121426f2713133e1a448169a14360728262fb8b616a1bd9e4f38bb7a93e6c0",
+  "approved_by": "debe",
+  "frozen_at": "2026-12-03T17:26:45+00:00"
 }

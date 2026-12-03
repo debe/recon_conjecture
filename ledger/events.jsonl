@@ -375,3 +375,8 @@
 {"ts": "2026-12-03T10:00:31+00:00", "kind": "proposed", "step": "found_pinned_pair_separation", "actor": "debe/astra", "title": "Pinned pair separation and extension"}
 {"ts": "2026-12-03T10:04:39+00:00", "kind": "fidelity", "step": "found_pinned_pair_separation", "actor": "debe/sp-cases", "verdict": "pass"}
 {"ts": "2026-12-03T17:21:16+00:00", "kind": "fidelity", "step": "found_pinned_pair_separation", "actor": "debe/sp-translation", "verdict": "pass"}
+{"ts": "2026-12-03T17:26:25+00:00", "kind": "approved", "step": "found_pinned_pair_separation", "actor": "debe/human"}
+{"ts": "2026-12-03T17:26:45+00:00", "kind": "frozen", "step": "found_pinned_pair_separation", "actor": "debe/desk"}
+{"ts": "2026-12-03T17:26:48+00:00", "kind": "leased", "step": "found_pinned_pair_separation", "actor": "debe/pinned-build", "minutes": 120, "note": null}
+{"ts": "2026-12-03T17:26:59+00:00", "kind": "verdict", "step": "found_pinned_pair_separation", "actor": "debe/pinned-build", "target": "found_pinned_pair_separation", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_pinned_pair_separation.lean"}
+{"ts": "2026-12-03T17:26:59+00:00", "kind": "checked", "step": "found_pinned_pair_separation", "actor": "debe/pinned-build", "file": "lean/Recon/Checked/L_found_pinned_pair_separation.lean"}
