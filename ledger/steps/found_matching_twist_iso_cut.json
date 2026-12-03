@@ -7,12 +7,12 @@
   "statement_imports": [],
   "statement_file": "lean/Recon/Statements/S_found_matching_twist_iso_cut.lean",
   "statement_sha256": "5a92514f36812735639d3ef94e1c213b4490e69494f71875967a4dc6c3aaa328",
-  "status": "proposed",
+  "status": "checked",
   "author": "astra",
   "created": "2026-12-03T08:46:15+00:00",
   "parent": null,
   "is_root": true,
-  "human_approved": false,
+  "human_approved": true,
   "fidelity": [
     {
       "reviewer": "iso-translation",
@@ -34,7 +34,22 @@
   "negated_twin": "found_matching_twist_iso_cut_neg",
   "dead_ends": [],
   "sketches": [],
-  "checked": null,
+  "checked": {
+    "file": "lean/Recon/Checked/L_found_matching_twist_iso_cut.lean",
+    "sha256": "2a1c74dc12e08a59793d2e4213d63e665da2136072d4f633c065be698bbe9ebf",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "at": "2026-12-03T08:58:56+00:00",
+    "by": "iso-build",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
   "refuted": null,
-  "priority": 50
+  "priority": 50,
+  "human_approved_sha256": "5a92514f36812735639d3ef94e1c213b4490e69494f71875967a4dc6c3aaa328",
+  "approved_by": "debe",
+  "frozen_at": "2026-12-03T08:58:40+00:00"
 }
