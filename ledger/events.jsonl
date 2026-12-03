@@ -380,3 +380,11 @@
 {"ts": "2026-12-03T17:26:48+00:00", "kind": "leased", "step": "found_pinned_pair_separation", "actor": "debe/pinned-build", "minutes": 120, "note": null}
 {"ts": "2026-12-03T17:26:59+00:00", "kind": "verdict", "step": "found_pinned_pair_separation", "actor": "debe/pinned-build", "target": "found_pinned_pair_separation", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_pinned_pair_separation.lean"}
 {"ts": "2026-12-03T17:26:59+00:00", "kind": "checked", "step": "found_pinned_pair_separation", "actor": "debe/pinned-build", "file": "lean/Recon/Checked/L_found_pinned_pair_separation.lean"}
+{"ts": "2026-12-03T23:13:23+00:00", "kind": "proposed", "step": "found_pinned_normal_form", "actor": "debe/astra", "title": "Pinned normal form at an asymmetric quotient deletion"}
+{"ts": "2026-12-03T23:14:51+00:00", "kind": "fidelity", "step": "found_pinned_normal_form", "actor": "debe/c14-translation", "verdict": "pass"}
+{"ts": "2026-12-03T23:15:15+00:00", "kind": "fidelity", "step": "found_pinned_normal_form", "actor": "debe/c14-cases", "verdict": "pass"}
+{"ts": "2026-12-03T23:18:02+00:00", "kind": "approved", "step": "found_pinned_normal_form", "actor": "debe/human"}
+{"ts": "2026-12-03T23:18:15+00:00", "kind": "frozen", "step": "found_pinned_normal_form", "actor": "debe/desk"}
+{"ts": "2026-12-03T23:18:17+00:00", "kind": "leased", "step": "found_pinned_normal_form", "actor": "debe/pinned-build", "minutes": 120, "note": null}
+{"ts": "2026-12-03T23:18:27+00:00", "kind": "verdict", "step": "found_pinned_normal_form", "actor": "debe/pinned-build", "target": "found_pinned_normal_form", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_pinned_normal_form.lean"}
+{"ts": "2026-12-03T23:18:27+00:00", "kind": "checked", "step": "found_pinned_normal_form", "actor": "debe/pinned-build", "file": "lean/Recon/Checked/L_found_pinned_normal_form.lean"}
