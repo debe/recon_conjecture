@@ -364,3 +364,4 @@
 {"ts": "2026-12-02T21:31:36+00:00", "kind": "verdict", "step": "found_pair_deletion_descent", "actor": "debe/foundations-build", "target": "found_pair_deletion_descent", "verdict": "REJECTED", "reason": "forbidden word: 'include' near line 20"}
 {"ts": "2026-12-02T21:32:12+00:00", "kind": "verdict", "step": "found_pair_deletion_descent", "actor": "debe/foundations-build", "target": "found_pair_deletion_descent", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_pair_deletion_descent.lean"}
 {"ts": "2026-12-02T21:32:12+00:00", "kind": "checked", "step": "found_pair_deletion_descent", "actor": "debe/foundations-build", "file": "lean/Recon/Checked/L_found_pair_deletion_descent.lean"}
+{"ts": "2026-12-03T08:46:15+00:00", "kind": "proposed", "step": "found_matching_twist_iso_cut", "actor": "debe/astra", "title": "Isomorphisms of matching twists are cut switches"}
