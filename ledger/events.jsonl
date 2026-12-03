@@ -365,3 +365,5 @@
 {"ts": "2026-12-02T21:32:12+00:00", "kind": "verdict", "step": "found_pair_deletion_descent", "actor": "debe/foundations-build", "target": "found_pair_deletion_descent", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_pair_deletion_descent.lean"}
 {"ts": "2026-12-02T21:32:12+00:00", "kind": "checked", "step": "found_pair_deletion_descent", "actor": "debe/foundations-build", "file": "lean/Recon/Checked/L_found_pair_deletion_descent.lean"}
 {"ts": "2026-12-03T08:46:15+00:00", "kind": "proposed", "step": "found_matching_twist_iso_cut", "actor": "debe/astra", "title": "Isomorphisms of matching twists are cut switches"}
+{"ts": "2026-12-03T08:49:57+00:00", "kind": "fidelity", "step": "found_matching_twist_iso_cut", "actor": "debe/iso-translation", "verdict": "pass"}
+{"ts": "2026-12-03T08:51:12+00:00", "kind": "fidelity", "step": "found_matching_twist_iso_cut", "actor": "debe/iso-cases", "verdict": "pass"}
