@@ -372,3 +372,4 @@
 {"ts": "2026-12-03T08:58:44+00:00", "kind": "leased", "step": "found_matching_twist_iso_cut", "actor": "debe/iso-build", "minutes": 120, "note": null}
 {"ts": "2026-12-03T08:58:56+00:00", "kind": "verdict", "step": "found_matching_twist_iso_cut", "actor": "debe/iso-build", "target": "found_matching_twist_iso_cut", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_matching_twist_iso_cut.lean"}
 {"ts": "2026-12-03T08:58:56+00:00", "kind": "checked", "step": "found_matching_twist_iso_cut", "actor": "debe/iso-build", "file": "lean/Recon/Checked/L_found_matching_twist_iso_cut.lean"}
+{"ts": "2026-12-03T10:00:31+00:00", "kind": "proposed", "step": "found_pinned_pair_separation", "actor": "debe/astra", "title": "Pinned pair separation and extension"}
