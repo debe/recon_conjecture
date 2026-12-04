@@ -65,6 +65,12 @@
       "reason": "out_of_time",
       "by": "debe/round17",
       "at": "2026-12-01T11:42:47+00:00"
+    },
+    {
+      "approach": "Moved-hole overlap: orbit balance and ejection bound constrain twists without uniqueness, but do not force saturation (balanced control); ML still open. See deep/moved_hole/notebook.md",
+      "reason": "missing_lemma",
+      "by": "debe/moved-hole",
+      "at": "2026-12-04T19:34:59+00:00"
     }
   ],
   "sketches": [
