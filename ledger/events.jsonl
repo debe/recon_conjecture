@@ -388,3 +388,11 @@
 {"ts": "2026-12-03T23:18:17+00:00", "kind": "leased", "step": "found_pinned_normal_form", "actor": "debe/pinned-build", "minutes": 120, "note": null}
 {"ts": "2026-12-03T23:18:27+00:00", "kind": "verdict", "step": "found_pinned_normal_form", "actor": "debe/pinned-build", "target": "found_pinned_normal_form", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_pinned_normal_form.lean"}
 {"ts": "2026-12-03T23:18:27+00:00", "kind": "checked", "step": "found_pinned_normal_form", "actor": "debe/pinned-build", "file": "lean/Recon/Checked/L_found_pinned_normal_form.lean"}
+{"ts": "2026-12-04T05:33:20+00:00", "kind": "proposed", "step": "found_pinned_degree_parity_cut", "actor": "debe/astra", "title": "Pinned degree parity forces a global matching cut"}
+{"ts": "2026-12-04T05:34:55+00:00", "kind": "fidelity", "step": "found_pinned_degree_parity_cut", "actor": "debe/c16-translation", "verdict": "pass"}
+{"ts": "2026-12-04T05:35:02+00:00", "kind": "fidelity", "step": "found_pinned_degree_parity_cut", "actor": "debe/c16-cases", "verdict": "pass"}
+{"ts": "2026-12-04T07:13:05+00:00", "kind": "approved", "step": "found_pinned_degree_parity_cut", "actor": "debe/human"}
+{"ts": "2026-12-04T07:31:00+00:00", "kind": "frozen", "step": "found_pinned_degree_parity_cut", "actor": "debe/desk"}
+{"ts": "2026-12-04T07:31:02+00:00", "kind": "leased", "step": "found_pinned_degree_parity_cut", "actor": "debe/parity-build", "minutes": 120, "note": null}
+{"ts": "2026-12-04T07:31:15+00:00", "kind": "verdict", "step": "found_pinned_degree_parity_cut", "actor": "debe/parity-build", "target": "found_pinned_degree_parity_cut", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_pinned_degree_parity_cut.lean"}
+{"ts": "2026-12-04T07:31:15+00:00", "kind": "checked", "step": "found_pinned_degree_parity_cut", "actor": "debe/parity-build", "file": "lean/Recon/Checked/L_found_pinned_degree_parity_cut.lean"}
