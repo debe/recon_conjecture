@@ -71,6 +71,12 @@
       "reason": "missing_lemma",
       "by": "debe/moved-hole",
       "at": "2026-12-04T19:34:59+00:00"
+    },
+    {
+      "approach": "two_hole_ejection: 12/13 claims refereed (ejection count exact, sign count); first lemma needs a 2-deletion uniqueness premise (TB/R3); O12 open",
+      "reason": "missing_lemma",
+      "by": "debe/two-hole",
+      "at": "2026-12-04T21:54:15+00:00"
     }
   ],
   "sketches": [
