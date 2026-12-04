@@ -1,0 +1,55 @@
+{
+  "id": "found_pinned_degree_parity_cut",
+  "program": "found",
+  "title": "Pinned degree parity forces a global matching cut",
+  "statement_en": "Let K be a matching twist of a finite graph G with involutive symmetry t. At a two-vertex orbit i, suppose the surviving unsigned quotient decorated by orbit sizes and all edge-block counts is asymmetric, and there is a card isomorphism K−u → G−u fixing the partner t(u). If every odd-order automorphism of G−i inverted by the restricted involution preserves the parity of the original G-degree at every surviving vertex, then Q is a cut of the full matching graph, including all edges incident to i. No walk-span or all-card hypothesis is required.",
+  "statement_lean": "by\n  classical\n  exact ∀ (n : ℕ) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj] (t : Equiv.Perm (Fin n)),\n    Function.Involutive t → (∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y) →\n    let orb := fun x : Fin n => ({x, t x} : Finset (Fin n))\n    let Ω := ↥(Set.range orb)\n    let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω)\n    let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y\n    let matching := fun x y : Fin n => atO x ≠ atO y ∧ t x ≠ x ∧ t y ≠ y ∧ ¬ (G.Adj x y ↔ G.Adj x (t y))\n    ∀ Q : Ω → Ω → Prop, (∀ p q, Q p q → Q q p) → (∀ x y, Q (atO x) (atO y) → matching x y) →\n    (∀ x y, (Q (atO x) (atO y) → (K.Adj x y ↔ G.Adj x (t y))) ∧ (¬ Q (atO x) (atO y) → (K.Adj x y ↔ G.Adj x y))) →\n    ∀ u : Fin n, t u ≠ u →\n    let i := atO u\n    let U := (i.valᶜ : Finset (Fin n))\n    let X := G.induce (U : Set _)\n    (∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) →\n      (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p) →\n    ∀ f : Recon.card K u ≃g Recon.card G u,\n    let p := fun y : Fin n => if h : y = u then u else (f ⟨y,h⟩).val\n    p (t u) = t u →\n    (∀ κ : X ≃g X, Odd (orderOf κ) →\n      (∀ x y : ↥(U : Set _), t (κ x).val = y.val → (κ y).val = t x.val) →\n      ∀ x : ↥(U : Set _), G.degree (κ x).val % 2 = G.degree x.val % 2) →\n    ∃ S : Set Ω, ∀ x y, Q (atO x) (atO y) ↔ matching x y ∧ ¬ (atO x ∈ S ↔ atO y ∈ S)",
+  "statement_imports": [],
+  "statement_file": "lean/Recon/Statements/S_found_pinned_degree_parity_cut.lean",
+  "statement_sha256": "d2f710bf9fcb36e8ea7d5e9ab117d824a47b356001442b03925f2fa6befc0288",
+  "status": "checked",
+  "author": "astra",
+  "created": "2026-12-04T05:33:20+00:00",
+  "parent": null,
+  "is_root": true,
+  "human_approved": true,
+  "fidelity": [
+    {
+      "reviewer": "c16-translation",
+      "verdict": "pass",
+      "notes": "# Back-translation: `found_pinned_degree_parity_cut`\n\n**Verdict: pass (c16-translation).**\n\n## Reading of the Lean proposition\n\n1. Take any two finite simple graphs `G` and `K` on the same labelled vertex set `Fin n`. Adjacency of `G` is decidable (used for counts and degrees). Take a permutation `t` with `t² = id` that preserves and reflects adjacency of `G`. Its orbits `Ω` are the distinct sets `{x,t x}`; they include singletons. Write `[x]` for the orbit of `x`.\n2. A matching edge joins distinct two-vertex orbits `[x]`, `[y]` when `x` is adjacent in `G` to exactly one of `y,t y`. By invariance under `t`, the row of `t x` is the row of `x` in reverse order. Thus the block is a perfect matching, independently of the representatives; neither complete nor empty blocks qualify. Let `Q` be any symmetric relation on orbits supported on these edges. For every `x,y`, if `Q([x],[y])`, then `K(x,y) = G(x,t y)` as adjacency truth values; otherwise `K(x,y) = G(x,y)`. This exchanges the two possible matchings on precisely the selected blocks, changing no internal or singleton edges.\n3. Choose any moved vertex `u`. Put `i = {u,t u}`, `U = V(G) \\ i` and `X = G[U]`. Every permutation of the orbits other than `i` that preserves their sizes and **all** their mutual `G`-adjacency counts must fix each surviving orbit. Between different orbits the sum counts edges once; on a diagonal it counts an internal edge twice, retaining exactly its presence or absence. Sizes distinguish pairs from singletons, and counts distinguish empty, matching and full blocks between pairs without recording a matching's orientation. There are no counts to the deleted orbit in this hypothesis.\n4. Take a graph isomorphism `f : K − u → G − u`, where `Recon.card` deletes just the one vertex. Extend it to a vertex map by setting `p(u) = u`, and require `p(t u) = t u`. Since `t u ≠ u`, this is precisely `f(t u) = t u` on the card. The implication applies to each such pinned witness; it does not demand that every card map be pinned. As the conclusion is independent of `u` and `f`, one choice satisfying all the hypotheses suffices.\n5. For **every** graph automorphism `κ` of the two-vertex deletion `X`, if its group order is odd and the restricted `t` inverts it, require `deg_G(κx) mod 2 = deg_G(x) mod 2` for every surviving `x`. To read the inversion premise literally, `U` is `t`-invariant because `i` is an entire orbit. For each `x ∈ U` there is therefore a unique eligible `y = t(κx) ∈ U`; the displayed implication is exactly `κ t κ = t`, equivalently `t κ t = κ⁻¹`. The `.val` projections compute degrees in the original `G`, **not** `X`; equality of degrees is not required.\n6. There exists **one** subset `S` of the full orbit set such that, for every pair of original vertices `x,y`, `Q([x],[y])` holds **if and only if** their orbits form a matching edge and precisely one belongs to `S`. Thus `Q = δ_{M_t}(S)` as an edge set, including every matching edge at `i`. Allowing singleton orbits in `S` changes nothing: none is incident to a matching edge. This is not a cut only on `M_t − i`, a different cut for each edge, or just containment in a cut.\n\n## Comparison with `pinned_pair_sep/notebook.md`, C1.6\n\nThe notebook's pin, (QA) and (DP⁻) refer to the same pair, as do clauses 3–5 above. The proposition matches C1.6 and the proposed English: no walk-span, hypomorphism, uniqueness of the deletion or family of card maps is assumed. `Fin n` is a labelling of a finite graph; this conditional twist statement has no reconstruction threshold `n ≥ 3`. For `n < 2` there simply is no moved vertex.\n\nAs a nonvacuity check on the reading, take two two-vertex orbits, with just a perfect matching between them. Twist that one block. Swapping the two vertices of the second orbit is a card isomorphism at a vertex of the first and fixes its partner. Only one quotient vertex survives; `X` consists of two isolated vertices and its only odd-order automorphism is the identity. The required cut consists of the one edge incident to the deleted orbit, whereas the surviving matching graph has no edges. This illustrates the scope of the conclusion; the verdict concerns statement fidelity, not a proof of C1.6.\n",
+      "sha256": "d2f710bf9fcb36e8ea7d5e9ab117d824a47b356001442b03925f2fa6befc0288",
+      "at": "2026-12-04T05:34:55+00:00"
+    },
+    {
+      "reviewer": "c16-cases",
+      "verdict": "pass",
+      "notes": "Verdict: pass (testing lens). Compared the generated statement, `Recon.card` in `Basic.lean`, and pinned_pair_sep/notebook.md C1.6. No boundary mismatch found.\n\n- On the surviving induced graph X, the Lean guard says κ(t(κx)) = tx: the intermediate vertex exists uniquely since the complement of the deleted orbit is t-stable. This is equivalent to tκt = κ⁻¹. `Odd (orderOf κ)` refers to the order, not permutation sign; the identity is included. The condition quantifies over *every* such graph automorphism and *every* survivor. The `% 2` terms use `G.degree` of the underlying vertices, not `X.degree`. Since κ preserves X-degrees, this compares the parity of the sum of the two deleted adjacency rows, not either row alone.\n- The pin removes only u from each card; extending the card map by u does not impose adjacency at the missing row. It fixes t(u), so the surviving row must correspond under the map. Either member of the pair may serve as u, without demanding both pins. Universal implication for each witness is equivalent to the notebook's existence of a witness implying the cut, since the conclusion is independent of u and f. QA permits precisely survivor-orbit permutations preserving sizes and every block count; the diagonal counts internal edges twice, which distinguishes the same decorations as counting once.\n- On distinct two-point orbits the t-invariant 2×2 block has complementary column entries in a row exactly for a perfect matching. Singleton, diagonal, empty and complete blocks cannot enter Q. The cut quantifies over all vertex representatives, including both members of the deleted orbit. It imposes no cut-side constraint across a nonmatching pair. There is no order-three lower bound in C1.6: at order two the survivor graph is empty and the only supported Q is empty.\n\nPython comparison: enumerated every invariant graph for cycle types (2), (2,1), (2,2), (2,2,1), taking the first pair as apex, plus a six-vertex matching triangle with unlike internal-edge decorations on its two surviving orbits. For every survivor automorphism compared the Lean pointwise inversion guard and odd order with conjugation by t equalling the inverse and all cycle lengths odd. Compared full degree parity with two-row attachment parity under that guard. Among 87 graphs, the parity premise failed in 16; testing parity in X alone would miss all 16. For all 134 supported twists compared the Lean representative-wise cut with enumeration of ordinary orbit-graph cuts. Four were noncuts (the odd edge subsets of the matching triangle); none disagreed. For both apex choices per twist, compared pinned card adjacency with survivor adjacency plus the remaining apex row for every survivor permutation. No differences. These are statement-fidelity comparisons, not a gate verdict on C1.6.\n",
+      "sha256": "d2f710bf9fcb36e8ea7d5e9ab117d824a47b356001442b03925f2fa6befc0288",
+      "at": "2026-12-04T05:35:02+00:00"
+    }
+  ],
+  "children": [],
+  "reductions": [],
+  "negated_twin": "found_pinned_degree_parity_cut_neg",
+  "dead_ends": [],
+  "sketches": [],
+  "checked": {
+    "file": "lean/Recon/Checked/L_found_pinned_degree_parity_cut.lean",
+    "sha256": "59a721a2b35e2ff78a23250c709fb4433032f17bab3e0f938aee2628d4951f19",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "at": "2026-12-04T07:31:15+00:00",
+    "by": "parity-build",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
+  "refuted": null,
+  "priority": 50,
+  "human_approved_sha256": "d2f710bf9fcb36e8ea7d5e9ab117d824a47b356001442b03925f2fa6befc0288",
+  "approved_by": "debe",
+  "frozen_at": "2026-12-04T07:31:00+00:00"
+}
