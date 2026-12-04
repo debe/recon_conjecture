@@ -396,3 +396,11 @@
 {"ts": "2026-12-04T07:31:02+00:00", "kind": "leased", "step": "found_pinned_degree_parity_cut", "actor": "debe/parity-build", "minutes": 120, "note": null}
 {"ts": "2026-12-04T07:31:15+00:00", "kind": "verdict", "step": "found_pinned_degree_parity_cut", "actor": "debe/parity-build", "target": "found_pinned_degree_parity_cut", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_pinned_degree_parity_cut.lean"}
 {"ts": "2026-12-04T07:31:15+00:00", "kind": "checked", "step": "found_pinned_degree_parity_cut", "actor": "debe/parity-build", "file": "lean/Recon/Checked/L_found_pinned_degree_parity_cut.lean"}
+{"ts": "2026-12-04T10:31:20+00:00", "kind": "proposed", "step": "found_pinned_parity_reconstruction", "actor": "debe/astra", "title": "Pinned degree-parity reconstruction at a unique pair deletion"}
+{"ts": "2026-12-04T10:32:59+00:00", "kind": "fidelity", "step": "found_pinned_parity_reconstruction", "actor": "debe/pdp-translation", "verdict": "pass"}
+{"ts": "2026-12-04T10:33:36+00:00", "kind": "fidelity", "step": "found_pinned_parity_reconstruction", "actor": "debe/pdp-cases", "verdict": "pass"}
+{"ts": "2026-12-04T10:34:56+00:00", "kind": "approved", "step": "found_pinned_parity_reconstruction", "actor": "debe/human"}
+{"ts": "2026-12-04T13:20:26+00:00", "kind": "frozen", "step": "found_pinned_parity_reconstruction", "actor": "debe/desk"}
+{"ts": "2026-12-04T13:20:28+00:00", "kind": "leased", "step": "found_pinned_parity_reconstruction", "actor": "debe/pdp-build", "minutes": 120, "note": null}
+{"ts": "2026-12-04T13:20:47+00:00", "kind": "verdict", "step": "found_pinned_parity_reconstruction", "actor": "debe/pdp-build", "target": "found_pinned_parity_reconstruction", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_pinned_parity_reconstruction.lean"}
+{"ts": "2026-12-04T13:20:47+00:00", "kind": "checked", "step": "found_pinned_parity_reconstruction", "actor": "debe/pdp-build", "file": "lean/Recon/Checked/L_found_pinned_parity_reconstruction.lean"}
