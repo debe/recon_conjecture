@@ -17,7 +17,14 @@
   "children": [],
   "reductions": [],
   "negated_twin": "conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate_neg",
-  "dead_ends": [],
+  "dead_ends": [
+    {
+      "approach": "Think round 19: both sketches stuck. Under H1 the core is the same ML (complement view: diameter>=3 side). Side results: dominating-edge count recognizable (L0/DC), adjacent-pair census (L1), triangle-free class BU/BU+ modulo FL12. See t1.md, t2.md",
+      "reason": "missing_lemma",
+      "by": "debe/domedge-think",
+      "at": "2026-12-05T20:19:55+00:00"
+    }
+  ],
   "sketches": [],
   "checked": null,
   "refuted": null,
