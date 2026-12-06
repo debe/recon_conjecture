@@ -77,6 +77,12 @@
       "reason": "missing_lemma",
       "by": "debe/two-hole",
       "at": "2026-12-04T21:54:15+00:00"
+    },
+    {
+      "approach": "ML open. Unrestricted F2 fillings lose named cycles; spanning counts need nonvanishing of a deck-recognisable aggregate, not just formal separation. See deep/{f2_chain_gluing,spanning_counts}/notebook.md.",
+      "reason": "missing_lemma",
+      "by": "debe/hardcore",
+      "at": "2026-12-06T11:56:21+00:00"
     }
   ],
   "sketches": [
