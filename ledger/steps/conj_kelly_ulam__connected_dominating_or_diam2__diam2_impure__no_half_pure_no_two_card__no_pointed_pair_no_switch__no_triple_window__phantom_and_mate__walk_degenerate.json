@@ -89,6 +89,12 @@
       "reason": "missing_lemma",
       "by": "debe/hardcore",
       "at": "2026-12-08T11:29:09+00:00"
+    },
+    {
+      "approach": "ML open. R4 sittings 3-4: O2.1 answered by G16 (complement twins exist under H1; two-tag Theorem K still separates). C4.10(e) closes F empty, Q-girth 4, rank-3 ring; open O4.1 (F nonempty or connectors). See deep/arf_card_sums/notebook.md.",
+      "reason": "missing_lemma",
+      "by": "debe/hardcore",
+      "at": "2026-12-08T16:01:29+00:00"
     }
   ],
   "sketches": [

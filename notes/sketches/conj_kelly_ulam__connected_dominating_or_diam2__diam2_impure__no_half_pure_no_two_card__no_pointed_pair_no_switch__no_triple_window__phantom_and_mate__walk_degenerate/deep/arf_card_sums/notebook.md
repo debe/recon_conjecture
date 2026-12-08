@@ -155,6 +155,111 @@ theorems of Dvořák / Dell–Grohe–Rattan and Immerman–Lander. Everything e
   given κ and given hitting series H_{P_Z} is even; (d) under H1 the walk series w_j are pairwise
   distinct.
 
+Sitting 3 referee note: every proof below was re-checked line by line on paper, including the
+degrees, edge count (38) and the walk-vector rank argument for H1 in G₁₆, the identity
+B_K = P_0B_GP_0ᵀ and the symmetry EP_1 (PM⁺), the trace formula hom(H_8, Y) = tr(ΛA²ΔA²) and its
+value 16, the twin remainders K_{1,3} ⊔ 4K_1 and K_{1,3} ⊔ C_4, the P_5 check of C3.2, and the full
+degree and neighbour-degree table of C3.5. C3.1(d) was checked for the conditions listed there
+only (for C1.13(d), the cycle-sum and two-cycle conditions; the ν_i-weighted sums also cancel).
+G₁₆ is no counterexample to the GOAL: G₁₆^Q is not a hypomorph (C3.1(e), C3.5).
+
+- **C3.1 (refereed, sitting 3).** The 16-vertex graph G₁₆ (7 pairs A_0, A_1, R_0, R′_0, R_1, R′_1, m; fixed f, f′;
+  M = K_{2,4} ⊔ {m}; σ(A_0X) = +, σ(A_1X) = s(X), s = (+, −, +, −) on (R_0, R′_0, R_1, R′_1); complete blocks
+  m–A_0, m–A_1, m–R_1; ι_{A_1} = 1; f ~ P_{R_0} ∪ P_{A_0} ∪ {f′}, f′ ~ P_{R′_0} ∪ P_{A_1} ∪ {f}) and Q = {A_1R_0, A_1R′_0}
+  satisfy: (a) H1; (b) Q is not a cut, ℓ = 4, the Q-odd cycles are the four chordless Z_{XY}
+  (X ∈ {R_0, R′_0}, Y ∈ {R_1, R′_1}) with κ = 0 and σ = s(X)s(Y); (c) Z_{R_0Y}, Z_{R′_0Y} are twins of opposite sign
+  with equal d and isomorphic remainders (K_{1,3} ⊔ 4K_1, resp. K_{1,3} ⊔ C_4); (d) C1.5(a), (b), C1.13(d),
+  C2.2(d), C2.5(a)–(c), C2.8(c), PM⁺ and (SwP) at L = 4 (with equality) all hold; (e) for the 8-vertex
+  H_8 (4-cycle, pendant 3-path at p_1, pendant vertex at p_3), hom(H_8, G₁₆^Q) − hom(H_8, G₁₆) = 16, so
+  G₁₆^Q is not hypomorphic to G₁₆. Hence H1 plus the conclusions of C2.5 do not imply ML (O2.1 → (B)).
+- **C3.2 (refereed, sitting 3).** For Y with an involutive automorphism τ, I ≠ ∅, 1 ≤ L ≤ |I|, and a class 𝔠 of
+  graphs of order n − L: (a) |𝒳_Y| (ordered covers (U_1, U_2) of V with Y[U_a] ∈ 𝔠) is deck-determined;
+  (b) ½|𝒳_Y| ≡ i_Y + h_Y (mod 2), h_Y the number of (S, {c, −c}), |S| = L, with Y − sec_c(S) ∈ 𝔠; (c) for
+  hypomorphic G, K with common τ and 𝔠 twist-blind on τ-invariant sets of order n − L, h_G ≡ h_K;
+  (d) if no graph of 𝔠 has an automorphism of order 2, i_Y = 0 and the parity of h_Y is a deck
+  invariant (each graph with its own involution having ≥ L pairs); (e) if I splits into non-empty
+  I_1, I_2 with no matching block between them, h_Y is even for every 𝔠 as in (d).
+- **C3.3 (refereed, sitting 3).** (a) π_U: G^Q − sec_c(S) → G^{Q+δ_M(U)} − sec_{c^U}(S) is an isomorphism, so
+  the type of G^Q − sec_c(S) depends only on S and the switching class of the cone signature on M̂_S;
+  (b) an orbit-preserving isomorphism G^Q − sec_{c′}(S′) → G − sec_c(S) forces S′ = S and Q = δ_M(U), a cut
+  (no H1, no alignment); (c) if every isomorphism from a half-deleted graph of G onto X = G − sec_c(S)
+  (S ≠ ∅) is orbit-preserving, the number of (S′, {c′, −c′}) with G − sec_{c′}(S′) ≅ X is 2^{r−1}, r the
+  number of components of M meeting S, and X is asymmetric if M is connected.
+- **C3.4 (refereed, sitting 3).** (HSU) M connected, ∅ ≠ S ⊆ I, X = G − sec_c(S), Q ⊆ E(M): if every isomorphism
+  from a half-deleted graph J − sec_{c′}(S′), J ∈ {G, G^Q}, |S′| = |S|, onto X is orbit-preserving and G^Q is
+  hypomorphic to G, then Q is a cut. (RST) M connected, and for some spanning tree T of M the identity
+  is the only bijection of Ω = F ⊔ I mapping every edge of X_C ∪ T into |D̄| = X_C ∪ E(M): then every
+  hypomorphic G^Q has Q a cut. Neither uses H1, alignment or a size budget.
+- **C3.5 (refereed, sitting 3).** For (G₁₆, Q) of C3.1 and L = 2, the class 𝔠* of 14-vertex graphs with degree
+  sequence (2, 2, 3, 3, 3, 4, 4, 5, 5, 5, 5, 6, 7, 8) and exactly one degree-4 vertex with neighbour
+  degrees {3, 5, 5, 7} is twist-blind, h_{G₁₆}(𝔠*) = 1 (S = {R_0, R_1}, c_{R_0}c_{R_1} = +) and h_K(𝔠*) = 0; so C3.2(c)
+  separates G₁₆^Q from G₁₆ at order n.
+
+Sitting 4 referee note: every proof below was re-checked line by line on paper, including the
+orbit-size count of C4.1(a), the normal form of C4.2, the lift count of C4.4(a), the multigraph
+list and all case splits of C4.4(b), (c) (θ_4, K_4 cases A and B, rings with and without
+connectors), Lemma X and Theorem K of t4 §6.1–6.2 (re-derived here, since C4.5 and C4.10 rest on
+them), the placement analysis and constants of C4.10(a), (b), the annihilator description and
+degree exactness in C4.10(d), the case r = N − 1 of C4.10(e) (it does not need θ_v to differ from
+the eigenvalues on 𝒲), and the 14-vertex codegree table of the K_{2,3} hand check (−48 = −12·4).
+The words "stable colour" in C4.8(c) rest on the cited (UNVERIFIED) rooted-tree form of
+Dvořák / Dell–Grohe–Rattan; the tree-count forms are self-contained.
+
+- **C4.1 (refereed, sitting 4).** Y a graph, Γ ≤ Aut(Y), L ≥ 1, 𝔠 an isomorphism-closed class of graphs of order
+  n − L; 𝒳 = ordered pairs of disjoint L-sets (D_1, D_2) with Y − D_a ∈ 𝔠; Sec = {(D, g) : g ∈ Γ, g² = 1 ≠ g, |D| = L,
+  D ∩ gD = ∅, Y − D ∈ 𝔠}. If (i) Γ is a 2-group and no graph of 𝔠 has an automorphism of order 2, or (ii) every
+  graph of 𝔠 is asymmetric: (a) |Γ| divides |Sec| and |Sec| ≡ |𝒳| (mod 2|Γ|); (b) for hypomorphic Y, Y′ with
+  such subgroups of equal order, |Sec_𝔠(Y, Γ)| ≡ |Sec_𝔠(Y′, Γ′)| (mod 2|Γ|); (c) for Γ_M (r components of M, I ≠ ∅,
+  L ≤ |I|, 𝔠 without involutions): Sec = {(sec_c(S), τ)}, every counted S meets every component, 2^{r−1} | h_Y(𝔠),
+  h_Y(𝔠) ≡ ½|𝒳_Y(𝔠)| (mod 2^r), and h_K(𝔠) ≡ h_G(𝔠) (mod 2^r) for K = G^Q hypomorphic to G.
+- **C4.2 (refereed, sitting 4).** (HSU′) G with involutive τ, M with r components, ∅ ≠ S ⊆ I meeting every
+  component, c ∈ {±1}^S, X := G − sec_c(S), Q ⊆ E(M). If every isomorphism from a half-deleted graph
+  J − sec_{c′}(S′), J ∈ {G, G^Q}, |S′| = |S|, onto X is orbit-preserving and G^Q is hypomorphic to G, then Q is a cut.
+  (No H1, no alignment, no size budget, no connectivity of M.)
+- **C4.4 (refereed, sitting 4).** K = G^Q an aligned hypomorph, Q not a cut, ℓ the Q-girth, 𝒵 the Q-odd ℓ-cycles,
+  H their union, H_0 a component, 𝒵_0 the members in H_0: (a) (V) Σ_{Z∈𝒵, Z∋j} σ(Z) = 0 for every j ∈ I; (b) β(H_0) ≥ 3;
+  (c) if β(H_0) = 3 then H_0 = R(p, q; e, f) with p, q ≥ 2, 𝒵_0 = the four winding cycles W_st, ℓ = p + q + e + f,
+  D_1, D_2 Q-even, σ(W_st) = ε x_s y_t (x = y = (1, −1)), σ(D_1) = σ(D_2) = −1, and (−1)^{e_C(W_st)} constant;
+  (d) if moreover 𝒵 = 𝒵_0, then d(A_1) = d(A_2) or d(C_1) = d(C_2).
+- **C4.5 (refereed, sitting 4).** K = G^Q hypomorphic to G with common τ, Q not a cut, the Q-odd ℓ-cycles of M exactly
+  the four winding cycles of R(p, q; e, f) with σ(W_st) = ε x_s y_t: (a) z^{p+e} S(z) + z^{q+f} S(z^{−1}) = 0 for
+  g ∈ 𝒫_k, g′ ∈ 𝒫_{k′}, ℓ + k + k′ ≤ n − 1; (b) if p = q = 2: δ_A(g)δ_C(g′) + δ_A(g′)δ_C(g) = 0 for such g, g′, and
+  k_A + k_C ≥ n − ℓ; (c) under H1 moreover k_A, k_C ≤ max(r, D) − 1 ≤ N − 1, min(k_A, k_C) ≥ |I| − ℓ + 1 ≥ 3, the twins
+  agree on every rooted tree with ≤ |I| − ℓ edges, D ≤ N − 2 and r ≥ (n − ℓ)/2 + 1; (d) the G₁₆ values
+  k_C = 1, k_A = 3.
+- **C4.6 (refereed, sitting 4).** G, K hypomorphic with common involutive τ, 𝔠 twist-blind on τ-invariant sets of
+  order n − L: (a) the number of pairs {D, τD}, |D| = L, D ≠ τD, Y − D ∈ 𝔠, is the same for G and K; (b) for L = 2,
+  if F = ∅ or K − f ≅ G − f for every f ∈ F, then h_K(𝔠) = h_G(𝔠).
+- **C4.7 (refereed, sitting 4).** Setting of C4.4, M̃ the Q-double cover: (a) ℓ = min_j dist(j^+, j^−); for j ∈ H the
+  geodesics j^+ → j^− are the lifts of the two traversals from j of the members of 𝒵 through j, with signed
+  sum 0; every member of 𝒵 is isometric in M; (b) (lens) if two opposite geodesics j^+ → j^− share an interior
+  vertex, there are Z_1 = P_0 ∪ R_1, Z_2 = P_0 ∪ R_2 in 𝒵 through j of opposite signs, P_0 a path with ≥ 1 edge
+  containing j, R_1, R_2 internally disjoint of equal length λ ≥ 2, D = R_1 ∪ R_2 Q-even with σ(D) = −1;
+  (c) the dichotomy at each j ∈ H (the torus remark is a pattern, not a graph).
+- **C4.8 (refereed, sitting 4).** (a) For internally disjoint a–b routes A_1, A_2 of M, length p ≥ 2,
+  σ(A_1 ∪ A_2) = −1, after the stated relabelling: θ(G^{Q_0}) = 𝓡_A ∪ θ(G ∖ 𝓡_A) = Ex_A(G). (b) On a ring as in
+  C4.4(c): Q + Q_0 ∈ Cut(M) gives G^Q ≅ Ex_A(G), Q + Q_0^C ∈ Cut(M) gives G^Q ≅ Ex_C(G), both when every cycle of M lies
+  in the ring; for R(2, 2; 0, 0) twisting bA_1, bA_2 exchanges s_{A_1}, s_{A_2}. (c) For Q inside a component I_1, not
+  a cut, K aligned, v ∉ P_{I_1}: π_{I_1} restricts to an involution of G − v with matching graph M[I_1] and the
+  same signature, (G − v)^Q = K − v ≅ G − v, identity (K) holds in G − v with left side 0 for all rooted trees
+  (no budget); in colour form (cited theorem) the stable colouring of G − v is not discrete on the
+  π_{I_1}-orbits; on a ring with single-pair routes, in G − v the A-twins are tree-equivalent or the
+  C-twins are.
+- **C4.9 (refereed, sitting 4).** Setting of C4.5(b), (c) (H1, single-pair ring): (a) 𝒫_{k*−j} ⊥ 𝒦_j for 0 ≤ j ≤ k*;
+  (b) dim 𝒦_j ≥ j + 2 for 0 ≤ j ≤ k* + 1; (c) k + 1 ≤ dim 𝒫_k ≤ k + 1 + c_0 ≤ k + |F| + ℓ − 2 for 0 ≤ k ≤ k*, hence
+  min(k_A, k_C) ≤ N − 2; for F = ∅, ℓ = 4, dim 𝒫_k ∈ {k + 1, k + 2} for k ≤ |I| − 4 (the five-dimension example
+  for the eight trees with ≤ 3 edges needs 3 ≤ |I| − 4, i.e. |I| ≥ 7); (d) g ∈ 𝒫_j with j + c_0 ≤ min(k*, D − 1) is
+  constant on all but at most c_0 degree classes (for F = ∅, ℓ = 4: c_0 ≤ 1, as k* ∈ {|I| − 4, |I| − 3});
+  (e) under H1, if dim 𝒫_k ≥ k + |F| + ℓ − 1 for some k ≤ |I| − ℓ, no twist whose Q-odd ℓ-cycles are the four
+  winding cycles of a single-pair ring is an aligned hypomorph.
+- **C4.10 (refereed, sitting 4).** Setting of C4.5(b) (ring R(2, 2; e, f)): (a) Δ(Ā^m) = 0 for 1 ≤ m ≤ min(e, f) + 2;
+  (b) Σ_y (a_{A_1y} − a_{A_2y}) g(y) (a_{yC_1} − a_{yC_2}) = 0 for g ∈ 𝒫_k, k ≤ n − ℓ − 2, and under H1 for every orbit y
+  a_{A_1y} = a_{A_2y} or a_{C_1y} = a_{C_2y}; (c) κ_A + κ_C ≥ n − ℓ, and under H1 equal twin degrees and κ_A, κ_C ≤ r − 1;
+  (d) under H1 with r = N, the moment representation and d_A + d_C ≥ min(e, f) + 5; (e) **under H1 and F = ∅ no
+  aligned hypomorph G^Q with Q not a cut has Q-girth 4 and Q-odd 4-cycles forming exactly the four cycles of
+  a K_{2,4} ring; hence (C4.4) for F = ∅, ℓ = 4 the union of the Q-odd 4-cycles is disconnected or has cycle
+  rank ≥ 4.** This is a class statement, not ML.
+
 ## Open
 
 Seeded at creation; the sittings add their own lists.
@@ -178,6 +283,10 @@ Status after Sitting 1 (not refereed):
   cut δ(T) by (d), so G^Q ≅ G is aligned, and M₀ has no a–b path. Example: M is the gadget 4-cycle
   aRbR′ alone. Repair: assume d < ∞ (equivalently Q_a, hence Q, is not a cut). Parts (a)–(d), the
   8-vertex hand check of (11), and (e) under d < ∞ all check line by line.
+- **C4.3 (sitting 4; referee).** Part (d)(iii) is false as stated: J is left arbitrary, but the step
+  "|E(M) ∩ Q| = 2" holds only for |J| = 2. For |J| odd, E(M) is Q-odd and adds σ_G(E(M))(1 − z)⁸ = (Π_X s(X))(1 − z)⁸
+  to the left side of (13) (example: J = {R_0}). Repair: assume |J| even (then E(M) is Q-even and the formula
+  holds; the product pattern has |J| = 2). Parts (a), (b), (c) with (13), (d)(i), (d)(ii) check line by line.
 
 ## Sittings
 
@@ -1537,3 +1646,1265 @@ that is complement-symmetric while two gadgets are balanced.
 - G₉: `deep/marking_survives/notebook.md` (Construction G₉ and its hand verification).
 - Walks of a vertex-deleted graph, ω_v²/N_vv: usually attributed to Godsil and McKay (1981); from
   memory, **UNVERIFIED**. C2.8(a) is derived here for arbitrary P and does not depend on it.
+
+### Sitting 3
+
+Paper only; nothing here is checked and no claim is a result. No graph was enumerated, sampled or
+counted by machine. One explicit graph (G₁₆, C3.1) is built and verified by hand; it is a
+counterexample to the lemma "H1 forbids complement twins" (route (A) of O2.1), **not** to ML.
+
+**Outcome: progress; O2.1 is decided in direction (B).**
+- C3.1: an H1 graph G₁₆ (n = 16) and a non-cut Q for which every Q-odd cycle is a shortest one and
+  has a complement twin of opposite sign with **isomorphic** remainder (hence equal hitting
+  series, equal tree counts, equal value of every invariant of the remainder). All refereed
+  necessary conditions of this notebook that I could evaluate hold for (G₁₆, Q): C1.5(a), (b),
+  C1.13(d), C2.2(d), C2.5(a)–(c), C2.8(c), and the closed-walk tie PM⁺. G₁₆^Q is nevertheless not a
+  hypomorph: an 8-vertex Kelly count with a tag on two opposite cycle vertices differs by 16.
+  So no argument from H1 and the conclusions of C2.5 alone can reach ML, and the answer to the
+  first test of O2.1 is yes.
+- Why (A) fails: the walk names of the two twin routes are created only by adjacency to pairs
+  **of the cycle itself**; deleting P_Z deletes the names. The remainder is the wrong carrier.
+- C3.2–C3.4: a deck invariant that keeps the adjacency between a section and the rest: the
+  **half-deleted graphs** Y − sec_c(S). Their numbers per isomorphism class are deck-determined
+  mod 2 for every class without an automorphism of order 2 (and for twist-blind classes), with
+  no size budget; an orbit-preserving isomorphism between half-deleted graphs of G^Q and of G
+  forces Q to be a cut; two class statements (HSU, RST) follow. C3.5: with two holes on a Q-odd
+  cycle and a twist-blind class the parity separates G₁₆ from its twist at order n. Limits:
+  parity only, vacuous for involution-free classes when M is disconnected, not evaluated on
+  the residual.
+- ML is not reached. No counterexample candidate is claimed.
+
+Read before starting: this notebook in full; `notes/rounds/16.md`; `t4.md`, `t5.md`; `t2.md` §1, §5;
+the verified lemmas of `deep/marking_survives` and `deep/spanning_counts`; the step record
+(12 dead ends). Notation as in Sittings 1–2: V = F ⊔ ⋃_{i∈I} P_i, P_i = {u_i, u′_i}; M the matching graph with
+signature σ, C the complete blocks, ι the inner edges; for S ⊆ I and c ∈ {±1}^S, sec_c(S) := {u_j^{c_j} : j ∈ S}
+with u_j^+ = u_j, u_j^− = u′_j; π_U the partial swap on U ⊆ I, π_U G = G^{δ(U)} (checked
+`found_matching_twist_normal_form`). deg(j), w_k(j) := (A^k1)_{u_j} are the degree and the number of
+walks of length k of either vertex of P_j; they are the same in G and in every G^Q (t4 §3.1).
+B denotes the antisymmetric quotient: B_{jk} = σ(jk) on matching blocks, 0 on complete and empty
+blocks, B_{jj} = −ι_j; A acts as B on the vectors (e_{u_j} − e_{u′_j})/√2.
+
+#### C3.1 (the graph G₁₆: twins with isomorphic remainders under H1; O2.1 goes to (B))
+
+**Construction.** G₁₆ has 7 pairs A_0, A_1 (hubs), R_0, R′_0, R_1, R′_1 (routes), m (marker) and two fixed
+vertices f, f′; n = 16.
+- Matching blocks: A_h — X for h ∈ {0, 1} and every route X (M is K_{2,4} plus the isolated vertex m).
+  Signs: σ(A_0X) = + for all X; σ(A_1X) = s(X) with s(R_0) = s(R_1) = +, s(R′_0) = s(R′_1) = −.
+- Complete blocks: m — A_0, m — A_1, m — R_1. Inner edges: ι_{A_1} = 1, all other ι = 0.
+- Fixed vertices: f ~ P_{R_0} ∪ P_{A_0} ∪ {f′}, f′ ~ P_{R′_0} ∪ P_{A_1} ∪ {f}.
+- τ swaps u_j ↔ u′_j in all 7 pairs and fixes f, f′. Q := {A_1R_0, A_1R′_0}, K := G₁₆^Q.
+
+**Claim.**
+- (a) Degrees: R′_1: 2; R_0, R′_0: 3; R_1: 4; f, f′: 5; m: 6; A_0: 7; A_1: 8. H1 holds: τ is an involutive
+  automorphism and 𝒰(G₁₆) = Fix(τ).
+- (b) The cycles of M are the six 4-cycles Z_{XY} = (A_0, X, A_1, Y), X ≠ Y routes, with σ(Z_{XY}) = s(X)s(Y). Q is
+  not a cut; the Q-girth is ℓ = 4; the Q-odd cycles are exactly the four Z_{XY} with X ∈ {R_0, R′_0},
+  Y ∈ {R_1, R′_1}; all are chordless and have κ = 0. K ≇ G₁₆, and K ≅ the graph obtained from G₁₆ by
+  re-pairing the bridges (f to P_{R′_0} ∪ P_{A_0}, f′ to P_{R_0} ∪ P_{A_1}).
+- (c) (Twins.) For Y ∈ {R_1, R′_1}: σ(Z_{R_0Y}) = −σ(Z_{R′_0Y}), d(Z_{R_0Y}) = d(Z_{R′_0Y}), and
+  G₁₆ − P_{Z_{R_0Y}} ≅ G₁₆ − P_{Z_{R′_0Y}}: both are K_{1,3} ⊔ 4K_1 for Y = R_1 and K_{1,3} ⊔ C_4 for Y = R′_1. Hence the
+  twins agree in every invariant of the remainder: H_{P_Z}, hom(T, G − P_Z) for all trees T (and all
+  graphs T), fractional isomorphism class, every twist-blind class.
+- (d) (Everything refereed so far is blind.) For (G₁₆, Q): C1.5(a) and (b), C1.13(d), C2.2(d),
+  C2.5(a), (b), (c) and C2.8(c) hold; (B_K^k)_{jj} = (B_G^k)_{jj} for all j ∈ I and k ≥ 0 (PM⁺); and for L = ℓ = 4
+  the two sides of (SwP) of C2.4(b) are **equal**, not only congruent, for all classes 𝔞 and all
+  twist-blind 𝔟.
+- (e) (The datum that is violated.) Let H_8 be the 4-cycle p_0p_1p_2p_3 with a pendant path of 3 edges
+  at p_1 and a pendant vertex at p_3 (8 vertices). Then hom(H_8, K) − hom(H_8, G₁₆) = 16. So K is not
+  hypomorphic to G₁₆ (Kelly's lemma, 8 < 16).
+
+**Proof.** (a) A vertex of a pair gets 1 from each matching block, 2 from each complete block, 1
+from an inner edge and 1 from each adjacent fixed vertex. A_0: 4 + 2 + 1 = 7. A_1: 4 + 2 + 1 + 1 = 8.
+R_0: 2 + 1 = 3 and R′_0: 2 + 1 = 3. R_1: 2 + 2 = 4. R′_1: 2. m: 2 + 2 + 2 = 6. f: 2 + 2 + 1 = 5 and f′: 5. τ preserves
+both matchings of a matching block, complete blocks, inner edges and the neighbourhoods of f, f′
+(unions of pairs and fixed vertices), so τ ∈ Aut(G₁₆). Walk vectors and degree-class indicators
+are τ-invariant: 𝒰 ⊆ Fix(τ), and dim Fix(τ) = 9 (seven pair indicators, e_f, e_{f′}). The degree classes
+give a 7-dimensional space 𝒟 containing five single orbit indicators, 1_{R_0} + 1_{R′_0} and e_f + e_{f′}. Second
+walk numbers: w_2(f) = 2·3 + 2·7 + 5 = 25, w_2(f′) = 2·3 + 2·8 + 5 = 27, w_2(R_0) = w_2(R′_0) = 7 + 8 + 5 = 20 (one vertex of
+each hub pair and one bridge). So A²1 ≡ −(e_f − e_{f′}) (mod 𝒟), and e_f − e_{f′} ∈ 𝒰. Third walk numbers:
+w_3(R_0) − w_3(R′_0) = w_2(f) − w_2(f′) = −2 (the hub neighbours contribute equally, w_2 being τ-invariant). So
+A³1 ≡ −(1_{R_0} − 1_{R′_0}) + c·(e_f − e_{f′}) (mod 𝒟), and 1_{R_0} − 1_{R′_0} ∈ 𝒰. Hence dim 𝒰 = 9 and 𝒰 = Fix(τ).
+(b) In K_{2,4} every cycle alternates between the two hubs and two routes, so it is some Z_{XY}; its
+sign is σ(A_0X)σ(A_0Y)s(X)s(Y) = s(X)s(Y). Z_{XY} contains exactly one edge of Q iff exactly one of X, Y lies
+in {R_0, R′_0}. So Q meets a cycle oddly and is not a cut, ℓ = 4, and the Q-odd cycles are the four
+listed. M has no edge between the hubs or between two routes: M[V(Z_{XY})] = Z_{XY}. All complete blocks
+contain m, which is on no cycle: κ = 0. K ≇ G₁₆ by Prop ISO (H1 and Q not a cut; checked
+`found_matching_twist_iso_cut`), and also by (e). Exchanging the names of the pairs R_0 and R′_0 in K
+turns the A_1-signs (−, +, +, −) of σ^Q back into s and re-pairs the bridges as stated.
+(c) s(R_0) = −s(R′_0) gives the signs; d(Z_{XY}) = 7 + 8 + deg X + deg Y with deg R_0 = deg R′_0. Deleting the two hubs
+and the routes X, Y leaves the other routes X′, Y′, the pair m and f, f′. The route X′ keeps only its
+bridge; the bridges are adjacent; so f, f′ and P_{X′} span a star K_{1,3} whose centre is the bridge of
+X′. If Y = R_1, then m and R′_1 have lost all neighbours: 4K_1. If Y = R′_1, then P_m ∪ P_{R_1} spans K_{2,2} = C_4
+(complete block, no inner edges). The isomorphism between the two remainders exchanges f with
+f′ and P_{R_0} with P_{R′_0} and is the identity elsewhere. The rest of (c) follows, since
+H_{P_Z} = W(G) − W(G − P_Z).
+(d) Write Σ′ for sums over the four Q-odd cycles; σ(Z_{XY}) = s(X)s(Y), Σ_{X∈{R_0,R′_0}} s(X) = 0 = Σ_{Y∈{R_1,R′_1}} s(Y), and
+e_C(Z) = κ(Z) = 0. C1.5(a): for a hub the sum is (Σ_X s(X))(Σ_Y s(Y)) = 0; for a route X it is s(X)Σ_Y s(Y) = 0,
+likewise for Y; m is on no cycle. C1.5(b): a(f, Z_{XY}) = 1 + [X = R_0] does not depend on Y, so the sum has
+the factor Σ_Y s(Y) = 0; the same for f′. C1.13(d): M − X contains the two Q-odd cycles through the
+other X′, of opposite signs; the same for M − Y and for M − m (all four); M minus a hub has no
+cycle. C2.2(d): d = 22 for Y = R_1 and d = 20 for Y = R′_1, each class is one twin pair, sum 0. C2.5(a), (b),
+C2.8(c): by (c) the cycles fall into the twin pairs {Z_{R_0Y}, Z_{R′_0Y}}, on which κ and every invariant of
+the remainder agree. C2.5(c): the chordless Q-odd cycles are the four cycles, and U_{Z′} for the
+twin Z′ is a τ-invariant set ≠ U_Z with G[U_{Z′}] ≅ G[U_Z]. PM⁺: B_K = P_0B_GP_0ᵀ for the transposition P_0 = (R_0 R′_0) of I
+(it exchanges the two entries of row A_1 that Q negates). Let P_1 = (R_0 R′_0)(R_1 R′_1) and E = diag(−1 at A_1,
++1 elsewhere). P_1B_GP_1ᵀ has the entries −s(X) in row and column A_1 and is otherwise B_G; conjugation by E
+negates exactly these entries (the diagonal entry −ι_{A_1} is kept). So EP_1 commutes with B_G and
+maps e_{R_0} to e_{R′_0}: (B_G^k)_{R_0R_0} = (B_G^k)_{R′_0R′_0}, and (B_K^k)_{jj} = (B_G^k)_{P_0j,P_0j} = (B_G^k)_{jj} for every j. (SwP) at L = 4: a 4-set
+S for which Q ∩ E(M[S]) is not a cut of M[S] is V(Z) for a Q-odd Z (C2.5, proof of (a)); for it
+K[U_S] = G[U_S] (both edges of Q contain A_1 ∈ S), and the sections Y_c[S] are the graphs C_4 − D with D ⊆ E(Z),
+(−1)^{|D|} = σ_Y(Z). A twin pair contributes to ii_Y, for Y = G and for Y = K alike, the number of **all**
+D ⊆ E(C_4) with C_4 − D ∈ 𝔞 if the common remainder type lies in 𝔟, and 0 otherwise. The other S contribute
+equally by C2.4(b).
+(e) hom(H_8, Y) = Σ_{x,y∈V} w_3(x)·deg(y)·((A_Y²)_{xy})² (x, y the images of p_1, p_3; the pendant path contributes
+w_3(x), the pendant vertex deg(y), and p_0, p_2 are two common neighbours) = tr(ΛA_Y²ΔA_Y²) with Λ = diag(w_3),
+Δ = diag(deg). All four matrices commute with τ, so the trace is the sum of the traces on Fix(τ)
+and on the antisymmetric vectors. On Fix(τ), A_G and A_K agree. On the antisymmetric vectors the
+trace is Σ_{j,k∈I} w_3(j)·deg(k)·((B_Y²)_{jk})². With B_K = P_0B_GP_0ᵀ and deg∘P_0 = deg:
+
+    hom(H_8, K) − hom(H_8, G₁₆) = Σ_{j,k} (w_3(P_0j) − w_3(j))·deg(k)·((B_G²)_{jk})²
+                              = (w_3(R′_0) − w_3(R_0)) · Σ_k deg(k)·[((B_G²)_{R_0k})² − ((B_G²)_{R′_0k})²].
+
+For a route X: (B_G²)_{Xk} = B_{A_0k} + s(X)B_{A_1k}, which is 1 + s(X)s(Y′) for a route k = Y′, −s(X) for k = A_1, and 0 for
+k ∈ {A_0, m}. The bracket is (1 + s(Y′))² − (1 − s(Y′))² = 4s(Y′) for k = Y′ and 1 − 1 = 0 for k = A_1. So the sum over k
+is 4(deg R_0 − deg R′_0 + deg R_1 − deg R′_1) = 4·(3 − 3 + 4 − 2) = 8, and with w_3(R′_0) − w_3(R_0) = 2 the difference is 16.
+hom(H, ·) is deck-determined for |V(H)| < n (Kelly's lemma applied to the quotients of H). ∎
+
+Remarks.
+- **Why route (A) of O2.1 fails.** w_1 and w_2 do not separate R_0 from R′_0; the first walk that does
+  runs route → bridge → hub. The name of a twin route exists only through pairs of the cycle
+  Z, and G − P_Z does not contain them. H1 is a statement about G; the conclusions of C2.5 are
+  statements about remainders; G₁₆ satisfies both. So "transport the names into G − P_Z" is not
+  possible in general, for hitting series, tree counts, or any other invariant of the
+  remainder, and the signed form O2.3 with remainder tags holds here as well (+1 − 1 in each
+  class) without excluding anything.
+- **Anatomy of a visible tag.** For a function t on the Q-odd cycles, Σ′σ(Z)t(Z) = t(R_0, R_1) − t(R_0, R′_1) −
+  t(R′_0, R_1) + t(R′_0, R′_1), a mixed second difference. It vanishes for every t of the form t_1(X) + t_2(Y). All
+  tags used in (d) are of this form (remainder types depend on Y only, a(f, ·) on X only, d is
+  a sum). The count in (e) uses t = w_3(X)·deg(Y), a product of a name of X and a name of Y **in G**: this
+  is Theorem K (t4 §6.2) with two tags, at budget 8 ≤ n − 1, i.e. an NK-type tag (t4 §9), not a
+  remainder tag.
+- **What the example does not show.** Its names are cheap (a pendant path of 3 edges and one
+  pendant vertex), so Theorem K sees it. A configuration of this shape in which the names of
+  the X-routes and of the Y-routes together cost more than n − 1 − ℓ vertices would be invisible
+  to Theorem K and to everything in (d); I did not find one by hand and I did not find an
+  argument against one (O3.1). u_m and u′_m are twins; where twin pairs are excluded the marker
+  has to be replaced, which I did not do.
+
+#### C3.2 (half-deleted sections: a cover parity that keeps the adjacency to the remainder)
+
+C2.4 counts partitions (sec_c(S), sec_{−c}(S), U_S); it remembers Y[sec_c(S)] and Y[U_S] but not the edges between
+them, and in G₁₆ exactly those edges carry the names. Replace the partition by a **cover**.
+Setting: Y a graph on V, n ≥ 3, with an involutive automorphism τ and I ≠ ∅ (between two pairs the
+edges form the empty graph, one of the two perfect matchings, or K_{2,2}, as τ-invariance forces).
+Let 1 ≤ L ≤ |I| and let 𝔠 be a class of graphs of order n − L closed under isomorphism. Put
+
+    𝒳_Y := {(U_1, U_2) : U_1 ∪ U_2 = V, Y[U_1] ∈ 𝔠, Y[U_2] ∈ 𝔠},
+    i_Y  := |{ {U_1, U_2} : (U_1, U_2) ∈ 𝒳_Y, τU_1 = U_1, τU_2 = U_2 }|,
+    h_Y  := |{ (S, {c, −c}) : S ⊆ I, |S| = L, c ∈ {±1}^S, Y − sec_c(S) ∈ 𝔠 }|.
+
+Y − sec_c(S) is a **half-deleted graph**: one vertex of each pair of S is deleted, everything else
+is kept. (Y − sec_{−c}(S) = τ(Y − sec_c(S)), so the condition depends only on {c, −c}.)
+
+**Claim.**
+- (a) |𝒳_Y| is deck-determined.
+- (b) ½|𝒳_Y| ≡ i_Y + h_Y (mod 2).
+- (c) If G, K are hypomorphic, τ ∈ Aut(G) ∩ Aut(K), and G[U] ∈ 𝔠 ⟺ K[U] ∈ 𝔠 for every τ-invariant U of order n − L
+  (𝔠 twist-blind; for K = G^Q the classes (1)–(3), (5) of C2.4(c)), then h_G ≡ h_K (mod 2).
+- (d) If no graph in 𝔠 has an automorphism of order 2, then i_Y = 0 and h_Y ≡ ½|𝒳_Y| (mod 2). So for every
+  graph X of order n − L without an automorphism of order 2, the parity of the number of
+  (S, {c, −c}) with Y − sec_c(S) ≅ X is a deck invariant: it is the same for any two hypomorphic graphs
+  that each have an involutive automorphism with at least L pairs (not necessarily the same
+  one). No twist-blindness is needed.
+- (e) (Limit.) If I = I_1 ⊔ I_2 with I_1, I_2 ≠ ∅ and no matching block between I_1 and I_2, then h_Y is even for
+  every 𝔠 as in (d).
+
+**Proof.** (a) For a graph Z let c(Z) be the number of pairs (U_1, U_2) of (n − L)-subsets of V(Z) with
+U_1 ∪ U_2 = V(Z) and Z[U_a] ∈ 𝔠; it depends only on the isomorphism type of Z, and |𝒳_Y| = c(Y). Let s be the
+number of (n − L)-subsets U of V with Y[U] ∈ 𝔠. Sorting all pairs by their union: s² = Σ_{U⊆V} c(Y[U]). By
+Kelly's induced count (n − L < n) s is deck-determined, and so is Σ_{|U|=m} c(Y[U]) for every m < n. Hence
+c(Y) = s² − Σ_{U≠V} c(Y[U]) is deck-determined. (Kocay's argument, as in C2.1.)
+(b) swap: (U_1, U_2) ↦ (U_2, U_1) and τ: (U_1, U_2) ↦ (τU_1, τU_2) are commuting involutions of 𝒳_Y. swap has no fixed
+point: U_1 = U_2 would give |U_1| = n, but L ≥ 1. So ½|𝒳_Y| is the number of swap-orbits, τ acts on them,
+and their number is congruent mod 2 to the number of τ-fixed swap-orbits. A swap-orbit is
+τ-fixed iff (τU_1, τU_2) = (U_1, U_2), counted by i_Y, or τU_1 = U_2 (not both, as U_1 ≠ U_2). In the second case put
+D := V ∖ U_1. Then D ∩ τD = V ∖ (U_1 ∪ τU_1) = ∅, so D has no fixed vertex and at most one vertex of each pair:
+D = sec_c(S) with |S| = |D| = L, V ∖ U_2 = sec_{−c}(S), and the swap-orbit is given by (S, {c, −c}). Conversely every
+(S, {c, −c}) with Y − sec_c(S) ∈ 𝔠 gives such an orbit. These are counted by h_Y.
+(c) By (a), (b): i_G + h_G ≡ i_K + h_K, and i_G = i_K because the conditions in i_Y are the same for G and K.
+(d) A τ-invariant U with |U| = n − L ≥ |F| + |I| > |F| contains a pair, so τ restricts to an automorphism
+of order 2 of Y[U], and Y[U] ∉ 𝔠. Hence i_Y = 0. The rest is (a), (b), applied to each graph with its
+own involution.
+(e) π := π_{I_1} is an automorphism of Y (it preserves every block inside I_1, inside I_2, complete or
+empty blocks between them, and the neighbourhoods of fixed vertices). If S ⊆ I_2, then Y − sec_c(S)
+contains P_{I_1} and is π-invariant, so it has an automorphism of order 2 and is not in 𝔠; likewise
+for S ⊆ I_1 with π_{I_2}. If S meets both, let c* be c with the signs on S ∩ I_1 reversed; then
+π(Y − sec_c(S)) = Y − sec_{c*}(S), {c*, −c*} ≠ {c, −c}, and (c*)* = c: the classes counted by h_Y come in pairs. ∎
+
+Remarks.
+- Checks by hand. L = 1: h_Y is the number of pairs j with Y − u_j ∈ 𝔠; for 𝔠 as in (d) the number of
+  cards in 𝔠 is k = 2h_Y (no card Y − f qualifies), |𝒳_Y| = k(k − 1), and h_Y(2h_Y − 1) ≡ h_Y. The path 1—2—3—4—5 with
+  its reflection (F = {3}, two pairs), L = 2, 𝔠 = {P_3}: 𝒳 = {({1,2,3}, {3,4,5}), ({3,4,5}, {1,2,3})}, so ½|𝒳| = 1; i = 0
+  (the only τ-invariant 3-set inducing P_3 is {2,3,4}); h = 1 (delete {1, 2} or {4, 5}; deleting {1, 4}
+  leaves an edge and a vertex). 1 ≡ 0 + 1.
+- What (d) adds to C2.4. In C2.4 the remainder class 𝔟 must be twist-blind, and a remainder
+  always has the involution τ. Here the tag of (S, c) is the isomorphism class of a graph on
+  n − L vertices that contains the remainder, the opposite section **and all edges between
+  them**, and any class without involutions may be used. A half-deleted graph can be
+  asymmetric although no remainder is.
+- What a twist-blind class reads, (c). For K = G^Q and 𝔠 given by a degree sequence: in
+  X = Y − sec_c(S) the survivor of j ∈ S has degree deg(j) − ι_j − κ_S(j) − |{k ∈ S : jk ∈ E(M), σ_Y(jk)c_jc_k = −1}|, and the two
+  vertices of a pair k ∉ S lose p and m_S(k) − p neighbours besides the complete blocks, with
+  p = |{j ∈ S ∩ N_M(k) : σ_Y(jk)c_j = +1}|. So the G-degrees of the pairs of S and of their neighbours enter
+  as a **multiset** together with the signs, where C2.2 had only the sum d(Z). The difference
+  h_K − h_G does not localise to the Q-odd ℓ-cycles (a pair k ∉ S with two M-neighbours in S already
+  reads a sign), and I did not evaluate it in general.
+- (e) is a real restriction for (d): a marker pair attached by complete blocks only is an
+  isolated vertex of M (G₁₆, the calibration pair of C1.7), and then (d) is empty. (c) is not
+  affected by (e).
+
+#### C3.3 (the cone signature of a half-deleted graph; orbit-preserving isomorphisms force a cut)
+
+Setting: G with involutive automorphism τ, matching graph M, signature σ; Q ⊆ E(M); S ⊆ I, c ∈ {±1}^S. For U ⊆ I
+let c^U be c with the signs on S ∩ U reversed. Let M̂_S be M with a new vertex ∞ joined to every j ∈ S, and
+call (σ^Q, c) (the sign c_j on the edge ∞j) the **cone signature** of G^Q − sec_c(S). A map φ between subsets
+of V is *orbit-preserving* if φ(v) ∈ {v, τv} for every v.
+
+**Claim.**
+- (a) π_U restricts to an isomorphism G^Q − sec_c(S) → G^{Q+δ_M(U)} − sec_{c^U}(S). So the isomorphism type of
+  G^Q − sec_c(S) depends only on S and on the switching class of its cone signature on M̂_S (switching
+  at ∞ is c ↦ −c).
+- (b) If φ: G^Q − sec_{c′}(S′) → G − sec_c(S) is an orbit-preserving isomorphism, then S′ = S and Q = δ_M(U) for
+  U := {j ∈ I ∖ S : φ(u_j) = u′_j} ∪ {j ∈ S : c′_j ≠ c_j}. In particular Q is a cut and G^Q ≅ G. (No H1, no alignment, any
+  |S|; for |S| = 1 compare Lemma FB of t5.)
+- (c) If every isomorphism from a half-deleted graph G − sec_{c′}(S′) onto X := G − sec_c(S) is
+  orbit-preserving, then the number of (S′, {c′, −c′}) with G − sec_{c′}(S′) ≅ X is 2^{r−1}, where r ≥ 1 is the number
+  of components of M that meet S ≠ ∅; and if moreover M is connected, X has no automorphism
+  other than the identity.
+
+**Proof.** (a) π_U is an isomorphism from G^Q onto π_U(G^Q) = (G^Q)^{δ_M(U)} = G^{Q+δ_M(U)} (normal form; a block between j ∈ U
+and k ∉ U has its two matchings exchanged, all other blocks are preserved), and π_U(sec_c(S)) = sec_{c^U}(S).
+Switching the cone signature at U ⊆ I multiplies σ^Q by −1 on δ_M(U) and c by −1 on S ∩ U; switching at ∞
+replaces c by −c, and G^Q − sec_{−c}(S) = τ(G^Q − sec_c(S)).
+(b) The pairs with exactly one vertex in the domain are those of S′, in the range those of S;
+φ preserves orbits, so S′ = S. φ fixes F pointwise, maps P_j onto P_j for j ∉ S and u_j^{−c′_j} to u_j^{−c_j} for j ∈ S. So φ
+is the restriction of π_U with U as stated, and π_U(sec_{c′}(S)) = sec_c(S). By (a), φ is an isomorphism from
+G^{Q′} − sec_c(S) onto G − sec_c(S) with Q′ := Q + δ_M(U) **which is the identity map**: the two graphs are equal on
+W := V ∖ sec_c(S). Suppose jk ∈ Q′. G and G^{Q′} carry the two different perfect matchings between P_j and P_k,
+which are edge-disjoint. Every vertex of P_j ∪ P_k has exactly one neighbour in the other pair in
+each of the two graphs, and the two neighbours differ. W contains a vertex x of P_j. If P_k ⊆ W,
+then x has different neighbours in P_k in the two graphs. If P_k ∩ W = {y}, then y is the neighbour of
+x in exactly one of them. In both cases G[W] ≠ G^{Q′}[W]. So Q′ = ∅.
+(c) By (b) with Q = ∅: S′ = S, and c′ = c^U with δ_M(U) = ∅, that is, U a union of components of M.
+Conversely such U give π_U ∈ Aut(G) and G − sec_{c^U}(S) ≅ X by (a). The vectors c^U are the 2^r vectors
+obtained from c by reversing signs on S ∩ (a union of components), which form 2^{r−1} classes {c′, −c′}.
+An automorphism of X is orbit-preserving, so by (b) it is π_U restricted, with U ⊆ I ∖ S a union of
+components of M; if M is connected and S ≠ ∅, then U = ∅. ∎
+
+#### C3.4 (two class statements from C3.2 and C3.3)
+
+**Claim.**
+- (HSU) Let M be connected, ∅ ≠ S ⊆ I, c ∈ {±1}^S, X := G − sec_c(S), and let Q ⊆ E(M). Suppose every isomorphism
+  from a half-deleted graph J − sec_{c′}(S′), J ∈ {G, G^Q}, |S′| = |S|, onto X is orbit-preserving. If G^Q is
+  hypomorphic to G, then Q is a cut of M.
+- (RST) Top layer S = I. Let Ω := F ⊔ I, let X_C be the graph on Ω with the F–F edges of G, an edge fj
+  whenever f ~ P_j, and an edge jk for every complete block; let |D̄| := X_C ∪ E(M). Let M be connected and
+  suppose that for some spanning tree T of M the identity is the only bijection Ω → Ω that maps
+  every edge of X_C ∪ T to an edge of |D̄|. Then every G^Q hypomorphic to G has Q a cut.
+Neither statement uses H1, alignment, or a size budget.
+
+**Proof.** (HSU) By C3.3(c) (J = G), X has no automorphism of order 2 and the number h_G of
+(S′, {c′, −c′}) with G − sec_{c′}(S′) ≅ X is 1. By C3.2(d) with 𝔠 the isomorphism class of X and L = |S|, h_K ≡ h_G (mod 2)
+for K = G^Q. So some K − sec_{c′}(S′) is isomorphic to X, by an orbit-preserving map; C3.3(b) gives a cut.
+(RST) For S = I the half-deleted graph Y − sec_c(I), Y = G^{Q′}, lives on F ∪ sec_{−c}(I); identify it with Ω by
+u_j^{−c_j} ↦ j. It is the **sheet** X_C ∪ (E(M) ∖ N), N := {jk ∈ E(M) : σ^{Q′}(jk)c_jc_k = −1} (inner edges do not appear), and N runs
+over the coset N_σ + Q′ + 𝒞*(M), N_σ := {σ = −1}. An orbit-preserving isomorphism of sheets is the identity
+of Ω. Let N_0 be the member of N_σ + 𝒞*(M) with N_0 ∩ E(T) = ∅ (switch along T), and X := X_C ∪ (E(M) ∖ N_0) ⊇ X_C ∪ T. Every
+isomorphism from a sheet onto X has an inverse that maps X_C ∪ T bijectively into a sheet, which
+is a subgraph of |D̄|; by hypothesis it is the identity. So the hypothesis of (HSU) holds for
+every Q, with c the vector giving N_0. ∎
+
+Remarks.
+- The hypothesis of (HSU) is "marking survives" for half-deleted graphs: names must be
+  readable in the half-deleted graphs of K as well. For |S| = 1 this is the moved-hole problem
+  (the moved-hole dead end of the step record; `deep/marking_survives`). What is new is the freedom in S and the
+  parity mechanism: one needs **one** S and c, the hole may be large, and no card of K is
+  compared with a card of G directly. I have no argument that H1 and alignment give such an S.
+- (RST) is a condition on the base alone. It fails for G₁₆ (M is disconnected, and
+  (A_0 A_1)(f f′)(R_0 R′_0) is an automorphism of |D̄|: the sheet forgets ι_{A_1}). A sheet forgets inner
+  edges and shows a complete block as one edge, so the top layer is the coarsest; for
+  |S| < |I| the pairs outside S are kept whole.
+- Relation to C2.4 (top-order remark). There: the cosets N_σ + 𝒞* and N_σ + Q + 𝒞* have the same
+  enumerator mod 2 by twist-blind classes of (I, C ∪ (M ∖ N)). Here: the same for every
+  involution-free isomorphism class of the sheet on F ⊔ I. Since every sheet contains X_C, the
+  fixed vertices and complete blocks act as a rigid frame; (RST) is the case in which the
+  frame and one tree pin every sheet.
+
+#### C3.5 (first evaluation: two holes on a Q-odd cycle read its sign and two names at order n)
+
+**Claim.** Let 𝔠* be the class of graphs X on 14 vertices such that (i) the degree sequence of X is
+(2, 2, 3, 3, 3, 4, 4, 5, 5, 5, 5, 6, 7, 8) and (ii) X has exactly one vertex of degree 4 whose neighbours have the
+degrees 3, 5, 5, 7. Then 𝔠* is twist-blind for (G₁₆, Q) in the sense of C3.2(c), and for L = 2:
+h_{G₁₆}(𝔠*) = 1 and h_K(𝔠*) = 0. So C3.2(c) alone gives that K = G₁₆^Q is not hypomorphic to G₁₆, by a statistic
+of order n and without Kelly's budget.
+
+**Proof.** Twist-blind: for a τ-invariant U, K[U] arises from G[U] by exchanging the two matchings in
+some blocks between pairs inside U; a vertex of P_j then has the other vertex of P_k as its
+neighbour, and the two vertices of P_k have equal degrees in G[U] and in K[U] (τ restricts to both).
+So every vertex has the same degree and the same multiset of neighbour degrees in G[U] and in
+K[U], and (i), (ii) hold for both or for neither.
+Counting, for Y ∈ {G₁₆, K} with route signs s_Y (s_K(R_0) = −, s_K(R′_0) = +, s_K = s on R_1, R′_1). e(G₁₆) = 16 + 12 + 1 + 9 = 38, and a
+graph with degree sequence (i) has 31 edges. Deleting one vertex from each of two pairs j_1, j_2
+leaves 38 − deg(j_1) − deg(j_2) + [the deleted vertices are adjacent] edges. With the pair degrees 7, 8, 3, 3, 4, 2, 6 the
+value 31 occurs only for S = {X, R_1}, X ∈ {R_0, R′_0} (3 + 4, no block between routes; every other 2-set gives a
+loss ≠ 7: the sums are 5, 5, 6, 6, 8, 9, 9, 10 − 1 for the sets without a hub, and at least 9 − 1 with a hub).
+Let S = {X, R_1}, c = (c_X, c_1), ε := c_Xc_1, and let d_X, d_1 be the deleted vertices. In Y − sec_c(S):
+- hub A_0: d_X ~ u_{A_0}^{c_X} and d_1 ~ u_{A_0}^{c_1}; the two vertices of A_0 have degrees {5, 7} if ε = + and {6, 6} if ε = −;
+- hub A_1: d_X ~ u_{A_1}^{s_Y(X)c_X} and d_1 ~ u_{A_1}^{c_1}; degrees {6, 8} if s_Y(X) = ε and {7, 7} otherwise;
+- the bridge b_X of X has degree 4, the other bridge 5; m: {5, 5}; the survivor of X: 3; the survivor
+  of R_1: 4; the other route of {R_0, R′_0}: {3, 3}; R′_1: {2, 2}.
+So (i) holds iff ε = + and s_Y(X) = +. The vertices of degree 4 are the survivor of R_1, whose neighbours
+(a vertex of each hub and the two vertices of m) have degrees ≥ 5, and b_X, whose neighbours are
+the survivor of X (3), the other bridge (5) and the two vertices of its hub: {5, 7} for X = R_0 (hub A_0,
+ε = +), {6, 8} for X = R′_0 (hub A_1). So (ii) holds iff X = R_0. Membership in 𝔠* ⟺ X = R_0, ε = +, s_Y(R_0) = +: one class
+(S, {c, −c}) for Y = G₁₆, none for Y = K. ∎
+
+Remarks.
+- What is read. The holes sit at two opposite vertices X, R_1 of the 4-cycle Z_{XR_1}. Each hub shows the
+  loss pattern (2, 0) or (1, 1), and both show (2, 0) for one ε iff σ_Y(Z_{XR_1}) = +: **two holes read the sign
+  of the cycle**. The hole at R_1 is named by the degree sequence, the route X by its bridge. This
+  is the mixed tag of C3.1(e) (a name of X times a name of Y times the sign), now at order n. In
+  general, holes at every second vertex of an even cycle read its sign in the same way, and
+  for classes cut out by tree counts (C2.4(c)(3)) the names may have any size.
+- Relation to the aligned cards. Under alignment K − v ≅ G − v, so tree counts of every size agree
+  on each card; this is the budget-free NK "off the hole" of `deep/marking_survives` (C1.5–C1.7),
+  the layer L = 1 with the matching of cards given. C3.2(c) with L ≥ 2 needs neither alignment nor
+  a matching between half-deleted graphs of K and of G, and has several holes; the price is
+  that it is a parity.
+- Consequence for O3.1. A product pattern survives both tools only if the names separating
+  the X-routes are no longer separated by tree counts **inside** the graphs with holes on the
+  cycle (G − u_Y for the aligned card; G − sec_c({X, Y}) here), although they are separated in G. In
+  G₁₆ the names survive every such hole.
+
+#### Where the sitting was blocked, and the three sub-routes
+
+After C3.1 the position is: under H1 a twin system can agree on every invariant of the
+remainders, so ML cannot come from C2.5 with remainder tags. What separates G₁₆ from its twist
+is a **product of G-names at two positions of the cycle** (C3.1(e)), and for that the only tool
+so far is Theorem K, which has the budget ℓ + (sizes of the two tags) ≤ n − 1. Three ways on:
+
+- **(α) A mixed tag without budget.** Find a deck-determined statistic of order n in which
+  G-names of two section vertices enter as a product. C2.2 gives only sums (the degree
+  surface); C3.2(c) with degree-sequence classes gives degree multisets together with the
+  signs, mod 2. On G₁₆ it works with two holes (C3.5). A general lowest-order formula on the
+  product pattern σ(Z_{XY}) = s(X)s(Y) is the natural next computation; the count does not localise
+  to the Q-odd cycles, and I did not carry it out.
+- **(β) Expensive names (counterexample direction).** Keep the pattern of G₁₆ (four Q-odd
+  ℓ-cycles with σ = s(X)s(Y), twins with isomorphic remainders) and make every pair of tags
+  separating the X-routes and the Y-routes cost more than n − 1 − ℓ. In G₁₆ the names pass through
+  a bridge to a hub at walk length 3, because the hubs have different degrees. Expensive names
+  need hubs (or whatever the bridges attach to) that are walk-equivalent to great depth and
+  still distinct, which is the profile of t4 §8 again, now for the **attachment points** rather
+  than for the cycle. Not constructed; no obstruction found.
+- **(γ) Keep the cross adjacency.** **Pursued: C3.2–C3.4.** Result: the half-deleted graphs, their
+  parity invariant with no budget, the cone lemma, and the class statements (HSU), (RST).
+  Blocked at the hypothesis of (HSU): orbit-preservation for the half-deleted graphs of K is
+  the marking problem with a hole of |S| vertices.
+
+Side lemma O2.4 (not settled). For |W| = n − 1 the degree-labelled count is equivalent to
+reconstruction: in a card G − v whose vertices carry their G-degrees, the neighbours of v are
+exactly the vertices whose label exceeds their degree in the card, so the labelled card
+determines G. So O2.4 for |W| ≤ n − 2 sits directly below the conjecture, and I found no argument
+beyond the degree sum (C2.2) and the parity form in the third remark of C3.2.
+
+Verdict for the line after three sittings. R4 produced: the Gauss-sum layer (budget n − 1), the
+order-n layer for partitions (C2.1–C2.5), and now the order-n layer for covers (C3.2). C3.1
+shows that the partition layer is blind to names that live between a cycle and its remainder.
+The cover layer sees that adjacency but only mod 2 and only through an orbit-rigidity
+hypothesis. ML is open; the residual is a product pattern of Q-odd cycles with expensive
+names at two positions.
+
+#### Open after Sitting 3
+
+- **O2.1: closed, direction (B)** (C3.1). The answer to its first test is yes.
+- **O3.1 (replaces O2.1).** Is there an H1 graph with a non-cut Q whose Q-odd ℓ-cycles form a
+  product pattern (σ(Z_{XY}) = s(X)s(Y) on a grid of routes, twins with isomorphic remainders) in which
+  every tag pair separating the factors exceeds the Kelly budget n − 1 − ℓ? Or: does a product
+  pattern force a cheap separating tag at two positions?
+- **O3.2.** C3.2(c) sees the mixed second difference of C3.1 on G₁₆ at order n (C3.5). In general:
+  for holes at every second vertex of a shortest Q-odd cycle and classes cut out by tree
+  counts, when is h_K − h_G odd? Needed: a formula for the tree counts of G^Q − sec_c(S) in terms of
+  the signed walks between the holes, and a way to control the parity.
+- **O3.3.** Under H1 and alignment, is there an S ≠ ∅ and a c such that all isomorphisms from
+  half-deleted graphs of G and of K onto G − sec_c(S) preserve orbits? (HSU then gives ML when M is
+  connected.) For |S| = 1 the answer is no in general (`deep/marking_survives` C2.2).
+- **O3.4.** The disconnected case of C3.2(d): when M has several components the involution-free
+  parity is empty (C3.2(e)). Is there a refinement mod 2^r using the group generated by the
+  π_{I_a}, or classes with a prescribed automorphism group?
+- O2.2 unchanged. O2.3 holds in G₁₆ and excludes nothing there. O2.4 open (note above).
+- **Class statements that could become children of a reduction:** (HSU) and (RST) of C3.4;
+  C3.2(d) and C3.3(b) are the lemmas behind them. Not tested on the residual.
+
+#### Lean cost
+
+- C3.1 is paper calibration; it is not a step.
+- C3.2(a): the checked `conj_kelly_ulam__disconnected__kelly_induced_count`, a sum over pairs of
+  `Finset (Fin n)` split by `U₁ ∪ U₂`; the same shape as C2.1 with r = 2 without disjointness. Medium.
+  C3.2(b): `Equiv.Perm.card_fixedPoints_modEq` (Mathlib/GroupTheory/Perm/Cycle/Type.lean) with p = 2 on
+  the swap-orbits, as for the checked `kelly_fixed_point_parity`. Medium. C3.2(d) needs only that
+  an induced subgraph on a τ-invariant set containing a pair has an automorphism of order 2
+  (`Equiv.Perm.subtypePerm`). Low after (b).
+- C3.3(b): a finite case analysis on one matching block, in the style of the checked
+  `found_matching_twist_normal_form` and `found_matching_twist_iso_cut`. Medium.
+- C3.4: (HSU) is three lines after C3.2(d) and C3.3; (RST) is a statement about the base only.
+
+#### Where this could break
+
+- C3.1: the arithmetic of (a); the identity B_K = P_0B_GP_0ᵀ; the formula hom(H_8, Y) = tr(ΛA²ΔA²). "(d)" covers
+  only the conditions listed there. The full package of C1.4 / C1.14 must fail for (G₁₆, Q)
+  above the lowest grade, since K is not a hypomorph; I did not locate where.
+- C3.2: the point to check is that the number of pairs with union U depends only on the type of
+  Y[U], and that swap is free (L ≥ 1). (d) needs I ≠ ∅ and L ≤ |I|. Everything is a parity.
+- C3.3(b) needs φ(v) ∈ {v, τv} for **every** vertex; a map that moves one orbit is not covered.
+- C3.4: the hypotheses may be empty on the residual of ML. Nothing here bounds that.
+- What breaks elsewhere. Tournaments: no involutive automorphism, so C3.2(b)–C3.4 are empty.
+  3-uniform hypergraphs: C3.2(a), (b), (d) are formal and remain true, so they cannot separate
+  Kocay's pairs by themselves; the graph-specific step is C3.3(b), which uses that two pairs
+  are joined by one of two edge-disjoint perfect matchings. Infinite graphs: no counts.
+
+#### Sources
+
+- Kelly 1957, induced-count form: the checked `conj_kelly_ulam__disconnected__kelly_induced_count`;
+  hom(H, ·) for |V(H)| < n follows by summing over the quotients of H.
+- Kocay's cover argument: W. L. Kocay, *On reconstructing spanning subgraphs*, Ars Combin. 11
+  (1981), as summarised in `notes/literature/groups_and_harmonic.md`; primary source not re-read:
+  **UNVERIFIED**. C3.2(a) is derived here in full.
+- Fixed points of an involution mod 2: Mathlib `Equiv.Perm.card_fixedPoints_modEq`; the checked
+  `kelly_fixed_point_parity`.
+- Normal form and Prop ISO: the checked `found_matching_twist_normal_form`, `found_matching_twist_iso_cut`.
+- Theorem K, NK, Lemma X: t4 §6, §9 (paper). PM⁺: t2 §5 (paper). Lemma FB: t5 (paper).
+- Switching classes of signed graphs: T. Zaslavsky, *Signed graphs*, Discrete Appl. Math. 4
+  (1982). From memory, **UNVERIFIED**; used only for the vocabulary of C3.3, whose proof is
+  self-contained.
+
+### Sitting 4
+
+Paper only; nothing here is checked and no claim is a result. No graph was enumerated, sampled or
+counted by machine. No counterexample graph is built; G₁₆ (C3.1) is used as a consistency check, and
+one 14-vertex toy (the bare K_{2,4} ring with one extra pair) is used in C4.10 to check a constant by hand.
+The task text for this sitting still names O2.1 as the focus; O2.1 was closed in direction (B) by
+the refereed C3.1, so this sitting continues from O3.1–O3.4.
+
+**Outcome: progress; ML is not reached and no counterexample candidate is claimed.** One case of ML
+is closed on paper (C4.10(e): F = ∅, Q-girth 4, minimal cycle rank); it awaits the referee.
+- C4.1 answers O3.4: the cover parity of C3.2 is the rank-1 case of a congruence modulo 2|Γ| for
+  every 2-group Γ of automorphisms. With Γ_M = ⟨π_U : U a component of M⟩ (rank r) the number h of
+  half-deleted graphs in an involution-free class is divisible by 2^{r−1}, and h/2^{r−1} mod 2 is a
+  deck invariant. C3.2(e) ("h is even when M is disconnected") is the first bit of this.
+- C4.2: (HSU) of C3.4 without the hypothesis "M connected", when S meets every component of M.
+- C4.3: at L = |I| the cover parity is a statement about the cut code of M: the weight
+  enumerators of the cosets σ_G + Cut(M) and σ_K + Cut(M) agree mod 2 (M connected), in
+  MacWilliams form a congruence mod 2^β over the Q-odd elements of the cycle space. A balanced
+  σ_G with M connected admits no non-cut hypomorphic twist. The product pattern passes this test.
+- C4.4 (structure for O3.1): the union H of the shortest Q-odd cycles has cycle rank ≥ 3 in every
+  component, and a component of cycle rank exactly 3 is a **ring of two digons** with the four
+  winding cycles W_st as its Q-odd ℓ-cycles and the product pattern σ(W_st) = ε x_s y_t. So the product
+  pattern of G₁₆ is not one example among many: it is the only pattern at the minimal cycle rank.
+- C4.5 (the budget on the ring, made exact): if the four ring cycles are all the Q-odd ℓ-cycles
+  and the routes are single pairs, then k_A + k_C ≥ n − ℓ for the least numbers of tag edges
+  separating the two twin pairs. Under H1 both twin pairs have equal degrees and agree on every
+  rooted tree with at most |I| − ℓ edges. This is the precise form of "expensive names" in O3.1.
+- C4.6: at L = 2 the half-deleted counts of C3.2 are tied exactly under alignment (Kelly at order
+  n − 2 plus the cards at F); the cover layer is new only for L ≥ 3.
+- C4.7 (lens lemma): in any cycle rank, two shortest Q-odd cycles of opposite sign that share an
+  edge at j contain a pair of twin routes spanning a Q-even negative cycle; (V) alone leaves a
+  lens-free alternative (torus pattern).
+- C4.8: on a negative digon the twist is an **exchange of the two routes** in all their outside
+  adjacencies, so in cycle rank 3 ML reads "Ex_A(G) is not a hypomorph of G"; and every vertex
+  outside the M-component of Q is a symmetric hole: in G − v one twin pair has merged names.
+- C4.9 (the strongest necessary condition of the sitting): on a ring with single-pair routes,
+  H1 and hypomorphy force a **thin tree filtration**: k + 1 ≤ dim 𝒫_k ≤ k + |F| + ℓ − 2 for all k ≤ |I| − ℓ, where
+  𝒫_k is the span of the rooted tree counts with at most k edges. For F = ∅, ℓ = 4 every further
+  tree edge adds at most one dimension beyond the walk vectors, in total one. A graph in
+  which a few small trees already span more is not a ring counterexample (class statement (e)).
+- **C4.10 (the main result of the sitting, on paper): for F = ∅ the minimal pattern at ℓ = 4 is
+  excluded.** Bridges between the two twin positions (a chord, a 2-path, a tagged 2-path) are
+  joint names that cost nothing: Δ(Ā) = Δ(Ā²) = 0 and no orbit separates both twin pairs. Against
+  the walk budget κ_A + κ_C ≥ n − ℓ this is a moment problem for a positive measure with no solution
+  when F = ∅ and ℓ = 4. So under H1 with F = ∅, an aligned hypomorph G^Q with Q not a cut and
+  Q-girth 4 has its Q-odd 4-cycles disconnected or of cycle rank ≥ 4. For F ≠ ∅ or rings with
+  connectors a window min(e, f) + 5 ≤ d_A + d_C ≤ |F| + ℓ remains.
+
+Read before starting: this notebook in full; `notes/rounds/16.md`; `t4.md`, `t5.md`; the verified
+lemmas of `deep/marking_survives`, `deep/spanning_counts`, and the verified-lemma sections of
+`deep/pinned_pair_sep`, `deep/two_hole_ejection`, `deep/quotient_descent` (to avoid overlap: the
+hub normal form and the pinned card map at a hub are `pinned_pair_sep` C1.4, C1.8–C1.10 and are
+not repeated here); the step record (12 dead ends). Notation as in Sitting 3. In addition:
+r := the number of connected components of M as a graph on I (isolated vertices count);
+Γ_M := {π_U : U a union of components of M}, a subgroup of Aut(G^Q) for every Q ⊆ E(M), elementary
+abelian of order 2^r (π_U G^Q = G^{Q+δ(U)} and δ(U) = ∅); Cut(M) ⊆ 𝔽₂^{E(M)} the cut space, 𝒞(M) the cycle
+space, β = dim 𝒞(M), m_M = |E(M)|; for a sign vector c, c^U is c with the signs on U flipped;
+N := |Ω| = |F| + |I|. A map φ between subsets of V is **orbit-preserving** if φ(v) ∈ {v, τv} for all v.
+
+#### C4.1 (the cover parity for a group of automorphisms; O3.4)
+
+Setting: Y a graph on V, |V| = n, Γ ≤ Aut(Y) any subgroup, 1 ≤ L, and 𝔠 a class of graphs of order
+n − L closed under isomorphism. In the complement form of C3.2 put
+
+    𝒳 = 𝒳_Y(𝔠) := {(D_1, D_2) : |D_1| = |D_2| = L, D_1 ∩ D_2 = ∅, Y − D_1 ∈ 𝔠, Y − D_2 ∈ 𝔠}   (U_a = V ∖ D_a),
+    Sec = Sec_𝔠(Y, Γ) := {(D, g) : g ∈ Γ, g² = 1 ≠ g, |D| = L, D ∩ gD = ∅, Y − D ∈ 𝔠}.
+
+**Claim.** Assume (i) Γ is a 2-group and no graph of 𝔠 has an automorphism of order 2, or
+(ii) every graph of 𝔠 is asymmetric (Γ arbitrary).
+- (a) |Γ| divides |Sec| and |Sec| ≡ |𝒳| (mod 2|Γ|).
+- (b) Hence |Sec_𝔠(Y, Γ)| mod 2|Γ| is determined by the deck of Y and the order of Γ: for hypomorphic
+  Y, Y′ with subgroups Γ ≤ Aut(Y), Γ′ ≤ Aut(Y′) of equal order (both as in (i), or 𝔠 as in (ii)),
+  |Sec_𝔠(Y, Γ)| ≡ |Sec_𝔠(Y′, Γ′)| (mod 2|Γ|).
+- (c) (Covers.) Let Y have the involutive automorphism τ with matching graph M (r components),
+  I ≠ ∅, L ≤ |I|, and let no graph of 𝔠 have an automorphism of order 2. Then Sec_𝔠(Y, Γ_M) =
+  {(sec_c(S), τ) : |S| = L, c ∈ {±1}^S, Y − sec_c(S) ∈ 𝔠}, every such S meets every component of M,
+  |Sec| = 2h_Y(𝔠), and
+
+      h_Y(𝔠) ≡ ½|𝒳_Y(𝔠)| (mod 2^r),        2^{r−1} divides h_Y(𝔠).
+
+  For K = G^Q hypomorphic to G: h_K(𝔠) ≡ h_G(𝔠) (mod 2^r). For r = 1 this is C3.2(d); for r ≥ 2,
+  C3.2(e) is the statement "h is even" and the new information is the bit h/2^{r−1} mod 2.
+
+**Argument.** (a) Γ̂ := Γ × ⟨s⟩ acts on 𝒳 by g(D_1, D_2) = (gD_1, gD_2) and s(D_1, D_2) = (D_2, D_1); the action
+preserves 𝒳 because Y − gD ≅ Y − D, and the two actions commute.
+*Stabilisers meet Γ trivially.* Let g ∈ Γ fix p = (D_1, D_2), that is gD_1 = D_1 and gD_2 = D_2. Then g restricts
+to automorphisms of Y − D_1 and of Y − D_2. Under (ii) both restrictions are trivial, so g fixes
+(V ∖ D_1) ∪ (V ∖ D_2) = V ∖ (D_1 ∩ D_2) = V pointwise and g = 1. Under (i), if g ≠ 1 some power g′ of g has order 2
+and fixes p; its restrictions to V ∖ D_a square to the identity, so they are trivial (𝔠 has no
+automorphism of order 2), and g′ = 1 as before: a contradiction.
+*Stabilisers have order ≤ 2.* Stab(p) ∩ Γ = 1 and Γ has index 2 in Γ̂, so Stab(p) embeds in Γ̂/Γ.
+*The points with a stabiliser of order 2 are Sec.* If sg ∈ Stab(p) with g ∈ Γ, then (gD_2, gD_1) = (D_1, D_2), so
+D_2 = gD_1 and g²D_1 = D_1, g²D_2 = D_2; hence g² ∈ Stab(p) ∩ Γ = 1. Also g ≠ 1, because D_1 ≠ D_2 (disjoint and
+non-empty, L ≥ 1). So (D_1, g) ∈ Sec and p = (D_1, gD_1). Conversely (D, g) ∈ Sec gives the point (D, gD) ∈ 𝒳
+(Y − gD ≅ Y − D) fixed by sg. The map (D, g) ↦ (D, gD) is injective: if gD = g′D then sg and sg′ both fix
+the point, so g^{−1}g′ ∈ Stab ∩ Γ = 1.
+*Count.* Every orbit has size |Γ̂|/|Stab| ∈ {2|Γ|, |Γ|}, and the orbits of size |Γ| are exactly the
+orbits inside the image of Sec. So |𝒳| = 2|Γ|·(number of free orbits) + |Sec| and |Γ| divides |Sec|.
+(b) |𝒳_Y(𝔠)| is deck-determined by C3.2(a) (its argument does not use τ).
+(c) Γ_M is a 2-group in Aut(Y), so (i) holds. Its non-trivial elements are the π_U, U ≠ ∅ a union of
+components, all of order 2. D ∩ π_U D = ∅ says that D has no vertex fixed by π_U and contains no pair of
+P_U: D = sec_c(S) with S ⊆ U. If S misses a component I_a, then π_{I_a} fixes D and moves every vertex of
+P_{I_a} ⊆ V ∖ D, so it restricts to an automorphism of order 2 of Y − D, which is excluded. So S meets every
+component, and S ⊆ U forces U = I, π_U = τ. Hence Sec = {(sec_c(S), τ)}, with two elements (c and −c) for
+each (S, {c, −c}) counted by h_Y. Now (a) reads 2h_Y ≡ |𝒳_Y| (mod 2^{r+1}) and 2^r | 2h_Y. For K = G^Q the
+group Γ_M is the same and |𝒳_K| = |𝒳_G|. ∎
+
+Remarks.
+- The divisibility 2^{r−1} | h is visible directly (the 2^r sections c^U, U a union of components,
+  give isomorphic half-deleted graphs and are distinct when S meets every component); the
+  content of (c) is that the quotient h/2^{r−1} has a deck-determined parity.
+- Nothing of this kind holds for classes with involutions and r ≥ 2: for a twist-blind class the
+  orbits of non-section points have sizes 2^{r+1−|T|}, T the set of components on which both D_a are
+  unions of pairs, and the points with ∅ ≠ T ≠ all compare K with the partial twists G^{Q∖Q_T}, which
+  are not hypomorphs of anything. C3.2(c) (mod 2, any r) is what survives for twist-blind classes.
+- More sets. For m-tuples (D_1, …, D_m) with empty total intersection (deck-determined by the same
+  argument) and the cyclic group generated by ρτ, ρ the rotation, m a power of 2: the fixed points
+  of ρτ are again the pure sections (D, τD, D, …), those of (ρτ)² are 𝒳, and modulo 4 the section term
+  cancels: nothing new. With the group ⟨ρ, τ⟩ and m = 4 the element ρ²τ fixes the tuples
+  (D_1, D_2, τD_1, τD_2), and one gets for involution-free 𝔠 one further congruence, modulo 8, for the number
+  of ordered pairs of 𝔠-sets whose τ-invariant cores D_a ∩ τD_a are disjoint. Not evaluated, not used.
+
+#### C4.2 ((HSU) without connectivity)
+
+**Claim (HSU′).** Let G have the involutive automorphism τ, let M have r components, let ∅ ≠ S ⊆ I
+meet every component of M, c ∈ {±1}^S, X := G − sec_c(S), and Q ⊆ E(M). Assume that every isomorphism from a
+half-deleted graph J − sec_{c′}(S′), J ∈ {G, G^Q}, |S′| = |S|, onto X is orbit-preserving. If G^Q is hypomorphic
+to G, then Q is a cut. (No H1, no alignment, no size budget, no connectivity of M.)
+
+**Argument.** *Normal form of an orbit-preserving isomorphism.* Let J = G^{Q′} and let
+φ: J − sec_{c′}(S′) → G − sec_c(S) be an orbit-preserving isomorphism. For j ∉ S′ the two vertices of P_j go
+injectively into P_j, so P_j ⊆ V ∖ sec_c(S) and j ∉ S; thus S ⊆ S′ and S = S′ by cardinality. For j ∈ S the vertex
+u_j^{−c′_j} goes to u_j^{−c_j}. Let U := {j ∉ S : φ swaps P_j} ∪ {j ∈ S : c′_j ≠ c_j}; then φ is the restriction of π_U and
+c′ = c^U on S. π_U is an isomorphism J → G^{Q′+δ(U)} of labelled graphs mapping sec_{c′}(S) onto sec_c(S), so
+G^{Q′+δ(U)} − sec_c(S) and G − sec_c(S) are the same labelled graph. For a block jk ∈ Q′ + δ(U) pick surviving
+vertices a ∈ P_j, b ∈ P_k (a pure section leaves at least one in each pair): a ~ b in exactly one of the
+two graphs. So Q′ + δ(U) = ∅, that is **Q′ = δ_M(U)**.
+*X is asymmetric.* An automorphism of X is an isomorphism from G − sec_c(S) onto X, so it is π_U with
+Q′ = ∅, c′ = c: δ(U) = ∅ and U ∩ S = ∅. U is a union of components none of which meets S, so U = ∅.
+*h_G = 2^{r−1} for 𝔠 := the isomorphism class of X.* By the normal form, G − sec_{c′}(S′) ≅ X forces S′ = S and
+c′ = c^U with δ(U) = ∅. Conversely for each of the 2^r unions U of components, π_U ∈ Aut(G) maps
+sec_{c^U}(S) onto sec_c(S). The 2^r vectors c^U are distinct (S meets every component) and closed under
+negation (−c^U = c^{I∖U} on S). So h_G(𝔠) = 2^{r−1}.
+*Conclusion.* 𝔠 consists of asymmetric graphs, so C4.1(c) gives h_{G^Q}(𝔠) ≡ 2^{r−1} (mod 2^r), in particular
+h_{G^Q}(𝔠) ≠ 0: some G^Q − sec_{c′}(S′) is isomorphic to X, by an orbit-preserving map, and the normal form
+with Q′ = Q gives Q = δ_M(U). ∎
+
+Remarks.
+- If S misses a component I_b, then π_{I_b} is an orbit-preserving automorphism of X, the class of X
+  has an involution, and C4.1 does not apply. With the stronger hypothesis "every isomorphism
+  from J − D onto X, D any L-set, is orbit-preserving" no parity is needed at all (Kelly's induced
+  count gives one D with G^Q − D ≅ X); the point of (HSU), (HSU′) is that only pure sections are
+  quantified.
+- G₁₆ has r = 2 (the marker pair m is an isolated vertex of M), so (HSU) of C3.4 did not apply
+  to it while (HSU′) does, for sets S ∋ m.
+
+#### C4.3 (L = |I|: the cover parity is a statement about the cut code of M)
+
+Setting: K = G^Q hypomorphic to G, I ≠ ∅ (no H1, no alignment). X_C := the graph on Ω with the F–F edges,
+an edge fj whenever f ~ P_j, and an edge jk for every complete block. For x ⊆ E(M) let X⟨x⟩ := X_C ∪ (E(M) ∖ x),
+a graph on the N vertices of Ω. For a twist Y = G^{Q′} let N_Y ⊆ E(M) be the set of negative matching
+blocks (σ_Y(jk) = −1; convention σ(jk) = + iff u_j ~ u_k), so N_K = N_G + Q in 𝔽₂^{E(M)}.
+
+**Claim.**
+- (a) For c ∈ {±1}^I and U_c := {j : c_j = −1}: Y − sec_{−c}(I) = Y[F ∪ sec_c(I)] ≅ X⟨N_Y + δ(U_c)⟩, and c ↦ δ(U_c) maps
+  {±1}^I onto Cut(M) with fibres of size 2^r. Hence for L = |I| and every class 𝔠 of graphs of order N:
+  h_Y(𝔠) = 2^{r−1} ν_Y(𝔠), where ν_Y(𝔠) := |{x ∈ N_Y + Cut(M) : X⟨x⟩ ∈ 𝔠}|.
+- (b) ν_K(𝔠) ≡ ν_G(𝔠) (mod 2) for every 𝔠 without automorphisms of order 2 (any r), and, if M is
+  connected, for every 𝔠 that is twist-blind on τ-invariant sets of order N.
+- (c) (Weight enumerators.) Let w_Y(m) := |{x ∈ N_Y + Cut(M) : |x| = m}|. If M is connected, w_K(m) ≡ w_G(m)
+  (mod 2) for every m. Equivalently, in ℤ[z],
+
+      Σ_{Z ∈ 𝒞(M), |Z ∩ Q| odd} σ_G(Z) (1 + z)^{m_M − |Z|} (1 − z)^{|Z|} ≡ 0   (mod 2^β).            (13)
+
+- (d) For M connected: (i) if σ_G is balanced (N_G ∈ Cut(M)) and G^Q is hypomorphic to G, then Q is
+  a cut; (ii) if the coset N_G + Cut(M) has an odd number of words of minimum weight, the
+  frustration index of σ_K is at most that of σ_G; (iii) for M = K_{2,4}, σ(A_0X) = +, σ(A_1X) = s(X) and
+  Q = {A_1X : X ∈ J}, the left side of (13) is (1 − z²)⁴ (Σ_{X∈J} s(X)) (Σ_{Y∉J} s(Y)): it vanishes identically on
+  the product pattern, which therefore passes (c).
+
+**Argument.** (a) In Y[F ∪ sec_c(I)] the F–F edges, the edges from F and one edge per complete block are
+present; over a matching block u_j^{c_j} ~ u_k^{c_k} iff c_j c_k σ_Y(jk) = +, and the set of blocks with c_j c_k σ_Y(jk) = − is
+N_Y + δ(U_c). δ(U) = δ(U′) iff U + U′ is a union of components. δ(U_{−c}) = δ(U_c), and h counts {c, −c}.
+(b) C4.1(c) gives h_K ≡ h_G (mod 2^r); divide by 2^{r−1}. For r = 1 and twist-blind 𝔠 use C3.2(c).
+(c) The class 𝔠_m of graphs of order N with e(X_C) + m_M − m edges is twist-blind (for τ-invariant W,
+G[W] and G^Q[W] have the same number of edges), and ν_Y(𝔠_m) = w_Y(m). For (13): 𝒞(M)^⊥ = Cut(M) in 𝔽₂^{E(M)}, so
+Σ_{Z∈𝒞} (−1)^{⟨Z,x⟩} = 2^β [x ∈ Cut(M)], and with (−1)^{⟨Z,N_Y⟩} = σ_Y(Z):
+
+    Σ_m w_Y(m) z^m = Σ_y z^{|y|} [y + N_Y ∈ Cut(M)] = 2^{−β} Σ_{Z∈𝒞} σ_Y(Z) Π_e (1 + (−1)^{Z_e} z) = 2^{−β} Σ_{Z∈𝒞} σ_Y(Z) (1+z)^{m_M−|Z|} (1−z)^{|Z|}
+
+(MacWilliams for a coset). σ_K(Z) = (−1)^{|Z∩Q|} σ_G(Z), so the difference of the two enumerators is −2^{1−β}
+times the left side of (13).
+(d) (i) w_G(0) = 1, so w_K(0) is odd: ∅ ∈ N_G + Q + Cut(M) and N_G ∈ Cut(M) give Q ∈ Cut(M). (ii) w_K at the
+minimum weight of the G-coset is odd, hence non-zero. (iii) 𝒞(K_{2,4}) has the eight elements ∅, the six
+4-cycles Z_XY and E(M); |E(M) ∩ Q| = 2, |Z_XY ∩ Q| = [X ∈ J] + [Y ∈ J], σ(Z_XY) = s(X)s(Y). ∎
+
+Remarks.
+- At z = −1 only Z = E(M) survives in the enumerator (if M is Eulerian): this is the section form
+  of the Gauss sum (C1.1 (2)) restricted to full sections. (13) is what the cover parity knows
+  about the same sum at all z; it is a 2-adic condition on **all** Q-odd elements of the cycle
+  space, not only on the shortest cycles.
+- (13) fails for β = 1 (one term (1 − z)^ℓ(1 + z)^{m_M−ℓ}, odd constant term): M a cycle is excluded once more.
+- For r ≥ 2 and classes with involutions (edge counts) the method gives nothing (remark to C4.1).
+
+#### C4.4 (the union of the shortest Q-odd cycles: cycle rank ≥ 3, and rank 3 is a ring of two digons)
+
+Setting: K = G^Q an aligned hypomorph (no H1), Q not a cut, ℓ the Q-girth, 𝒵 the set of Q-odd ℓ-cycles
+of M, H := ⋃_{Z∈𝒵} Z ⊆ M, H_0 a connected component of H, 𝒵_0 := {Z ∈ 𝒵 : Z ⊆ H_0}; β(·) the cycle rank.
+
+**Ring of two digons R(p, q; e, f).** Vertices a, b, c, d; two internally disjoint a–b paths A_1, A_2 of
+length p ≥ 2 (the A-routes); two internally disjoint c–d paths C_1, C_2 of length q ≥ 2 (the C-routes);
+a b–c path E of length e ≥ 0 and a d–a path F of length f ≥ 0 (the connectors; length 0 means that the
+two ends coincide); nothing else, all paths internally disjoint. Winding cycles W_st := A_s ∪ E ∪ C_t ∪ F,
+of length p + q + e + f; digons D_1 := A_1 ∪ A_2, D_2 := C_1 ∪ C_2. R(2, 2; 0, 0) is K_{2,4} with hubs a = d, b = c.
+
+**Claim.**
+- (a) (V) Σ_{Z∈𝒵, Z∋j} σ(Z) = 0 for every j ∈ I. So every vertex of H lies on an even number ≥ 2 of members
+  of 𝒵, half of each sign.
+- (b) β(H_0) ≥ 3.
+- (c) If β(H_0) = 3, then H_0 = R(p, q; e, f) for some p, q ≥ 2, e, f ≥ 0; 𝒵_0 = {W_11, W_12, W_21, W_22};
+  ℓ = p + q + e + f; D_1 and D_2 are Q-even; and
+
+      σ(W_st) = ε x_s y_t,   ε ∈ {±1},  x_1 = y_1 = 1,  x_2 = y_2 = −1,   hence σ(D_1) = σ(D_2) = −1.
+
+  Moreover (−1)^{e_C(W_st)} is the same for the four cycles.
+- (d) If in addition 𝒵 = 𝒵_0 (for instance H connected), then d(A_1) = d(A_2) or d(C_1) = d(C_2), where d(P) is
+  the sum of deg(u_j) over the interior vertices j of the route P.
+
+**Argument.** (a) Let P_Y(v) := tr(A_Y^ℓ) − tr(A_{Y−v}^ℓ), the number of closed ℓ-walks of Y through v. Kelly's lemma
+for hom(C_ℓ, ·) (ℓ ≤ |I| < n) and alignment give P_K(v) = P_G(v). Project a closed ℓ-walk of Y to the
+decorated base; call a step free if it meets F or uses a complete block. If the projection β has
+a free step, cut it there into runs; inside a run the sheets are tied by the signs. Two positions
+of one run over the same orbit are joined by a closed sub-walk of fewer than ℓ matching or inner
+steps, whose matching edges form mod 2 an even subgraph of M with fewer than ℓ edges, hence Q-even:
+their relative sheet is the same in G and K. So the lifts of β, with the positions lying at a
+given vertex u_j, correspond bijectively in G and K. If β has no free step, the same holds unless
+the Q-parity of β is odd; then its matching edges contain mod 2 a Q-odd cycle, which needs ℓ
+distinct edges, so β is a traversal of some Z ∈ 𝒵, with two lifts if σ_Y(Z) = + and none otherwise,
+exactly one lift through u_j when j ∈ Z. A cycle has 2ℓ traversals and σ_K = −σ_G on 𝒵, so
+0 = P_K(u_j) − P_G(u_j) = −2ℓ Σ_{Z∋j} σ_G(Z). (This is the vertex form of PM⁺ at the lowest order, derived
+here from Kelly's lemma and alignment only; C1.5(a) is its Gauss-sum analogue with the weights (−1)^{e_C(Z)}.)
+
+(b), (c). Three facts. (F1) Every edge of H_0 lies on a member of 𝒵_0; so H_0 has no bridge and no
+vertex of degree ≤ 1. (F2) = (a): every vertex of H_0 lies on at least two members of 𝒵_0. (F3) No
+Q-odd cycle of M is shorter than ℓ, and the Q-odd cycles of length ℓ in H_0 are the members of 𝒵_0.
+A *thread* is a maximal path of H_0 whose interior vertices have degree 2 in H_0; a cycle of H_0
+contains a thread or avoids its interior, so an interior vertex of a thread lies exactly on the
+cycles through the thread. (P) Of two threads with the same two ends at most one is a single edge
+(M is simple). Let R be the multigraph on the vertices of degree ≥ 3 with the threads as edges.
+- *β = 1, and loops.* If H_0 is a cycle, its vertices lie on one member of 𝒵_0, against (F2). If R has a
+  loop, the loop thread closes a cycle with at least two interior vertices, the only cycle through
+  them; by (F1) it is in 𝒵_0, against (F2). So R is loopless and bridgeless, with Σ_v (deg_R v − 2) = 2β − 2.
+- *β = 2.* Degree sequence (4) needs loops; (3, 3) loopless is a theta with threads P_1, P_2, P_3 and
+  cycles Z_ij = P_i ∪ P_j. Z_12 + Z_13 + Z_23 = 0 in 𝒞, so 0 or 2 of them are Q-odd, not 0 by (F1); say Z_12, Z_13.
+  P_2 lies on the Q-odd cycle Z_12 only, so Z_12 ∈ 𝒵_0 by (F1) and P_2 has no interior vertex by (F2); the
+  same for P_3: two parallel edges, against (P). This is (b).
+- *β = 3: the types.* Σ (deg − 2) = 4. (6) needs loops. (5, 3): the vertex of degree 3 sends 1 or 3
+  edges to the other one, leaving a loop at one of them. (4, 4): 4 parallel threads (θ_4), or 2 and
+  loops, or 0 (disconnected). (4, 3, 3): without loops the multiplicities satisfy x + y = 4, x + z = y + z = 3,
+  so x = y = 2, z = 1 (a triangle with two doubled sides). (3, 3, 3, 3): without multiple edges K_4; a
+  triple edge disconnects; with a double edge ab the third edges of a and b go to two different
+  vertices c, d (if both went to c, d would keep degree ≤ 1 without loops), and c, d are joined by a
+  double edge. So R is K_4 or one of θ_4, the triangle with two doubled sides, the 4-cycle with two
+  opposite doubled edges; the last three are the rings with 0, 1, 2 connectors of positive length.
+- *K_4.* Branch vertices 1, …, 4, threads P_ij, triangles T_i (avoiding i). The seven non-zero elements
+  of 𝒞(H_0) are T_1, …, T_4 and three quadrilaterals; the Q-even ones with 0 form a subgroup of order 4.
+  Case A, the quadrilaterals are even: vertex i lies on the odd cycles T_j, j ≠ i. Let ξ_j := [T_j ∈ 𝒵_0], say
+  ξ_1 = 1. By (F2) at the vertices 2, 3, 4 of T_1: ξ_3 + ξ_4 = ξ_2 + ξ_4 = ξ_2 + ξ_3 = 1, so 2(ξ_2 + ξ_3 + ξ_4) = 3: impossible.
+  Case B, the even cycles are T_1, T_2, T_1 + T_2: the odd ones are T_3, T_4, Q′ := T_1 + T_3 = (1 2 3 4) and
+  Q″ := T_1 + T_4 = (1 2 4 3). All four contain P_12; vertex 3 lies on T_4, Q′, Q″ and vertex 4 on T_3, Q′, Q″. By (F1)
+  for P_12 and (F2) at vertex 1, two or four of them are in 𝒵_0; (F2) at 3 and at 4 allows only
+  𝒵_0 = {Q′, Q″}. Then P_23, P_14 lie on the member Q′ only and P_13, P_24 on Q″ only, so all four are single
+  edges by (F2), and |T_3| = |P_12| + 2 < |P_12| + 2 + |P_34| = |Q′| = ℓ with T_3 Q-odd: against (F3).
+- *θ_4.* Threads T_1, …, T_4 between the same two vertices; the Q-parity of T_i ∪ T_j is q_i + q_j for a
+  function q (put q_i := parity of T_1 ∪ T_i). If q is constant there is no Q-odd cycle, against (F1).
+  If one thread, say T_1, has the odd value: T_i (i ≥ 2) lies on the single Q-odd cycle T_1 ∪ T_i, which
+  is in 𝒵_0 by (F1), so T_i is a single edge by (F2): three parallel edges, against (P). So q splits
+  2 + 2; call the classes {A_1, A_2}, {C_1, C_2}: this is the case (0, 0) below with e = f = 0.
+- *Rings with (e, f) ≠ (0, 0).* The cycles are D_1, D_2, W_st; let a_s, c_t ≥ 1 be the lengths of A_s, C_t.
+  Case (D_1 odd, D_2 even): the parity of W_st depends on s only, say W_11, W_12 odd. C_t lies on the single
+  Q-odd cycle W_1t, so by (F1), (F2) both C_1 and C_2 are single edges, against (P). Symmetric for
+  (even, odd). Case (odd, odd): W_st and W_s′t′ with s ≠ s′, t ≠ t′ are the odd winding cycles, say W_11, W_22.
+  If D_1 ∈ 𝒵_0, so ℓ = a_1 + a_2: for each s such that A_s has an interior vertex, (F2) there needs W_ss ∈ 𝒵_0,
+  that is a_s′ = c_s + e + f ≥ 2 for the other index s′, so A_s′ has an interior vertex too; by (P) this happens for
+  both s, and ℓ = a_1 + a_2 = c_1 + c_2 + 2(e + f) > |D_2|, against (F3). So D_1 ∉ 𝒵_0, likewise D_2 ∉ 𝒵_0; then
+  by (F1) W_11, W_22 ∈ 𝒵_0, and A_1 (on the member W_11 only) and A_2 are single edges by (F2), against (P).
+- *Case (0, 0): D_1, D_2 even* (any e, f ≥ 0). The W_st have a common parity, odd by (F1). A_s lies on the
+  Q-odd cycles W_s1, W_s2 and C_t on W_1t, W_2t. Let W_st ∈ 𝒵_0. If A_s has an interior vertex, (F2) gives
+  W_s1, W_s2 ∈ 𝒵_0, so c_1 = c_2, both ≥ 2 by (P); then C_t has an interior vertex and likewise a_1 = a_2 ≥ 2. If A_s
+  is a single edge, the other A-route A_s′ is not; C_t cannot have an interior vertex (it would give
+  a_1 = a_2), so c_t = 1 < c_t′; then every Q-odd cycle through A_s′ is longer than a_s + c_t + e + f = ℓ, against
+  (F1). Hence a_1 = a_2 = p ≥ 2, c_1 = c_2 = q ≥ 2, all four W_st are in 𝒵_0, and (F2) with signs at an interior
+  vertex of A_s and of C_t gives σ(W_s1) + σ(W_s2) = 0 = σ(W_1t) + σ(W_2t): σ(W_st) = σ(W_11) x_s y_t. D_1 = W_11 + W_21 in 𝒞 and σ
+  is multiplicative on 𝒞, so σ(D_1) = −1; the same for D_2. The statement on e_C: C1.5(a) at the same
+  interior vertices gives the same two relations for (−1)^{e_C(W_st)} σ(W_st).
+(d) C2.2(d): the signed sum of 𝒵 over each class of (κ, d) is 0. The class of W_11 (sign ε) contains
+W_12 or W_21 (sign −ε); d(W_st) = d_0 + d(A_s) + d(C_t), so d(C_1) = d(C_2) or d(A_1) = d(A_2). ∎
+
+Remarks.
+- A ring of two digons with negative digons is the necklace with two gadgets of t5 (N1) and of
+  C1.8/C1.12; (c) says that this is not a choice of example: at the minimal cycle rank the
+  shortest Q-odd cycles **must** form it, and the product pattern of O3.1 is forced.
+- (b) uses (V) only. For β(H_0) ≥ 4 the same method is a longer finite analysis; I did not do it
+  (O4.3). The K_{3,3}-type pattern (four 4-cycles through one edge) has β = 4.
+
+#### C4.5 (the budget on a ring; the exact form of "expensive names")
+
+Setting: K = G^Q hypomorphic to G with common τ, Q not a cut, ℓ the Q-girth, and the Q-odd ℓ-cycles of M
+are exactly the four winding cycles of a ring R(p, q; e, f) ⊆ M with σ(W_st) = ε x_s y_t (by C4.4 this holds
+whenever H is connected of cycle rank 3). A_s[i], 1 ≤ i ≤ p − 1, is the vertex of A_s at distance i from a;
+C_t[i′], 1 ≤ i′ ≤ q − 1, the vertex of C_t at distance i′ from c. For a function g on Ω put
+δ_A(g)[i] := g(A_1[i]) − g(A_2[i]) and δ_C(g)[i′] := g(C_1[i′]) − g(C_2[i′]). 𝒫_k := span{t_T : T a rooted tree with ≤ k edges},
+t_T(j) := hom((T, root), (G, u_j)) (t4 §6.3); these functions are the same for G and K.
+
+**Claim.**
+- (a) For g ∈ 𝒫_k, g′ ∈ 𝒫_k′ with ℓ + k + k′ ≤ n − 1 let B(i, i′) := δ_A(g)[i] δ_C(g′)[i′] + δ_A(g′)[i] δ_C(g)[i′] and
+  S(z) := Σ_{i,i′} B(i, i′) z^{i′−i}. Then z^{p+e} S(z) + z^{q+f} S(z^{−1}) = 0.
+- (b) If p = q = 2 (the routes are single pairs A_1, A_2, C_1, C_2): δ_A(g) δ_C(g′) + δ_A(g′) δ_C(g) = 0 for all such g, g′,
+  and therefore
+
+      k_A + k_C ≥ n − ℓ,     k_A := min{k : δ_A ≢ 0 on 𝒫_k},  k_C := min{k : δ_C ≢ 0 on 𝒫_k}   (∞ if there is none).
+
+- (c) If moreover H1 holds: k_A, k_C ≤ max(r, D) − 1 ≤ N − 1 (r = dim 𝒲, D the number of distinct
+  degrees), hence min(k_A, k_C) ≥ |I| − ℓ + 1 ≥ 3. So every rooted tree with at most |I| − ℓ edges has the
+  same number of homomorphisms at A_1 and at A_2, and at C_1 and at C_2; in particular the twins have
+  equal degrees and equal numbers of walks of every length ≤ |I| − ℓ, D ≤ N − 2, and r ≥ (n − ℓ)/2 + 1.
+- (d) (Check.) G₁₆: ring K_{2,4} = R(2, 2; 0, 0), A = {R_0, R′_0}, C = {R_1, R′_1}, n = 16, ℓ = 4. deg R_1 = 4 ≠ 2 = deg R′_1, so
+  k_C = 1; R_0, R′_0 agree on the trees with ≤ 2 edges (deg = 3, w_2 = 20) and w_3 differs (w_2(f) = 25,
+  w_2(f′) = 27), so k_A = 3. k_A + k_C = 4 < 12: G₁₆^Q is not a hypomorph, by the two tags of H_8 in C3.1(e).
+
+**Argument.** (a) Theorem K (t4 §6.2) for the unicyclic test graph with trees T, T′ at two cycle
+positions at cyclic distance d, 1 ≤ d ≤ ℓ − 1, extended bilinearly: the 2ℓ traversals of a cycle Z put the
+two marked positions on v and v^{±d} (d steps forward or backward), so
+
+    Λ_d(g, g′) := Σ_{Z∈𝒵} σ(Z) Σ_{v∈Z} g(v) [g′(v^{+d}) + g′(v^{−d})] = 0      (ℓ + k + k′ ≤ n − 1).
+
+((K) itself is the lift count used in C4.4(a): a quotient homomorphism of the test graph has a
+Q-dependent number of lifts only if it maps the cycle onto a traversal of some Z ∈ 𝒵, and then the
+number is 2[σ_Y(Z) = +] times the product of the rooted tree counts.) Insert σ(W_st) = ε x_s y_t. A pair
+(v, v′) that does not consist of an interior vertex of an A-route and one of a C-route contributes a
+term depending on at most one of s, t, and Σ_s x_s = Σ_t y_t = 0 removes it. From A_s[i] to C_t[i′] the forward
+distance is p − i + e + i′ and the backward distance is q + f + i − i′, for all s, t. Summing over s, t gives
+Λ_d = ε Σ_{i,i′} ([p + e + i′ − i = d] + [q + f + i − i′ = d]) B(i, i′); multiply by z^d and sum over d (all exponents lie
+in [1, ℓ − 1]).
+(b) S = B(1, 1) and B(1, 1)(z^{2+e} + z^{2+f}) = 0, so B(1, 1) = 0. Suppose k_A + k_C ≤ n − 1 − ℓ. If k_A < k_C, take g ∈ 𝒫_{k_A} with
+δ_A(g) ≠ 0 and g′ ∈ 𝒫_{k_C} with δ_C(g′) ≠ 0; δ_C(g) = 0 because g ∈ 𝒫_{k_C−1}; so B = δ_A(g) δ_C(g′) ≠ 0. If k_A = k_C = k, take g = g′:
+δ_A(g) δ_C(g) = 0 for every g ∈ 𝒫_k, so 𝒫_k = ker δ_A ∪ ker δ_C; a vector space is not the union of two proper
+subspaces, so δ_A ≡ 0 or δ_C ≡ 0 on 𝒫_k. Both cases contradict the choice of k_A, k_C.
+(c) Under H1 the indicator of the orbit A_1 lies in 𝒰 = span{w_0, …, w_{r−1}} + span{deg^e : e < D}; w_k = t_T for the
+path with k edges rooted at an end, deg^e = t_T for the star with e leaves rooted at the centre. So
+an element of 𝒫_{max(r,D)−1} separates A_1 from A_2 (t4 §6.3), and r, D ≤ N. Then by (b)
+min(k_A, k_C) ≥ n − ℓ − (N − 1) = |I| − ℓ + 1, and |I| ≥ ℓ + 2 because the ring has ℓ + 2 vertices (four route
+vertices and e + 1, f + 1 connector vertices). deg ∈ 𝒫_1 gives the equal degrees; then the twins are
+separated by a walk count, k_A, k_C ≤ r − 1, and 2(r − 1) ≥ n − ℓ. (d) from the table of C3.1. ∎
+
+Remarks.
+- Reading. On the minimal pattern the Kelly budget is exactly the inequality k_A + k_C ≥ n − ℓ: a
+  counterexample needs two twin pairs of orbits that no rooted tree with about |I| edges tells
+  apart, while H1 demands that walks of length < r ≤ N do. With F = ∅ this leaves the window
+  |I| − 3 ≤ k_A, k_C ≤ |I| − 1 when ℓ = 4: both twin pairs must separate in the last three steps of the
+  walk filtration. Names made by private decorations cannot do this (a decoration of depth t
+  hanging on one twin and a different one on the other cost about 2t vertices and give k ≤ t + 1).
+- Theorem K allows rooted gadgets all of whose cycles are shorter than ℓ (t4 §6.2, second
+  remark; unrefereed). With them 𝒫_k grows and (b), (c) sharpen: for ℓ ≥ 5 the twins must also carry
+  equal numbers of closed walks of each length < ℓ within the same budget.
+- For p > 2 or q > 2 the identity (a) can hold with non-zero differences (e = f, δ_A palindromic and δ_C
+  antipalindromic along the routes): two tags do not fix the orientation of the cycle, and a
+  third, orientation-breaking tag costs budget (O4.2).
+- Fixed points. For f ∈ F alignment gives (G − f)^Q = K − f ≅ G − f, so (K) holds in G − f for all tree sizes,
+  and the argument of (b) without budget gives, for p = q = 2: **in G − f the two A-twins are
+  tree-equivalent (hom((T, root), ·) agrees for every rooted tree), or the two C-twins are.** This is
+  the class FP of t4 §7 read on the ring: under H1 the twins are inequivalent in G, so every
+  fixed-vertex card must merge the names of one twin pair.
+
+#### C4.6 (what the cover layer adds: nothing at L = 2)
+
+**Claim.** Let G, K be hypomorphic with a common involutive automorphism τ, L ≥ 1, and 𝔠 a class of graphs
+of order n − L that is twist-blind on τ-invariant sets (G[U] ∈ 𝔠 ⟺ K[U] ∈ 𝔠 for τ-invariant U).
+- (a) The number of pairs {D, τD} of L-sets with D ≠ τD and Y − D ∈ 𝔠 is the same for Y = G and Y = K, exactly.
+- (b) For L = 2, if F = ∅ or K − f ≅ G − f for every f ∈ F (in particular if K is aligned): h_K(𝔠) = h_G(𝔠), exactly.
+So for an aligned twist (the setting of ML) the parity C3.2(c) at L = 2 follows from Kelly's count
+at order n − 2 and alignment at F, with equality instead of a parity; C3.5 then shows that G₁₆^Q is
+not an aligned hypomorph without any cover argument (that it is not a hypomorph at all needs
+C3.2(c) or C3.1(e), since F ≠ ∅ in G₁₆). C3.2 and C4.1 carry information of their own only for L ≥ 3, where (a) also contains the non-invariant sets that are not pure
+sections (a full pair or a fixed vertex next to a half pair), and the cover count removes
+exactly those, modulo 2 (modulo 2^r for involution-free classes).
+
+**Argument.** (a) Kelly's induced count: Σ_{|D|=L} [Y − D ∈ 𝔠] agrees for G and K. The τ-invariant D contribute
+equally (twist-blind), the others come in pairs {D, τD} with Y − τD ≅ Y − D. (b) The non-invariant 2-sets
+are {f, u_j^±} (one pair {D, τD} for each (f, j); let m_Y be the number of (f, j) with Y − f − u_j ∈ 𝔠) and the pure
+sections over S = {j, k} (the pairs {D, τD} are the (S, {c, −c}) counted by h_Y). So m_K + h_K = m_G + h_G by (a). If
+K − f ≅ G − f, the decks of these two cards agree; in Σ_{w≠f} [Y − f − w ∈ 𝔠] the terms w ∈ F agree by
+twist-blindness and the others are 2 Σ_j [Y − f − u_j ∈ 𝔠]; summing over f gives m_K = m_G. ∎
+
+#### C4.7 (lens lemma: opposite cycles that share an edge contain a pair of twin routes)
+
+Setting as in C4.4 (K = G^Q an aligned hypomorph, Q not a cut; only (V) is used). Let p: M̃ → M be the
+double cover of M defined by Q: vertices (j, ±), an edge jk lifts to (j, ε)(k, ε) if jk ∉ Q and to (j, ε)(k, −ε) if
+jk ∈ Q; ι is the sheet flip. A closed walk of M lifts to a closed walk iff it is Q-even. Write j^± := (j, ±).
+
+**Claim.**
+- (a) ℓ = min_j dist_M̃(j^+, j^−); for j ∈ H the geodesics from j^+ to j^− are the lifts of the 2 traversals from j of
+  the members of 𝒵 through j; (V) says Σ_γ σ(γ) = 0 over these geodesics (σ(γ) the product of σ over p(γ)).
+  Every member of 𝒵 is an isometric cycle of M.
+- (b) (Lens.) Let j ∈ H and suppose two geodesics from j^+ to j^− of opposite signs share an interior
+  vertex (for instance: two members of 𝒵 of opposite signs share an edge at j). Then there are
+  Z_1, Z_2 ∈ 𝒵 through j with σ(Z_1) = −σ(Z_2), Z_1 = P_0 ∪ R_1, Z_2 = P_0 ∪ R_2, where P_0 is a path with at least one edge
+  containing j, and R_1, R_2 are paths of equal length λ ≥ 2 joining the ends of P_0, internally disjoint
+  from P_0 and from each other. D := R_1 ∪ R_2 is a Q-even cycle with σ(D) = −1.
+- (c) (Dichotomy.) For every j ∈ H: either (b) applies, or no two members of 𝒵 of opposite signs
+  through j share an edge at j (their lifted traversals from j^+ are internally disjoint).
+  (V) alone does not exclude the second case in general: on the torus grid C_m □ C_m with the
+  rows and the columns as the Q-odd m-cycles, rows positive and columns negative, (V) holds and
+  no two opposite members share an edge (a pattern, not a claim about a graph G).
+
+**Argument.** (a) A walk from j^+ to j^− projects to a Q-odd closed walk at j, of length ≥ ℓ, and a Q-odd
+closed walk of length ℓ is a traversal of a member of 𝒵 (C4.4(a)). If two vertices of Z ∈ 𝒵 were joined
+by a path of M shorter than both arcs of Z, the two cycles so formed would be shorter than ℓ and one
+of them Q-odd. (b) Call a vertex y on a geodesic from j^+ to j^− *mixed* if two geodesics from j^+ to y
+have opposite signs. j^− is mixed by (V). Γ ↦ ι(Γ reversed) is a sign-preserving involution of the set
+of geodesics from j^+ to j^−, taking a vertex of layer t to one of layer ℓ − t. Let Γ_1, Γ_2 be opposite
+geodesics through a common interior vertex w (layer t): their parts up to w have opposite signs
+(w is mixed), or their parts after w have, and then ι(w) is mixed for the images of Γ_1, Γ_2. So, after
+applying the involution if necessary, the least layer i of a mixed vertex y is < ℓ. Take geodesics γ_1, γ_2 from j^+ to y of opposite signs, sharing as long an
+initial part as possible, and let z, in layer i_0 < i, be their last common vertex before y; then
+(i_0, i) ≠ (0, ℓ). All geodesics from j^+ to z have one sign (i_0 < i), so the two segments seg_1, seg_2 of γ_1, γ_2 from
+z to y satisfy σ(seg_1) σ(seg_2) = −1, and they are internally disjoint in M̃. With π the common part up to
+z and δ a geodesic from y to j^−, Γ_m := π · seg_m · δ are geodesics from j^+ to j^− of opposite signs. Put
+Z_m := p(Γ_m) ∈ 𝒵, P_0 := p(δ) ∪ p(π) (a path through j with ℓ − (i − i_0) ≥ 1 edges), R_m := p(seg_m), λ = i − i_0. R_m is internally
+disjoint from P_0 because Z_m is a cycle. If R_1 and R_2 had a common interior vertex k, the lifts would
+pass through (k, ε) in layer t_1 and (k, −ε) in layer t_2; the parts of R_1 and R_2 from p(z) to k then form a
+Q-odd closed walk of length t_1 + t_2 − 2i_0, and the parts from k to p(y) one of length 2i − t_1 − t_2; both
+lengths are ≥ ℓ, so 2i − 2i_0 ≥ 2ℓ, that is (i_0, i) = (0, ℓ): excluded. D lifts to the closed walk seg_1 · seg_2^{−1}, so
+it is Q-even, and λ ≥ 2 since M is simple. (c) If two opposite members share the edge jj_1, their
+traversals from j through j_1 lift to geodesics sharing the vertex above j_1. For the torus: each
+vertex lies on one row and one column. ∎
+
+Reading. In a lens the two routes R_1, R_2 are twin routes in the sense of C4.5: Theorem K with two
+tags sees only products (difference of a tag along R_1 and R_2) × (difference along another lens),
+so every lens is subject to an "expensive names" inequality of the type of C4.5(b) against
+every other lens on the same cycles. In cycle rank 3 the two lenses are the two digons (C4.4).
+
+#### C4.8 (the twist on a negative digon is an exchange of the two routes; symmetric holes)
+
+**Claim.**
+- (a) (Exchange form; no hypomorphy, no H1.) Let G have the involutive automorphism τ, let a, b ∈ I and let
+  A_1, A_2 be internally disjoint a–b paths of M of equal length p ≥ 2 with σ(A_1 ∪ A_2) = −1. Let Q_0 := {e_1, e_2},
+  e_s the edge of A_s at b, and let 𝓡_A ⊆ E(G) be the 4p edges of G in the 2p matching blocks along A_1 and A_2.
+  After relabelling sheets by a suitable π_U (so that σ = + on A_1 ∪ A_2 except σ(e_2) = −), let θ be the
+  involution of V with u_{A_1[i]} ↔ u_{A_2[i]}, u′_{A_1[i]} ↔ u′_{A_2[i]} (1 ≤ i ≤ p − 1) and the identity elsewhere. Then
+
+      θ(G^{Q_0}) = 𝓡_A ∪ θ(G ∖ 𝓡_A) =: Ex_A(G),
+
+  the graph in which the two routes keep their own route blocks and exchange every other
+  adjacency (to F, to pairs off the routes, complete blocks, inner edges).
+- (b) Let M ⊇ R(p, q; e, f) with D_1, D_2 Q-even, W_st Q-odd and σ(D_1) = σ(D_2) = −1 (C4.4(c)), and let Q_0^C be the set of
+  the two edges of C_1, C_2 at c. If Q + Q_0 ∈ Cut(M) then G^Q ≅ Ex_A(G); if Q + Q_0^C ∈ Cut(M) then G^Q ≅ Ex_C(G); both
+  hold when every cycle of M lies in the ring. So when M has cycle rank 3, ML is the statement:
+  under H1, **the graph obtained by exchanging the outside attachments of the two A-routes is
+  not a hypomorph of G** (it is never isomorphic to G, Q being no cut). For R(2, 2; 0, 0), hubs a, b,
+  sheets labelled so that σ(aX) = + for the four route pairs X, and s_X := σ(bX): G^{Q_0} is G with s_{A_1}, s_{A_2}
+  exchanged, so G^Q and G differ only in which A-twin has the same sign at b as which C-twin
+  (the co-wiring {A_1C_1 | A_2C_2} against {A_1C_2 | A_2C_1}).
+- (c) (Symmetric holes.) Let I_1 be a component of M, Q ⊆ E(M[I_1]) not a cut, K = G^Q aligned. For every
+  v ∈ V ∖ P_{I_1} (a fixed vertex, or a vertex of a pair in another component): π_{I_1} restricts to an
+  involutive automorphism of G − v with matching graph M[I_1] and the same signature, and
+  (G − v)^Q = K − v ≅ G − v. Hence identity (K) of t4 §6.2 holds in G − v with left side 0 for all rooted trees,
+  without budget: for every sequence (κ_1, …, κ_ℓ) of stable colours of G − v the signed number of
+  traversals (j_1, …, j_ℓ) of Q-odd ℓ-cycles with u_{j_m} of colour κ_m is 0; and the stable colouring of
+  G − v is not discrete on the π_{I_1}-orbits. If the Q-odd ℓ-cycles are the four winding cycles
+  of a ring with single-pair routes, then **in G − v the two A-twins have the same stable colour, or
+  the two C-twins have**: every vertex outside P_{I_1} is critical for the name of one twin pair.
+
+**Argument.** (a) π_U(Y^Q) = Y^{Q+δ(U)} = (π_U Y)^Q, so relabelling commutes with twisting. Switch successively at
+A_1[1], …, A_1[p−1], b, A_2[1], …, A_2[p−1] to make the edges of A_1 and all edges of A_2 but e_2 positive; then
+σ(e_2) = σ(A_1 ∪ A_2) = −1. In G^{Q_0} the signs on the routes are: e_1 negative, all others positive. θ carries the
+block at position i of A_2 to that of A_1 and conversely (the blocks at a and b included, a and b being
+fixed), so the route blocks of θ(G^{Q_0}) have e_1 positive and e_2 negative, as in G: θ maps the route
+edges of G^{Q_0} onto 𝓡_A. Off the route blocks G^{Q_0} and G have the same edges, G ∖ 𝓡_A, which θ moves to θ(G ∖ 𝓡_A).
+(b) If Q + Q_0 = δ(U), then π_U(G^Q) = G^{Q+δ(U)} = G^{Q_0} as labelled graphs (the checked
+`found_matching_twist_normal_form`), and (a) applies; the same for the digon D_2 with hub c and Q_0^C. Q + Q_0
+meets D_1 (even + 2), D_2 (even + 0) and W_st (odd + 1) evenly, and Q + Q_0^C likewise; these cycles span the cycle
+space of the ring, and an edge set meeting every cycle of M evenly is a cut. For R(2, 2; 0, 0): C4.4(c)
+gives s_{A_1} = −s_{A_2}, s_{C_1} = −s_{C_2}, and twisting the two blocks bA_1, bA_2 exchanges s_{A_1} and s_{A_2}.
+(c) π_{I_1} ∈ Aut(G) ∩ Aut(K) fixes v. Its pairs in G − v are the P_j, j ∈ I_1; a fixed vertex is adjacent to both
+or none of P_j (for a vertex of P_k, k ∉ I_1, the block jk is not a matching block). K − v = G^Q − v = (G − v)^Q since
+the twisted blocks lie inside P_{I_1}, and K − v ≅ G − v is alignment. (K) is an identity for any graph with
+involution; its left side vanishes for isomorphic graphs. The functions t_T of G − v span the
+functions constant on stable colour classes (they separate the classes and are closed under
+products), which gives the colour form. If the stable colouring were discrete on orbits, the
+indicator sequence of one traversal would give σ(Z) = 0. On the ring, C4.5(b) without the budget
+gives δ_A ≡ 0 or δ_C ≡ 0 on all tree counts of G − v. ∎
+
+Remarks.
+- (c) for v ∈ F is the class FP of t4/t5, and for an M-isolated pair it is the "widow as a fixed point"
+  of `deep/marking_survives` C2.5; the statement for a whole foreign component is the same argument.
+  If Q is a cut on every component but I_1, replace Q by Q ∩ E(M[I_1]) (a partial swap off P_{I_1} preserves
+  alignment). (c) is empty when M is connected and F = ∅.
+- (b) names the object of O4.1: two routes whose outside attachments can be exchanged without
+  the deck noticing. By C4.5 the attachments must agree on all rooted trees with ≤ |I| − ℓ edges;
+  by (c) every outside vertex must be critical for one of the two names.
+
+#### C4.9 (a ring with single-pair routes forces a thin tree filtration)
+
+Setting of C4.5(b), (c): K = G^Q hypomorphic to G with common τ, H1, Q not a cut, the Q-odd ℓ-cycles of M are the
+four winding cycles of a ring with single-pair routes, σ(W_st) = ε x_s y_t. Functions on Ω carry the inner
+product ⟨g, g′⟩ := Σ_x |x| g(x) g′(x) (|x| ∈ {1, 2} the orbit size); Ā is self-adjoint for it, because |x| a_xy is the
+number of edges between the orbits x and y. δ_A := e_{A_1} − e_{A_2}, δ_C := e_{C_1} − e_{C_2}, so ⟨δ_A, g⟩ = 2 δ_A(g). Put
+
+    k* := min(k_A, k_C) − 1   (≥ |I| − ℓ by C4.5(c)),    𝒦_j := span{Ā^i δ_A, Ā^i δ_C : 0 ≤ i ≤ j},    c_0 := N − 3 − k*   (≤ |F| + ℓ − 3).
+
+**Claim.**
+- (a) 𝒫_{k*−j} ⊥ 𝒦_j for 0 ≤ j ≤ k*.
+- (b) dim 𝒦_j ≥ j + 2 for 0 ≤ j ≤ k* + 1.
+- (c) (Thin filtration.) k + 1 ≤ dim 𝒫_k ≤ k + 1 + c_0 ≤ k + |F| + ℓ − 2 for every 0 ≤ k ≤ k*; in particular for every
+  k ≤ |I| − ℓ. Hence c_0 ≥ 0, that is min(k_A, k_C) ≤ N − 2. For F = ∅ and ℓ = 4: **dim 𝒫_k ∈ {k + 1, k + 2} for all
+  k ≤ |I| − 4**; for example the eight tree counts with at most three edges, 1, deg, deg², deg³, w_2, w_3, deg·w_2,
+  Ā(deg²), span at most five dimensions.
+- (d) (Degrees nearly decide everything cheap.) Let g ∈ 𝒫_j with j + c_0 ≤ min(k*, D − 1). Then there is a
+  polynomial P_0 ≠ 0 of degree ≤ c_0 with P_0(deg)·g a polynomial in deg: **g is constant on every degree
+  class except at most c_0 of them.** For F = ∅, ℓ = 4, k* = |I| − 4: the neighbour-degree sum w_2 (if D ≥ 4 and |I| ≥ 7), and
+  every tree count with j ≤ min(|I| − 5, D − 2) edges, is a function of the degree outside one
+  degree class.
+- (e) (Class statement.) Under H1, if dim 𝒫_k ≥ k + |F| + ℓ − 1 for some k ≤ |I| − ℓ, then no twist G^Q whose Q-odd
+  ℓ-cycles are the four winding cycles of a ring with single-pair routes is an aligned hypomorph of G.
+
+**Argument.** (a) Ā𝒫_m ⊆ 𝒫_{m+1} (Ā t_T = t_{T′}, T′ = T with a new root joined to the old one). For g ∈ 𝒫_{k*−j} and i ≤ j:
+⟨Ā^i δ_A, g⟩ = ⟨δ_A, Ā^i g⟩ = 0, since Ā^i g ∈ 𝒫_{k*} and k* < k_A; the same for δ_C.
+(b) dim 𝒦_0 = 2. If 𝒦_{j+1} = 𝒦_j for some j ≤ k*, then 𝒦_j is Ā-invariant, hence so is 𝒦_j^⊥, which contains 1 by (a)
+(1 ∈ 𝒫_0 ⊆ 𝒫_{k*−j}); so 𝒦_j^⊥ contains every walk vector and ⟨δ_A, w_k⟩ = 0 for all k. The A-twins have equal
+degrees (C4.5(c)), so no element of 𝒰 = 𝒲 + span{degree-class indicators} separates them, against H1.
+So the chain 𝒦_0 ⊊ 𝒦_1 ⊊ … ⊊ 𝒦_{k*+1} is strict.
+(c) By (a), (b): dim 𝒫_k ≤ N − dim 𝒦_{k*−k} ≤ N − 2 − k* + k. The lower bound: w_0, …, w_k are linearly independent for
+k ≤ r − 1, and k* ≤ k_A − 1 ≤ r − 2 (C4.5(c)). At k = k* the two bounds give k* ≤ N − 3. The list of eight is the
+list of rooted trees with at most three edges.
+(d) 𝒟_m := span{1, deg, …, deg^m} ⊆ 𝒫_m has dimension m + 1 for m ≤ D − 1. With m := j + c_0: 𝒟_m and the c_0 + 1 functions
+deg^i·g (i ≤ c_0) lie in 𝒫_m, of dimension ≤ m + 1 + c_0; so the deg^i·g are linearly dependent modulo 𝒟_m:
+P_0(deg)·g ∈ 𝒟_m. On a degree class with P_0(d) ≠ 0, g equals a function of d divided by P_0(d).
+(e) is (c) read backwards, with C4.5 and C4.4(a) for the product signs (aligned twists). ∎
+
+Remarks.
+- Reading. Colour refinement of the quotient must be as slow as it can be: each further tree
+  edge adds one dimension (at most |F| + ℓ − 2 more in total), for about |I| steps. Generic graphs
+  have dim 𝒫_k = N after a few edges. The graphs that survive resemble the long-refinement graphs,
+  in which every refinement round splits exactly one class (Kiefer–McKay, cited below,
+  UNVERIFIED); whether a ring with negative digons can sit in such a graph under H1 is O4.1.
+- (a), (b) with Schur multiples: 𝒫_{k*−j} is also orthogonal to h·Ā^i δ for h ∈ 𝒫_{j−i} (pointwise product),
+  so the module generated by δ_A, δ_C under Ā and cheap multiplications also has dimension ≤ j + 2 + c_0 at
+  level j. For c_0 = 0 this forces Ā δ_A, Ā δ_C, δ_A, δ_C to be linearly dependent: off the four twins the row
+  differences of the two twin pairs are proportional, possibly with factor 0 (the outside world
+  names A_1 against A_2 exactly as it names C_1 against C_2, up to a factor, or it does not name one
+  of the pairs at all and that pair is told apart only through the four twins themselves).
+  Proof of the orthogonality: ⟨h·Ā^i δ, g⟩ = ⟨δ, Ā^i(h·g)⟩ and Ā^i(h·g) ∈ 𝒫_{k*} for g ∈ 𝒫_{k*−j}.
+
+#### C4.10 (bridge tests: joint names are free; the K_{2,4} ring is excluded when F = ∅)
+
+Setting of C4.5(b): K = G^Q hypomorphic to G with common τ, Q not a cut, the Q-odd ℓ-cycles of M are the four
+winding cycles of a ring R(2, 2; e, f), σ(W_st) = ε x_s y_t. For a matrix B on Ω put Δ(B) := Σ_{s,t} x_s y_t B_{A_s C_t}; with the
+inner product of C4.9, ⟨δ_A, Ā^m δ_C⟩ = 2 Δ(Ā^m). **Walk depths:** κ_A := the least k with w_k(A_1) ≠ w_k(A_2), κ_C likewise
+(κ_A ≥ k_A, κ_C ≥ k_C; ∞ if there is none).
+
+**Claim.**
+- (a) (Chord and theta tests.) Δ(Ā^m) = 0 for 1 ≤ m ≤ min(e, f) + 2. For m = 1: the four blocks A_sC_t (empty or
+  complete) have zero mixed difference; for m = 2: so have the numbers of 2-walks from A_s to C_t.
+- (b) (Tagged 2-bridge.) Σ_y (a_{A_1 y} − a_{A_2 y}) g(y) (a_{y C_1} − a_{y C_2}) = 0 for every g ∈ 𝒫_k with k ≤ n − ℓ − 2. Under H1:
+  **for every orbit y, a_{A_1 y} = a_{A_2 y} or a_{C_1 y} = a_{C_2 y}**: no orbit tells both twin pairs apart by adjacency.
+- (c) (Walk form of C4.5(b).) κ_A + κ_C ≥ n − ℓ. Under H1 both twin pairs have equal degrees and
+  κ_A, κ_C ≤ r − 1.
+- (d) (Moments.) Under H1 let d_A := N − κ_A, d_C := N − κ_C, so d_A + d_C ≤ |F| + ℓ by (c). If r = N, there are a
+  positive measure ν on the N eigenvalues of Ā and real polynomials u_A, u_C of exact degrees d_A − 1, d_C − 1
+  with ⟨δ_A, Ā^m δ_C⟩ = ∫ t^m u_A u_C dν for all m ≥ 0. With (a): d_A + d_C ≥ min(e, f) + 5.
+- (e) **(Class statement.) Under H1 and F = ∅ no aligned hypomorph G^Q with Q not a cut has Q-girth 4
+  and Q-odd 4-cycles forming exactly the four cycles of a K_{2,4} ring. By C4.4(c): for F = ∅ and
+  ℓ = 4 the union of the Q-odd 4-cycles is disconnected or has cycle rank ≥ 4.**
+
+**Argument.** Lemma X (t4 §6.1) with A^s(u, v) = a_{[u][v]} / |[v]| ([v] the orbit of v), so that a path of length m with
+free interior contributes (A^s)^m(u, v) = (Ā^m)_{[u][v]} / |[v]|, a pendant path w_i([u]), a pendant tree t_T([u]); and
+the difference hom(H, K) − hom(H, G) is −2 times the sum, over the cycles C of H of length ℓ and the
+bijections ψ of C onto a Q-odd ℓ-cycle Z, of σ(Z) times these weights of the rest of H, provided H has
+no cycle longer than ℓ (longer even subgraphs do not occur below).
+(a) H := the theta graph with branch vertices p, p′ and paths P_1, P_2, P_3 of lengths e + 2, f + 2, m; its
+cycles P_i ∪ P_j have lengths ℓ, e + 2 + m, f + 2 + m ≤ ℓ. For C = P_1 ∪ P_2 mapped onto W_st, p and p′ go to two
+vertices at ring distances e + 2 and f + 2; the weight (Ā^m)_{[ψp][ψp′]} / |·| involves both s and t only for
+{ψp, ψp′} = {A_s, C_t}, and every other placement is killed by Σ_s x_s = Σ_t y_t = 0. So this cycle contributes
+c ε Δ(Ā^m) with c > 0 (Ā^m_{xy}/|y| is symmetric). If m = e + 2, the cycle P_2 ∪ P_3 also has length ℓ, and
+the same computation with the free path P_1 of length e + 2 = m gives c′ ε Δ(Ā^m), c′ > 0; likewise
+P_1 ∪ P_3 if m = f + 2. Kelly's lemma (ℓ + m − 1 < n) gives (c + c′ + c″) Δ(Ā^m) = 0.
+(b) H := the theta graph with m = 2 and a rooted tree T (≤ k edges) at the middle vertex z of P_3;
+ℓ + 1 + k ≤ n − 1. The cycle P_1 ∪ P_2 contributes c ε Σ_y Σ_{s,t} x_s y_t a_{A_s y} g(y) a_{y C_t} / 2, g = t_T. If f = 0 the cycle P_1 ∪ P_3
+has length ℓ; ψz is then the ring vertex between ψp and ψp′, and since A_s and C_t are not adjacent
+on the ring, both s and t occur only for {ψp, ψp′} = {A_s, C_t}, ψz = a: the contribution is c′ ε g(a) Δ(Ā²) = 0
+by (a). The same for P_2 ∪ P_3 if e = 0. Under H1 the indicator of an orbit y lies in 𝒫_{N−1}, and
+N − 1 ≤ n − ℓ − 2 because |I| ≥ ℓ + 2.
+(c) H := C_ℓ with pendant paths of lengths i, j at the two positions of A and C: Lemma X gives, for
+i + j ≤ n − 1 − ℓ, δ_A(w_i) δ_C(w_j) + δ_A(w_j) δ_C(w_i) = 0 (C4.5(a) for paths). If κ_A + κ_C ≤ n − 1 − ℓ, take i = κ_A, j = κ_C: for κ_A < κ_C
+the second product vanishes and the first does not; for κ_A = κ_C the sum is 2 δ_A(w_κ) δ_C(w_κ) ≠ 0. Under H1: if
+deg A_1 ≠ deg A_2 then κ_A = 1, κ_C ≥ n − ℓ − 1 > N − 1 ≥ r − 1, so no walk vector separates the C-twins, H1 forces
+deg C_1 ≠ deg C_2, κ_C = 1: contradiction. So degrees agree and H1 separates each twin pair by a walk
+vector, w_k with k ≤ r − 1.
+(d) Ā is self-adjoint; r = N means N simple eigenvalues θ_i with unit eigenvectors v_i and c_i := ⟨1, v_i⟩ ≠ 0.
+Put a_i := ⟨δ_A, v_i⟩. ⟨δ_A, w_k⟩ = Σ_i θ_i^k c_i a_i vanishes for k < N − d_A, so c_i a_i = u_A(θ_i) / ω′(θ_i) with ω(t) = Π(t − θ_i) and
+deg u_A ≤ d_A − 1 (the functionals f ↦ Σ_i θ_i^j f(θ_i)/ω′(θ_i), j < d, span the annihilator of the polynomials of
+degree < N − d, since Σ_i θ_i^k / ω′(θ_i) = 0 for k ≤ N − 2 and = 1 for k = N − 1); ⟨δ_A, w_{κ_A}⟩ ≠ 0 makes the degree
+exact. The same for C. Then ⟨δ_A, Ā^m δ_C⟩ = Σ_i θ_i^m a_i ⟨δ_C, v_i⟩ = Σ_i θ_i^m u_A(θ_i) u_C(θ_i) ν_i, ν_i := (c_i ω′(θ_i))^{−2} > 0. If d_A + d_C − 2 ≤ m_0 :=
+min(e, f) + 2, then u_A u_C is ν-orthogonal to itself by (a) (and ⟨δ_A, δ_C⟩ = 0), so it vanishes at all N > 2
+eigenvalues: impossible for a non-zero polynomial of degree ≤ m_0 < N.
+(e) F = ∅: n = 2N, Ā is a symmetric matrix, ℓ = 4 forces e = f = 0, (V) gives the product signs. By (c)
+κ_A + κ_C ≥ 2N − 4 and κ_A, κ_C ≤ r − 1, so r ≥ N − 1. If r = N: d_A + d_C ≤ 4 < 5, against (d). If r = N − 1: κ_A = κ_C = N − 2 = r − 1,
+ℝ^Ω = 𝒲 ⊕ ℝv with Āv = θ_v v, and on the r simple eigenvalues of Ā|_𝒲 the argument of (d) gives constants
+u_A, u_C ≠ 0; so for m = 0, 1, 2:  u_A u_C ∫ t^m dν + θ_v^m ⟨δ_A, v⟩⟨δ_C, v⟩ = 0. With w := −⟨δ_A, v⟩⟨δ_C, v⟩ / (u_A u_C) this reads
+∫ dν = w, ∫ t dν = w θ_v, ∫ t² dν = w θ_v², hence ∫ (t − θ_v)² dν = 0 for a positive measure on r ≥ 2 points:
+impossible. ∎
+
+Remarks.
+- What is used in (e): alignment (for (V)), Kelly's lemma for three kinds of test graph (C_4 with
+  two pendant paths at antipodal vertices, at most n − 1 vertices; the diamond; K_{2,3}), and H1
+  only through "each twin pair is separated by degree or by a walk vector". The two budgets
+  meet exactly: two walk names cost 2N − 4 ≥ n − 4, and three joint moments cost nothing.
+- Why joint names are free: a bridge between the A-position and the C-position is a relation
+  between an A-twin and a C-twin, and the product pattern is blind only to functions of the
+  form α_s + β_t. C4.5 used two one-point names; (a), (b) use two-point names.
+- F ≠ ∅ or a connector (max(e, f) ≥ 1): (d) leaves the window min(e, f) + 5 ≤ d_A + d_C ≤ |F| + ℓ, which is
+  non-empty exactly when |F| + max(e, f) ≥ 1. Each further clean moment Δ(Ā^m) = 0 would shrink it by
+  one. For m > min(e, f) + 2 the theta graph has cycles longer than ℓ and inner edges and longer
+  Q-odd cycles enter; (b) (all of Ā·diag(g)·Ā, not only m = 2) is not yet used in (d). O4.1 now
+  reads: close this window.
+- Check on G₁₆ (F ≠ ∅, not a hypomorph): the rows of R_0, R′_0 differ at f, f′ only and those of R_1, R′_1 at m
+  only, so (b) holds there; (c) fails (κ_A = 3, κ_C = 1), which is C3.1(e).
+- Hand check of the constant in (a), m = 2, e = f = 0 (as t4 checks (K) on C₆; a check of an identity,
+  not evidence for anything). Lemma X gives hom(K_{2,3}, G^Q) − hom(K_{2,3}, G) = −12 ε Δ(Ā²) (three cycles, four
+  placements each, weight ½). Take the 14-vertex lift of the K_{2,4} ring (σ(aX) = +, s = (+, −, +, −), no
+  other blocks) plus one pair y with complete blocks to A_1 and C_1; Q = {bA_1, bA_2}; ε = 1, Δ(Ā²) = 4.
+  hom(K_{2,3}, ·) = Σ_{(p,p′)} codeg(p, p′)³, and only pairs over (A_s, C_t) change: the four codegrees are
+  (4, 4, 2, 2) → (3, 3, 3, 3) over (A_1, C_1), (1, 1, 1, 1) → (2, 2, 0, 0) over (A_1, C_2) and (A_2, C_1), (2, 2, 0, 0) → (1, 1, 1, 1) over
+  (A_2, C_2); with both orders: 2(108 − 144) + 2·2(16 − 4) + 2(4 − 16) = −72 + 48 − 24 = −48 = −12·4.
+
+#### Where the sitting was blocked, and the three sub-routes
+
+After C4.4–C4.5 the residual of this line has a sharp minimal form: a ring of two digons whose
+twin routes are tree-equivalent to depth about |I|, in a graph where H1 separates them by
+walks of length < N. Every statement of Sittings 1–3 and C4.1–C4.3 is consistent with such a
+ring (C4.3(d)(iii) for the cut-code form; C3.1 for the partition layer). I could neither
+exclude it under H1 nor build it. Three ways on:
+
+- **(α) Kill deep twins algebraically.** C4.5(c) says 𝒫_{|I|−ℓ} ⊆ {δ_A, δ_C}^⊥, a subspace of codimension 2 of
+  the functions on Ω, while the walk vectors of length < r ≤ N leave it. 𝒫_k is closed under
+  products (sizes add) and under g ↦ Āg (size + 1), so a space of dimension ≥ |I| − ℓ + 1 that is
+  nearly closed under multiplication sits inside a hyperplane pair. A statement of the kind
+  "if 𝒫_k ⊥ δ and dim 𝒫_k ≥ N − c then 𝒫_∞ ⊥ δ" would finish the single-route ring; I have no argument,
+  and for F ≠ ∅ the window is wider (N − 1 against |I| − ℓ + 1). **Pursued through C4.5 and C4.9; the
+  result is a strong necessary condition (thin filtration), not a contradiction.** The next
+  step, not written out as a claim: classify thin filtrations. In the extreme case 𝒫_k = 𝒲_k
+  (c_0 = 0) one gets 𝒲_k = span{1, deg, …, deg^k} for k < D, and for a vertex x the number of neighbours in
+  the degree class of d_t has the form φ_t(deg x) + λ_t ψ(x) with one function ψ on Ω and
+  λ_t = λ / Π_{s≠t}(d_t − d_s) (Ā must map polynomials of degree ≤ D − 2 in deg into polynomials in deg, and
+  not all of them, by H1 and D ≤ N − 2). Whether such a one-parameter neighbourhood law can carry
+  two negative digons with twins is a finite-dimensional question I did not reach.
+  **Afterwards the route did close one case** (C4.10): one-point names are expensive, but
+  two-point names (bridges) are free, and for F = ∅, ℓ = 4 the two budgets leave no room.
+- **(β) One hole pays for one name.** At a hole x adjacent to exactly one twin of a pair (or at
+  f ∈ F, last remark of C4.5) the card names that pair by a card degree. What is then needed
+  is a Q-blind name of the other pair inside the card; t4 Theorem QB gives depth ⌈ℓ/2⌉ − 1 only, and
+  beyond it the card tags are different functions on K − x and G − x. For f ∈ F the answer is
+  complete (one twin pair merges in G − f); for pair holes it is the marking problem of
+  `deep/marking_survives`.
+- **(γ) The cover layer with L ≥ 3 on the ring.** By C4.6 two holes give nothing beyond the
+  cards. With holes on both twin routes and a third hole, C4.1 counts half-deleted graphs
+  modulo 2^r with no rigidity hypothesis on K, but the class has to recognise which twins carry
+  the holes, and with deep twins no cheap class does. Not evaluated.
+
+Verdict for the line after four sittings. R4 now has: the Gauss-sum layer; the partition and
+cover layers of order n with their group refinement (C4.1) and cut-code form (C4.3); and a
+normal form of the minimal obstruction (C4.4, C4.5, C4.7–C4.9). None of the layers sees a ring of
+two digons with deep twins, and nothing here shows that such a ring is compatible with H1 and
+alignment. The decision between proof and counterexample for ML is where it was; what changed
+is that the first open case is now one explicit configuration (exchange of two twin routes,
+C4.8) with one explicit inequality (C4.5) and one explicit rigidity (thin filtration, C4.9).
+For F = ∅ and ℓ = 4 that configuration is excluded on paper (C4.10(e)); what remains of cycle
+rank 3 is F ≠ ∅, rings with connectors, and routes longer than one pair. My estimate, no more
+than that: the same two-budget argument should extend, each new clean bridge moment removing
+one unit of |F| + max(e, f); the obstacle is the bookkeeping of longer even subgraphs.
+
+#### Open after Sitting 4
+
+- **O3.4: answered** by C4.1(c) and C4.2 (subject to the referee): yes, modulo 2^r for
+  involution-free classes; no for twist-blind classes with involutions.
+- **O4.1 (replaces O3.1; the first open case).** Exchange form (C4.8(b)): can G and Ex_A(G) be aligned
+  hypomorphs under H1? By C4.9 such a G has a thin tree filtration (dim 𝒫_k ≤ k + |F| + ℓ − 2 up to
+  k = |I| − ℓ) and still 𝒰 = Fix(τ); is a ring with two negative digons compatible with that? **For
+  F = ∅, ℓ = 4: no (C4.10(e)).** Open: the window min(e, f) + 5 ≤ d_A + d_C ≤ |F| + ℓ of C4.10(d), that is
+  |F| + max(e, f) ≥ 1. Needed: Δ(Ā^m) = 0 for m > min(e, f) + 2 with the corrections from inner edges and
+  longer Q-odd cycles, or a use of the pointwise form C4.10(b) inside the moment argument; and
+  the non-main part when r < N. In detail: H1, M ⊇ R(2, 2; e, f) carrying all Q-odd ℓ-cycles. Can the
+  two twin pairs satisfy k_A + k_C ≥ n − ℓ (C4.5(b)), or is this incompatible with H1? Sub-question for
+  F ≠ ∅: every G − f merges one twin pair (last remark of C4.5); is that compatible with H1 in G?
+- **O4.2.** C4.5(b) for routes with more than one interior vertex: remove the palindromic
+  exception of C4.5(a) (an orientation-breaking third tag, or the gadgets with short cycles).
+- **O4.3.** Cycle rank 4 and beyond: which (V)-patterns exist besides rings with more gadgets,
+  the K_{3,3}-type pattern and the torus pattern of C4.7(c)? Does C2.2(d) or C2.5 exclude the lens-free
+  case of C4.7(c)?
+- **O4.4.** A class 𝔠 without involutions and an L ≥ 3 for which h_G(𝔠)/2^{r−1} is odd and computable
+  from the base alone (without the rigidity hypothesis of (HSU′)).
+- O3.2: at L = 2 there is nothing beyond the 2-deck (C4.6); a formula for L ≥ 3 is open. O3.3,
+  O2.2, O2.4 unchanged.
+- **Class statements that could become children of a reduction:** (HSU′) of C4.2 (replaces (HSU));
+  C4.3(d)(i) (σ balanced, M connected); C4.4(b) in the form "if G^Q is an aligned hypomorph and the
+  union of the shortest Q-odd cycles has a component of cycle rank ≤ 2, then Q is a cut";
+  **C4.10(e)** ("H1, F = ∅, Q-girth 4, Q-odd 4-cycles connected of cycle rank 3: no aligned hypomorph").
+  C4.10(e) should be refereed first: it is the only statement here that removes a whole case.
+
+#### Lean cost
+
+- C4.1(a): a finite group action on a `Finset` of pairs of `Finset V`. Orbit–stabiliser and the class
+  equation are in Mathlib: `MulAction.card_orbit_mul_card_stabilizer_eq_card_group`
+  (GroupTheory/GroupAction/Quotient.lean), `MulAction.card_eq_sum_card_group_div_card_stabilizer`
+  (GroupTheory/GroupAction/CardCommute.lean), `IsPGroup.card_modEq_card_fixedPoints`
+  (GroupTheory/PGroup.lean). The statement modulo 2|Γ| needs the two-size orbit count by hand:
+  medium. For Γ of order 2 it is the checked `kelly_fixed_point_parity` pattern
+  (`Equiv.Perm.card_fixedPoints_modEq`). The deck-determination of |𝒳| is C3.2(a): medium, on the
+  checked `conj_kelly_ulam__disconnected__kelly_induced_count`.
+- C4.2: the normal form is a finite case analysis on one matching block, as in the checked
+  `found_matching_twist_normal_form` and `found_matching_twist_iso_cut`; then three lines on C4.1. Medium.
+- C4.3: (a), (b) are bookkeeping on C4.1. The MacWilliams form (13) needs the cut and cycle
+  spaces over 𝔽₂; Mathlib has no cycle space for `SimpleGraph` (grep for `cycleSpace` finds nothing):
+  state (c) as the congruence of the two weight enumerators and leave (13) on paper. (d)(i) is a
+  cheap class statement once (b) is there.
+- C4.4: (a) is a lift count for closed walks, the same shape as Theorem K; needs hom counts of C_ℓ
+  via `SimpleGraph.Walk` or `adjMatrix` powers (`SimpleGraph.adjMatrix_pow_apply_eq_card_walk`) and
+  Kelly for them: high. (b), (c) need cycle rank and a classification of small multigraphs; Mathlib
+  has `SimpleGraph.IsAcyclic`, `IsBridge` and walks, but no cycle rank: high. Only the corollary
+  "rank ≤ 2 implies cut" is a plausible Lean target, and even that wants the thread calculus.
+- C4.5: on top of Theorem K (high, t4 §11); the linear algebra of (b) is `Submodule` union of two
+  proper subspaces (`Submodule.eq_top_of_...` is not there in this form; a direct two-vector argument
+  is short). C4.6: Kelly's induced count and a pairing: low. C4.7: a double cover and geodesics
+  (`SimpleGraph.dist`): medium-high; not a priority. C4.8(a): an explicit `Equiv.Perm V` and a case
+  split on the route blocks, in the style of the checked `found_matching_twist_normal_form`: low to
+  medium, and a natural first Lean statement for the ring. C4.8(c): the restriction of π_{I_1} to a
+  card (`SimpleGraph.induce`, `SimpleGraph.Iso`) is low; the colour form needs colour refinement,
+  which Mathlib lacks (t4 §11): state it with tree counts only. C4.9: pure linear algebra on top
+  of C4.5 (`LinearMap.BilinForm.finrank_add_finrank_orthogonal`, `Submodule.finrank_mono`, a strictly
+  increasing chain of submodules); low once C4.5 exists, which it does not. C4.10: (a)–(c) are
+  Lemma X on four small test graphs (hom counts as sums of products of `SimpleGraph.adjMatrix`
+  entries, `Finset.prod_add`, `Finset.sum_involution`, Kelly for hom counts): high, as Theorem K.
+  (d), (e) are finite-dimensional spectral theory: `Matrix.IsHermitian.spectral_theorem` or
+  `LinearMap.IsSymmetric.eigenvectorBasis`, Lagrange interpolation (`Lagrange.interpolate`), and a
+  positive quadratic form; medium, and independent of graphs: the linear-algebra lemma "LA"
+  (symmetric Ā, vectors δ_A, δ_C with three vanishing moments and κ_A + κ_C ≥ 2N − 4 cannot both be
+  non-orthogonal to the Krylov space of 1) can be stated and built on its own.
+
+#### Where this could break
+
+- C4.1: the point to check is "stabilisers meet Γ trivially": it uses that g fixes D_1 and D_2
+  setwise, that D_1 ∩ D_2 = ∅, and in case (i) that some power of g is an involution (Γ a 2-group).
+  For classes with involutions the statement is false in general. (c) uses that every non-trivial
+  element of Γ_M is some π_U and that a pure section invariant under π_{I_a} misses I_a.
+- C4.2: "orbit-preserving" is required for every vertex, as in C3.3(b). The hypothesis may be
+  empty on the residual of ML; nothing here bounds that.
+- C4.3: the convention σ(jk) = + iff u_j ~ u_k; the identification Y − sec_{−c}(I) ≅ X⟨N_Y + δ(U_c)⟩ forgets inner
+  edges (they join the two sheets) and counts a complete block once. (13) rests on 𝒞^⊥ = Cut(M).
+- C4.4: (a) uses that a closed sub-walk of fewer than ℓ matching or inner steps is Q-even, and that
+  P_Y(v) counts walks through v at least once (not rooted walks). (c) is a case analysis; the
+  list of loopless bridgeless multigraphs with Σ(deg − 2) = 4 and the two K_4 cases are the places to
+  re-check. 𝒵_0 is a set of cycles of H_0, but H_0 need not be an induced subgraph or a block of M:
+  chords of M between vertices of H_0 are allowed and are invisible to (b), (c).
+- C4.5: rests on Theorem K of t4 §6.2 (paper, not refereed in this notebook) and on the bound
+  κ ≤ max(r, D) − 1 of t4 §6.3. The hypothesis "the four winding cycles are all the Q-odd ℓ-cycles of M"
+  is needed for Λ; with further components of H the tags can no longer be restricted to one ring.
+  The reading "private decorations cannot be expensive" is a heuristic, not a claim.
+- C4.7: the exchange of the two ends by ι and reversal; the case (i_0, i) = (0, ℓ) is genuinely
+  excluded from (b).
+- C4.8: (a) is exact but only for the representative Q_0; for M with cycles outside the ring the
+  hypothesis Q + Q_0 ∈ Cut(M) is a real restriction (Q may also be odd on longer cycles elsewhere).
+  (c) needs Q inside one component and v outside it; "same stable colour ⟺ equal rooted tree
+  counts" is the cited fact (UNVERIFIED source), the algebra step is elementary.
+- C4.9 inherits every hypothesis of C4.5 (single-pair routes, the ring carries all Q-odd ℓ-cycles,
+  Theorem K). Points to re-check: self-adjointness of Ā for the weighted product; that 1 ∈ 𝒦_j^⊥;
+  that H1 with equal twin degrees gives separation by a walk vector. The bound is an upper bound
+  on dim 𝒫_k only for k ≤ k*; nothing is claimed above k*. It is a necessary condition, not a
+  contradiction: I have no argument that thin filtrations and H1 exclude a ring.
+- C4.10 is the claim to attack first. Places to check: (i) the weights A^s(u, v) = a_{[u][v]}/|[v]| and
+  the symmetry of (Ā^m)_{xy}/|y|; (ii) in (a), that every cycle of the theta graph has length ≤ ℓ and
+  that all three contributions have the same sign ε and positive coefficients; (iii) in (b) for
+  e = 0 or f = 0, that the extra cycle only produces g(hub)·Δ(Ā²); (iv) in (c), that H1 really yields a
+  separating walk vector for both pairs; (v) in (d), the description of the annihilator of the
+  polynomials of degree < N − d on N points and the exactness of the degrees; (vi) in (e), the
+  case r = N − 1, where the non-main eigenvector v enters with an arbitrary eigenvalue; (vii) the
+  hypothesis that the four ring cycles are all the Q-odd 4-cycles of M (H connected of rank 3).
+  (e) does not say that Q is a cut in general for F = ∅, only that this pattern cannot occur.
+  Tournaments: no τ. Hypergraphs: Lemma X uses the two matchings of a block and adjacency as a
+  symmetric matrix; the moment argument needs a self-adjoint Ā.
+- What breaks elsewhere. Tournaments: no involutive automorphism, C4.1–C4.7 are empty.
+  3-uniform hypergraphs: C4.1 is formal and stays true for any structure with a Kelly lemma
+  and a group of automorphisms, so by itself it cannot separate Kocay's pairs; the
+  graph-specific steps are the normal form in C4.2 (two pairs are joined by one of two
+  matchings) and the lift count in C4.4(a). Infinite graphs: no counts.
+
+#### Sources
+
+- Kelly's lemma (induced form): the checked `conj_kelly_ulam__disconnected__kelly_induced_count`.
+  Kocay's cover argument: as in Sitting 3 (primary source not re-read: **UNVERIFIED**); C3.2(a) is
+  self-contained.
+- Orbit counting for finite group actions: Mathlib, files named under "Lean cost".
+- Theorem K, Lemma X, class PM⁺⁺ and the bound on κ, Theorem QB, class FP: t4 §6, §7 (paper).
+  PM⁺: t2 §5 (paper); its lowest-order vertex form is re-derived in C4.4(a).
+- Cut space and cycle space are orthogonal complements over 𝔽₂: C. Godsil, G. Royle, *Algebraic
+  Graph Theory* (Springer 2001), ch. 14; MacWilliams identity for cosets of a binary linear code:
+  F. J. MacWilliams, N. J. A. Sloane, *The Theory of Error-Correcting Codes* (North-Holland 1977),
+  ch. 5. Both from memory, **UNVERIFIED**; the three-line character-sum derivation is in C4.3.
+- Frustration index and switching classes of signed graphs: T. Zaslavsky, *Signed graphs*,
+  Discrete Appl. Math. 4 (1982); F. Harary, *On the notion of balance of a signed graph*, Michigan
+  Math. J. 2 (1953). From memory, **UNVERIFIED**; vocabulary only.
+- Tree homomorphism counts and the stable colouring: Z. Dvořák, *On recognizing graphs by numbers
+  of homomorphisms*, J. Graph Theory 64 (2010); H. Dell, M. Grohe, G. Rattan, *Lovász meets
+  Weisfeiler and Leman*, ICALP 2018. **UNVERIFIED**, as in Sitting 2; used only for the words
+  "tree-equivalent" and "stable colour" in the last remark of C4.5.
+- Necklaces with gadgets: t5 (N1, N2) and C1.8, C1.12 of this notebook.
+- Long-refinement graphs (every colour refinement round splits one class; n − 1 rounds): S. Kiefer,
+  B. D. McKay, *The iteration number of colour refinement*, ICALP 2020. From memory, **UNVERIFIED**;
+  used only as a comparison in the remark to C4.9.
+- Symmetric cards at M-isolated pairs: `deep/marking_survives` C2.5; unions of components as
+  involutions: `deep/quotient_descent` (both paper, refereed there).
