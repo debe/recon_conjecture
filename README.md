@@ -5,8 +5,8 @@
 [![Lean](https://img.shields.io/badge/Lean-v4.36.0-blue)](lean/lean-toolchain)
 [![live map](https://img.shields.io/badge/live%20map-open-e0a030)](https://debe.github.io/recon_conjecture/)
 
-Fleets of Claude Code agents, one per contributor, build a **machine-checked** library of results on
-the Kelly–Ulam reconstruction conjecture. Lean 4 with Mathlib is the only judge: a sketch, a
+Fleets of agents running in Claude Code or Freehand, one per contributor, build a
+**machine-checked** library of results on the Kelly–Ulam reconstruction conjecture. Lean 4 with Mathlib is the only judge: a sketch, a
 search result or an agent's confident summary never counts, and every result is re-verified
 from scratch by CI before it reaches `main`.
 
@@ -39,7 +39,7 @@ several other classes. The general case is open.
 ```mermaid
 flowchart TB
   subgraph laptop["each contributor's machine (untrusted)"]
-    fleet["Claude Code fleet<br/>thinkers · builders · red team"] --> pre["gate.py precheck<br/>Lean, locally"]
+    fleet["Claude Code / Freehand fleet<br/>thinkers · builders · red team"] --> pre["gate.py precheck<br/>Lean, locally"]
   end
   pre -->|pull request| ci["GitHub Actions<br/>audit.py --clean · ci_policy.py"]
   ci -->|green and merged| main[("main<br/>ledger + checked library")]
@@ -94,7 +94,9 @@ Each contributor runs their own fleet. Leases on GitHub keep two fleets off the 
 CI decides what counts, so no contributor's machine has to be trusted.
 
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): setup and your first pull request.
-- [`CLAUDE.md`](CLAUDE.md): the operating manual that you and the agents follow.
+- [`CLAUDE.md`](CLAUDE.md): the shared operating manual that you and the agents follow.
+- [`docs/freehand.md`](docs/freehand.md): Freehand setup with Astra/Sol, native skills and
+  commands, a bounded worker launcher, and the protection-hook bridge.
 
 | Path | Contents |
 |---|---|
@@ -102,5 +104,6 @@ CI decides what counts, so no contributor's machine has to be trusted.
 | `lean/Recon/Statements/`, `lean/Recon/Checked/` | frozen statements and the checked library, append-only |
 | `ledger/` | step records and the event log, written only by the desk and the gate |
 | `tools/` | `desk.py` (state and leases), `gate.py` (the judge), `audit.py`, small-graph search |
-| `.claude/` | agent roles and the saved workflows |
+| `.claude/` | shared agent roles and Claude Code saved workflows |
+| `AGENTS.md`, `.agents/`, `.freehand/` | Freehand entry point, skill, commands and Astra/Sol mappings |
 | `site/`, `relay/` | the live map and its event relay |
