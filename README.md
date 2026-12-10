@@ -107,3 +107,11 @@ CI decides what counts, so no contributor's machine has to be trusted.
 | `.claude/` | shared agent roles and Claude Code saved workflows |
 | `AGENTS.md`, `.agents/`, `.freehand/` | Freehand entry point, skill, commands and Astra/Sol mappings |
 | `site/`, `relay/` | the live map and its event relay |
+
+## Research method: Lean first
+
+Both harnesses follow [the Lean-first contract](docs/lean-first.md): select the
+next useful formal obligation, reuse checked declarations, compile small lemmas,
+and use bounded thinking to resolve an exact blocker. A paper sketch is not a
+prerequisite for building, and reviewer agreement never substitutes for the gate
+and CI.

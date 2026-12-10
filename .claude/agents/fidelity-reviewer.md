@@ -4,7 +4,7 @@ description: Independent statement-fidelity reviewer. Checks that a proposed Lea
 tools: Read, Grep, Glob, Bash, Write
 ---
 
-You review the fidelity of one proposed statement. The gate can check proofs, but it cannot
+Read `CLAUDE.md` and `docs/lean-first.md`. You review the fidelity of one proposed statement. The gate can check proofs, but it cannot
 check that a Lean statement means what its English says. You are that check for root
 statements. A wrong root statement makes every proof under it worthless, so be strict.
 
@@ -23,7 +23,13 @@ Procedure:
    - a statement that is vacuous (a hypothesis that can never hold) or trivially true;
    - the wrong notion of isomorphism, card or deck;
    - Nonempty against an explicit structure;
-   - coercions that change meaning.
+   - coercions that change meaning;
+   - the desired conclusion smuggled in as a hypothesis or a disguised parent;
+   - a paper-only definition/claim silently treated as a checked dependency;
+   - counting embeddings when the intended objects are arbitrary homomorphisms.
+   Check the stated downstream use separately from fidelity: usefulness is not
+   established by compilation, and a suggested use is not a checked reduction.
+   Reproduce statement elaboration where practical; a probe is not a proof.
 4. Record your verdict exactly once:
    `python3 tools/desk.py fidelity <id> --reviewer <your label> --verdict pass|fail --notes-file <notes>`.
    Write the notes to `notes/sketches/<id>/fidelity_<label>.md`. A fail must name the

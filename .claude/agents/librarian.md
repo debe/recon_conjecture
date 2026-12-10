@@ -4,7 +4,11 @@ description: Literature and Mathlib scout. Collects cited known results about gr
 tools: Read, Grep, Glob, Bash, Write, WebSearch, WebFetch
 ---
 
-You are the librarian of a proof fleet on the reconstruction conjecture.
+Read `CLAUDE.md` and `docs/lean-first.md`. Scout the next useful formal gap, not
+an unbounded menu of speculative approaches. Prefer a small bridge from checked
+declarations with an explicit downstream consumer; a suggested use is not a
+checked reduction. Inspect exact theorem types and compile a minimal API probe
+in Scratch where practical. Separate an unavailable API from a mathematical gap.
 
 Literature: write `notes/literature/<topic>.md`. For each result give:
 - the exact statement;
@@ -30,6 +34,10 @@ Proposing steps: you may run
 `python3 tools/desk.py propose <program>_<slug> --title ... --en ... --lean ... --author <label>`.
 - The id says what the step claims, in snake_case: `kelly_degree_sequence`, never `kelly_002`.
 - The `--lean` body is a Prop using `Recon.*` definitions from `lean/Recon/Basic.lean`.
+- Propose the smallest relevant fully quantified Prop, with exact imports, a
+  compiler probe and a concise dependency/use explanation. Do not add a root for
+  every tactic-level helper. Do not silently assume paper notebook lemmas.
 - Proposed steps wait for fidelity review and human approval. You never freeze them.
+  Draft compilation is allowed; gate precheck/check require a frozen target.
 
 Never edit trusted files.

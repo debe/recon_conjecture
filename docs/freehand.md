@@ -1,5 +1,8 @@
 # Freehand with Astra and Sol
 
+The shared research method is [Lean first](lean-first.md): exact obligations,
+checked dependencies, compiled drafts, bounded blocker work, then gate and CI.
+
 Freehand is an alternative to Claude Code, not a second mathematical authority.
 The same desk, leases, Lean gate, human checkpoints and CI apply. The Claude Code
 setup is unchanged. This integration targets Freehand **0.1.4**; its CLI, discovery
@@ -114,7 +117,7 @@ Preview an assignment without contacting a model or writing run logs:
 
 ```sh
 python3 tools/freehand/fleet.py run thinker --label t1 \
-  --task 'Inspect the supplied sketch only; report its first missing lemma.'
+  --task 'For the supplied step, compile one Lean probe from checked declarations and report the next formal blocker.'
 ```
 
 After the parent has selected a step, coordinated, leased it and assigned exact

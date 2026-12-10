@@ -40,6 +40,17 @@ checked. Never claim progress on the conjecture itself unless the root step
 - **Cite or flag.** Every literature fact comes with its source. A fact you did not
   verify is marked UNVERIFIED.
 
+### Default research method: Lean first
+
+Read `docs/lean-first.md`; it is the shared research contract for every harness.
+Start from the next useful formal obligation and the checked declarations that
+support it. Write its Lean statement first, try a direct build without waiting
+for a paper sketch, and compile small helpers continuously. A bounded thinking
+pass addresses a concrete compiler/proof blocker and returns a Lean artifact.
+Do not accumulate chains of paper-only lemmas or count paper review as a result.
+For new roots, compiler work may precede approval, but gate precheck/check may
+not: obtain independent fidelity reviews and human approval before freezing.
+
 ## 3. Mathematical map (seeds the programs)
 
 Definitions:
@@ -108,7 +119,7 @@ Key surveys:
  strategist ── picks + leases steps ────────┤                        │
  librarian  ── literature + Mathlib map → propose ──┐                │
  fidelity-reviewer ×2 → fidelity records ──► human approve ► freeze  │
- thinker ×2 → notes/sketches ◄── red-team refutes                     │
+ thinker → formal obligation + Scratch probe ◄── red-team reviews                     │
  builder (+2 on escalation) → lean/Recon/Scratch/<id>/*.lean ── precheck → check ──┘
  red-team → tools/search witness → builder proves <id>_neg
  reducer → children + R-file → gate check-reduction (kernel-checked implication)
@@ -124,9 +135,9 @@ A contributor's machine is never trusted; it only produces files that CI re-veri
 | `lean/Recon/Basic.lean` | **human only** | definitions + anchors; see §7 |
 | `lean/Recon/Statements/S_<id>.lean` | `desk.py` and `gate.py` | frozen statements and negated twins |
 | `lean/Recon/Checked/{L,R}_*.lean` | `gate.py` on ACCEPTED | the checked library |
-| `lean/Recon/Scratch/<id>/<label>.lean` | builders | drafts; gitignored |
+| `lean/Recon/Scratch/<id>/<label>.lean` | builders, thinkers | formal drafts/probes; gitignored |
 | `ledger/` | `desk.py` and `gate.py` | never by hand |
-| `notes/sketches/<id>/` | thinkers, red team, fidelity reviewers | paper only |
+| `notes/sketches/<id>/` | thinkers, red team, fidelity reviewers | notes and draft archives; never results |
 | `notes/literature/`, `notes/mathlib/` | librarian | cited summaries, API maps |
 | `notes/rounds/<n>.md` | strategist | one report per campaign round |
 | `.claude/agents/*.md` | (setup) | role definitions used by the workflows |
@@ -134,7 +145,7 @@ A contributor's machine is never trusted; it only produces files that CI re-veri
 
 Roles live in `.claude/agents/`:
 - **strategist**: picks steps, leases them, writes round reports.
-- **thinker**: writes paper sketches.
+- **thinker**: tackles exact formal obligations in Scratch and writes concise handoffs.
 - **builder**: writes Lean proofs.
 - **red-team**: produces refutations and counterexamples.
 - **fidelity-reviewer**: checks that a statement says what its English says.
@@ -309,12 +320,12 @@ bounded fan-out; read its result before deciding the next one.
 |---|---|---|---|
 | `librarian` | `{topic, program, maxProposals?}` | 3 | literature and Mathlib sweep → `desk.py propose` (never freezes) |
 | `fidelity` | `{step}` | 2 | back-translation and testing reviewers → fidelity records; human approves after |
-| `think` | `{step, angles?}` | 2–4 | thinkers sketch from two angles; a red-team agent attacks each sketch |
-| `build` | `{step, target?, sketches?, escalate?}` | 1–3 | builder b1, then b2 and b3 in parallel if b1 fails; the gate decides |
+| `think` | `{step, angles?, blockers?}` | 2–4 | bounded Lean probes for one obligation, then independent review; no paper prerequisite |
+| `build` | `{step, target?, sketches?, drafts?, escalate?}` | 1 by default, up to 3 | direct build first; extra builders only on explicit escalation; the gate decides |
 | `redteam` | `{step}` | 1–2 | small-graph hunt; if a witness turns up, a builder proves `<id>_neg` |
 | `reduce` | `{step, hints?}` | 3 | children + R-file (`--dry` loop) → red-team screen → submit |
-| `campaign` | `{maxSteps?: 1, steps?, round?}` | ≤ 12 per step | strategist select → think → build / redteam → reduce on `missing_lemma` → round report |
-| `deepthink` | `{step, goal, phase: ideas\|deep, context?, holder?, ideators?, lines?, sittings?}` | ideas: ≤ 7 (Opus); deep: 2 per sitting per line | ideas: lens ideators → triage ranks top 5; deep: chained Fable sittings on a notebook per line, an Opus referee after each. Only with a user-approved campaign budget; the user picks lines between invocations |
+| `campaign` | `{maxSteps?: 1, steps?, round?}` | ≤ 12 per step | select → build → one bounded formal think/retry if blocked → genuine reduction or exact blocker → report |
+| `deepthink` | `{step, goal, phase: ideas\|deep, budgetMinutes, context?, holder?, ideators?, lines?, sittings?}` | ideas: ≤ 7 (Opus); deep: 2 per sitting per line | explicit budget; typed first obligations → user selection → Fable Lean work + Opus review; stop at a formal handoff, not paper survival |
 
 Size: the default is 1 step per campaign (at most about 12 agents). Raise `maxSteps` only
 when the user asks. Workflows run only when the user asks for them (see the Workflow tool
@@ -330,7 +341,9 @@ rules); a request like "run a campaign round" counts.
    - run `librarian` for the program;
    - run `fidelity` on each proposed step;
    - ask the human to approve, then freeze.
-3. Run `campaign` (or a single `think`, `build`, `redteam` or `reduce`).
+3. Run `campaign` (or a single requested workflow). Default to `build`; use `think`
+   for an exact formal blocker, not because a paper sketch is absent. Follow
+   `docs/lean-first.md` and report compiler artifacts separately from checked results.
 4. Read the result and the round report. Confirm every claimed check with
    `desk.py status <id>`.
 5. Ship what the round produced: `python3 tools/ship.py "<what closed>"`. It runs
@@ -380,7 +393,9 @@ Add a program with `python3 tools/desk.py program-add <id> --title ... --mandate
   - `verify-recon` re-confirms the conjecture for n ≤ 6 as a self-test of the tool.
   - `lean <graph6>` prints a decidable Lean term for a graph.
 - **Tests:** `python3 -m pytest tools/tests -q`. The gate tests compile Lean and take about
-  4 minutes. Run them after any change to `tools/`.
+  4 minutes. Run them after any change to `tools/`. Also run
+  `python3 -m pytest tools/freehand -q` for the adapters and offline workflow tests
+  (Node is needed to execute the workflow mocks; no models are launched).
 - **Serialization.** The gate holds the ledger lock during a check (minutes), so other desk
   writes on the same machine wait. That is fine at this fleet size.
 

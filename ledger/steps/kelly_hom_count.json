@@ -1,0 +1,32 @@
+{
+  "id": "kelly_hom_count",
+  "program": "kelly",
+  "title": "Proper-size homomorphism counts from the deck",
+  "statement_en": "For every n and k with k < n, hypomorphic finite simple graphs G and H on Fin n have equal numbers of graph homomorphisms from every finite simple graph F on Fin k. Homomorphisms are not required to be injective or to preserve non-adjacency. Empty or disconnected pattern graphs are included; no n >= 3 restriction is needed.",
+  "statement_lean": "∀ n k : ℕ, ∀ G H : SimpleGraph (Fin n), ∀ F : SimpleGraph (Fin k), k < n → Recon.Hypomorphic G H → Nat.card (F →g G) = Nat.card (F →g H)",
+  "statement_imports": [],
+  "statement_file": "lean/Recon/Statements/S_kelly_hom_count.lean",
+  "statement_sha256": "7bda54ef5f19c1fa65dbfd06602c270bc9186199a7b2e1e1cbe8527e2ce9fe8c",
+  "status": "proposed",
+  "author": "kelly-hom-builder",
+  "created": "2026-12-10T22:55:25+00:00",
+  "parent": null,
+  "is_root": true,
+  "human_approved": false,
+  "fidelity": [],
+  "children": [],
+  "reductions": [],
+  "negated_twin": "kelly_hom_count_neg",
+  "dead_ends": [],
+  "sketches": [
+    {
+      "path": "notes/sketches/kelly_hom_count/handoff.md",
+      "by": "kelly-hom-builder",
+      "at": "2026-12-10T23:08:50+00:00",
+      "survived_refutation": false
+    }
+  ],
+  "checked": null,
+  "refuted": null,
+  "priority": 50
+}

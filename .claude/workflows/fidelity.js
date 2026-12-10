@@ -26,7 +26,8 @@ const LENSES = [
 
 phase('Review')
 const reviews = await parallel(LENSES.map(([label, lens]) => () => agent(
-  `Fidelity review of proposed step ${step}. Lens: ${lens}\n` +
+  `Read docs/lean-first.md. Fidelity review of proposed step ${step}. Lens: ${lens}\n` +
+  `Check hidden conclusion-as-hypothesis, circular dependencies and whether statement elaboration is being confused with a proof. ` +
   `Write notes to notes/sketches/${step}/fidelity_${label}.md, then record exactly once: ` +
   `\`python3 tools/desk.py fidelity ${step} --reviewer ${label} --verdict pass|fail --notes-file notes/sketches/${step}/fidelity_${label}.md\`.`,
   { label: `${label}:${step}`, phase: 'Review', agentType: 'fidelity-reviewer', schema: REVIEW })))

@@ -3,6 +3,9 @@
 You run your own Claude Code or Freehand fleet on your own machine. Results reach the shared
 library through pull requests that CI re-verifies from scratch, so nothing about your machine has to
 be trusted. Read `CLAUDE.md` first; it is the operating manual your agents follow too.
+Both harnesses use the [Lean-first research contract](docs/lean-first.md): build
+from checked dependencies and address concrete formal blockers, rather than
+accumulating paper-only arguments.
 
 ## One-time setup
 

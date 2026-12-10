@@ -7,7 +7,8 @@ description: Run the reconstruction proof fleet with Freehand, Astra and Sol; co
 
 Read `AGENTS.md` and `CLAUDE.md` first. The latter remains the shared operating
 manual; adapt only its harness/model instructions. See `docs/freehand.md` for
-setup. Skills are instructions, not automatic workflows or approval to spend.
+setup. Read `docs/lean-first.md` for the shared research contract. Skills are
+instructions, not automatic workflows or approval to spend.
 
 ## Roles and launch contract
 
@@ -21,7 +22,8 @@ setup. Skills are instructions, not automatic workflows or approval to spend.
 - `python3 tools/freehand/fleet.py run <role> --label <label> --task-file <file>`
   prints a preview. `--execute` starts one worker. This is a separate Freehand
   process, not Claude Code, and not a native Freehand subagent API.
-- Give every worker a step, exact input files, distinct output paths, a time
+- Give every worker an exact Lean obligation, checked dependencies, intended
+  downstream use, input files, distinct output paths, a time
   budget, the parent's lease holder, and a stopping condition. Example:
 
   ```sh
@@ -54,12 +56,16 @@ setup. Skills are instructions, not automatic workflows or approval to spend.
    If another fleet holds it, ask instead of racing it. Report missing borg.
 3. Run `python3 tools/freehand/fleet.py doctor`. If it reports missing trust or
    protection hooks, stop and ask the human; never edit those settings yourself.
-4. Execute the requested bounded recipe below, inspecting each report before
+4. Default to one direct builder, even without a paper sketch. Think only on an
+   exact formal blocker; require a compiled statement/proof probe and compiler
+   output. Execute the requested bounded recipe below, inspecting each report before
    scheduling its dependent stage. Do not execute `.claude/workflows/*.js`:
    those scripts depend on the Claude workflow runtime.
 5. Record sketches, dead ends and lease releases through the desk CLI. Builders
    iterate with `gate.py precheck`, then submit with `gate.py check` only when
-   authorized. Nothing edits the ledger by hand.
+   authorized and the target is frozen. Proposed roots compile locally only;
+   even gate precheck requires freezing after independent reviews/human approval.
+   Nothing edits the ledger by hand.
 6. Read all artifacts, confirm status, write a round report and follow the normal
    audit/PR shipping process. Keep local runs, credentials and unrelated
    untracked files out of the commit. If nothing closes, change direction rather
@@ -74,11 +80,11 @@ not executable integrations. These are manually orchestrated Freehand equivalent
 |---|---|
 | `librarian` | Up to three Sol scouts for literature, Mathlib and synthesis; cite or mark UNVERIFIED; propose only. |
 | `fidelity` | Two separate Sol reviewers: back-translation and testing. Neither may be the author. Human approval remains mandatory. |
-| `think` | Two Astra thinkers at maximum effort on different angles by default, then a separate Sol red-team review of **every** sketch, including partial claims from a stuck worker. |
-| `build` | One Sol builder first; at most two additional builders only after inspecting the first failure and explicitly choosing escalation. Distinct drafts. Gate decides. |
+| `think` | One bounded Astra pass on an exact formal obligation; at most two angles if requested. Require a Lean probe and compiler evidence, then independent Sol artifact review. |
+| `build` | Default entry point: one Sol builder from the exact statement and checked declarations, no sketch prerequisite. Additional builders only after explicit escalation. Distinct drafts; gate decides. |
 | `redteam` | Sol attacks candidate lemmas, not the main conjecture at small n; a builder may formalize a negated twin. |
 | `reduce` | Design 2–4 genuinely smaller children, draft the implication, dry-run the reduction gate, review independently, then submit. No silent statement changes. |
-| `campaign` | One step by default, at most about 12 workers; main session selects think/build/redteam/reduce based on evidence, then reports and releases. |
+| `campaign` | One useful formal obligation by default: build → at most one bounded think/retry on an exact blocker → genuine reduction or precise handoff. No automatic speculative fan-out. |
 | `deepthink` | Requires a user-approved budget; details below. |
 
 ## Deep campaign checkpoint
@@ -86,21 +92,22 @@ not executable integrations. These are manually orchestrated Freehand equivalent
 Do not infer a deep campaign budget from a request to inspect setup or pick a step.
 Ask for a cap on lines, sittings and time if one has not been supplied.
 
-- **Ideas phase:** up to six Sol ideators through different lenses and one
-  independent Sol triager. Return a ranked list; the user picks lines before
-  the next invocation.
-- **Deep phase:** each selected line gets an Astra sitting at maximum effort, then
-  an independent Sol referee. Default at most two sitting/referee pairs per line
-  within the approved budget. Thinker appends to the notebook; only the referee edits the
-  paper-review summary sections. These sections do not make a claim checked.
-- Pass goal, context files, notebook path, holder and the existing dry count in
-  each assignment. Persist useful partial work early. Do not repeat dead ends.
-- Preserve the deepthink paper-only constraint: no enumeration, random graph
-  sampling, class-size tables or no-witness counts. At most one explicit
-  hand-constructed graph/family for testing a candidate lemma, with a written
-  verification. This is not a small-n attack on the main conjecture.
-- Stop on a candidate argument for the goal, a candidate counterexample, or two
-  consecutive sittings without a new claim surviving paper review. Inspect it
-  in the main session; it is still a sketch until formalized and through the gate.
-- Never ask an agent to keep going indefinitely. A paused or blocked line is an
-  acceptable outcome. Report remaining gaps precisely.
+- **Ideas phase:** default two Sol scouts and one independent Sol triager. Each
+  candidate gives an exact first Lean statement, checked/Mathlib dependencies,
+  intended consumer and an API/statement probe. Rank useful near-term formal
+  targets, not a long speculative menu. The user picks before the next invocation.
+- **Deep phase:** each selected typed obligation gets an Astra/max Lean sitting,
+  then a separate Sol reviewer who inspects the actual type/imports and reproduces
+  compilation. Default one sitting/review pair; at most two within the approved
+  budget. Use explicit launcher timeouts for Freehand workers.
+- Pass the exact statement, dependencies, context, distinct Scratch paths, holder
+  and time budget. Write concise formal handoffs, not ever-growing notebooks.
+  Legacy paper-review summaries are sketches, not checked dependencies.
+- No graph enumeration, random graph sampling or no-witness tables during deep
+  work. One explicit hand control may test a lemma. This does not forbid Lean
+  finite combinatorics or compiler tests.
+- Stop at the first useful formal handoff, a concrete flaw, two failed formal
+  attempts, or the budget. Paper survival does not reset a stopping counter.
+  Next is a builder or proposed-root reviews/human approval, not more paper claims.
+- Report statement elaboration, complete local proof compilation, gate submission
+  and CI-green/merged checked status separately. No open-ended "keep going" sitting.

@@ -5,6 +5,13 @@ it is the shared operating manual: its mathematical definitions, vocabulary, Lea
 gate, leases, human checkpoints and shipping rules apply to **every** harness.
 Freehand loads this file **instead of** the root `CLAUDE.md`, so explicitly read it.
 
+## Research method
+
+Read `docs/lean-first.md`. The default is **statement → build → bounded formal
+thinking on a blocker → gate → CI**, not sketch → more sketches. Astra thinkers
+work on exact Lean obligations and compile probes; Sol builders and reviewers
+use those artifacts. Never treat notebook agreement as a checked dependency.
+
 ## Freehand-specific setup
 
 - Use **Astra and Sol**, not Fable or Opus. The project defaults live in
