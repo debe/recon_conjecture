@@ -88,10 +88,13 @@ campaign, `/recon-deepthink` requires a phase, goal, step, context and explicit
 budget; after ideation the human picks the lines. These are **prompt shortcuts**,
 not automatic, tested replacements for every Claude workflow.
 
-Astra handles orchestration, building, review and scouting. Sol handles deep
-thinkers. A short thinker/ideation pass can override its default with Astra.
-Model choices and efforts are explicit; role files' Claude-specific front matter
-is stripped rather than interpreted.
+Astra is the default for all six research roles. **Thinkers use Astra at maximum
+effort**, including ordinary think rounds and deep mathematical sittings. A short
+ideation pass can lower the effort to `high` while keeping Astra. Sol remains an
+explicit `--model sol` opt-in for lighter support tasks, such as literature
+indexing or formatting, not deep mathematical work. Model choices and efforts
+are explicit; role files' Claude-specific front matter is stripped rather than
+interpreted.
 
 ## Headless workers
 

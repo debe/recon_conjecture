@@ -5,7 +5,7 @@
   },
   "roles": {
     "strategist": {"model": "astra", "effort": "high"},
-    "thinker": {"model": "sol", "effort": "max"},
+    "thinker": {"model": "astra", "effort": "max"},
     "builder": {"model": "astra", "effort": "high"},
     "red-team": {"model": "astra", "effort": "high"},
     "fidelity-reviewer": {"model": "astra", "effort": "high"},

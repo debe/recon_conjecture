@@ -1,5 +1,5 @@
 ---
-description: Plan or run a user-budgeted Astra/Sol deep research phase with independent review.
+description: Plan or run a user-budgeted Astra deep research phase with independent review.
 ---
 Read AGENTS.md, CLAUDE.md and .agents/skills/recon-fleet/SKILL.md, especially the
 Deep campaign checkpoint section. Use its bounded Freehand recipe, not the
@@ -9,6 +9,7 @@ Requested phase, goal, step, context, lines and budget:
 $ARGUMENTS
 
 If the phase or budget is missing, ask for it before launching any workers. The
-user must choose lines after the ideas phase. Use Astra for ideation/triage/review
-and Sol for deep sittings. Preserve the paper-only constraint and stopping rules.
+user must choose lines after the ideas phase. Use Astra for ideation, triage,
+review and deep sittings; deep thinkers use maximum effort. Do not downgrade
+mathematical work to Sol. Preserve the paper-only constraint and stopping rules.
 Nothing becomes checked from model agreement or a paper-review summary.
