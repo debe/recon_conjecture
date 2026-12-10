@@ -8,8 +8,9 @@ Freehand loads this file **instead of** the root `CLAUDE.md`, so explicitly read
 ## Freehand-specific setup
 
 - Use **Astra and Sol**, not Fable or Opus. The project defaults live in
-  `.freehand/fleet.json`: Astra for orchestration, building and review; Sol for
-  deep thinkers. Do not silently substitute another model family.
+  `.freehand/fleet.json`: Astra at maximum effort for thinkers; Sol for
+  orchestration, building, scouting and independent review. This mirrors the
+  Claude recipes' heavy-thinker versus supporting-role split. Do not silently substitute another model family.
 - Read `.agents/skills/recon-fleet/SKILL.md` for orchestration and `docs/freehand.md`
   for setup. `python3 tools/freehand/fleet.py list` lists the six role mappings.
 - Role bodies are available through `.freehand/agents`, a symlink to

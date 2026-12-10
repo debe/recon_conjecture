@@ -88,8 +88,17 @@ campaign, `/recon-deepthink` requires a phase, goal, step, context and explicit
 budget; after ideation the human picks the lines. These are **prompt shortcuts**,
 not automatic, tested replacements for every Claude workflow.
 
-Astra handles orchestration, building, review and scouting. Sol handles deep
-thinkers. A short thinker/ideation pass can override its default with Astra.
+The allocation mirrors Claude's heavy-thinker/supporting-role split:
+
+| Work | Freehand model |
+|---|---|
+| Ordinary thinkers and deep mathematical sittings | **Astra, maximum effort** |
+| Short ideation, triage and independent refereeing | **Sol** |
+| Orchestration, building, fidelity review and literature/Mathlib scouting | **Sol** |
+
+Thus the Claude recipes' Fable sittings become Astra sittings, and their Opus
+ideation/triage/referee stages become Sol stages. Short ideation explicitly uses
+`thinker --model sol --effort high`; it does not change the deep-thinker default.
 Model choices and efforts are explicit; role files' Claude-specific front matter
 is stripped rather than interpreted.
 

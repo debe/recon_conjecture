@@ -85,8 +85,8 @@ def test_shared_roles_are_a_symlink():
 
 def test_real_model_mapping():
     data = json.loads((ROOT / ".freehand/fleet.json").read_text())
-    assert data["roles"]["thinker"]["model"] == "sol"
-    assert data["roles"]["red-team"]["model"] == "astra"
+    assert data["roles"]["thinker"] == {"model": "astra", "effort": "max"}
+    assert all(v["model"] == "sol" for role, v in data["roles"].items() if role != "thinker")
     assert set(data["roles"]) == set(fleet.ROLES)
 
 
@@ -94,7 +94,7 @@ def test_preview_has_no_side_effects(setup, capsys):
     root, home, capture = setup
     assert fleet.main(["run", "thinker", "--label", "t1", "--task", "Read a sketch."]) == 0
     job = json.loads(capsys.readouterr().out)
-    assert job["model"] == "gpt-6.2-sol"
+    assert job["model"] == "gpt-6.2-astra"
     assert job["effort"] == "max"
     assert job["command"][-3:] == ["--json", "-p", "-"]
     assert job["cwd"] == str(root)
@@ -109,14 +109,14 @@ def test_preview_has_no_side_effects(setup, capsys):
 
 def test_file_and_model_override(setup, tmp_path, capsys):
     task = tmp_path / "assignment.md"
-    task.write_text("A bounded ideation pass.")
-    assert fleet.main(["run", "thinker", "--label", "ideas", "--task-file", str(task),
-                       "--model", "astra", "--effort", "high", "--provider", "copilot"]) == 0
+    task.write_text("A light literature-indexing task.")
+    assert fleet.main(["run", "thinker", "--label", "index", "--task-file", str(task),
+                       "--model", "sol", "--effort", "low", "--provider", "copilot"]) == 0
     job = json.loads(capsys.readouterr().out)
-    assert job["model"] == "gpt-6.2-astra"
-    assert job["effort"] == "high"
+    assert job["model"] == "gpt-6.2-sol"
+    assert job["effort"] == "low"
     assert "copilot" in job["command"]
-    assert "A bounded ideation pass." in job["prompt"]
+    assert "A light literature-indexing task." in job["prompt"]
 
 
 def test_task_from_stdin(setup, monkeypatch, capsys):
@@ -188,7 +188,7 @@ def test_execute_and_unique_logs(setup, monkeypatch, tmp_path):
     for path in reports:
         report = json.loads(path.read_text())
         assert report["exit_code"] == 0
-        assert report["result"]["model"] == "gpt-6.2-astra"
+        assert report["result"]["model"] == "gpt-6.2-sol"
         assert (path.parent / "request.json").exists()
     assert (home / "config.json").read_bytes() == before
 

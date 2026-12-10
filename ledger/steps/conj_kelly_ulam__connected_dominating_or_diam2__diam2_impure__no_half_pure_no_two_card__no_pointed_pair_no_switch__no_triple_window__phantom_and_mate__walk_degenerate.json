@@ -95,6 +95,12 @@
       "reason": "missing_lemma",
       "by": "debe/hardcore",
       "at": "2026-12-08T16:01:29+00:00"
+    },
+    {
+      "approach": "Endpoint-theta ET3 sketch: candidate |F|<=1 K2,4 ring exclusion if no Q-odd 5-cycle; LA1 handles non-main spectrum. Independent review and Lean pending; full ML still needs longer-cycle/fixed-point cases. See deep/endpoint_theta/notebook.md",
+      "reason": "missing_lemma",
+      "by": "debe/ml-moments",
+      "at": "2026-12-10T14:27:25+00:00"
     }
   ],
   "sketches": [
@@ -138,6 +144,12 @@
       "path": "notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/deep/pinned_pair_sep/notebook.md",
       "by": "round17",
       "at": "2026-12-01T11:42:44+00:00",
+      "survived_refutation": false
+    },
+    {
+      "path": "notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/deep/endpoint_theta/notebook.md",
+      "by": "ml-moments",
+      "at": "2026-12-10T14:20:34+00:00",
       "survived_refutation": false
     }
   ],
