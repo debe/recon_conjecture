@@ -1,170 +1,129 @@
 export const meta = {
   name: 'deepthink',
-  description: 'Deep paper campaign on one goal: many cheap ideas triaged, then chained deep sittings with a referee after each',
-  whenToUse: 'A hard lemma resisted ordinary think rounds and the user approved a deep campaign budget. One invocation per phase; the user steers between. args: {step, holder?, phase: "ideas"|"deep", goal, context?: string[], ideators?: 6, ideasPer?: 15, outdir?, lines?: [{slug, title, seed, dry?}], sittings?: 2}',
+  description: 'Budgeted deep work on an exact Lean obligation; stop at a formal handoff rather than chaining paper claims',
+  whenToUse: 'The user approved a deep budget after an ordinary formal attempt. args: {step, goal, phase: "ideas"|"deep", budgetMinutes, context?, holder?, ideators?, ideasPer?, outdir?, lines?: [{slug,title,seed,statement_lean,dependencies,dry?}], sittings?: 1}',
   phases: [
-    { title: 'Ideas', detail: 'Opus ideators, one lens each, write short attack ideas' },
-    { title: 'Triage', detail: 'one Opus triager dedupes, kills ideas that hit known ceilings, ranks the top 5' },
-    { title: 'Deep', detail: 'per line: a Fable sitting continues the notebook, an Opus referee checks the new claims' },
+    { title: 'Ideas', detail: 'Opus scouts propose typed first obligations anchored in checked declarations' },
+    { title: 'Triage', detail: 'Opus triage ranks useful, near-term formal targets for user selection' },
+    { title: 'Deep', detail: 'Fable works in Lean; Opus reproduces and reviews the formal artifact' },
   ],
 }
-
-// Phase 'ideas' produces a ranked list for the user to pick lines from.
-// Phase 'deep' runs up to `sittings` sitting+referee rounds per line, in parallel across lines.
-// A line stops on a refereed proof, a refereed counterexample, or two sittings in a row
-// with no verified new claim (the dry count carries across invocations via lines[].dry).
-
 const step = args && args.step
 const goal = args && args.goal
 if (!step || !goal) throw new Error('deepthink: args.step and args.goal are required')
 const ph = args.phase
-if (ph !== 'ideas' && ph !== 'deep') throw new Error('deepthink: args.phase must be "ideas" or "deep"')
-
+if (ph !== 'ideas' && ph !== 'deep') throw new Error('deepthink: phase must be ideas or deep')
+const budget = args.budgetMinutes
+if (!Number.isFinite(budget) || budget <= 0) throw new Error('deepthink: a user-approved positive budgetMinutes is required')
+// Cooperative deadline: checked between calls; it cannot interrupt an in-flight agent.
+const started = Date.now()
+const expired = () => Date.now() - started >= budget * 60000
 const holder = args.holder
-const HB = holder
-  ? ` Lease heartbeat: holder ${holder} leases step ${step}. Run \`python3 tools/desk.py beat ${step} --holder ${holder} --minutes 120 --note "<what you are doing>"\` ` +
-    `when you start, and again whenever about 30 minutes have passed since your last beat (check \`date\`). ` +
-    `If a beat fails because another holder has the lease, stop at once and report that the lease was lost.`
-  : ''
-
-const NOCOUNT = ' HARD RULE (overrides any instruction in your role file to test on small graphs): do NOT enumerate or sample graphs, do NOT run tools/search/small_graphs.py or any script that counts, classifies or checks graphs for some range of n, and do NOT report class sizes, membership tables or no-witness counts. The conjecture is known for n <= 13, so small-n statistics carry no weight here. Work by paper argument for all n. At most, ONE explicit hand-constructed graph or family may be described as a counterexample to a lemma, with its verification written out on paper.'
-
-const CONTEXT = (args.context && args.context.length)
-  ? `\nRead these first: ${args.context.join(', ')}. Also run \`python3 tools/desk.py status ${step}\` and respect its dead_ends.`
-  : `\nRun \`python3 tools/desk.py status ${step}\` first and respect its dead_ends.`
-const DIR = args.outdir || `notes/sketches/${step}/deep`
+const HB = holder ? ` Holder ${holder} leases ${step}; beat at the start and every 30 minutes. Stop on lease loss.` : ''
+const context = `Read docs/lean-first.md, the actual statement and its dead ends. Context: ${(args.context || []).join(', ')}. `
+const bounds = `This invocation has a user-approved ${budget}-minute budget; stay within the assigned share and return a precise blocker when time expires. `
+const NOCOUNT = ' Do not enumerate/sample graphs or report class-size/no-witness tables. A single explicit hand control may test a lemma. This does not forbid Lean finite combinatorics or compiler tests; do not replace formal work with a small-n search for the conjecture.'
+const dir = args.outdir || `notes/sketches/${step}/deep`
 
 if (ph === 'ideas') {
-  const LENSES = [
-    'CARD MAPS: use the card isomorphisms themselves as maps (Kocay-style partial automorphisms, recognising the deleted vertex inside a card, pseudosimilar coset completion).',
-    'ANALOGY TRANSPORT: take a reconstruction setting where the problem is SOLVED and its mechanism is known (Nash-Williams lemma and Lovász/Müller for edge reconstruction, Fourier/representation methods for k-deck reconstruction, regular and disconnected graphs) and transport the mechanism to the goal.',
-    'GROUP COHOMOLOGY / CFI: treat the obstruction as a cohomology class or twist (signed graphs, double covers, Cai–Fürer–Immerman) and look for an invariant the cards carry that pairs with it.',
-    'MINIMAL COUNTEREXAMPLE / EXTREMAL: assume the goal fails, take a minimal or extremal configuration, and derive structure until a contradiction or an explicit construction.',
-    'FIXED POINTS AND PARITY: Kelly counts of τ-invariant sets mod 2 (FPK), mod-p versions, Lefschetz/Burnside-type fixed-point counts for automorphisms shared by G and the hypomorph.',
-    'WILDCARD: any approach the other lenses would not try (topological, probabilistic coupling, linear-algebraic over finite fields, model-theoretic), as long as it targets the goal for all n.',
+  const lenses = [
+    'FINITE COUNTING: find the first missing bridge from checked Kelly or finite-bijection results.',
+    'EXISTING FORMAL STRUCTURE: reuse checked graph, involution, walk or matrix declarations; avoid importing paper claims.',
+    'CARD MAPS: express the next actual card-map obligation with exact hypotheses and existing APIs.',
+    'ADVERSARIAL TARGET: find a fidelity issue, a missing hypothesis or a precise candidate counterexample.',
+    'LIBRARY GAP: isolate a small reusable theorem whose consumer is explicit, rather than a new theory.',
+    'ALTERNATIVE REPRESENTATION: replace the current blocked encoding with an equivalent finite one.',
   ]
-  const nI = Math.min(args.ideators || LENSES.length, LENSES.length)
-  const per = args.ideasPer || 15
-  const IDEAS = {
-    type: 'object',
-    properties: {
-      path: { type: 'string' },
-      ideas: { type: 'array', items: { type: 'object', properties: { title: { type: 'string' }, first_lemma: { type: 'string' } }, required: ['title', 'first_lemma'] } },
-    },
-    required: ['path', 'ideas'],
-  }
-  const TRIAGE = {
-    type: 'object',
-    properties: {
-      path: { type: 'string' },
-      killed: { type: 'integer' },
-      ranked: {
-        type: 'array',
-        items: {
-          type: 'object',
-          properties: {
-            slug: { type: 'string', description: 'snake_case line name' },
-            title: { type: 'string' },
-            seed: { type: 'string', description: 'self-contained seed for a deep notebook: the idea, the first lemma, the kill test' },
-            why: { type: 'string' },
-          },
-          required: ['slug', 'title', 'seed', 'why'],
-        },
-      },
-    },
-    required: ['path', 'killed', 'ranked'],
-  }
-
+  const n = Math.min(Math.max(1, args.ideators || 2), lenses.length)
+  const per = Math.min(Math.max(1, args.ideasPer || 3), 5)
+  const CANDIDATE = { type: 'object', properties: {
+    title: { type: 'string' }, statement_lean: { type: 'string' },
+    dependencies: { type: 'array', items: { type: 'string' } }, consumer: { type: 'string' },
+  }, required: ['title', 'statement_lean', 'dependencies', 'consumer'] }
+  const IDEAS = { type: 'object', properties: {
+    path: { type: 'string' }, ideas: { type: 'array', items: CANDIDATE }, probe_file: { type: 'string' }, compile_output: { type: 'string' },
+  }, required: ['path', 'ideas', 'probe_file', 'compile_output'] }
+  const TRIAGE = { type: 'object', properties: {
+    path: { type: 'string' }, ranked: { type: 'array', items: { type: 'object', properties: {
+      slug: { type: 'string' }, title: { type: 'string' }, seed: { type: 'string' },
+      statement_lean: { type: 'string' }, dependencies: { type: 'array', items: { type: 'string' } }, consumer: { type: 'string' },
+    }, required: ['slug', 'title', 'seed', 'statement_lean', 'dependencies', 'consumer'] } },
+  }, required: ['path', 'ranked'] }
   phase('Ideas')
-  const sets = (await parallel(LENSES.slice(0, nI).map((lens, i) => () => agent(
-    `Step ${step}. GOAL: ${goal}${CONTEXT}\n\nLens: ${lens}\n\n` +
-    `Write about ${per} short, distinct attack ideas on the GOAL through this lens to ${DIR}/ideas/i${i + 1}.md. ` +
-    `For each idea give: a one-paragraph description, the FIRST lemma one would have to prove, and a quick kill test ` +
-    `(the fastest way to see the idea cannot work). Breadth over depth; do not try to finish any idea. ` +
-    `Skip ideas that obviously hit a recorded dead end. Return the list.` + NOCOUNT + HB,
+  const sets = (await parallel(lenses.slice(0, n).map((lens, i) => () => agent(
+    `Step ${step}; goal ${goal}. ${context}${bounds}Your share is at most ${budget / (n + 1)} minutes. ` +
+    `Lens: ${lens}. Propose at most ${per} useful FIRST formal obligations, not extended paper routes. ` +
+    `Give each a fully quantified Lean Prop, checked/Mathlib dependencies and a downstream consumer. ` +
+    `Compile a minimal statement/API probe for the most immediate candidate in lean/Recon/Scratch/${step}/ideas_${started}_${i + 1}.lean. ` +
+    `Write a concise handoff to ${dir}/ideas/i${i + 1}.md with actual compiler output; identify unapproved definitions explicitly.` + NOCOUNT + HB,
     { label: `ideator:${i + 1}`, phase: 'Ideas', agentType: 'thinker', model: 'opus', schema: IDEAS })))).filter(Boolean)
-  log(`${sets.reduce((s, x) => s + x.ideas.length, 0)} ideas from ${sets.length} ideators`)
-
+  if (expired()) return { step, phase: 'ideas', idea_files: sets.map(s => s.path), triage: null, status: 'budget_exhausted' }
   phase('Triage')
   const tri = await agent(
-    `Step ${step}. GOAL: ${goal}${CONTEXT}\n\nTriage the attack ideas in ${sets.map(s => s.path).join(', ')}. ` +
-    `Merge duplicates. Kill every idea that runs into a known ceiling or a recorded dead end: check each one against the ` +
-    `step's dead_ends, coset freedom (round 15), Prop AV (round 15 t2 §4.2), and walk-data blindness (round 16). ` +
-    `For each kill, state the ceiling in one line. Rank the 5 most promising survivors by (chance of real progress) × ` +
-    `(how directly they hit the GOAL). Write the ranking with reasons and the kill list to ${DIR}/ideas/triage.md. ` +
-    `Give each ranked line a self-contained seed of about 150–300 words that a deep thinker can start from.` + NOCOUNT + HB,
+    `Step ${step}; goal ${goal}. ${context}${bounds}Review ${sets.map(s => s.path).join(', ')} and their Lean probes. ` +
+    `Rank at most three useful, smallest formal targets by actual checked dependencies and a plausible near-term build. ` +
+    `Reject circular, vacuous, unrelated or paper-dependent routes. Do not call statement elaboration a proof. ` +
+    `Write ${dir}/ideas/triage.md and return typed obligations for the USER to select; do not launch deep work.`,
     { label: 'triager', phase: 'Triage', agentType: 'red-team', model: 'opus', schema: TRIAGE })
-  return { step, phase: 'ideas', idea_files: sets.map(s => s.path), triage: tri }
+  return { step, phase: 'ideas', idea_files: sets.map(s => s.path), triage: tri, note: 'User selects a formal obligation before another invocation.' }
 }
 
-// phase === 'deep'
 const lines = args.lines || []
-if (!lines.length) throw new Error('deepthink deep: args.lines is required (pick from the triage)')
-const K = args.sittings || 2
-const SIT = {
-  type: 'object',
-  properties: {
-    outcome: { type: 'string', enum: ['proof', 'counterexample', 'progress', 'no_progress'] },
-    sitting: { type: 'integer', description: 'the number of the sitting section you appended' },
-    new_claims: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, statement: { type: 'string' } }, required: ['id', 'statement'] } },
-    summary: { type: 'string' },
-  },
-  required: ['outcome', 'sitting', 'new_claims', 'summary'],
+if (!lines.length) throw new Error('deepthink deep: user-selected lines are required')
+for (const line of lines) {
+  if (!/^[a-z][a-z0-9_]*$/.test(line.slug) || !line.statement_lean || !Array.isArray(line.dependencies))
+    throw new Error('deepthink deep: each line needs a safe slug, exact statement_lean and dependencies')
 }
-const REF = {
-  type: 'object',
-  properties: {
-    verdicts: { type: 'array', items: { type: 'object', properties: { id: { type: 'string' }, verified: { type: 'boolean' }, flaw: { type: 'string' } }, required: ['id', 'verified', 'flaw'] } },
-    goal_reached: { type: 'boolean', description: 'a verified claim proves the GOAL itself' },
-    counterexample_verified: { type: 'boolean', description: 'a fully hand-verified counterexample to the GOAL' },
-    notebook_updated: { type: 'boolean' },
-  },
-  required: ['verdicts', 'goal_reached', 'counterexample_verified', 'notebook_updated'],
-}
-
-const runLine = async (L) => {
-  const nb = `${DIR}/${L.slug}/notebook.md`
-  let dry = L.dry || 0
-  let status = 'continue'
-  let verifiedTotal = 0
-  let last = ''
-  for (let s = 0; s < K; s++) {
+const sittings = args.sittings === undefined ? 1 : args.sittings
+if (!Number.isInteger(sittings) || sittings < 1 || sittings > 2)
+  throw new Error('deepthink: one or two bounded sittings per invocation; ask the user before another invocation')
+const SIT = { type: 'object', properties: {
+  file: { type: 'string' }, statement_lean: { type: 'string' },
+  compile_status: { type: 'string', enum: ['statement_elaborated', 'proof_compiled', 'failed', 'not_run'] },
+  compile_output: { type: 'string' }, next_obligation: { type: 'string' }, summary: { type: 'string' },
+}, required: ['file', 'statement_lean', 'compile_status', 'compile_output', 'next_obligation', 'summary'] }
+const REF = { type: 'object', properties: {
+  has_flaw: { type: 'boolean' }, flaw: { type: 'string' }, compilation_reproduced: { type: 'boolean' },
+  recommendation: { type: 'string', enum: ['build', 'propose', 'repair', 'stop'] },
+}, required: ['has_flaw', 'flaw', 'compilation_reproduced', 'recommendation'] }
+const runLine = async line => {
+  const notebook = `${dir}/${line.slug}/formal_handoff.md`
+  let dry = line.dry || 0
+  let status = 'blocked'
+  const artifacts = []
+  if (dry >= 2) return { slug: line.slug, notebook, dry, status: 'dry', artifacts }
+  for (let s = 0; s < sittings; s++) {
+    if (expired()) { status = 'budget_exhausted'; break }
+    const share = budget / (lines.length * sittings * 2)
+    const file = `lean/Recon/Scratch/${step}/deep_${line.slug}_${started}_${s + 1}.lean`
     const sit = await agent(
-      `Deep sitting on the line "${L.title}" for step ${step}.\nGOAL: ${goal}${CONTEXT}\n\n` +
-      `Notebook: ${nb}. Read it completely first. If it does not exist, create it with the sections ` +
-      `"## Goal", "## Verified lemmas", "## Open", "## Tried and failed", "## Sittings", seeded from:\n${L.seed}\n\n` +
-      `Continue the work from where the notebook stops. Build on the Verified lemmas and do not re-derive them. Do not repeat anything under Tried and failed. ` +
-      `KEEP GOING. When you are blocked, write down three alternative sub-routes and pursue the most promising one. Stop only when ` +
-      `(a) you have a complete proof of the GOAL, (b) you have an explicit counterexample to the GOAL, completely verified by hand, or ` +
-      `(c) your context is nearly full. Neutral prior: a false GOAL is worth as much as a proof. ` +
-      `Write to the notebook as you go, in pieces, and keep this sitting's total addition under about 60k output tokens: ` +
-      `a sitting that exceeds the 128k output limit is lost. ` +
-      `Append a section "### Sitting <k>" under "## Sittings" (k = previous + 1) holding everything new. Label each new claim C<k>.<j> and give it a complete proof. ` +
-      `Do NOT edit "## Verified lemmas" or "## Tried and failed": the referee owns them. ` +
-      `Return the outcome and the list of new claims (id and statement).` + NOCOUNT + HB,
-      { label: `sit:${L.slug}:${s + 1}`, phase: 'Deep', agentType: 'thinker', effort: 'max', schema: SIT })
+      `Deep FORMAL sitting on ${line.title}; step ${step}, goal ${goal}. ${context}${bounds}Your share is at most ${share} minutes. ` +
+      `Exact first obligation: ${line.statement_lean}. Candidate dependencies: ${JSON.stringify(line.dependencies)}. Seed: ${line.seed}. ` +
+      `Confirm dependencies are checked on main or Mathlib. Work in ${file}; compile immediately and after meaningful changes. ` +
+      `Stop at one useful formal artifact or an exact blocker. No chains of paper-only lemmas; legacy notebook review sections are sketches, not trusted imports. ` +
+      `Write a concise summary to ${notebook}: exact type, dependencies, compiler command/output, statement-only versus complete proof and the next obligation. ` +
+      `No placeholders or added conclusion-as-hypothesis. Do not submit a proposed root; new roots need reviews and human approval. ` +
+      `Return on budget exhaustion, not context exhaustion; do not keep inventing alternative paper sub-routes.` + NOCOUNT + HB,
+      { label: `sit:${line.slug}:${s + 1}`, phase: 'Deep', agentType: 'thinker', effort: 'max', schema: SIT })
     if (!sit) { status = 'error'; break }
-    last = sit.summary
-    const ref = sit.new_claims.length ? await agent(
-      `Referee sitting ${sit.sitting} in ${nb} (step ${step}; GOAL: ${goal}).\n` +
-      `Claims to check: ${sit.new_claims.map(c => c.id).join(', ')}. Check each proof line by line on paper. ` +
-      `Mark a claim verified only if every step holds. Otherwise give the exact failing step. ` +
-      `Then edit the notebook: copy each verified claim's statement into "## Verified lemmas" with "(refereed, sitting ${sit.sitting})". ` +
-      `Add each flawed one to "## Tried and failed" with its flaw in one or two lines. Leave the sitting section itself unchanged. ` +
-      `Set goal_reached only if a verified claim is the GOAL itself. Set counterexample_verified only if a counterexample ` +
-      `to the GOAL is completely hand-verified by you.` + NOCOUNT + HB,
-      { label: `ref:${L.slug}:${s + 1}`, phase: 'Deep', agentType: 'red-team', model: 'opus', schema: REF }) : null
-    const ok = ref ? ref.verdicts.filter(v => v.verified).length : 0
-    verifiedTotal += ok
-    log(`${L.slug} sitting ${sit.sitting}: ${sit.outcome}, ${sit.new_claims.length} claims, ${ok} verified`)
-    if (ref && ref.goal_reached) { status = 'proof'; break }
-    if (ref && ref.counterexample_verified) { status = 'counterexample'; break }
-    dry = ok ? 0 : dry + 1
-    if (dry >= 2) { status = 'dry'; break }
+    if (expired()) { artifacts.push({ sitting: sit, review: null }); status = 'budget_exhausted'; break }
+    const ref = await agent(
+      `Independently review ${sit.file} and ${notebook} against ${line.statement_lean}. ${context}${bounds}Your share is at most ${share} minutes. ` +
+      `Reproduce compilation, inspect exact imports/types, hidden hypotheses, circularity and vacuity. ` +
+      `A definition of a Prop is not a proof of it. A paper-reviewed dependency is not checked. ` +
+      `Write ${dir}/${line.slug}/review_${started}_${s + 1}.md without editing the author's draft. ` +
+      `Recommend build/propose only for an actually reproduced useful formal artifact; compilation alone is not ledger acceptance.` + NOCOUNT + HB,
+      { label: `ref:${line.slug}:${s + 1}`, phase: 'Deep', agentType: 'red-team', model: 'opus', schema: REF })
+    artifacts.push({ sitting: sit, review: ref })
+    if (ref && !ref.has_flaw && ref.compilation_reproduced &&
+      ['statement_elaborated', 'proof_compiled'].includes(sit.compile_status) && ['build', 'propose'].includes(ref.recommendation)) {
+      status = 'formal_handoff'; break
+    }
+    dry += 1
+    if (!ref || ref.recommendation === 'stop' || dry >= 2) { status = dry >= 2 ? 'dry' : 'blocked'; break }
   }
-  return { slug: L.slug, notebook: nb, status, dry, verified_this_run: verifiedTotal, last_summary: last }
+  return { slug: line.slug, notebook, status, dry, artifacts }
 }
-
 phase('Deep')
-const res = (await parallel(lines.map(L => () => runLine(L)))).filter(Boolean)
-return { step, phase: 'deep', lines: res, note: 'Pass lines[].dry back in the next deep invocation. Report subagent tokens from the task notification.' }
+const results = (await parallel(lines.map(line => () => runLine(line)))).filter(Boolean)
+return { step, phase: 'deep', lines: results, note: 'Only formal development artifacts. Next: authorized build or proposed-root reviews; nothing is checked by paper agreement or local compilation.' }

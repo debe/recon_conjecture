@@ -1,90 +1,77 @@
 export const meta = {
   name: 'think',
-  description: 'Paper first: thinkers sketch routes for one step, a red-team agent attacks each sketch',
-  whenToUse: 'A frozen step has no surviving sketch yet. args: {step, angles?: string[]}',
+  description: 'One bounded Lean-facing thinking pass on a precise obligation, then independent artifact review',
+  whenToUse: 'A build or dependency analysis identified a formal blocker. args: {step, blockers?, angles?, holder?}',
   phases: [
-    { title: 'Sketch', detail: 'one thinker per angle writes notes/sketches/<step>/t<i>.md' },
-    { title: 'Refute', detail: 'one red-team agent per sketch hunts for a concrete flaw' },
+    { title: 'Probe', detail: 'write and compile a Lean statement/proof probe for the next useful obligation' },
+    { title: 'Review', detail: 'independent review of the type, dependencies and compiler evidence' },
   ],
 }
 
 const step = args && args.step
 if (!step) throw new Error('think: args.step is required')
-
-// Lease heartbeat: long phases outlive a 120-minute lease. When the caller holds the lease
-// (campaign passes args.holder), every long-running worker renews it while it works.
-const holder = args && args.holder
-const HB = holder
-  ? ` Lease heartbeat: holder ${holder} leases step ${step}. Run \`python3 tools/desk.py beat ${step} --holder ${holder} --minutes 120 --note "<what you are doing>"\` ` +
-    `when you start, and again whenever about 30 minutes have passed since your last beat (check \`date\`; beat between ` +
-    `compile iterations, test runs or sketch sections). If a beat fails because another holder has the lease, stop at once ` +
-    `and report that the lease was lost, with what you finished.`
-  : ''
-
-const ANGLES = (args.angles && args.angles.length) ? args.angles : [
-  'DIRECT: unfold the definitions in lean/Recon/Basic.lean and find the shortest route that Mathlib already supports; favour explicit equivalences and finite counting that Lean can follow.',
-  'STRUCTURAL: look for the classical argument in the literature (Kelly counting, induction on vertices or edges, decomposition into components or blocks) and an intermediate lemma that would make the step easy.',
+const holder = args.holder
+const HB = holder ? ` Holder ${holder} leases ${step}; beat it at the start and every 30 minutes with desk.py beat. Stop on lease loss.` : ''
+const angles = args.angles && args.angles.length ? args.angles.slice(0, 2) : [
+  'Use the shortest route from existing checked declarations and Mathlib; prefer explicit equivalences and finite counting.',
 ]
-
-const SKETCH = {
+const PROBE = {
   type: 'object',
   properties: {
-    verdict: { type: 'string', enum: ['route', 'believe_false', 'stuck'] },
-    sketch_path: { type: 'string' },
+    verdict: { type: 'string', enum: ['ready', 'believe_false', 'blocked'] },
+    plan_path: { type: 'string' },
+    probe_file: { type: 'string' },
+    statement_lean: { type: 'string' },
+    dependencies: { type: 'array', items: { type: 'string' } },
+    compile_status: { type: 'string', enum: ['statement_elaborated', 'proof_compiled', 'failed', 'not_run'] },
+    compile_output: { type: 'string' },
+    blocker_lean: { type: 'string' },
     summary: { type: 'string' },
-    lemmas_needed: { type: 'array', items: { type: 'string' } },
-    mathlib_api: { type: 'array', items: { type: 'string' } },
-    formalization_risk: { type: 'string', enum: ['low', 'medium', 'high'] },
   },
-  required: ['verdict', 'sketch_path', 'summary', 'lemmas_needed', 'formalization_risk'],
+  required: ['verdict', 'plan_path', 'probe_file', 'statement_lean', 'dependencies', 'compile_status', 'compile_output', 'blocker_lean', 'summary'],
 }
-
-const VERDICT = {
+const REVIEW = {
   type: 'object',
   properties: {
-    refuted: { type: 'boolean' },
-    flaw: { type: 'string', description: 'exact step that fails and why; empty if none' },
-    counterexample: { type: 'string', description: 'graph6 or description, if any' },
-    repairable: { type: 'boolean' },
+    has_flaw: { type: 'boolean' },
+    flaw: { type: 'string' },
+    compilation_reproduced: { type: 'boolean' },
+    counterexample: { type: 'string' },
   },
-  required: ['refuted', 'flaw', 'repairable'],
+  required: ['has_flaw', 'flaw', 'compilation_reproduced', 'counterexample'],
 }
-
-const results = await pipeline(
-  ANGLES,
-  (angle, _a, i) => agent(
-    `Step ${step}. Write a paper sketch for it from this angle:\n${angle}\n\n` +
-    `Write the sketch to notes/sketches/${step}/t${i + 1}.md. Start with ` +
-    `\`python3 tools/desk.py status ${step}\` and respect its dead_ends. ` +
-    `Return the structured summary.` + HB,
-    { label: `thinker:${step}:t${i + 1}`, phase: 'Sketch', agentType: 'thinker', schema: SKETCH }),
-  (sk, _a, i) => {
-    if (!sk) return { sketch: sk, verdict: null }
-    return agent(
-      `Attack the sketch at ${sk.sketch_path} for step ${step} ` +
-      `(the statement is in the file named by \`python3 tools/desk.py status ${step}\`). ` +
-      (sk.verdict === 'believe_false'
-        ? 'The thinker believes the statement is FALSE. Try to confirm with a small-graph witness. Report refuted=true if the falsity argument is wrong. '
-        : sk.verdict === 'stuck'
-          ? 'The thinker reports STUCK, but its partial lemmas will be built on later. Check every lemma the sketch claims to prove. Report refuted=true if any claimed lemma is false or its argument has a gap, and name it. '
-          : 'Find the first step that fails. ') +
-      'Mark it refuted only with a concrete flaw.' + HB,
-      { label: `refuter:${step}:t${i + 1}`, phase: 'Refute', agentType: 'red-team', schema: VERDICT })
-      .then(v => ({ sketch: sk, verdict: v }))
-  },
-)
-
-const all = results.filter(Boolean)
-const surviving = all.filter(r => r.sketch && r.sketch.verdict === 'route' && r.verdict && !r.verdict.refuted)
-const believeFalse = all.filter(r => r.sketch && r.sketch.verdict === 'believe_false' && r.verdict && !r.verdict.refuted)
-const stuckChecked = all.filter(r => r.sketch && r.sketch.verdict === 'stuck' && r.verdict)
-log(`${step}: ${surviving.length} surviving sketch(es), ${believeFalse.length} falsity claim(s) standing, ${stuckChecked.length} stuck sketch(es) refereed`)
-
+const stamp = Date.now()
+const results = await pipeline(angles,
+  (angle, _item, i) => agent(
+    `Read docs/lean-first.md. Step ${step}; angle: ${angle}. ` +
+    `Formal blockers from the caller: ${JSON.stringify(args.blockers || [])}. ` +
+    `Read the exact statement, checked dependencies and dead ends. Address ONE next useful obligation, not a chain of paper claims. ` +
+    `Write lean/Recon/Scratch/${step}/think_${stamp}_${i + 1}.lean and compile it. ` +
+    `Write a concise handoff at notes/sketches/${step}/think_${stamp}_${i + 1}.md with the fully quantified Lean statement, ` +
+    `actual imports/declarations, intended consumer, compiler command/output and exact next blocker. ` +
+    `Distinguish statement elaboration from a complete proof. No added conclusion-as-hypothesis or placeholders. ` +
+    `Stop at a formal handoff or after 25 compile iterations / 30 minutes, whichever comes first. ` +
+    `Do not invoke the gate for a proposed root; reviews and human approval precede freezing. No extended notebook sitting.` + HB,
+    { label: `thinker:${step}:${i + 1}`, phase: 'Probe', agentType: 'thinker', schema: PROBE }),
+  async (probe, _item, i) => {
+    if (!probe) return { probe: null, review: null }
+    const review = await agent(
+      `Read docs/lean-first.md. Independently review ${probe.probe_file} and ${probe.plan_path} for ${step}. ` +
+      `Check the exact type against its intended meaning, actual imports, circularity, vacuity and hidden hypotheses. ` +
+      `Reproduce compilation; distinguish a candidate Prop from its proof. Do not promote a paper lemma to a checked dependency. ` +
+      `If falsity is claimed, inspect the concrete evidence. Report a precise flaw or witness, not a ledger refutation. ` +
+      `Paper agreement alone must not set compilation_reproduced=true.` + HB,
+      { label: `review:${step}:${i + 1}`, phase: 'Review', agentType: 'red-team', schema: REVIEW })
+    return { probe, review }
+  })
+const all = results.filter(r => r && r.probe)
+const ready = all.filter(r => r.probe.verdict === 'ready' &&
+  ['statement_elaborated', 'proof_compiled'].includes(r.probe.compile_status) &&
+  r.review && !r.review.has_flaw && r.review.compilation_reproduced)
 return {
   step,
-  surviving: surviving.map(r => ({ path: r.sketch.sketch_path, summary: r.sketch.summary, lemmas: r.sketch.lemmas_needed, risk: r.sketch.formalization_risk, flaw_notes: r.verdict.flaw })),
-  believe_false: believeFalse.map(r => ({ path: r.sketch.sketch_path, evidence: r.verdict.counterexample || r.sketch.summary })),
-  killed: all.filter(r => r.verdict && r.verdict.refuted).map(r => ({ path: r.sketch.sketch_path, flaw: r.verdict.flaw })),
-  stuck: stuckChecked.map(r => ({ path: r.sketch.sketch_path, summary: r.sketch.summary, partial_lemmas_ok: !r.verdict.refuted, flaw: r.verdict.flaw })),
-  note: 'Record surviving sketches with: python3 tools/desk.py sketch <step> --path <p> --by <label> --survived',
+  ready: ready.map(r => ({ path: r.probe.plan_path, file: r.probe.probe_file, statement_lean: r.probe.statement_lean, compile_status: r.probe.compile_status })),
+  believe_false: all.filter(r => r.probe.verdict === 'believe_false' && r.review && !r.review.has_flaw && r.review.counterexample),
+  blocked: all.filter(r => !ready.includes(r)),
+  note: 'Formal development handoffs only, not checked results. A builder must finish and submit the authorized target.',
 }

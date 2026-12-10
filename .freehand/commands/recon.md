@@ -3,6 +3,8 @@ description: Inspect the reconstruction desk and plan the next bounded Freehand 
 ---
 Read AGENTS.md, CLAUDE.md and .agents/skills/recon-fleet/SKILL.md.
 Use Astra and Sol through tools/freehand/fleet.py, not Claude Code.
+Read docs/lean-first.md. Default to a direct build from checked dependencies;
+use thinking only for an exact formal blocker, with a Lean probe and compiler output.
 Inspect the desk summary, recent round reports, dead ends and working tree, then
 address this request:
 

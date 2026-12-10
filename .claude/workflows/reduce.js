@@ -37,7 +37,7 @@ const PROPOSAL = {
 
 phase('Propose')
 const prop = await agent(
-  `Reduce step ${step} into 2-4 strictly easier child statements whose conjunction implies it. ` +
+  `Read docs/lean-first.md. Reduce step ${step} into 2-4 strictly easier formal obligations whose conjunction implies it. ` +
   (hints.length ? `Builders reported these missing lemmas; use them if they fit: ${JSON.stringify(hints)}. ` : '') +
   `1) \`python3 tools/desk.py status ${step}\` and read its statement file. ` +
   `2) \`python3 tools/gate.py next-reduction ${step}\` gives the reduction theorem name and imports. ` +
@@ -49,7 +49,7 @@ const prop = await agent(
   `4) Write notes/sketches/${step}/reduction.json: {"parent": "${step}", "by": "reducer", "proof_file": "lean/Recon/Scratch/${step}/reduction.lean", ` +
   `"children": [{"slug": ..., "title": ..., "statement_en": ..., "statement_lean": <Lean Prop using Recon.* defs>}, ...]}. ` +
   `5) Iterate with \`python3 tools/gate.py check-reduction notes/sketches/${step}/reduction.json --dry\` until PRECHECK PASSED. ` +
-  `Do NOT run it without --dry. A child must not restate the parent; a useless split (P → P) earns nothing.` + HB,
+  `Do NOT run it without --dry. A child must not restate the parent or hide the parent behind a new name. No circular split or paper-only essential dependency. State exactly how each child is smaller and which checked declarations support it.` + HB,
   { label: `reducer:${step}`, phase: 'Propose', agentType: 'builder', schema: PROPOSAL })
 if (!prop || !prop.ok) return { step, reduced: false, prop }
 
@@ -58,17 +58,19 @@ const SCREEN = {
   type: 'object',
   properties: {
     any_false: { type: 'boolean' },
+    formal_review_passed: { type: 'boolean' },
     findings: { type: 'array', items: { type: 'object', properties: { child: { type: 'string' }, witness: { type: 'string' }, encoding_fidelity: { type: 'string' } }, required: ['child', 'witness', 'encoding_fidelity'] } },
   },
-  required: ['any_false', 'findings'],
+  required: ['any_false', 'formal_review_passed', 'findings'],
 }
 const screen = await agent(
   `Screen these proposed child statements of step ${step} for falsity before they enter the ledger: ` +
-  `${JSON.stringify(prop.children)}. For each child, encode it in notes/sketches/${step}/screen_<child>.py and run ` +
-  `\`python3 tools/search/small_graphs.py counterexample --claim <file> --n-max 7\`. Report any witness.` + HB,
+  `${JSON.stringify(prop.children)}. Read the actual Lean types and implication draft. Check circularity, hidden hypotheses, fidelity and genuine simplification. ` +
+  `For graph claims with a faithful encoding, use small-graph tests; do not force non-graph lemmas into an unfaithful search. ` +
+  `Report exact flaws/witnesses; paper agreement is not a checked result. Set formal_review_passed only after reviewing the formal artifacts.` + HB,
   { label: `screen:${step}`, phase: 'Screen', agentType: 'red-team', schema: SCREEN })
-if (screen && screen.any_false) {
-  log(`${step}: a child looks false on small graphs; reduction not submitted`)
+if (!screen || screen.any_false || !screen.formal_review_passed) {
+  log(`${step}: formal review missing or a child has a concrete flaw; reduction not submitted`)
   return { step, reduced: false, prop, screen }
 }
 
