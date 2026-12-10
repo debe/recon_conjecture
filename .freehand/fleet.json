@@ -1,0 +1,14 @@
+{
+  "models": {
+    "astra": "gpt-6.2-astra",
+    "sol": "gpt-6.2-sol"
+  },
+  "roles": {
+    "strategist": {"model": "astra", "effort": "high"},
+    "thinker": {"model": "sol", "effort": "max"},
+    "builder": {"model": "astra", "effort": "high"},
+    "red-team": {"model": "astra", "effort": "high"},
+    "fidelity-reviewer": {"model": "astra", "effort": "high"},
+    "librarian": {"model": "astra", "effort": "high"}
+  }
+}

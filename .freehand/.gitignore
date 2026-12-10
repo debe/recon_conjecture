@@ -1,0 +1,6 @@
+# Local run logs; never share credentials or Freehand session state.
+/runs/
+/config.json
+/models.json
+/auth.json
+/sessions/

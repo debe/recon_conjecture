@@ -1,7 +1,7 @@
 # Joining the fleet
 
-You run your own Claude Code fleet on your own machine. Results reach the shared library
-through pull requests that CI re-verifies from scratch, so nothing about your machine has to
+You run your own Claude Code or Freehand fleet on your own machine. Results reach the shared
+library through pull requests that CI re-verifies from scratch, so nothing about your machine has to
 be trusted. Read `CLAUDE.md` first; it is the operating manual your agents follow too.
 
 ## One-time setup
@@ -37,11 +37,20 @@ be trusted. Read `CLAUDE.md` first; it is the operating manual your agents follo
 6. **nauty (optional).** `sudo apt install nauty` makes small-graph searches exhaustive up
    to n = 10.
 
+## Choose a harness
+
+- **Claude Code:** the existing `.claude/` agents, hooks and saved workflows work as before.
+- **Freehand + Astra/Sol:** follow [`docs/freehand.md`](docs/freehand.md), including the
+  human-installed protection hook. Freehand loads `AGENTS.md`; the same `CLAUDE.md`
+  policy still applies. Its skill and CLI launcher replace runtime-specific workflow calls.
+
 ## A round
 
 ```sh
 git switch main && git pull
+# Pick one harness after its setup is complete:
 claude            # "run a campaign round", or work on one step; see CLAUDE.md §9
+# freehand --model gpt-6.2-astra --effort high
 ```
 
 The fleet ships its own results with `python3 tools/ship.py "<title>"`: audit, branch,
@@ -52,3 +61,4 @@ label from a maintainer; until then CI fails and ship stops and says so.
 ## Tests
 
 `python3 -m pytest tools/tests -q` (about 4 minutes: the gate tests compile Lean).
+Freehand adapter tests: `python3 -m pytest tools/freehand -q` (offline; no model calls).
