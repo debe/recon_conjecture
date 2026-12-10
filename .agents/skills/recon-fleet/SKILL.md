@@ -12,12 +12,12 @@ setup. Skills are instructions, not automatic workflows or approval to spend.
 ## Roles and launch contract
 
 - `.freehand/agents` links to the shared `.claude/agents/` role definitions.
-- `.freehand/fleet.json` maps **Astra** to all six research roles. Thinkers use
-  maximum effort for the deepest mathematical work.
-- For a short ideation pass, use thinker/Astra with `--effort high`. For a deep
-  sitting, keep the thinker default: **Astra with `--effort max`**.
-- **Sol** is an explicit `--model sol` opt-in for lighter support assignments
-  such as literature indexing or formatting, not deep mathematical work.
+- Mirror the Claude recipes: **Fable → Astra**, **Opus/supporting roles → Sol**.
+  `.freehand/fleet.json` assigns Astra at maximum effort to thinkers, and Sol to
+  strategist, builder, red-team, fidelity-reviewer and librarian.
+- Short ideation uses `thinker --model sol --effort high`; deep sittings retain
+  the default **Astra with `--effort max`**. Do not downgrade deep mathematical
+  work to Sol. Refereeing is a separate Sol session, not the thinker's self-review.
 - `python3 tools/freehand/fleet.py run <role> --label <label> --task-file <file>`
   prints a preview. `--execute` starts one worker. This is a separate Freehand
   process, not Claude Code, and not a native Freehand subagent API.
@@ -72,11 +72,11 @@ not executable integrations. These are manually orchestrated Freehand equivalent
 
 | Request | Sequence and limits |
 |---|---|
-| `librarian` | Up to three Astra scouts for literature, Mathlib and synthesis; cite or mark UNVERIFIED; propose only. |
-| `fidelity` | Two separate Astra reviewers: back-translation and testing. Neither may be the author. Human approval remains mandatory. |
-| `think` | Two Astra thinkers at maximum effort on different angles by default, then a separate Astra red-team review of **every** sketch, including partial claims from a stuck worker. |
-| `build` | One Astra builder first; at most two additional builders only after inspecting the first failure and explicitly choosing escalation. Distinct drafts. Gate decides. |
-| `redteam` | Astra attacks candidate lemmas, not the main conjecture at small n; a builder may formalize a negated twin. |
+| `librarian` | Up to three Sol scouts for literature, Mathlib and synthesis; cite or mark UNVERIFIED; propose only. |
+| `fidelity` | Two separate Sol reviewers: back-translation and testing. Neither may be the author. Human approval remains mandatory. |
+| `think` | Two Astra thinkers at maximum effort on different angles by default, then a separate Sol red-team review of **every** sketch, including partial claims from a stuck worker. |
+| `build` | One Sol builder first; at most two additional builders only after inspecting the first failure and explicitly choosing escalation. Distinct drafts. Gate decides. |
+| `redteam` | Sol attacks candidate lemmas, not the main conjecture at small n; a builder may formalize a negated twin. |
 | `reduce` | Design 2–4 genuinely smaller children, draft the implication, dry-run the reduction gate, review independently, then submit. No silent statement changes. |
 | `campaign` | One step by default, at most about 12 workers; main session selects think/build/redteam/reduce based on evidence, then reports and releases. |
 | `deepthink` | Requires a user-approved budget; details below. |
@@ -86,12 +86,12 @@ not executable integrations. These are manually orchestrated Freehand equivalent
 Do not infer a deep campaign budget from a request to inspect setup or pick a step.
 Ask for a cap on lines, sittings and time if one has not been supplied.
 
-- **Ideas phase:** up to six Astra ideators through different lenses and one
-  independent Astra triager. Return a ranked list; the user picks lines before
+- **Ideas phase:** up to six Sol ideators through different lenses and one
+  independent Sol triager. Return a ranked list; the user picks lines before
   the next invocation.
 - **Deep phase:** each selected line gets an Astra sitting at maximum effort, then
-  an independent Astra referee. Default at most two sitting/referee pairs per line within the
-  approved budget. Thinker appends to the notebook; only the referee edits the
+  an independent Sol referee. Default at most two sitting/referee pairs per line
+  within the approved budget. Thinker appends to the notebook; only the referee edits the
   paper-review summary sections. These sections do not make a claim checked.
 - Pass goal, context files, notebook path, holder and the existing dry count in
   each assignment. Persist useful partial work early. Do not repeat dead ends.

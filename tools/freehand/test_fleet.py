@@ -86,7 +86,7 @@ def test_shared_roles_are_a_symlink():
 def test_real_model_mapping():
     data = json.loads((ROOT / ".freehand/fleet.json").read_text())
     assert data["roles"]["thinker"] == {"model": "astra", "effort": "max"}
-    assert data["roles"]["red-team"]["model"] == "astra"
+    assert all(v["model"] == "sol" for role, v in data["roles"].items() if role != "thinker")
     assert set(data["roles"]) == set(fleet.ROLES)
 
 
@@ -110,7 +110,7 @@ def test_preview_has_no_side_effects(setup, capsys):
 def test_file_and_model_override(setup, tmp_path, capsys):
     task = tmp_path / "assignment.md"
     task.write_text("A light literature-indexing task.")
-    assert fleet.main(["run", "librarian", "--label", "index", "--task-file", str(task),
+    assert fleet.main(["run", "thinker", "--label", "index", "--task-file", str(task),
                        "--model", "sol", "--effort", "low", "--provider", "copilot"]) == 0
     job = json.loads(capsys.readouterr().out)
     assert job["model"] == "gpt-6.2-sol"
@@ -188,7 +188,7 @@ def test_execute_and_unique_logs(setup, monkeypatch, tmp_path):
     for path in reports:
         report = json.loads(path.read_text())
         assert report["exit_code"] == 0
-        assert report["result"]["model"] == "gpt-6.2-astra"
+        assert report["result"]["model"] == "gpt-6.2-sol"
         assert (path.parent / "request.json").exists()
     assert (home / "config.json").read_bytes() == before
 

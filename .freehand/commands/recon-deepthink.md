@@ -9,7 +9,7 @@ Requested phase, goal, step, context, lines and budget:
 $ARGUMENTS
 
 If the phase or budget is missing, ask for it before launching any workers. The
-user must choose lines after the ideas phase. Use Astra for ideation, triage,
-review and deep sittings; deep thinkers use maximum effort. Do not downgrade
-mathematical work to Sol. Preserve the paper-only constraint and stopping rules.
+user must choose lines after the ideas phase. Use Sol for ideation, triage and
+independent review; use Astra at maximum effort for deep sittings. Do not
+downgrade deep mathematical work to Sol. Preserve the paper-only constraint and stopping rules.
 Nothing becomes checked from model agreement or a paper-review summary.
