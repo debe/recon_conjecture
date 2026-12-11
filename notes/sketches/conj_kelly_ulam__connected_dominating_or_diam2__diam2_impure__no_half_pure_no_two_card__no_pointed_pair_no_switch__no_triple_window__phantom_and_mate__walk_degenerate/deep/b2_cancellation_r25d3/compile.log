@@ -1,0 +1,492 @@
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3_direct.lean
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3_direct.lean:143:4: error: Tactic `assumption` failed
+
+n : ℕ
+hn : 3 ≤ n
+G : SimpleGraph (Fin n)
+τ : Fin n ≃ Fin n
+ht : ∀ (x : Fin n), τ (τ x) = x
+hfree : ∀ (x : Fin n), τ x ≠ x
+ha : ∀ (x y : Fin n), G.Adj (τ x) (τ y) ↔ G.Adj x y
+h1 :
+  ∀ (w : ℕ → Fin n → ℤ),
+    (∀ (x : Fin n), w 0 x = 1) →
+      (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y, (G.neighborSet x).indicator (w k) y) →
+        ∀ (f : Fin n → ℤ),
+          (∀ (k : ℕ), ∑ x, f x * w k x = 0) →
+            (∀ (j : ℕ), ∑ x, {y | (G.neighborSet y).ncard = j}.indicator f x = 0) → ∀ (x : Fin n), f (τ x) = -f x
+rep : Fin n → Fin n := fun x => min x (τ x)
+M : SimpleGraph (Fin n) := fromRel fun i j => i < τ i ∧ j < τ j ∧ ¬(G.Adj i j ↔ G.Adj i (τ j))
+T : Finset (Sym2 (Fin n)) → SimpleGraph (Fin n) :=
+  fun Q =>
+    have D := SimpleGraph.comap rep (fromEdgeSet ↑Q);
+    G \ D ⊔ D \ G
+cut : Finset (Fin n) → Finset (Sym2 (Fin n)) := fun S => ⋯.toFinset
+Q : Finset (Sym2 (Fin n))
+hQ : ↑Q ⊆ M.edgeSet
+hc : ∀ (v : Fin n), Nonempty (Recon.card G v ≃g Recon.card (T Q) v)
+hnc : ∀ (S : Finset (Fin n)), Q ≠ cut S
+u v w z : Fin n
+A : Bool → M.Walk u v
+C : Bool → M.Walk w z
+E : M.Walk v w
+F : M.Walk z u
+W : Bool → Bool → M.Walk u u := fun s t => (A s).append (E.append ((C t).append F))
+hlen : (A true).length = 2 ∧ (C true).length = 2
+hA : (A false).length = (A true).length
+hC : (C false).length = (C true).length
+hp : 2 ≤ (A true).length
+hq : 2 ≤ (C true).length
+hDA : ((A true).append (A false).reverse).IsCycle
+hDC : ((C true).append (C false).reverse).IsCycle
+hcyc : ∀ (s t : Bool), (W s t).IsCycle
+hodd : ∀ (s t : Bool), Odd ((W s t).edges.toFinset ∩ Q).card
+hmin : ∀ (v : Fin n) (z : M.Walk v v), z.IsCycle → Odd (z.edges.toFinset ∩ Q).card → (W true true).length ≤ z.length
+hexh :
+  ∀ (v : Fin n) (z : M.Walk v v),
+    z.IsCycle →
+      Odd (z.edges.toFinset ∩ Q).card →
+        z.length = (W true true).length → ∃ s t, z.edges.toFinset = (W s t).edges.toFinset
+m : ℕ
+hm : min E.length F.length + 2 < m
+hb : m ≤ E.length + F.length + 2
+ix : Recon.card G u ≃g Recon.card (T Q) u
+huu : τ u ≠ u
+mate : { x // x ≠ u } := ⟨τ u, huu⟩
+⊢ ↑(ix mate) = ↑mate
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3_direct.lean:145:2: error: Tactic `assumption` failed
+
+n : ℕ
+hn : 3 ≤ n
+G : SimpleGraph (Fin n)
+τ : Fin n ≃ Fin n
+ht : ∀ (x : Fin n), τ (τ x) = x
+hfree : ∀ (x : Fin n), τ x ≠ x
+ha : ∀ (x y : Fin n), G.Adj (τ x) (τ y) ↔ G.Adj x y
+h1 :
+  ∀ (w : ℕ → Fin n → ℤ),
+    (∀ (x : Fin n), w 0 x = 1) →
+      (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y, (G.neighborSet x).indicator (w k) y) →
+        ∀ (f : Fin n → ℤ),
+          (∀ (k : ℕ), ∑ x, f x * w k x = 0) →
+            (∀ (j : ℕ), ∑ x, {y | (G.neighborSet y).ncard = j}.indicator f x = 0) → ∀ (x : Fin n), f (τ x) = -f x
+rep : Fin n → Fin n := fun x => min x (τ x)
+M : SimpleGraph (Fin n) := fromRel fun i j => i < τ i ∧ j < τ j ∧ ¬(G.Adj i j ↔ G.Adj i (τ j))
+T : Finset (Sym2 (Fin n)) → SimpleGraph (Fin n) :=
+  fun Q =>
+    have D := SimpleGraph.comap rep (fromEdgeSet ↑Q);
+    G \ D ⊔ D \ G
+cut : Finset (Fin n) → Finset (Sym2 (Fin n)) := fun S => ⋯.toFinset
+Q : Finset (Sym2 (Fin n))
+hQ : ↑Q ⊆ M.edgeSet
+hc : ∀ (v : Fin n), Nonempty (Recon.card G v ≃g Recon.card (T Q) v)
+hnc : ∀ (S : Finset (Fin n)), Q ≠ cut S
+u v w z : Fin n
+A : Bool → M.Walk u v
+C : Bool → M.Walk w z
+E : M.Walk v w
+F : M.Walk z u
+W : Bool → Bool → M.Walk u u := fun s t => (A s).append (E.append ((C t).append F))
+hlen : (A true).length = 2 ∧ (C true).length = 2
+hA : (A false).length = (A true).length
+hC : (C false).length = (C true).length
+hp : 2 ≤ (A true).length
+hq : 2 ≤ (C true).length
+hDA : ((A true).append (A false).reverse).IsCycle
+hDC : ((C true).append (C false).reverse).IsCycle
+hcyc : ∀ (s t : Bool), (W s t).IsCycle
+hodd : ∀ (s t : Bool), Odd ((W s t).edges.toFinset ∩ Q).card
+hmin : ∀ (v : Fin n) (z : M.Walk v v), z.IsCycle → Odd (z.edges.toFinset ∩ Q).card → (W true true).length ≤ z.length
+hexh :
+  ∀ (v : Fin n) (z : M.Walk v v),
+    z.IsCycle →
+      Odd (z.edges.toFinset ∩ Q).card →
+        z.length = (W true true).length → ∃ s t, z.edges.toFinset = (W s t).edges.toFinset
+m : ℕ
+hm : min E.length F.length + 2 < m
+hb : m ≤ E.length + F.length + 2
+ix : Recon.card G u ≃g Recon.card (T Q) u
+huu : τ u ≠ u
+mate : { x // x ≠ u } := ⟨τ u, huu⟩
+keepMate : ↑(ix mate) = τ u
+⊢ ((if E.length + 2 + (F.length + 2) < E.length + 2 + m then sector G (twist G τ Q) τ (E.length + 2) m (F.length + 2)
+      else 0) +
+      if E.length + 2 + (F.length + 2) < F.length + 2 + m then sector G (twist G τ Q) τ (F.length + 2) m (E.length + 2)
+      else 0) =
+    0
+exit 1
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean:240:48: error: No goals to be solved
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean:272:22: warning: This simp argument is unused:
+  walkEntry_symm G i (τ x) y
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [oddE, h]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean:280:66: error: unsolved goals
+n : ℕ
+G : SimpleGraph (Fin n)
+τ : Equiv.Perm (Fin n)
+ht : Function.Involutive ⇑τ
+ha : ∀ (x y : Fin n), G.Adj (τ x) (τ y) ↔ G.Adj x y
+i j : ℕ
+x : Fin n
+raw : ∀ (z : Fin n), ∑ y, walkEntry G i x y * walkEntry G j y z = walkEntry G (i + j) x z
+y : Fin n
+⊢ walkEntry G j x (τ y) * (1 / 2) + walkEntry G j x (τ (τ y)) * (-1 / 2) =
+    walkEntry G j x (τ y) * (1 / 2) + walkEntry G j x y * (-1 / 2)
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean:288:51: error: unsolved goals
+n : ℕ
+G : SimpleGraph (Fin n)
+τ : Equiv.Perm (Fin n)
+ht : Function.Involutive ⇑τ
+ha : ∀ (x y : Fin n), G.Adj (τ x) (τ y) ↔ G.Adj x y
+i j : ℕ
+x : Fin n
+raw : ∀ (z : Fin n), ∑ y, walkEntry G i x y * walkEntry G j y z = walkEntry G (i + j) x z
+main : ∀ (y : Fin n), oddE G τ j x (τ y) = -oddE G τ j x y
+flip : -∑ x_1, walkEntry G i x (τ (τ x_1)) * oddE G τ j x x_1 = ∑ i_1, walkEntry G i x (τ i_1) * oddE G τ j x i_1
+⊢ (∑ x_1, walkEntry G i x x_1 * oddE G τ j x x_1) * (1 / 2) +
+      (∑ x_1, walkEntry G i x (τ (τ x_1)) * oddE G τ j x x_1) * (1 / 2) =
+    ∑ x_1, walkEntry G i x x_1 * oddE G τ j x x_1
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean:281:21: warning: This simp argument is unused:
+  ht
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [oddE]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean:283:13: warning: This simp argument is unused:
+  ht
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [main, mul_neg, Finset.sum_neg_distrib] at flip
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'B2Window.aligned_imbalance_rows' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+exit 1
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean
+'B2Window.aligned_imbalance_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean:399:65: error: Expected type must not contain free variables
+  pole 0 ≠ pole 1
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean:399:65: error: Expected type must not contain free variables
+  pole 0 ≠ pole 1
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean:399:65: error: Expected type must not contain free variables
+  pole 0 ≠ pole 2
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean:399:65: error: Expected type must not contain free variables
+  pole 1 ≠ pole 3
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean:431:43: error(lean.inferBinderTypeFailed): Failed to infer type of binder `k`
+
+Note: Because this declaration's type has been explicitly provided, all parameter types and holes (e.g., `_`) in its header are resolved before its body is processed; information from the declaration body cannot be used to infer what these values should be
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean:433:51: error(lean.inferBinderTypeFailed): Failed to infer type of binder `q`
+
+Note: Because this declaration's type has been explicitly provided, all parameter types and holes (e.g., `_`) in its header are resolved before its body is processed; information from the declaration body cannot be used to infer what these values should be
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean:433:49: error(lean.inferBinderTypeFailed): Failed to infer type of binder `p`
+
+Note: Because this declaration's type has been explicitly provided, all parameter types and holes (e.g., `_`) in its header are resolved before its body is processed; information from the declaration body cannot be used to infer what these values should be
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean:433:47: error(lean.inferBinderTypeFailed): Failed to infer type of binder `j`
+
+Note: Because this declaration's type has been explicitly provided, all parameter types and holes (e.g., `_`) in its header are resolved before its body is processed; information from the declaration body cannot be used to infer what these values should be
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean:433:45: error(lean.inferBinderTypeFailed): Failed to infer type of binder `i`
+
+Note: Because this declaration's type has been explicitly provided, all parameter types and holes (e.g., `_`) in its header are resolved before its body is processed; information from the declaration body cannot be used to infer what these values should be
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean:437:79: error: unsolved goals
+n : ℕ
+G : SimpleGraph (Fin n)
+i j p q : ℕ
+x : Fin n
+a✝³ : x ∈ Finset.univ
+y : Fin n
+a✝² : y ∈ Finset.univ
+z : Fin n
+a✝¹ : z ∈ Finset.univ
+w : Fin n
+a✝ : w ∈ Finset.univ
+⊢ walkEntry G (1 + p) x w * walkEntry G (1 + q) y z * walkEntry G (1 + i) x y * walkEntry G (1 + j) x y =
+    walkEntry G (1 + i) x y * walkEntry G (1 + j) x y * walkEntry G (1 + p) x z * walkEntry G (1 + q) y w
+'B2Window.kelly_openValue' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'B2Window.aligned_imbalance_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 1
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean
+'B2Window.kelly_openValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_imbalance_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean
+'B2Window.opened_weight_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_weight_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_weight_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean:590:85: error: unsolved goals
+n : ℕ
+hn : 3 ≤ n
+G : SimpleGraph (Fin n)
+τ : Equiv.Perm (Fin n)
+ht : Function.Involutive ⇑τ
+ha : ∀ (x y : Fin n), G.Adj (τ x) (τ y) ↔ G.Adj x y
+Q : Finset (Sym2 (Fin n))
+hQ : ↑Q ⊆ (matching G τ).edgeSet
+hc : ∀ (v : Fin n), Nonempty (Recon.card G v ≃g Recon.card (twist G τ Q) v)
+i j p q : ℕ
+hi : 0 < i
+hj : 0 < j
+hp : 0 < p
+hq : 0 < q
+hs : i + j + p + q < n
+D : Fin n → Fin n → ℝ := imbalance G (twist G τ Q) τ i j
+ep : Fin n → Fin n → ℝ := evenE G τ (p + q)
+u : Fin n → ℝ := walkRow G p
+v : Fin n → ℝ := walkRow G q
+hl : ∑ x, ∑ y, (ep x x - u x * v x / ↑n) * D x y = 0
+hr : ∑ x, ∑ y, (ep y y - u y * v y / ↑n) * D x y = 0
+huv : ∑ x, ∑ y, u x * v y * D x y = 0
+hvu : ∑ x, ∑ y, v x * u y * D x y = 0
+hpoint :
+  ∀ (x y : Fin n),
+    covWeight G τ p q x y * D x y =
+      (ep x x - u x * v x / ↑n) * D x y + (ep y y - u y * v y / ↑n) * D x y +
+          (u x * v y * D x y + v x * u y * D x y) / ↑n -
+        2 * (ep x y * D x y)
+⊢ ∑ x, (ep x x * ∑ i, D x i - u x * v x * (↑n)⁻¹ * ∑ i, D x i) - (∑ x, ∑ x_1, ep x x_1 * D x x_1) * 2 =
+    -((∑ x, ∑ x_1, ep x x_1 * D x x_1) * 2)
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean:609:4: warning: This simp argument is unused:
+  hl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hpoint, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.sum_div, ← Finset.mul_sum, hr,
+    huv, hvu]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'B2Window.sector_covariance' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+exit 1
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean
+'B2Window.sector_covariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean:675:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (W true true).length
+in the target expression
+  2 * (W true true).length ≤ n
+
+n : ℕ
+hn : 3 ≤ n
+G : SimpleGraph (Fin n)
+τ : Fin n ≃ Fin n
+ht : ∀ (x : Fin n), τ (τ x) = x
+a✝¹¹ : ∀ (x : Fin n), τ x ≠ x
+ha : ∀ (x y : Fin n), G.Adj (τ x) (τ y) ↔ G.Adj x y
+a✝¹⁰ :
+  ∀ (w : ℕ → Fin n → ℤ),
+    (∀ (x : Fin n), w 0 x = 1) →
+      (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y, (G.neighborSet x).indicator (w k) y) →
+        ∀ (f : Fin n → ℤ),
+          (∀ (k : ℕ), ∑ x, f x * w k x = 0) →
+            (∀ (j : ℕ), ∑ x, {y | (G.neighborSet y).ncard = j}.indicator f x = 0) → ∀ (x : Fin n), f (τ x) = -f x
+rep : Fin n → Fin n := fun x => min x (τ x)
+M : SimpleGraph (Fin n) := fromRel fun i j => i < τ i ∧ j < τ j ∧ ¬(G.Adj i j ↔ G.Adj i (τ j))
+T : Finset (Sym2 (Fin n)) → SimpleGraph (Fin n) :=
+  fun Q =>
+    have D := SimpleGraph.comap rep (fromEdgeSet ↑Q);
+    G \ D ⊔ D \ G
+cut : Finset (Fin n) → Finset (Sym2 (Fin n)) := fun S => ⋯.toFinset
+Q : Finset (Sym2 (Fin n))
+hQ : ↑Q ⊆ M.edgeSet
+hc : ∀ (v : Fin n), Nonempty (Recon.card G v ≃g Recon.card (T Q) v)
+a✝⁹ : ∀ (S : Finset (Fin n)), Q ≠ cut S
+u v w z : Fin n
+A : Bool → M.Walk u v
+C : Bool → M.Walk w z
+E : M.Walk v w
+F : M.Walk z u
+W : Bool → Bool → M.Walk u u := fun s t => (A s).append (E.append ((C t).append F))
+hlen : (A true).length = 2 ∧ (C true).length = 2
+a✝⁸ : (A false).length = (A true).length
+a✝⁷ : (C false).length = (C true).length
+a✝⁶ : 2 ≤ (A true).length
+a✝⁵ : 2 ≤ (C true).length
+a✝⁴ : ((A true).append (A false).reverse).IsCycle
+a✝³ : ((C true).append (C false).reverse).IsCycle
+hcyc : ∀ (s t : Bool), (W s t).IsCycle
+a✝² : ∀ (s t : Bool), Odd ((W s t).edges.toFinset ∩ Q).card
+a✝¹ : ∀ (v : Fin n) (z : M.Walk v v), z.IsCycle → Odd (z.edges.toFinset ∩ Q).card → (W true true).length ≤ z.length
+a✝ :
+  ∀ (v : Fin n) (z : M.Walk v v),
+    z.IsCycle →
+      Odd (z.edges.toFinset ∩ Q).card →
+        z.length = (W true true).length → ∃ s t, z.edges.toFinset = (W s t).edges.toFinset
+m : ℕ
+hm : min E.length F.length + 2 < m
+hb : m ≤ E.length + F.length + 2
+hwl : (W true true).length = E.length + F.length + 4
+size : 2 * (W true true).length ≤ n
+⊢ let a := E.length + 2;
+  let b := F.length + 2;
+  let h := sector G (twist G τ Q) τ;
+  longerCov G (twist G τ Q) τ a b m =
+    -2 * ((if a + b < a + m then h a m b else 0) + if a + b < b + m then h b m a else 0)
+'B2Window.cast_int_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.oddE_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_imbalance_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.openEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.openValue_eq_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.kelly_openValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.opened_weight_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_weight_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_weight_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.evenE_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.covWeight_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.covWeight_mate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.sector_covariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.ring_strict_covariance' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+exit 1
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean
+'B2Window.cast_int_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.oddE_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_imbalance_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.openEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.openValue_eq_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.kelly_openValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.opened_weight_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_weight_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_weight_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.evenE_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.covWeight_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.covWeight_mate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.sector_covariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.ring_strict_covariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean
+'B2Window.cast_int_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.oddE_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_imbalance_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.openEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.openValue_eq_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.kelly_openValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.opened_weight_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_weight_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_weight_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.evenE_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.covWeight_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.covWeight_mate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.sector_covariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.ring_strict_covariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_imbalance_same_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3_residual.lean
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3_residual.lean:704:36: error: unsolved goals
+n : ℕ
+hn : 3 ≤ n
+G : SimpleGraph (Fin n)
+τ : Fin n ≃ Fin n
+ht : ∀ (x : Fin n), τ (τ x) = x
+hfree : ∀ (x : Fin n), τ x ≠ x
+ha : ∀ (x y : Fin n), G.Adj (τ x) (τ y) ↔ G.Adj x y
+h1 :
+  ∀ (w : ℕ → Fin n → ℤ),
+    (∀ (x : Fin n), w 0 x = 1) →
+      (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y, (G.neighborSet x).indicator (w k) y) →
+        ∀ (f : Fin n → ℤ),
+          (∀ (k : ℕ), ∑ x, f x * w k x = 0) →
+            (∀ (j : ℕ), ∑ x, {y | (G.neighborSet y).ncard = j}.indicator f x = 0) → ∀ (x : Fin n), f (τ x) = -f x
+rep : Fin n → Fin n := fun x => min x (τ x)
+M : SimpleGraph (Fin n) := fromRel fun i j => i < τ i ∧ j < τ j ∧ ¬(G.Adj i j ↔ G.Adj i (τ j))
+T : Finset (Sym2 (Fin n)) → SimpleGraph (Fin n) :=
+  fun Q =>
+    have D := SimpleGraph.comap rep (fromEdgeSet ↑Q);
+    G \ D ⊔ D \ G
+cut : Finset (Fin n) → Finset (Sym2 (Fin n)) := fun S => ⋯.toFinset
+Q : Finset (Sym2 (Fin n))
+hQ : ↑Q ⊆ M.edgeSet
+hc : ∀ (v : Fin n), Nonempty (Recon.card G v ≃g Recon.card (T Q) v)
+hnc : ∀ (S : Finset (Fin n)), Q ≠ cut S
+u v w z : Fin n
+A : Bool → M.Walk u v
+C : Bool → M.Walk w z
+E : M.Walk v w
+F : M.Walk z u
+W : Bool → Bool → M.Walk u u := fun s t => (A s).append (E.append ((C t).append F))
+hlen : (A true).length = 2 ∧ (C true).length = 2
+hA : (A false).length = (A true).length
+hC : (C false).length = (C true).length
+hp : 2 ≤ (A true).length
+hq : 2 ≤ (C true).length
+hDA : ((A true).append (A false).reverse).IsCycle
+hDC : ((C true).append (C false).reverse).IsCycle
+hcyc : ∀ (s t : Bool), (W s t).IsCycle
+hodd : ∀ (s t : Bool), Odd ((W s t).edges.toFinset ∩ Q).card
+hmin : ∀ (v : Fin n) (z : M.Walk v v), z.IsCycle → Odd (z.edges.toFinset ∩ Q).card → (W true true).length ≤ z.length
+hexh :
+  ∀ (v : Fin n) (z : M.Walk v v),
+    z.IsCycle →
+      Odd (z.edges.toFinset ∩ Q).card →
+        z.length = (W true true).length → ∃ s t, z.edges.toFinset = (W s t).edges.toFinset
+m : ℕ
+hm : min E.length F.length + 2 < m
+hb : m ≤ E.length + F.length + 2
+he :
+  longerCov G (twist G τ Q) τ (E.length + 2) (F.length + 2) m =
+    -2 *
+      ((if E.length + 2 + (F.length + 2) < E.length + 2 + m then
+          sector G (twist G τ Q) τ (E.length + 2) m (F.length + 2)
+        else 0) +
+        if E.length + 2 + (F.length + 2) < F.length + 2 + m then
+          sector G (twist G τ Q) τ (F.length + 2) m (E.length + 2)
+        else 0)
+⊢ longerCov G (twist G τ Q) τ (E.length + 2) (F.length + 2) m = 0
+exit 1
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_cancel_r25d3.lean
+'B2Window.cast_int_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.oddE_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_imbalance_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.openEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.openValue_eq_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.kelly_openValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.opened_weight_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_weight_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_weight_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.evenE_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.covWeight_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.covWeight_mate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.sector_covariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.ring_strict_covariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_imbalance_same_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0

@@ -1,0 +1,304 @@
+# Independent review r25d3: commands, outputs, exit codes (2026-12-12)
+# cwd for lean: /home/db/repositories/recon_conjecture/lean ; P=Recon/Scratch/$S
+
+## sha256sum $P/b2_cancel_r25d3.lean notes/.../source.lean
+04c5362afd395a82d127fb5d0aaaa8a86c05006f90913306516356bbf554c80f  lean/Recon/Scratch/$S/b2_cancel_r25d3.lean
+04c5362afd395a82d127fb5d0aaaa8a86c05006f90913306516356bbf554c80f  notes/sketches/$S/deep/b2_cancellation_r25d3/source.lean
+exit 0
+
+## grep -n 'sorry|axiom |admit|native_decide|^import' on the three r25d3 files
+lean/Recon/Scratch/$S/b2_cancel_r25d3_direct.lean:1:import Mathlib
+lean/Recon/Scratch/$S/b2_cancel_r25d3_direct.lean:2:import Recon.Checked.L_kelly_hom_count
+lean/Recon/Scratch/$S/b2_cancel_r25d3_residual.lean:1:import Mathlib
+lean/Recon/Scratch/$S/b2_cancel_r25d3_residual.lean:2:import Recon.Checked.L_kelly_hom_count
+lean/Recon/Scratch/$S/b2_cancel_r25d3_residual.lean:3:import Recon.Checked.L_found_matching_twist_normal_form
+lean/Recon/Scratch/$S/b2_cancel_r25d3.lean:1:import Mathlib
+lean/Recon/Scratch/$S/b2_cancel_r25d3.lean:2:import Recon.Checked.L_kelly_hom_count
+lean/Recon/Scratch/$S/b2_cancel_r25d3.lean:3:import Recon.Checked.L_found_matching_twist_normal_form
+
+## diff target blocks: r25d2 7-70 vs r25d3 5-68 (RingSettingFEmpty, twinDiff, RingJointMoments)
+IDENTICAL (diff exit 0)
+## diff r25d2 77-124 vs r25d3 75-122 (walkEntry, evenE, oddE, sector, matching, mask, twist, ThetaBalance, B2, LongSectorCancellation)
+IDENTICAL (diff exit 0)
+## diff direct-file defs 7-123 vs r25d3 5-121
+IDENTICAL (diff exit 0)
+## diff b2_cancel_r25d3.lean b2_cancel_r25d3_residual.lean
+122d121
+< 
+700,715c699,712
+< #print axioms B2Window.cast_int_walk
+< #print axioms B2Window.aligned_diagonal
+< #print axioms B2Window.oddE_gram
+< #print axioms B2Window.aligned_imbalance_rows
+< #print axioms B2Window.openEquiv
+< #print axioms B2Window.openValue_eq_card
+< #print axioms B2Window.kelly_openValue
+< #print axioms B2Window.opened_weight_zero
+< #print axioms B2Window.aligned_weight_left
+< #print axioms B2Window.aligned_weight_right
+< #print axioms B2Window.evenE_gram
+< #print axioms B2Window.covWeight_eval
+< #print axioms B2Window.covWeight_mate
+< #print axioms B2Window.sector_covariance
+< #print axioms B2Window.ring_strict_covariance
+< #print axioms B2Window.aligned_imbalance_same_orbit
+---
+> 
+> -- Diagnostic only: this last example deliberately stops at the outstanding graph obligation.
+> namespace B2Window
+> open SimpleGraph Classical
+> noncomputable section
+> example : LongSectorCancellation := by
+>   intro n hn G τ ht hfree ha h1 rep M T cut Q hQ hc hnc u v w z A C E F W hlen
+>     hA hC hp hq hDA hDC hcyc hodd hmin hexh m hm hb
+>   have he := ring_strict_covariance n hn G τ ht hfree ha h1 Q hQ hc hnc u v w z A C E F
+>     hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh m hm hb
+>   dsimp only at he ⊢
+>   suffices longerCov G (twist G τ Q) τ (E.length+2) (F.length+2) m = 0 by linarith only [he,this]
+> end
+> end B2Window
+diff exit 1 (1 = differs, expected)
+
+## git (main) status of imported checked dependencies
+kelly_hom_count:   "status": "checked",
+found_matching_twist_normal_form:   "status": "checked",
+conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degree_corank_one:   "status": "checked",
+
+## lake env lean $P/b2_cancel_r25d3.lean
+'B2Window.cast_int_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.oddE_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_imbalance_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.openEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.openValue_eq_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.kelly_openValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.opened_weight_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_weight_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_weight_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.evenE_gram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.covWeight_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.covWeight_mate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.sector_covariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.ring_strict_covariance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.aligned_imbalance_same_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT 0
+
+## lake env lean $P/b2_cancel_r25d3_residual.lean
+Recon/Scratch/$S/b2_cancel_r25d3_residual.lean:704:36: error: unsolved goals
+n : ℕ
+hn : 3 ≤ n
+G : SimpleGraph (Fin n)
+τ : Fin n ≃ Fin n
+ht : ∀ (x : Fin n), τ (τ x) = x
+hfree : ∀ (x : Fin n), τ x ≠ x
+ha : ∀ (x y : Fin n), G.Adj (τ x) (τ y) ↔ G.Adj x y
+h1 :
+  ∀ (w : ℕ → Fin n → ℤ),
+    (∀ (x : Fin n), w 0 x = 1) →
+      (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y, (G.neighborSet x).indicator (w k) y) →
+        ∀ (f : Fin n → ℤ),
+          (∀ (k : ℕ), ∑ x, f x * w k x = 0) →
+            (∀ (j : ℕ), ∑ x, {y | (G.neighborSet y).ncard = j}.indicator f x = 0) → ∀ (x : Fin n), f (τ x) = -f x
+rep : Fin n → Fin n := fun x => min x (τ x)
+M : SimpleGraph (Fin n) := fromRel fun i j => i < τ i ∧ j < τ j ∧ ¬(G.Adj i j ↔ G.Adj i (τ j))
+T : Finset (Sym2 (Fin n)) → SimpleGraph (Fin n) :=
+  fun Q =>
+    have D := SimpleGraph.comap rep (fromEdgeSet ↑Q);
+    G \ D ⊔ D \ G
+cut : Finset (Fin n) → Finset (Sym2 (Fin n)) := fun S => ⋯.toFinset
+Q : Finset (Sym2 (Fin n))
+hQ : ↑Q ⊆ M.edgeSet
+hc : ∀ (v : Fin n), Nonempty (Recon.card G v ≃g Recon.card (T Q) v)
+hnc : ∀ (S : Finset (Fin n)), Q ≠ cut S
+u v w z : Fin n
+A : Bool → M.Walk u v
+C : Bool → M.Walk w z
+E : M.Walk v w
+F : M.Walk z u
+W : Bool → Bool → M.Walk u u := fun s t => (A s).append (E.append ((C t).append F))
+hlen : (A true).length = 2 ∧ (C true).length = 2
+hA : (A false).length = (A true).length
+hC : (C false).length = (C true).length
+hp : 2 ≤ (A true).length
+hq : 2 ≤ (C true).length
+hDA : ((A true).append (A false).reverse).IsCycle
+hDC : ((C true).append (C false).reverse).IsCycle
+hcyc : ∀ (s t : Bool), (W s t).IsCycle
+hodd : ∀ (s t : Bool), Odd ((W s t).edges.toFinset ∩ Q).card
+hmin : ∀ (v : Fin n) (z : M.Walk v v), z.IsCycle → Odd (z.edges.toFinset ∩ Q).card → (W true true).length ≤ z.length
+hexh :
+  ∀ (v : Fin n) (z : M.Walk v v),
+    z.IsCycle →
+      Odd (z.edges.toFinset ∩ Q).card →
+        z.length = (W true true).length → ∃ s t, z.edges.toFinset = (W s t).edges.toFinset
+m : ℕ
+hm : min E.length F.length + 2 < m
+hb : m ≤ E.length + F.length + 2
+he :
+  longerCov G (twist G τ Q) τ (E.length + 2) (F.length + 2) m =
+    -2 *
+      ((if E.length + 2 + (F.length + 2) < E.length + 2 + m then
+          sector G (twist G τ Q) τ (E.length + 2) m (F.length + 2)
+        else 0) +
+        if E.length + 2 + (F.length + 2) < F.length + 2 + m then
+          sector G (twist G τ Q) τ (F.length + 2) m (E.length + 2)
+        else 0)
+⊢ longerCov G (twist G τ Q) τ (E.length + 2) (F.length + 2) m = 0
+EXIT 1
+
+## lake env lean $P/b2_cancel_r25d3_direct.lean
+Recon/Scratch/$S/b2_cancel_r25d3_direct.lean:143:4: error: Tactic `assumption` failed
+
+n : ℕ
+hn : 3 ≤ n
+G : SimpleGraph (Fin n)
+τ : Fin n ≃ Fin n
+ht : ∀ (x : Fin n), τ (τ x) = x
+hfree : ∀ (x : Fin n), τ x ≠ x
+ha : ∀ (x y : Fin n), G.Adj (τ x) (τ y) ↔ G.Adj x y
+h1 :
+  ∀ (w : ℕ → Fin n → ℤ),
+    (∀ (x : Fin n), w 0 x = 1) →
+      (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y, (G.neighborSet x).indicator (w k) y) →
+        ∀ (f : Fin n → ℤ),
+          (∀ (k : ℕ), ∑ x, f x * w k x = 0) →
+            (∀ (j : ℕ), ∑ x, {y | (G.neighborSet y).ncard = j}.indicator f x = 0) → ∀ (x : Fin n), f (τ x) = -f x
+rep : Fin n → Fin n := fun x => min x (τ x)
+M : SimpleGraph (Fin n) := fromRel fun i j => i < τ i ∧ j < τ j ∧ ¬(G.Adj i j ↔ G.Adj i (τ j))
+T : Finset (Sym2 (Fin n)) → SimpleGraph (Fin n) :=
+  fun Q =>
+    have D := SimpleGraph.comap rep (fromEdgeSet ↑Q);
+    G \ D ⊔ D \ G
+cut : Finset (Fin n) → Finset (Sym2 (Fin n)) := fun S => ⋯.toFinset
+Q : Finset (Sym2 (Fin n))
+hQ : ↑Q ⊆ M.edgeSet
+hc : ∀ (v : Fin n), Nonempty (Recon.card G v ≃g Recon.card (T Q) v)
+hnc : ∀ (S : Finset (Fin n)), Q ≠ cut S
+u v w z : Fin n
+A : Bool → M.Walk u v
+C : Bool → M.Walk w z
+E : M.Walk v w
+F : M.Walk z u
+W : Bool → Bool → M.Walk u u := fun s t => (A s).append (E.append ((C t).append F))
+hlen : (A true).length = 2 ∧ (C true).length = 2
+hA : (A false).length = (A true).length
+hC : (C false).length = (C true).length
+hp : 2 ≤ (A true).length
+hq : 2 ≤ (C true).length
+hDA : ((A true).append (A false).reverse).IsCycle
+hDC : ((C true).append (C false).reverse).IsCycle
+hcyc : ∀ (s t : Bool), (W s t).IsCycle
+hodd : ∀ (s t : Bool), Odd ((W s t).edges.toFinset ∩ Q).card
+hmin : ∀ (v : Fin n) (z : M.Walk v v), z.IsCycle → Odd (z.edges.toFinset ∩ Q).card → (W true true).length ≤ z.length
+hexh :
+  ∀ (v : Fin n) (z : M.Walk v v),
+    z.IsCycle →
+      Odd (z.edges.toFinset ∩ Q).card →
+        z.length = (W true true).length → ∃ s t, z.edges.toFinset = (W s t).edges.toFinset
+m : ℕ
+hm : min E.length F.length + 2 < m
+hb : m ≤ E.length + F.length + 2
+ix : Recon.card G u ≃g Recon.card (T Q) u
+huu : τ u ≠ u
+mate : { x // x ≠ u } := ⟨τ u, huu⟩
+⊢ ↑(ix mate) = ↑mate
+Recon/Scratch/$S/b2_cancel_r25d3_direct.lean:145:2: error: Tactic `assumption` failed
+
+n : ℕ
+hn : 3 ≤ n
+G : SimpleGraph (Fin n)
+τ : Fin n ≃ Fin n
+ht : ∀ (x : Fin n), τ (τ x) = x
+hfree : ∀ (x : Fin n), τ x ≠ x
+ha : ∀ (x y : Fin n), G.Adj (τ x) (τ y) ↔ G.Adj x y
+h1 :
+  ∀ (w : ℕ → Fin n → ℤ),
+    (∀ (x : Fin n), w 0 x = 1) →
+      (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y, (G.neighborSet x).indicator (w k) y) →
+        ∀ (f : Fin n → ℤ),
+          (∀ (k : ℕ), ∑ x, f x * w k x = 0) →
+            (∀ (j : ℕ), ∑ x, {y | (G.neighborSet y).ncard = j}.indicator f x = 0) → ∀ (x : Fin n), f (τ x) = -f x
+rep : Fin n → Fin n := fun x => min x (τ x)
+M : SimpleGraph (Fin n) := fromRel fun i j => i < τ i ∧ j < τ j ∧ ¬(G.Adj i j ↔ G.Adj i (τ j))
+T : Finset (Sym2 (Fin n)) → SimpleGraph (Fin n) :=
+  fun Q =>
+    have D := SimpleGraph.comap rep (fromEdgeSet ↑Q);
+    G \ D ⊔ D \ G
+cut : Finset (Fin n) → Finset (Sym2 (Fin n)) := fun S => ⋯.toFinset
+Q : Finset (Sym2 (Fin n))
+hQ : ↑Q ⊆ M.edgeSet
+hc : ∀ (v : Fin n), Nonempty (Recon.card G v ≃g Recon.card (T Q) v)
+hnc : ∀ (S : Finset (Fin n)), Q ≠ cut S
+u v w z : Fin n
+A : Bool → M.Walk u v
+C : Bool → M.Walk w z
+E : M.Walk v w
+F : M.Walk z u
+W : Bool → Bool → M.Walk u u := fun s t => (A s).append (E.append ((C t).append F))
+hlen : (A true).length = 2 ∧ (C true).length = 2
+hA : (A false).length = (A true).length
+hC : (C false).length = (C true).length
+hp : 2 ≤ (A true).length
+hq : 2 ≤ (C true).length
+hDA : ((A true).append (A false).reverse).IsCycle
+hDC : ((C true).append (C false).reverse).IsCycle
+hcyc : ∀ (s t : Bool), (W s t).IsCycle
+hodd : ∀ (s t : Bool), Odd ((W s t).edges.toFinset ∩ Q).card
+hmin : ∀ (v : Fin n) (z : M.Walk v v), z.IsCycle → Odd (z.edges.toFinset ∩ Q).card → (W true true).length ≤ z.length
+hexh :
+  ∀ (v : Fin n) (z : M.Walk v v),
+    z.IsCycle →
+      Odd (z.edges.toFinset ∩ Q).card →
+        z.length = (W true true).length → ∃ s t, z.edges.toFinset = (W s t).edges.toFinset
+m : ℕ
+hm : min E.length F.length + 2 < m
+hb : m ≤ E.length + F.length + 2
+ix : Recon.card G u ≃g Recon.card (T Q) u
+huu : τ u ≠ u
+mate : { x // x ≠ u } := ⟨τ u, huu⟩
+keepMate : ↑(ix mate) = τ u
+⊢ ((if E.length + 2 + (F.length + 2) < E.length + 2 + m then sector G (twist G τ Q) τ (E.length + 2) m (F.length + 2)
+      else 0) +
+      if E.length + 2 + (F.length + 2) < F.length + 2 + m then sector G (twist G τ Q) τ (F.length + 2) m (E.length + 2)
+      else 0) =
+    0
+EXIT 1
+
+## reviewer probe: lines 1-518 of b2_window_r25d2.lean (up to end of ring_corrected_theta) + appended block below,
+## compiled as: lake env lean /tmp/claude-1000/s/474698279256/scratchpad/probe_long_iff_leading.lean
+
+/-- Reviewer probe: above both halves, the strict long-sector sum is exactly the
+negative of the leading sector h(a,b;m), by the compiled theta balance alone. -/
+theorem long_iff_leading :
+    ProductPatternRing.RingSettingFEmpty (fun p q _ _ => p = 2 ∧ q = 2)
+      (fun _ G τ Q _ _ e f => ∀ m : ℕ, e + 2 < m → f + 2 < m → m ≤ e + f + 2 →
+        let a := e + 2
+        let b := f + 2
+        let h := sector G (twist G τ Q) τ
+        ((if a + b < a + m then h a m b else 0) +
+          (if a + b < b + m then h b m a else 0) = 0) ↔ h a b m = 0) := by
+  intro n _ G τ ht _ ha _ rep M T cut Q hQ hc _ u v w z A C E F W hlen _ _ _ _ _ _ hcyc _ _ _ m hm1 hm2 hb
+  have hwl : (W true true).length = E.length + F.length + 4 := by
+    simp only [W, Walk.length_append, hlen.1, hlen.2]; omega
+  have size : 2 * (W true true).length ≤ n := twice_cycle_length_le G τ ht (W true true) (hcyc true true)
+  rw [hwl] at size
+  have hsum := theta_balance n G τ ht ha Q hQ hc (E.length+2) (F.length+2) m
+    (by omega) (by omega) (by omega) (by omega)
+  dsimp only at hsum ⊢
+  rw [if_pos (by omega), if_pos (by omega)]
+  constructor <;> intro h <;> linarith
+
+end
+end B2Window
+#print axioms B2Window.long_iff_leading
+## output:
+/tmp/claude-1000/s/474698279256/scratchpad/probe_long_iff_leading.lean:538:6: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+/tmp/claude-1000/s/474698279256/scratchpad/probe_long_iff_leading.lean:538:25: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+'B2Window.long_iff_leading' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT 0

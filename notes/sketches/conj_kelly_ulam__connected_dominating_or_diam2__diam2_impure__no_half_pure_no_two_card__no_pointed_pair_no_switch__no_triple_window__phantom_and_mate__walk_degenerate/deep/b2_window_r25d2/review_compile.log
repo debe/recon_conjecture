@@ -1,0 +1,45 @@
+2026-12-11T19:02:13+01:00
+71f26561b3378e984ae4047ae9d663e86841066ff969003121415e9680893145  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean
+71f26561b3378e984ae4047ae9d663e86841066ff969003121415e9680893145  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/deep/b2_window_r25d2/source.lean
+
+$ cd lean && lake env lean --version
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+exit_status=0
+
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean
+'B2Window.walkEntry_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.evenE_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.oddE_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.mask_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.twist_adj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.twist_auto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.evenE_twist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.theta_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.arc_spec' depends on axioms: [propext, Quot.sound]
+'B2Window.arc_ne' depends on axioms: [propext]
+'B2Window.thetaAdj_ne' depends on axioms: [propext, Quot.sound]
+'B2Window.card_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.thetaValue_eq_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.theta_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.oddE_twist_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.parityPath_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.sector_eq_mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.twice_cycle_length_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.ring_corrected_theta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.consChain' depends on axioms: [propext, Quot.sound]
+'B2Window.thetaEquiv' depends on axioms: [propext, Quot.sound]
+'B2Window.sourceEquiv' depends on axioms: [propext, Quot.sound]
+exit_status=0
+
+$ cmp lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/deep/b2_window_r25d2/source.lean
+exit_status=0
+
+$ python3 - lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/deep_product_pattern_ring_r25d_1.lean  # compare complete declaration bodies through the next blank line
+RingSettingFEmpty: byte-identical declaration (2388 bytes)
+twinDiff: byte-identical declaration (218 bytes)
+RingJointMoments: byte-identical declaration (246 bytes)
+B2: exact alias; B2 and LongSectorCancellation are Prop definitions
+exit_status=0
+
+$ cmp lean/Recon/Checked/L_kelly_hom_count.lean <(git show main:lean/Recon/Checked/L_kelly_hom_count.lean)
+exit_status=0
