@@ -320,12 +320,12 @@ bounded fan-out; read its result before deciding the next one.
 |---|---|---|---|
 | `librarian` | `{topic, program, maxProposals?}` | 3 | literature and Mathlib sweep → `desk.py propose` (never freezes) |
 | `fidelity` | `{step}` | 2 | back-translation and testing reviewers → fidelity records; human approves after |
-| `think` | `{step, angles?, blockers?}` | 2–4 | bounded Lean probes for one obligation, then independent review; no paper prerequisite |
+| `think` | `{step, angles?, blockers?, runId?}` | 2–4 | bounded Lean probes for one obligation, then independent review; no paper prerequisite |
 | `build` | `{step, target?, sketches?, drafts?, escalate?}` | 1 by default, up to 3 | direct build first; extra builders only on explicit escalation; the gate decides |
 | `redteam` | `{step}` | 1–2 | small-graph hunt; if a witness turns up, a builder proves `<id>_neg` |
 | `reduce` | `{step, hints?}` | 3 | children + R-file (`--dry` loop) → red-team screen → submit |
 | `campaign` | `{maxSteps?: 1, steps?, round?}` | ≤ 12 per step | select → build → one bounded formal think/retry if blocked → genuine reduction or exact blocker → report |
-| `deepthink` | `{step, goal, phase: ideas\|deep, budgetMinutes, context?, holder?, ideators?, lines?, sittings?}` | ideas: ≤ 7 (Opus); deep: 2 per sitting per line | explicit budget; typed first obligations → user selection → Fable Lean work + Opus review; stop at a formal handoff, not paper survival |
+| `deepthink` | `{step, goal, phase: ideas\|deep, budgetMinutes, runId?, context?, holder?, ideators?, lines?, sittings?}` | ideas: ≤ 7 (Opus); deep: 2 per sitting per line | explicit budget; typed first obligations → user selection → Fable Lean work + Opus review; stop at a formal handoff, not paper survival |
 
 Size: the default is 1 step per campaign (at most about 12 agents). Raise `maxSteps` only
 when the user asks. Workflows run only when the user asks for them (see the Workflow tool

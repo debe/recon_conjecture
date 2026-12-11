@@ -1,0 +1,371 @@
+Statement probe (before proofs)
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean
+exit_status=0
+
+Graph matrix expansion checkpoint
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:156:51: error: unsolved goals
+n : ℕ
+G : SimpleGraph (Fin n)
+τ : Equiv.Perm (Fin n)
+ht : Function.Involutive ⇑τ
+ha : ∀ (x y : Fin n), G.Adj (τ x) (τ y) ↔ G.Adj x y
+k : ℕ
+x y : Fin n
+h : ∀ (z : Fin n), oddE G τ k (τ z) y = -oddE G τ k z y
+⊢ -∑ x_1, adjMatrix ℝ G x (τ (τ x_1)) * oddE G τ k x_1 y = -∑ z, adjMatrix ℝ G x z * oddE G τ k z y
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:158:15: warning: This simp argument is unused:
+  ht
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [h, mul_neg, Finset.sum_neg_distrib]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:175:51: error: unsolved goals
+n : ℕ
+τ : Equiv.Perm (Fin n)
+Q : Finset (Sym2 (Fin n))
+ht : Function.Involutive ⇑τ
+x y : Fin n
+⊢ (fromEdgeSet ↑Q).Adj (min x (τ x)) (min (τ y) (τ (τ y))) ↔ (fromEdgeSet ↑Q).Adj (min x (τ x)) (min y (τ y))
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:176:30: warning: This simp argument is unused:
+  ht
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mask, comap_adj, min_comm (τ y) y]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:176:34: warning: This simp argument is unused:
+  min_comm (τ y) y
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [mask, comap_adj, ht]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:185:57: error: Type mismatch: After simplification, term
+  ha u (τ v)
+ has type
+  G.Adj (τ u) (τ (τ v)) ↔ G.Adj u (τ v)
+but is expected to have type
+  G.Adj (τ u) v ↔ G.Adj u (τ v)
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:190:61: error: Tactic `tauto` failed
+
+n : ℕ
+G : SimpleGraph (Fin n)
+τ : Equiv.Perm (Fin n)
+ht : Function.Involutive ⇑τ
+ha : ∀ (x y : Fin n), G.Adj (τ x) (τ y) ↔ G.Adj x y
+Q : Finset (Sym2 (Fin n))
+hQ : ↑Q ⊆ (matching G τ).edgeSet
+x y : Fin n
+d : Fin n → Fin n → Prop := fun x y => ¬(G.Adj x y ↔ G.Adj x (τ y))
+cross : ∀ (u v : Fin n), G.Adj (τ u) v ↔ G.Adj u (τ v)
+ds : ∀ (u v : Fin n), d u v ↔ d v u
+dl : ∀ (u v : Fin n), d (τ u) v ↔ d u v
+u v : Fin n
+⊢ ¬(G.Adj u (τ v) ↔ G.Adj u (τ (τ v))) ↔ ¬(G.Adj u v ↔ G.Adj u (τ v))
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:199:19: warning: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:190:56: warning: This simp argument is unused:
+  ht
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [d]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:205:61: error: unsolved goals
+n : ℕ
+G : SimpleGraph (Fin n)
+τ : Equiv.Perm (Fin n)
+ht : Function.Involutive ⇑τ
+ha : ∀ (x y : Fin n), G.Adj (τ x) (τ y) ↔ G.Adj x y
+Q : Finset (Sym2 (Fin n))
+x y : Fin n
+⊢ G.Adj x y ∧ ¬(fromEdgeSet ↑Q).Adj (min (τ x) (τ (τ x))) (min (τ y) (τ (τ y))) ∨
+      (fromEdgeSet ↑Q).Adj (min (τ x) (τ (τ x))) (min (τ y) (τ (τ y))) ∧ ¬G.Adj x y ↔
+    G.Adj x y ∧ ¬(fromEdgeSet ↑Q).Adj (min x (τ x)) (min y (τ y)) ∨
+      (fromEdgeSet ↑Q).Adj (min x (τ x)) (min y (τ y)) ∧ ¬G.Adj x y
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:206:57: warning: This simp argument is unused:
+  ht
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [twist, sup_adj, sdiff_adj, mask, comap_adj, min_comm (τ x) x, min_comm (τ y) y, ha]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:206:61: warning: This simp argument is unused:
+  min_comm (τ x) x
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [twist, sup_adj, sdiff_adj, mask, comap_adj, ht, min_comm (τ y) y, ha]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:207:4: warning: This simp argument is unused:
+  min_comm (τ y) y
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [twist, sup_adj, sdiff_adj, mask, comap_adj, ht, min_comm (τ x) x, ha]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:220:82: warning: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:220:91: warning: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:220:82: warning: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:220:91: warning: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:218:40: error: unsolved goals
+case pos
+n : ℕ
+G : SimpleGraph (Fin n)
+τ : Equiv.Perm (Fin n)
+ht : Function.Involutive ⇑τ
+ha : ∀ (x y : Fin n), G.Adj (τ x) (τ y) ↔ G.Adj x y
+Q : Finset (Sym2 (Fin n))
+hQ : ↑Q ⊆ (matching G τ).edgeSet
+k : ℕ
+ih : ∀ (x y : Fin n), evenE (twist G τ Q) τ k x y = evenE G τ k x y
+x y : Fin n
+t : Fin n → Fin n := fun z => if (mask τ Q).Adj x z then τ z else z
+z : Fin n
+h : (mask τ Q).Adj x z
+⊢ τ (τ z) = z
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:220:78: warning: This simp argument is unused:
+  ht
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [t, h, mask_right τ Q ht, if_true, if_false]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:260:2: error: `simp` made no progress
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:258:13: warning: This simp argument is unused:
+  evenE_twist G τ ht ha Q hQ
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [sector, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+exit_status=1
+
+Graph matrix expansion, elaboration fixes
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean
+exit_status=0
+
+Finite theta pattern and Kelly checkpoint
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:298:33: error: Application type mismatch: The argument
+  Fin.succ_injective
+has type
+  ∀ (n : ℕ), Function.Injective Fin.succ
+but is expected to have type
+  Function.Injective ?m.108
+in the application
+  Function.Injective.comp hinj Fin.succ_injective
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:315:65: error: Expected type must not contain free variables
+  leftV ≠ rightV
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:315:65: error: Expected type must not contain free variables
+  leftV ≠ rightV
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:315:65: error: Expected type must not contain free variables
+  leftV ≠ rightV
+
+Hint: Use the `+revert` option to automatically clean up and revert free variables
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:323:42: error: Type mismatch: After simplification, term
+  ⟨z.property, t.property⟩
+ has type
+  links G.Adj (↑z) y ↑t
+but is expected to have type
+  G.Adj x ↑z ∧ links G.Adj (↑z) y fun i => ↑t i
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:333:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:334:6: warning: Try this: 
+  letI̵
+
+The goal is a proposition, so `let` is preferred over `letI`.
+The difference between `let` and `letI` is that `letI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:339:13: error(lean.invalidField): Invalid field `sum_neighbors_eq`: The environment does not contain `SimpleGraph.sum_neighbors_eq`, so it is not possible to project the field `sum_neighbors_eq` from an expression
+  G
+of type `SimpleGraph (Fin n)`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:394:53: error: don't know how to synthesize placeholder for argument `F`
+context:
+n : ℕ
+G : SimpleGraph (Fin n)
+τ : Equiv.Perm (Fin n)
+ht : Function.Involutive ⇑τ
+ha : ∀ (x y : Fin n), G.Adj (τ x) (τ y) ↔ G.Adj x y
+Q : Finset (Sym2 (Fin n))
+hQ : ↑Q ⊆ (matching G τ).edgeSet
+hc : ∀ (v : Fin n), Nonempty (Recon.card G v ≃g Recon.card (twist G τ Q) v)
+i : ℕ
+h₁ : 0 < i.succ
+j : ℕ
+h₂ : 0 < j.succ
+k : ℕ
+h₃ : 0 < k.succ
+hsize : i.succ + j.succ + k.succ - 1 < n
+U : Type := ⋯
+E : U ≃ Fin (Fintype.card U) := ⋯
+F : SimpleGraph (Nodes i j k) := ⋯
+e : F ≃g SimpleGraph.map (⇑E.toEmbedding) F := ⋯
+hs : Fintype.card U < n
+K : SimpleGraph (Fin n) := ⋯
+hh : Recon.Hypomorphic G K
+⊢ SimpleGraph (Fin (Fintype.card U))
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:394:7: error: failed to infer `have` declaration type
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:382:40: error: unsolved goals
+n : ℕ
+G : SimpleGraph (Fin n)
+τ : Equiv.Perm (Fin n)
+ht : Function.Involutive ⇑τ
+ha : ∀ (x y : Fin n), G.Adj (τ x) (τ y) ↔ G.Adj x y
+Q : Finset (Sym2 (Fin n))
+hQ : ↑Q ⊆ (matching G τ).edgeSet
+hc : ∀ (v : Fin n), Nonempty (Recon.card G v ≃g Recon.card (twist G τ Q) v)
+i : ℕ
+h₁ : 0 < i.succ
+j : ℕ
+h₂ : 0 < j.succ
+k : ℕ
+h₃ : 0 < k.succ
+hsize : i.succ + j.succ + k.succ - 1 < n
+U : Type := Nodes i j k
+E : U ≃ Fin (Fintype.card U) := Fintype.equivFin U
+F : SimpleGraph (Nodes i j k) := thetaGraph i j k
+e : F ≃g SimpleGraph.map (⇑E.toEmbedding) F := Iso.map E F
+hs : Fintype.card U < n
+K : SimpleGraph (Fin n) := twist G τ Q
+hh : Recon.Hypomorphic G K
+⊢ have h := sector G (twist G τ Q) τ;
+  h i.succ j.succ k.succ + h i.succ k.succ j.succ + h j.succ k.succ i.succ = 0
+exit_status=1
+
+Finite theta pattern, binder and reindexing fixes
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean
+exit_status=0
+
+Parity-marked overlength correction in the full ring setting
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:406:81: error(lean.inferBinderTypeFailed): Failed to infer type of binder `y`
+
+Note: Because this declaration's type has been explicitly provided, all parameter types and holes (e.g., `_`) in its header are resolved before its body is processed; information from the declaration body cannot be used to infer what these values should be
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:406:79: error(lean.inferBinderTypeFailed): Failed to infer type of binder `x`
+
+Note: Because this declaration's type has been explicitly provided, all parameter types and holes (e.g., `_`) in its header are resolved before its body is processed; information from the declaration body cannot be used to infer what these values should be
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:424:73: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:424:73: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean:509:6: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (W true true).length
+in the target expression
+  2 * (W true true).length ≤ n
+
+n : ℕ
+a✝¹² : 3 ≤ n
+G : SimpleGraph (Fin n)
+τ : Fin n ≃ Fin n
+ht : ∀ (x : Fin n), τ (τ x) = x
+a✝¹¹ : ∀ (x : Fin n), τ x ≠ x
+ha : ∀ (x y : Fin n), G.Adj (τ x) (τ y) ↔ G.Adj x y
+a✝¹⁰ :
+  ∀ (w : ℕ → Fin n → ℤ),
+    (∀ (x : Fin n), w 0 x = 1) →
+      (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y, (G.neighborSet x).indicator (w k) y) →
+        ∀ (f : Fin n → ℤ),
+          (∀ (k : ℕ), ∑ x, f x * w k x = 0) →
+            (∀ (j : ℕ), ∑ x, {y | (G.neighborSet y).ncard = j}.indicator f x = 0) → ∀ (x : Fin n), f (τ x) = -f x
+rep : Fin n → Fin n := fun x => min x (τ x)
+M : SimpleGraph (Fin n) := fromRel fun i j => i < τ i ∧ j < τ j ∧ ¬(G.Adj i j ↔ G.Adj i (τ j))
+T : Finset (Sym2 (Fin n)) → SimpleGraph (Fin n) :=
+  fun Q =>
+    have D := SimpleGraph.comap rep (fromEdgeSet ↑Q);
+    G \ D ⊔ D \ G
+cut : Finset (Fin n) → Finset (Sym2 (Fin n)) := fun S => ⋯.toFinset
+Q : Finset (Sym2 (Fin n))
+hQ : ↑Q ⊆ M.edgeSet
+hc : ∀ (v : Fin n), Nonempty (Recon.card G v ≃g Recon.card (T Q) v)
+a✝⁹ : ∀ (S : Finset (Fin n)), Q ≠ cut S
+u v w z : Fin n
+A : Bool → M.Walk u v
+C : Bool → M.Walk w z
+E : M.Walk v w
+F : M.Walk z u
+W : Bool → Bool → M.Walk u u := fun s t => (A s).append (E.append ((C t).append F))
+hlen : (A true).length = 2 ∧ (C true).length = 2
+a✝⁸ : (A false).length = (A true).length
+a✝⁷ : (C false).length = (C true).length
+a✝⁶ : 2 ≤ (A true).length
+a✝⁵ : 2 ≤ (C true).length
+a✝⁴ : ((A true).append (A false).reverse).IsCycle
+a✝³ : ((C true).append (C false).reverse).IsCycle
+hcyc : ∀ (s t : Bool), (W s t).IsCycle
+a✝² : ∀ (s t : Bool), Odd ((W s t).edges.toFinset ∩ Q).card
+a✝¹ : ∀ (v : Fin n) (z : M.Walk v v), z.IsCycle → Odd (z.edges.toFinset ∩ Q).card → (W true true).length ≤ z.length
+a✝ :
+  ∀ (v : Fin n) (z : M.Walk v v),
+    z.IsCycle →
+      Odd (z.edges.toFinset ∩ Q).card →
+        z.length = (W true true).length → ∃ s t, z.edges.toFinset = (W s t).edges.toFinset
+k : ℕ
+hm : 0 < k.succ
+hb : k.succ ≤ E.length + F.length + 2
+hwl : (W true true).length = E.length + F.length + 4
+size : 2 * (W true true).length ≤ n
+⊢ let a := E.length + 2;
+  let b := F.length + 2;
+  let h := sector G (twist G τ Q) τ;
+  ((h a b k.succ + if k.succ ≤ b then h a k.succ b else 0) + if k.succ ≤ a then h b k.succ a else 0) =
+    2 *
+      ((if b < k.succ then mixed G τ Q 1 (E.length + 1) (k.succ - 1) b else 0) +
+        if a < k.succ then mixed G τ Q 1 (F.length + 1) (k.succ - 1) a else 0)
+exit_status=1
+
+Ring correction, typed instantiation
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean
+exit_status=0
+
+FINAL SOURCE including axiom reports
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_window_r25d2.lean
+'B2Window.walkEntry_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.evenE_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.oddE_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.mask_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.twist_adj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.twist_auto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.evenE_twist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.theta_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.arc_spec' depends on axioms: [propext, Quot.sound]
+'B2Window.arc_ne' depends on axioms: [propext]
+'B2Window.thetaAdj_ne' depends on axioms: [propext, Quot.sound]
+'B2Window.card_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.thetaValue_eq_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.theta_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.oddE_twist_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.parityPath_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.sector_eq_mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.twice_cycle_length_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.ring_corrected_theta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Window.consChain' depends on axioms: [propext, Quot.sound]
+'B2Window.thetaEquiv' depends on axioms: [propext, Quot.sound]
+'B2Window.sourceEquiv' depends on axioms: [propext, Quot.sound]
+exit_status=0

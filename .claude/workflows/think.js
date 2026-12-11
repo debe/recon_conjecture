@@ -1,7 +1,7 @@
 export const meta = {
   name: 'think',
   description: 'One bounded Lean-facing thinking pass on a precise obligation, then independent artifact review',
-  whenToUse: 'A build or dependency analysis identified a formal blocker. args: {step, blockers?, angles?, holder?}',
+  whenToUse: 'A build or dependency analysis identified a formal blocker. args: {step, blockers?, angles?, holder?, runId?}',
   phases: [
     { title: 'Probe', detail: 'write and compile a Lean statement/proof probe for the next useful obligation' },
     { title: 'Review', detail: 'independent review of the type, dependencies and compiler evidence' },
@@ -40,7 +40,8 @@ const REVIEW = {
   },
   required: ['has_flaw', 'flaw', 'compilation_reproduced', 'counterexample'],
 }
-const stamp = Date.now()
+// No clock in workflow scripts (Date.now breaks resume); the caller names the run.
+const stamp = /^[A-Za-z0-9_-]+$/.test(String(args.runId || '')) ? args.runId : 'run'
 const results = await pipeline(angles,
   (angle, _item, i) => agent(
     `Read docs/lean-first.md. Step ${step}; angle: ${angle}. ` +
