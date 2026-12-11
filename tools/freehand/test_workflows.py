@@ -15,7 +15,10 @@ const calls = [];
 const agents = [...(spec.agents || [])], flows = [...(spec.workflows || [])];
 const AsyncFunction = Object.getPrototypeOf(async function(){}).constructor;
 const source = fs.readFileSync(spec.path, 'utf8').replace('export const meta', 'const meta');
-const fn = new AsyncFunction('args','agent','workflow','phase','log','parallel','pipeline',source);
+const fn = new AsyncFunction('args','agent','workflow','phase','log','parallel','pipeline','Date',source);
+// The Workflow runtime has no clock (it would break resume); fail the same way here.
+const NoDate = function () { throw new Error('Date.now() / new Date() are unavailable in workflow scripts'); };
+NoDate.now = NoDate;
 const agent = async (prompt, options) => {
   calls.push({type:'agent', prompt, options});
   if (!agents.length) throw new Error('unexpected agent call');
@@ -35,7 +38,7 @@ const pipeline = async (items,...stages) => Promise.all(items.map(async (item,i)
   return value;
 }));
 (async()=> {
-  try { const result=await fn(spec.args,agent,workflow,()=>{},()=>{},parallel,pipeline);
+  try { const result=await fn(spec.args,agent,workflow,()=>{},()=>{},parallel,pipeline,NoDate);
     console.log(JSON.stringify({result,calls,unusedAgents:agents.length,unusedWorkflows:flows.length}));
   } catch(e) { console.log(JSON.stringify({error:String(e),calls})); }
 })();
