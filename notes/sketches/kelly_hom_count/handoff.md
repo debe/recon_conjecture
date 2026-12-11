@@ -1,9 +1,9 @@
 # kelly_hom_count: formal development handoff
 
-**Status: proposed; not checked.** The complete local Lean draft compiles and an
-independent import of its exact statement typechecks. Its local axiom report lists
-only `propext`, `Classical.choice`, and `Quot.sound`. These are compiler diagnostics,
-not a gate verdict. No gate precheck/check was attempted: both require a frozen step.
+**Status: gate ACCEPTED on 2026-12-11; checked once its PR is green and merged.**
+After two fidelity passes and human approval the step was frozen, and the unchanged
+draft below passed `gate.py precheck` and `gate.py check` with axioms `propext`,
+`Classical.choice` and `Quot.sound`. The history of the draft follows.
 
 ## Exact target
 
@@ -94,13 +94,22 @@ byte with the compiled draft. The diagnostic file is not the gate candidate.
 
 ## Required next checkpoint
 
-Two independent fidelity reviews and human approval are still missing. No review
-verdicts have been fabricated or recorded by the statement's author. Freehand's
-worker launcher currently reports the human-installed protection hook missing,
-so Sol reviewers have not been launched. See `docs/freehand.md` for activation.
+Independent fidelity reviews completed on 2026-12-11:
 
-The root remains proposed. The desk does not lease proposed roots; coordination
-intent was announced through borg, with no claim to a frozen-step lease. After
-the required reviews and human approval, freeze it, acquire its lease, and use
-precheck/check on the unchanged draft, followed by CI and merge. Do not start the
-next theta lemma by treating this draft as an already-checked import.
+- `sol_backtranslation`: pass, after a Lean-only reading before the English
+  comparison; report in `fidelity_sol_backtranslation.md`.
+- `sol_semantics`: pass, with compiled controls distinguishing arbitrary
+  homomorphisms from embeddings and checking the strict size-bound boundaries;
+  report in `fidelity_sol_semantics.md`.
+
+Both were separate Sol sessions, neither was the author, and each recorded its
+own verdict for the unchanged statement hash. The main session reproduced both
+probes and confirmed that the author draft is unchanged. The probes are archived
+in `fidelity_probes.patch`; apply it only if those Scratch files are absent.
+These are fidelity passes, not proof acceptance. The protection hook is now active;
+no alternate launch path or personal configuration edit was used.
+
+Human approval was recorded by `debe`, and the step was frozen and leased. The
+unchanged draft (SHA-256 `5af28df2…2699`) passed precheck and then `gate.py check`
+(ACCEPTED). Downstream theta work may import `Recon.Checked.L_kelly_hom_count`
+once the PR carrying it has merged on green CI.

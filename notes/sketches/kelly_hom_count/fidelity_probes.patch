@@ -1,0 +1,109 @@
+diff --git a/lean/Recon/Scratch/kelly_hom_count/fidelity_sol_backtranslation.lean b/lean/Recon/Scratch/kelly_hom_count/fidelity_sol_backtranslation.lean
+new file mode 100644
+index 0000000..242d8a5
+--- /dev/null
++++ b/lean/Recon/Scratch/kelly_hom_count/fidelity_sol_backtranslation.lean
+@@ -0,0 +1,16 @@
++import Recon.Statements.S_kelly_hom_count
++
++open SimpleGraph
++
++-- Verify that the counted types are finite, independently of any deck premise.
++example (n k : ℕ) (F : SimpleGraph (Fin k)) (G : SimpleGraph (Fin n)) :
++    Finite (F →g G) :=
++  Finite.of_injective (fun f : F →g G => (f : Fin k → Fin n)) DFunLike.coe_injective
++
++-- Unfold the statement into Mathlib Hom and the explicit matching of card occurrences.
++example : Recon.Statements.S_kelly_hom_count =
++    (∀ n k : ℕ, ∀ G H : SimpleGraph (Fin n), ∀ F : SimpleGraph (Fin k),
++      k < n →
++      (∃ σ : Fin n ≃ Fin n, ∀ x : Fin n,
++        Nonempty (G.induce ({x}ᶜ : Set (Fin n)) ≃g H.induce ({σ x}ᶜ : Set (Fin n)))) →
++      Nat.card (RelHom F.Adj G.Adj) = Nat.card (RelHom F.Adj H.Adj)) := rfl
+diff --git a/lean/Recon/Scratch/kelly_hom_count/fidelity_sol_semantics.lean b/lean/Recon/Scratch/kelly_hom_count/fidelity_sol_semantics.lean
+new file mode 100644
+index 0000000..ea58ebc
+--- /dev/null
++++ b/lean/Recon/Scratch/kelly_hom_count/fidelity_sol_semantics.lean
+@@ -0,0 +1,81 @@
++import Recon.Statements.S_kelly_hom_count
++
++namespace Recon.Scratch.KellyHomCountFidelity
++
++open SimpleGraph
++
++-- Re-elaborate the complete binder/hypothesis structure against the imported declaration.
++example : Recon.Statements.S_kelly_hom_count =
++    (∀ n k : ℕ, ∀ G H : SimpleGraph (Fin n), ∀ F : SimpleGraph (Fin k),
++      k < n → Recon.Hypomorphic G H → Nat.card (F →g G) = Nat.card (F →g H)) := rfl
++
++-- The counted objects are functions with exactly a forward adjacency condition.
++def functionsWithEdgeCondition {n k : ℕ} (F : SimpleGraph (Fin k)) (G : SimpleGraph (Fin n)) :
++    (F →g G) ≃ { f : Fin k → Fin n // ∀ a b, F.Adj a b → G.Adj (f a) (f b) } where
++  toFun f := ⟨f, fun _ _ h => f.map_adj h⟩
++  invFun f := ⟨f.1, fun h => f.2 _ _ h⟩
++  left_inv _ := RelHom.ext fun _ => rfl
++  right_inv _ := Subtype.ext rfl
++
++example {n k : ℕ} (F : SimpleGraph (Fin k)) (G : SimpleGraph (Fin n)) :
++    Finite (F →g G) := inferInstance
++
++private abbrev E2 : SimpleGraph (Fin 2) := ⊥
++private abbrev K2 : SimpleGraph (Fin 2) := ⊤
++private abbrev K3 : SimpleGraph (Fin 3) := ⊤
++
++-- A proper-size hom can identify vertices from different components.
++private def collapse : E2 →g K3 := ⟨fun _ => 0, fun h => h.elim⟩
++
++example : ¬ Function.Injective collapse := by
++  intro h
++  have h01 : (0 : Fin 2) = 1 := h (a₁ := 0) (a₂ := 1) rfl
++  exact (by decide : (0 : Fin 2) ≠ 1) h01
++
++-- Even a hom keeping these vertices distinct may send a nonedge to an edge.
++private def includeVertices : E2 →g K3 :=
++  ⟨fun x => ⟨x.val, by omega⟩, fun h => h.elim⟩
++
++example : ¬ E2.Adj 0 1 ∧ K3.Adj (includeVertices 0) (includeVertices 1) := by
++  refine ⟨fun h => h.elim, ?_⟩
++  change K3.Adj 0 1
++  simp
++
++private def edgelessHomEquiv {n k : ℕ} (G : SimpleGraph (Fin n)) :
++    ((⊥ : SimpleGraph (Fin k)) →g G) ≃ (Fin k → Fin n) where
++  toFun f := f
++  invFun f := ⟨f, fun h => h.elim⟩
++  left_inv _ := RelHom.ext fun _ => rfl
++  right_inv _ := rfl
++
++-- All nine functions are counted, not just injections or maps reflecting adjacency.
++example : Nat.card (E2 →g K3) = 9 := by
++  rw [Nat.card_congr (edgelessHomEquiv K3), Nat.card_fun]
++  simp
++
++-- No case is available at order zero; the only sizes at order one and two are as below.
++example (k : ℕ) : ¬ k < 0 := Nat.not_lt_zero k
++example (k : ℕ) : k < 1 ↔ k = 0 := by omega
++example (k : ℕ) : k < 2 ↔ k = 0 ∨ k = 1 := by omega
++
++-- The unique empty map works for any empty pattern graph and any host.
++example {n : ℕ} (F : SimpleGraph (Fin 0)) (G : SimpleGraph (Fin n)) :
++    Nat.card (F →g G) = 1 := Nat.card_of_subsingleton (default : F →g G)
++
++-- A singleton pattern has no edges and maps to either vertex at order two.
++example (F : SimpleGraph (Fin 1)) (G : SimpleGraph (Fin 2)) : Nat.card (F →g G) = 2 := by
++  have hF : F = ⊥ := SimpleGraph.eq_bot_iff_forall_not_adj.mpr fun a b h =>
++    F.ne_of_adj h (Subsingleton.elim a b)
++  subst F
++  rw [Nat.card_congr (edgelessHomEquiv G), Nat.card_fun]
++  simp
++
++-- Relaxing the bound to allow k = n = 2 would fail on a pair with equal decks.
++example : Recon.Hypomorphic K2 E2 ∧ Nat.card (K2 →g K2) ≠ Nat.card (K2 →g E2) := by
++  refine ⟨Recon.anchor_two_vertices_hypomorphic, ?_⟩
++  have hempty : IsEmpty (K2 →g E2) := ⟨fun f =>
++    (f.map_adj (by simp : K2.Adj 0 1)).elim⟩
++  rw [@Nat.card_of_isEmpty (K2 →g E2) hempty]
++  exact Nat.card_ne_zero.mpr ⟨⟨SimpleGraph.Hom.id⟩, inferInstance⟩
++
++end Recon.Scratch.KellyHomCountFidelity

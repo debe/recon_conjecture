@@ -101,6 +101,12 @@
       "reason": "missing_lemma",
       "by": "debe/ml-moments",
       "at": "2026-12-10T14:27:25+00:00"
+    },
+    {
+      "approach": "grh-compact determinant avoidance (card_mul_sum_det_le) to force a pair-preserving card map",
+      "reason": "Vacuous for pair-difference columns: fixer mass >= Theta(G)/(N(N-1)) makes the bound trivial for every q,m,N; and det(A^T P B) != 0 does not imply pair preservation (6-coordinate witness, det -2, compiled probe). The 2-adic Pluecker repair is sound but equivalent to the target. Review: notes/literature/grh_compact_determinant_review.md",
+      "by": "grh-determinant-screen",
+      "at": "2026-12-11T09:01:56+00:00"
     }
   ],
   "sketches": [
