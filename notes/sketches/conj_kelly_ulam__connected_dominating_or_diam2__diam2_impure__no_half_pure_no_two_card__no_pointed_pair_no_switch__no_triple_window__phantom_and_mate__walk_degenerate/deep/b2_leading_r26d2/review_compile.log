@@ -1,0 +1,8 @@
+$ cd lean && lake env lean /home/db/repositories/recon_conjecture/notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/deep/b2_leading_r26d2/review_probe_noncut.lean
+'NonCutProbe.noncut_redundant' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit: 0
+
+$ cd lean && lake env lean /home/db/repositories/recon_conjecture/notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/deep/b2_leading_r26d2/review_probe_budget.lean
+'BudgetProbe.budget_iff_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit: 0
+exit 0  errors: 0

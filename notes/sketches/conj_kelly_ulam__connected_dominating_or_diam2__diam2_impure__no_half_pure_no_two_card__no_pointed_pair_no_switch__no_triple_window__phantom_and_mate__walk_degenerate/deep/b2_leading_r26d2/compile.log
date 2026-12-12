@@ -1,0 +1,220 @@
+# compile.log -- b2_leading_r26d2 (local compilation only; nothing here is checked)
+# pinned toolchain per CLAUDE.md: Lean v4.36.0, Mathlib v4.36.0
+# date: 2026-12-12T22:11Z
+
+## 1. Main draft
+$ cd lean && lake env lean Recon/Scratch/<s>/b2_leading_r26d2.lean
+exit 0
+--- full output (warnings are unused-simp-argument lints; then the #print axioms reports) ---
+Recon/Scratch/<s>/b2_leading_r26d2.lean:1436:54: warning: This simp argument is unused:
+  h3
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Equiv.swap_apply_of_ne_of_ne, h1, h2, h4, h1.symm, h2.symm, h3.symm, h4.symm, Prod.ext_iff, hΔ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/<s>/b2_leading_r26d2.lean:1436:58: warning: This simp argument is unused:
+  h4
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Equiv.swap_apply_of_ne_of_ne, h1, h2, h3, h1.symm, h2.symm, h3.symm, h4.symm, Prod.ext_iff, hΔ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/<s>/b2_leading_r26d2.lean:1440:54: warning: This simp argument is unused:
+  h3
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Equiv.swap_apply_of_ne_of_ne, h1, h2, h4, h1.symm, h2.symm, h3.symm, h4.symm, Prod.ext_iff, hΔ']
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/<s>/b2_leading_r26d2.lean:1440:58: warning: This simp argument is unused:
+  h4
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Equiv.swap_apply_of_ne_of_ne, h1, h2, h3, h1.symm, h2.symm, h3.symm, h4.symm, Prod.ext_iff, hΔ']
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/<s>/b2_leading_r26d2.lean:1721:4: warning: Unused tactic linter: `beta_reduce` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Recon/Scratch/<s>/b2_leading_r26d2.lean:1915:15: warning: Variable name `τ` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _τ
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+Recon/Scratch/<s>/b2_leading_r26d2.lean:1978:2: warning: Unused tactic linter: `beta_reduce` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Recon/Scratch/<s>/b2_leading_r26d2.lean:2001:12: warning: This simp argument is unused:
+  Set.indicator_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/<s>/b2_leading_r26d2.lean:2002:12: warning: This simp argument is unused:
+  Set.indicator_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/<s>/b2_leading_r26d2.lean:2071:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/<s>/b2_leading_r26d2.lean:2073:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+'B2Leading.odd_cycle_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.shortest_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.sum_on_sheets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.rep_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.along_twist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.project_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.extract_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.word_slice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.leading_entries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.sector_slice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.pool_eq_windings' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.aligned_diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.aligned_imbalance_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.rooted_slot_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.chordMass_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.ring_packet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.leading_window_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.leading_iff_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.opened_weight_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.slot_relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.slot_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.mass_relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.winding_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.slot_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.alt_mass_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.alt_mass_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.twin_slot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.four_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.four_signs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.four_census' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.four_extract_gen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.four_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.ring_sign_census' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.ring_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.mass_of_twin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.twin_of_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.mass_iff_twin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.leading_iff_twin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.weight_slice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.product_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.ring_walk_twin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.walkZ_cast' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.h1_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.ring_h1_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.ring_twin_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.ring_empty_of_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.twin_moment_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.twin_iff_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.leading_iff_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.window_of_B2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Leading.window_of_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+## 2. Residual probe (expected failure: prints the exact open goal of TwinChordBalance)
+$ cd lean && lake env lean Recon/Scratch/<s>/b2_leading_r26d2_residual.lean
+exit 1
+--- output from the single error on (the final done) ---
+Recon/Scratch/<s>/b2_leading_r26d2_residual.lean:2300:2: error: unsolved goals
+n : ℕ
+hn : 3 ≤ n
+G : SimpleGraph (Fin n)
+τ : Fin n ≃ Fin n
+ht : ∀ (x : Fin n), τ (τ x) = x
+hf : ∀ (x : Fin n), τ x ≠ x
+ha : ∀ (x y : Fin n), G.Adj (τ x) (τ y) ↔ G.Adj x y
+h1 :
+  ∀ (w : ℕ → Fin n → ℤ),
+    (∀ (x : Fin n), w 0 x = 1) →
+      (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y, (G.neighborSet x).indicator (w k) y) →
+        ∀ (f : Fin n → ℤ),
+          (∀ (k : ℕ), ∑ x, f x * w k x = 0) →
+            (∀ (j : ℕ), ∑ x, {y | (G.neighborSet y).ncard = j}.indicator f x = 0) → ∀ (x : Fin n), f (τ x) = -f x
+rep : Fin n → Fin n := fun x => min x (τ x)
+M : SimpleGraph (Fin n) := SimpleGraph.fromRel fun i j => i < τ i ∧ j < τ j ∧ ¬(G.Adj i j ↔ G.Adj i (τ j))
+T : Finset (Sym2 (Fin n)) → SimpleGraph (Fin n) :=
+  fun Q =>
+    have D := SimpleGraph.comap rep (SimpleGraph.fromEdgeSet ↑Q);
+    G \ D ⊔ D \ G
+cut : Finset (Fin n) → Finset (Sym2 (Fin n)) := fun S => ⋯.toFinset
+Q : Finset (Sym2 (Fin n))
+hQ : ↑Q ⊆ M.edgeSet
+hc : ∀ (v : Fin n), Nonempty (Recon.card G v ≃g Recon.card (T Q) v)
+hnc : ∀ (S : Finset (Fin n)), Q ≠ cut S
+u v w z : Fin n
+A : Bool → M.Walk u v
+C : Bool → M.Walk w z
+E : M.Walk v w
+F : M.Walk z u
+W : Bool → Bool → M.Walk u u := fun s t => (A s).append (E.append ((C t).append F))
+hlen : (A true).length = 2 ∧ (C true).length = 2
+hA : (A false).length = (A true).length
+hC : (C false).length = (C true).length
+hp : 2 ≤ (A true).length
+hq : 2 ≤ (C true).length
+hDA : ((A true).append (A false).reverse).IsCycle
+hDC : ((C true).append (C false).reverse).IsCycle
+hcyc : ∀ (s t : Bool), (W s t).IsCycle
+hodd : ∀ (s t : Bool), Odd ((W s t).edges.toFinset ∩ Q).card
+hmin : ∀ (v : Fin n) (z : M.Walk v v), z.IsCycle → Odd (z.edges.toFinset ∩ Q).card → (W true true).length ≤ z.length
+hexh :
+  ∀ (v : Fin n) (z : M.Walk v v),
+    z.IsCycle →
+      Odd (z.edges.toFinset ∩ Q).card →
+        z.length = (W true true).length → ∃ s t, z.edges.toFinset = (W s t).edges.toFinset
+m : ℕ
+ha' : E.length + 2 < m
+hb' : F.length + 2 < m
+hm : m ≤ E.length + F.length + 2
+xt xf yt yf : Fin n
+e1 : ((fun s => (A s).support) true)[1]? = some xt
+e2 : ((fun s => (A s).support) false)[1]? = some xf
+e3 : ((fun t => (C t).support) true)[1]? = some yt
+e4 : ((fun t => (C t).support) false)[1]? = some yf
+hbudget :
+  ∀ (p q : ℕ),
+    0 < p →
+      0 < q →
+        B2Leading.walkRow G p xt ≠ B2Leading.walkRow G p xf →
+          B2Leading.walkRow G q yt ≠ B2Leading.walkRow G q yf → n ≤ E.length + F.length + 4 + p + q
+hsector :
+  ∃ xt xf yt yf,
+    ((fun s => (A s).support) true)[1]? = some xt ∧
+      ((fun s => (A s).support) false)[1]? = some xf ∧
+        ((fun t => (C t).support) true)[1]? = some yt ∧
+          ((fun t => (C t).support) false)[1]? = some yf ∧
+            ∀ (m : ℕ),
+              ∃ c,
+                c ≠ 0 ∧
+                  B2Leading.sideMass G τ Q E.length F.length m true -
+                        B2Leading.sideMass G τ Q E.length F.length m false =
+                      c *
+                        (B2Window.evenE G τ m xt yt + B2Window.evenE G τ m xf yf - B2Window.evenE G τ m xt yf -
+                          B2Window.evenE G τ m xf yt) ∧
+                    B2Window.sector G (B2Window.twist G τ Q) τ (E.length + 2) (F.length + 2) m =
+                      -2 * c *
+                        (B2Window.evenE G τ m xt yt + B2Window.evenE G τ m xf yf - B2Window.evenE G τ m xt yf -
+                          B2Window.evenE G τ m xf yt)
+⊢ B2Window.evenE G τ m xt yt + B2Window.evenE G τ m xf yf = B2Window.evenE G τ m xt yf + B2Window.evenE G τ m xf yt
+
+## 3. Intermediate iterations (all on b2_leading_r26d2.lean; each fixed before the next step)
+- unknown constant List.toFinset_map -> ext; simp [or_and_right, exists_or]
+- unknown constants Sym2.map_pair_eq / Walk.support_eq_cons -> Sym2.map_mk / Walk.cons_tail_support
+- binder types of local haves (s s' : Bool) made explicit
+- slot_pos: simp only on a filter membership replaced by rw [Finset.mem_filter]; unfold tag roundKeys
+- sign_opp: tactic order (exfalso; linarith) before norm_num
+- four_inj: simp_all hit maxRecDepth -> first | rfl | exact absurd rfl _
+- beta-redex (fun s => (A s).support) true: rw [hsA] -> simp [hsA]
+- twin_iff_moment: explicit arguments instead of placeholders
+- ring_walk_twin: placeholder in a have-type removed (Eq.trans/congrArg, beta_reduce)
+- h1_split: Int.cast_injective (α := ℝ); indicator case split by rw instead of simp
+No approach was abandoned; no sorry/admit/axiom at any stage of the archived source.

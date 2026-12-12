@@ -107,6 +107,12 @@
       "reason": "Vacuous for pair-difference columns: fixer mass >= Theta(G)/(N(N-1)) makes the bound trivial for every q,m,N; and det(A^T P B) != 0 does not imply pair preservation (6-coordinate witness, det -2, compiled probe). The 2-adic Pluecker repair is sound but equivalent to the target. Review: notes/literature/grh_compact_determinant_review.md",
       "by": "grh-determinant-screen",
       "at": "2026-12-11T09:01:56+00:00"
+    },
+    {
+      "approach": "r26: leading sector = B2 window (TwinChordBalance), compiled locally; inhabitation of p=q=2 ring setting open; see deep/b2_leading_r26d2",
+      "reason": "missing_lemma",
+      "by": "debe/b2-leading-r26",
+      "at": "2026-12-12T22:19:11+00:00"
     }
   ],
   "sketches": [
