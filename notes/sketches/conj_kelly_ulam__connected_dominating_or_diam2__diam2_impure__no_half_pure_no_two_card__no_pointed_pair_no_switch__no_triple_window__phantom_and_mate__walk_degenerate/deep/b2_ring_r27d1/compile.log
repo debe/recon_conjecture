@@ -1,0 +1,204 @@
+# b2_ring_r27d1 compile log (local compilation only; nothing here is checked)
+date: 2026-12-12T23:45:02+01:00
+pin (per CLAUDE.md): Lean v4.36.0, Mathlib v4.36.0
+
+$ cd lean && lake env lean Recon/Scratch/<s>/b2_ring_r27d1.lean
+exit code: 0
+errors: 0
+warnings: 22 (unused simp arguments, deprecated if_pos/if_neg, one unused variable; most are in the unchanged r26d2 base)
+sorry/admit/axiom occurrences in source: 0
+
+## #print axioms output (all reports in the file)
+'B2Ring.iso_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.iso_twist_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.ring_not_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.ring_not_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.ring_empty_of_conjecture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.window_of_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.twin_chord_of_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.leading_of_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.cycle_plus_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.ring_order_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.walkRow_quot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.krylov_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.walk_krylov' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.ring_structure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.even_moment_quot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.even_moment_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.twin_moment_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.ones_twin_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.closure_threshold_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.ring_empty_of_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.agreement_iff_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.window_of_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+## intermediate fixes during the sitting (each a one-line repair, not a failed approach)
+1. ring_order_bound: 'rw [hl] at key' did not match because key was stated over 'matching G τ' and hl over the let-bound M; fixed by 'change 2 * ((W true true).length + 2) ≤ n at key' first.
+2. ring_structure: 'ring_not_reconstructible _' could not infer P by unification; P given explicitly.
+3. mulVec_even: 'rw [walkEntry_invariant ..]' did not match after simp unfolded the abbrev; replaced by 'exact congrArg ..'.
+4. ones_twin_moment: wrong orientation of walkEntry_symm; '.symm' removed.
+
+## full compiler output
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_ring_r27d1.lean:1436:54: warning: This simp argument is unused:
+  h3
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Equiv.swap_apply_of_ne_of_ne, h1, h2, h4, h1.symm, h2.symm, h3.symm, h4.symm, Prod.ext_iff, hΔ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_ring_r27d1.lean:1436:58: warning: This simp argument is unused:
+  h4
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Equiv.swap_apply_of_ne_of_ne, h1, h2, h3, h1.symm, h2.symm, h3.symm, h4.symm, Prod.ext_iff, hΔ]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_ring_r27d1.lean:1440:54: warning: This simp argument is unused:
+  h3
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Equiv.swap_apply_of_ne_of_ne, h1, h2, h4, h1.symm, h2.symm, h3.symm, h4.symm, Prod.ext_iff, hΔ']
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_ring_r27d1.lean:1440:58: warning: This simp argument is unused:
+  h4
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Equiv.swap_apply_of_ne_of_ne, h1, h2, h3, h1.symm, h2.symm, h3.symm, h4.symm, Prod.ext_iff, hΔ']
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_ring_r27d1.lean:1721:4: warning: Unused tactic linter: `beta_reduce` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_ring_r27d1.lean:1915:15: warning: Variable name `τ` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _τ
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_ring_r27d1.lean:1978:2: warning: Unused tactic linter: `beta_reduce` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_ring_r27d1.lean:2001:12: warning: This simp argument is unused:
+  Set.indicator_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_ring_r27d1.lean:2002:12: warning: This simp argument is unused:
+  Set.indicator_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [hz]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_ring_r27d1.lean:2071:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_ring_r27d1.lean:2073:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_ring_r27d1.lean:2396:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_ring_r27d1.lean:2402:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_ring_r27d1.lean:2399:59: warning: This simp argument is unused:
+  hf i
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hq, true_iff, (hf i).symm, (hf j).symm, hf j, not_true_eq_false, not_false_eq_true, and_true,
+    and_false, or_false, false_or, true_and, false_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_ring_r27d1.lean:2399:65: warning: This simp argument is unused:
+  hf j
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hq, true_iff, (hf i).symm, (hf j).symm, hf i, not_true_eq_false, not_false_eq_true, and_true,
+    and_false, or_false, false_or, true_and, false_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_ring_r27d1.lean:2400:70: warning: This simp argument is unused:
+  true_and
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hq, true_iff, (hf i).symm, (hf j).symm, hf i, hf j, not_true_eq_false, not_false_eq_true, and_true,
+    and_false, or_false, false_or, false_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_ring_r27d1.lean:2400:80: warning: This simp argument is unused:
+  false_and
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hq, true_iff, (hf i).symm, (hf j).symm, hf i, hf j, not_true_eq_false, not_false_eq_true, and_true,
+    and_false, or_false, false_or, true_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_ring_r27d1.lean:2404:29: warning: This simp argument is unused:
+  ht'
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hi', hj'] at hφ ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_ring_r27d1.lean:2405:60: warning: This simp argument is unused:
+  hf i
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hq, false_iff, (hf i).symm, (hf j).symm, hf j, not_true_eq_false, not_false_eq_true, and_true,
+    and_false, or_false, false_or, true_and, false_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_ring_r27d1.lean:2405:66: warning: This simp argument is unused:
+  hf j
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hq, false_iff, (hf i).symm, (hf j).symm, hf i, not_true_eq_false, not_false_eq_true, and_true,
+    and_false, or_false, false_or, true_and, false_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_ring_r27d1.lean:2406:70: warning: This simp argument is unused:
+  true_and
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hq, false_iff, (hf i).symm, (hf j).symm, hf i, hf j, not_true_eq_false, not_false_eq_true,
+    and_true, and_false, or_false, false_or, false_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/b2_ring_r27d1.lean:2406:80: warning: This simp argument is unused:
+  false_and
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [hq, false_iff, (hf i).symm, (hf j).symm, hf i, hf j, not_true_eq_false, not_false_eq_true,
+    and_true, and_false, or_false, false_or, true_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'B2Ring.iso_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.iso_twist_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.ring_not_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.ring_not_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.ring_empty_of_conjecture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.window_of_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.twin_chord_of_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.leading_of_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.cycle_plus_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.ring_order_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.walkRow_quot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.krylov_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.walk_krylov' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.ring_structure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.even_moment_quot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.even_moment_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.twin_moment_closure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.ones_twin_moment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.closure_threshold_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.ring_empty_of_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.agreement_iff_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.window_of_agreement' depends on axioms: [propext, Classical.choice, Quot.sound]

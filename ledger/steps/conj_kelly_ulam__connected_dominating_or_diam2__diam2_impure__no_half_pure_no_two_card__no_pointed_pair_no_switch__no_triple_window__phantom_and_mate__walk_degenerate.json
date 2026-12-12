@@ -113,6 +113,12 @@
       "reason": "missing_lemma",
       "by": "debe/b2-leading-r26",
       "at": "2026-12-12T22:19:11+00:00"
+    },
+    {
+      "approach": "r27: ring instances are counterexamples (ring_not_iso); separators lie beyond the Kelly budget of opened_weight_zero; next: spanning-structure deck identities. See deep/b2_ring_r27d1",
+      "reason": "missing_lemma",
+      "by": "debe/b2-ring-inhabit-r27",
+      "at": "2026-12-12T22:50:54+00:00"
     }
   ],
   "sketches": [
