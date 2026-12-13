@@ -23,6 +23,12 @@
       "reason": "missing_lemma",
       "by": "debe/r28-noh1-ideas",
       "at": "2026-12-13T20:31:59+00:00"
+    },
+    {
+      "approach": "Tooling stop, not mathematical failure: protection hook rejected combined draft/task setup before execution. No worker or compilation. See notes/rounds/29.md; human review needed.",
+      "reason": "other",
+      "by": "debe/r29-core",
+      "at": "2026-12-13T21:23:08+00:00"
     }
   ],
   "sketches": [],

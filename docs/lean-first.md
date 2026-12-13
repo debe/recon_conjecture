@@ -38,6 +38,21 @@ not a kernel-checked reduction.
    gate ACCEPTED is a submission. A local compiler success is a development
    artifact. A paper argument remains a **sketch**, including a referee's agreement.
 
+## External Lean library: grh-lean (read-only reference)
+
+A local clone of `lsernau/grh-lean` (commit 72fead1, Lean v4.35.0, Mathlib 56a00585) is at
+`/home/db/repositories/grh-lean`: `grh-compact/src/{Lib,New}` and the readable edition
+`grh/src`, with `grh/GUIDE.md`, `grh/CONTENTS.md` and `grh/INDEX.md` as maps. Grep it for
+finite algebra, group, determinant or counting lemmas when an obligation needs one. Our
+survey of what is there and what does not transfer to ML is in
+`notes/literature/grh_compact/README.md`. Read only: never build it, run its scripts, or
+import it. Its GRH claim is UNVERIFIED. **Copying is allowed:** take a lemma's statement
+and proof into your Scratch or proof file, adapted to our pin (Lean v4.36.0) and gate
+rules (no `attribute`, global `instance`, `structure`, `class`, `notation`, `seal`, double
+quotes; helpers inside the file's namespace). Keep a short attribution comment on each
+copied block: source file:line, grh-lean 72fead1, Apache-2.0, Copyright 2026 Anthropic PBC.
+The gate re-verifies everything, so a copied lemma counts only once our build accepts it.
+
 ## Bounded thinking, not paper-first campaigns
 
 A thinker works against an exact formal obligation, using Lean and compiler
