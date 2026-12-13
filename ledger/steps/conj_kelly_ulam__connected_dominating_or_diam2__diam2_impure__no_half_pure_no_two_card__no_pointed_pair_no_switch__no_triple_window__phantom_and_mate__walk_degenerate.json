@@ -192,6 +192,12 @@
       "by": "ml-moments",
       "at": "2026-12-10T14:20:34+00:00",
       "survived_refutation": false
+    },
+    {
+      "path": "notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate/deep/endpoint_theta/rt_ET3.md",
+      "by": "Allgoerithm/rt-et3",
+      "at": "2026-12-13T19:32:10+00:00",
+      "survived_refutation": true
     }
   ],
   "checked": null,
