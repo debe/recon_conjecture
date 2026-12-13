@@ -1,0 +1,19 @@
+# compile.log, round 28b gluing build (2026-12-13T20:21:14Z)
+# pinned toolchain per CLAUDE.md: Lean v4.36.0, Mathlib v4.36.0
+# sha256 source: 847acf1906412312b69d1c5974e6eb28156b74ef9e00fb9a1e0678a6217332db
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic/gluing_at_fixed_r28.lean
+'Recon.Scratch.PairPart.carrier_perm' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.PairPart.pp_indep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.PairPart.gluing_at_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.PairPart.pair_rigid_connected_reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.PairPart.carrier_of_pair_rigid_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.PairPart.pairRigidConnectedReconstruct_of_gluing' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+# exit code: 0
+# grep for sorry/admit/axiom/native_decide (excluding #print axioms lines):
+(none)
+# verbatim-copy check: r24 lines 3-811 vs draft lines 15-823
+$ diff <(sed -n 3,811p <r24 file>) <(sed -n 15,823p <draft>)
+(no differences)
+# GluingAtFixed def at draft line: 785 (r24 line 773)

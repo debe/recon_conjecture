@@ -17,7 +17,14 @@
   "children": [],
   "reductions": [],
   "negated_twin": "conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1_neg",
-  "dead_ends": [],
+  "dead_ends": [
+    {
+      "approach": "r28b ideas pass (paper): DC trichotomy (H1 = DC + card classes <= 2), card-level involution certificate, H1-free cell normal form, RH1 off rigid fixed set. See deep/ideas_r28/{algebraic,structural}.md",
+      "reason": "missing_lemma",
+      "by": "debe/r28-noh1-ideas",
+      "at": "2026-12-13T20:31:59+00:00"
+    }
+  ],
   "sketches": [],
   "checked": null,
   "refuted": null,
