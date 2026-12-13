@@ -1,0 +1,38 @@
+{
+  "id": "conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_forest",
+  "program": "conj",
+  "title": "Integral-H1 graphs with acyclic matching graph are reconstructible",
+  "statement_en": "Every graph G on n ≥ 3 vertices that admits an involution τ of the vertices that is an automorphism of G and acts antisymmetrically (f∘τ = −f) on every integer vector f orthogonal to all walk vectors and all degree-class indicators (integral H1), such that the matching graph of τ (orbit representatives i < τ i, j < τ j joined when the inter-orbit block is a perfect matching, i.e. G.Adj i j ≠ G.Adj i (τ j)) is acyclic, is reconstructible.",
+  "statement_lean": "Recon.ClassReconstructible (fun n G => ∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))).IsAcyclic)",
+  "statement_imports": [],
+  "statement_file": "lean/Recon/Statements/S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_forest.lean",
+  "statement_sha256": "70a073e83c3c1f1069bccf09c382ad8386bdc85b19f73e85af4356f1dde68fd6",
+  "status": "checked",
+  "author": "debe/r28-core-triage",
+  "created": "2026-12-13T19:34:48+00:00",
+  "parent": "conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate",
+  "is_root": false,
+  "human_approved": false,
+  "fidelity": [],
+  "children": [],
+  "reductions": [],
+  "negated_twin": "conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_forest_neg",
+  "dead_ends": [],
+  "sketches": [],
+  "checked": {
+    "file": "lean/Recon/Checked/L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_forest.lean",
+    "sha256": "ff7ad8b200bf24b50111a64e39b87799a00e02106c62ab3456e2d913029d1576",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "at": "2026-12-13T19:35:07+00:00",
+    "by": "debe/r28-core-triage",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
+  "refuted": null,
+  "priority": 50,
+  "frozen_at": "2026-12-13T19:34:48+00:00"
+}
