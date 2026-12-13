@@ -1,0 +1,22 @@
+# compile.log (local compiler run; not a gate verdict)
+date: 2026-12-13T19:50:46Z
+lean: Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+command: cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic/h1_consistency_r28.lean
+exit code: 0
+sha256(source.lean): 84d5c50c05f1a7af4f6b6f840a12e81394b24e96506bf9476b857a5f862d96b9
+scan for sorry|admit|axiom|native_decide (whole words) in source: 0 matching lines
+--- compiler output (warnings/errors, then axiom reports) ---
+'Recon.Scratch.H1ConsistencyR28.cbody_faithful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.H1ConsistencyR28.dwc1_of_le_one_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.H1ConsistencyR28.not_dwc1_of_two_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.H1ConsistencyR28.not_dwc1_of_h1_cyclic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.H1ConsistencyR28.w2_kappa' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.H1ConsistencyR28.window2_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.H1ConsistencyR28.not_two_card_of_structure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.H1ConsistencyR28.pointed_pair_degree_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.H1ConsistencyR28.wra_delta_not_anti' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.H1ConsistencyR28.c_necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.H1ConsistencyR28.c_no_rigid_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.H1ConsistencyR28.c_dwc1_redundant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.H1ConsistencyR28.c_two_card_pointed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.H1ConsistencyR28.closes_of_blocker' depends on axioms: [propext, Classical.choice, Quot.sound]
