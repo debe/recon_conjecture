@@ -385,8 +385,6 @@ Add a program with `python3 tools/desk.py program-add <id> --title ... --mandate
 - **Compiling one draft:** `cd lean && lake env lean Recon/Scratch/<id>/<label>.lean`.
 - **Searching Mathlib:**
   `grep -rn "theorem .*induce" lean/.lake/packages/mathlib/Mathlib/Combinatorics/SimpleGraph/`.
-- **External Lean reference:** `/home/db/repositories/grh-lean` (GRH proof library, read only;
-  see `docs/lean-first.md`, section "External Lean library").
 - **Small graphs:** `python3 tools/search/small_graphs.py -h`.
   - It is exhaustive for n ≤ 7 (networkx atlas), for n ≤ 10 when nauty's `geng` is installed
     (`apt install nauty`), and samples randomly above that.
