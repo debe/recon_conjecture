@@ -1,0 +1,24 @@
+Compiled at 2026-12-15T13:01:16Z
+$ (cd lean && lake env lean --version)
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+$ sha256sum lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r31_difference.lean notes/literature/r31_b1/difference/source.lean.txt
+40bff5aa7f1e29c565494b05dc40ac5c5ce0591e7ad9f83103d1e06621192d8d  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r31_difference.lean
+40bff5aa7f1e29c565494b05dc40ac5c5ce0591e7ad9f83103d1e06621192d8d  notes/literature/r31_b1/difference/source.lean.txt
+$ (cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r31_difference.lean)
+Compiler exit: 0
+
+$ (cd lean && { cat Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r31_difference.lean; append the following queries; } | lake env lean --stdin)
+#print axioms Recon.R31Difference.simple_difference_class
+#print axioms Recon.R31Difference.sameHypLE_two_iff_eq
+#print axioms Recon.R31Difference.not_sameHypLE_two_after_relabel
+#print axioms Recon.R31Difference.map_induced_survivors
+#print axioms Recon.R31Difference.pull_mismatch_hits
+#print axioms Recon.R31Difference.not_sameHypLE_three_of_card_pair
+
+'Recon.R31Difference.simple_difference_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R31Difference.sameHypLE_two_iff_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R31Difference.not_sameHypLE_two_after_relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R31Difference.map_induced_survivors' depends on axioms: [propext, Quot.sound]
+'Recon.R31Difference.pull_mismatch_hits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R31Difference.not_sameHypLE_three_of_card_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Axiom-query exit: 0

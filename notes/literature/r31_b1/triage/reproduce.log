@@ -1,0 +1,81 @@
+Assigned triage start: 2026-12-15 13:05:15 UTC
+$ date -u +%F\ %T\ UTC
+2026-12-15 13:05:39 UTC
+Exit status: 0
+
+$ bash -c cd\ lean\ \&\&\ lake\ env\ lean\ --version
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Exit status: 0
+
+$ sha256sum lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r31_ille.lean notes/literature/r31_b1/ille/source.lean.txt notes/literature/r31_b1/triage/ille_axioms.lean.txt
+6ca7b795bd2967e6525213ec3ec752c9e63e69dd3d5a86c791e3eed3fb4ed44d  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r31_ille.lean
+6ca7b795bd2967e6525213ec3ec752c9e63e69dd3d5a86c791e3eed3fb4ed44d  notes/literature/r31_b1/ille/source.lean.txt
+aa97c13170e8fb095dcbf9a307a37e47a2ef9b5d87090b09ed3389cefe900a9c  notes/literature/r31_b1/triage/ille_axioms.lean.txt
+Exit status: 0
+
+$ cmp lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r31_ille.lean notes/literature/r31_b1/ille/source.lean.txt
+Exit status: 0
+
+$ bash -c cd\ lean\ \&\&\ lake\ env\ lean\ \"\$1\" _ Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r31_ille.lean
+'Recon.R31Ille.fixed_holes' depends on axioms: [propext, Quot.sound]
+'Recon.R31Ille.square_translation' depends on axioms: [propext, Quot.sound]
+'Recon.R31Ille.sharedLeft_iff_targetAut' depends on axioms: [propext, Quot.sound]
+'Recon.R31Ille.no_sharedLeft_of_distinctCards' depends on axioms: [propext, Classical.choice, Quot.sound]
+Exit status: 0
+
+$ bash -o pipefail -c cat\ \"\$1\"\ \"\$2\"\ \|\ \(cd\ lean\ \&\&\ lake\ env\ lean\ --stdin\) _ lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r31_ille.lean notes/literature/r31_b1/triage/ille_axioms.lean.txt
+'Recon.R31Ille.fixed_holes' depends on axioms: [propext, Quot.sound]
+'Recon.R31Ille.square_translation' depends on axioms: [propext, Quot.sound]
+'Recon.R31Ille.sharedLeft_iff_targetAut' depends on axioms: [propext, Quot.sound]
+'Recon.R31Ille.no_sharedLeft_of_distinctCards' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Recon.R31Ille.no_sharedLeft_of_distinctCards : ∀ {n : ℕ},
+  3 ≤ n →
+    ∀ {A B : SimpleGraph (Fin n)},
+      Recon.Hypomorphic A B →
+        ¬Nonempty (A ≃g B) →
+          (∀ (i j : Fin n), Nonempty (Recon.card A i ≃g Recon.card A j) → i = j) →
+            ∀ {i j k a b c : Fin n},
+              j ≠ k →
+                ∀ (e : Recon.card A i ≃g Recon.card B a) (f : Recon.card A j ≃g Recon.card B b)
+                  (g : Recon.card A k ≃g Recon.card B c),
+                  Recon.R31Ille.push A (Recon.R31Ille.sourceRel e f) ≠
+                    Recon.R31Ille.push A (Recon.R31Ille.sourceRel e g)
+'Recon.R31Ille.paper_rel' depends on axioms: [propext, Quot.sound]
+'Recon.R31Ille.conj_apply' depends on axioms: [propext, Quot.sound]
+'Recon.R31Ille.conj_apply_right' depends on axioms: [propext, Quot.sound]
+'Recon.R31Ille.sharedLeft_iff_equalRows_of_distinctCards' depends on axioms: [propext, Quot.sound]
+'Recon.R31Ille.iso_of_equalRows' depends on axioms: [propext, Classical.choice, Quot.sound]
+Exit status: 0
+
+$ sha256sum lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r31_difference.lean notes/literature/r31_b1/difference/source.lean.txt notes/literature/r31_b1/triage/difference_axioms.lean.txt
+40bff5aa7f1e29c565494b05dc40ac5c5ce0591e7ad9f83103d1e06621192d8d  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r31_difference.lean
+40bff5aa7f1e29c565494b05dc40ac5c5ce0591e7ad9f83103d1e06621192d8d  notes/literature/r31_b1/difference/source.lean.txt
+e3d51b742eb5a17ed9d40997930319c6f2d5208bbb9d4707c5346e5e0fcae6e6  notes/literature/r31_b1/triage/difference_axioms.lean.txt
+Exit status: 0
+
+$ cmp lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r31_difference.lean notes/literature/r31_b1/difference/source.lean.txt
+Exit status: 0
+
+$ bash -c cd\ lean\ \&\&\ lake\ env\ lean\ \"\$1\" _ Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r31_difference.lean
+Exit status: 0
+
+$ bash -o pipefail -c cat\ \"\$1\"\ \"\$2\"\ \|\ \(cd\ lean\ \&\&\ lake\ env\ lean\ --stdin\) _ lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r31_difference.lean notes/literature/r31_b1/triage/difference_axioms.lean.txt
+@Recon.R31Difference.SameHypLE : {V : Type u_1} → ℕ → (V → V → Prop) → (V → V → Prop) → Prop
+Recon.R31Difference.DifferenceClassIntervals : Prop
+@Recon.R31Difference.not_sameHypLE_three_of_card_pair : ∀ {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)},
+  3 ≤ n →
+    ∀ (e : (t : Fin n) → Recon.card G t ≃g Recon.card H (σ t)) {x y : Fin n},
+      x ≠ y →
+        ¬Nonempty (G ≃g H) →
+          ¬Recon.R31Difference.SameHypLE 3 (Recon.R31Difference.asRelation (Recon.R31Difference.pull e x))
+              (Recon.R31Difference.asRelation (Recon.R31Difference.pull e y))
+'Recon.R31Difference.simple_difference_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R31Difference.sameHypLE_two_iff_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R31Difference.not_sameHypLE_two_after_relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R31Difference.map_induced_survivors' depends on axioms: [propext, Quot.sound]
+'Recon.R31Difference.pull_mismatch_hits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R31Difference.iso_of_pull_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R31Difference.not_sameHypLE_two_of_card_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R31Difference.not_sameHypLE_three_of_card_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+Exit status: 0
+

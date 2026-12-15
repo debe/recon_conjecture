@@ -35,6 +35,24 @@
       "reason": "missing_lemma",
       "by": "debe/r30-descent",
       "at": "2026-12-15T08:18:20+00:00"
+    },
+    {
+      "approach": "r31 direct Lopez interval transfer to graphs or actual card pullbacks: same-labelled <=3 requires <=2, which already gives equality and then isomorphism; orientation-reversal classes are not Dfin. Independent local compilation and source audit in notes/literature/r31_b1/difference_classes.md and triage.md. Does not exclude different encodings.",
+      "reason": "missing_lemma",
+      "by": "r31-b1-bridges",
+      "at": "2026-12-15T13:12:06+00:00"
+    },
+    {
+      "approach": "r31 direct Ille-Kocay continuation: support-two exclusion covers one swap, not general fixed holes; sections 3-4 need unforced shared-left equality, with a locally compiled premise barrier for pairwise-distinct source cards. No GlobalMinAll-to-Extends bridge. See notes/literature/r31_b1/ille_kocay.md and triage.md; not a rejection of all permutation methods.",
+      "reason": "missing_lemma",
+      "by": "r31-b1-bridges",
+      "at": "2026-12-15T13:12:06+00:00"
+    },
+    {
+      "approach": "Two source-transfer barriers independently reviewed and locally compiled; no new B1 bridge. Research stopped early. See notes/literature/r31_b1/README.md",
+      "reason": "missing_lemma",
+      "by": "debe/r31-b1-bridges",
+      "at": "2026-12-15T13:12:08+00:00"
     }
   ],
   "sketches": [],

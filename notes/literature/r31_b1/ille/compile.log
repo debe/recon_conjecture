@@ -1,0 +1,9 @@
+2026-12-15T13:00:05Z
+6ca7b795bd2967e6525213ec3ec752c9e63e69dd3d5a86c791e3eed3fb4ed44d  notes/literature/r31_b1/ille/source.lean.txt
+Command: (cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r31_ille.lean)
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+'Recon.R31Ille.fixed_holes' depends on axioms: [propext, Quot.sound]
+'Recon.R31Ille.square_translation' depends on axioms: [propext, Quot.sound]
+'Recon.R31Ille.sharedLeft_iff_targetAut' depends on axioms: [propext, Quot.sound]
+'Recon.R31Ille.no_sharedLeft_of_distinctCards' depends on axioms: [propext, Classical.choice, Quot.sound]
+Exit status: 0

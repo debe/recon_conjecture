@@ -1,0 +1,202 @@
+import Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+namespace Recon.R31Difference
+
+open SimpleGraph
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+universe u
+
+/-- Independent induced isomorphisms of each same-labelled small subset. -/
+def SameHypLE {V : Type u} (k : ℕ) (R S : V → V → Prop) : Prop :=
+  ∀ s : Finset V, s.card ≤ k →
+    ∃ f : Equiv.Perm {a // a ∈ s}, ∀ a b, S (f a).1 (f b).1 ↔ R a.1 b.1
+
+lemma SameHypLE.mono {V : Type u} {k l : ℕ} {R S : V → V → Prop}
+    (h : SameHypLE l R S) (hkl : k ≤ l) : SameHypLE k R S :=
+  fun s hs => h s (hs.trans hkl)
+
+/-- The two unequal directions of an oriented pair are exchanged. -/
+def RevStep {V : Type u} (R S : V → V → Prop) (a b : V) : Prop :=
+  ¬ (R a b ↔ R b a) ∧ (S a b ↔ R b a) ∧ (S b a ↔ R a b)
+
+def IsInterval {V : Type u} (R : V → V → Prop) (I : Set V) : Prop :=
+  ∀ a b w, a ∈ I → b ∈ I → w ∉ I → (R w a ↔ R w b) ∧ (R a w ↔ R b w)
+
+/-- Statement probe: common-interval clause in Hagendorf–Lopez–Rauzy,
+    Proyecciones 32(2), p. 93. The relational lemma is not a dependency here. -/
+def DifferenceClassIntervals : Prop :=
+  ∀ (V : Type u) (R S : V → V → Prop), (∀ a, R a a) → (∀ a, S a a) → SameHypLE 3 R S →
+    ∀ x : V, let I : Set V := {y | Relation.ReflTransGen (RevStep R S) x y}
+      IsInterval R I ∧ IsInterval S I
+
+/-- Uniformly add loops to match the source's reflexive-relation convention. -/
+def asRelation {V : Type u} (G : SimpleGraph V) (a b : V) : Prop := a = b ∨ G.Adj a b
+
+lemma asRelation_refl {V : Type u} (G : SimpleGraph V) : ∀ a, asRelation G a a :=
+  fun _ => Or.inl rfl
+
+lemma not_revStep {V : Type u} (G H : SimpleGraph V) (a b : V) :
+    ¬ RevStep (asRelation G) (asRelation H) a b := by
+  intro h
+  exact h.1 (or_congr eq_comm (G.adj_comm a b))
+
+lemma simple_difference_class {V : Type u} (G H : SimpleGraph V) (a : V) :
+    {b | Relation.ReflTransGen (RevStep (asRelation G) (asRelation H)) a b} = {a} := by
+  ext b
+  exact Relation.reflTransGen_iff_eq (not_revStep G H a)
+
+/-- Same-labelled 2-hypomorphy for undirected graphs is labelled equality. -/
+theorem sameHypLE_two_iff_eq {V : Type u} (G H : SimpleGraph V) :
+    SameHypLE 2 (asRelation G) (asRelation H) ↔ G = H := by
+  classical
+  constructor
+  · intro h
+    apply SimpleGraph.ext
+    funext a b
+    apply propext
+    by_cases hab : a = b
+    · subst b
+      simp
+    · let A : Finset V := {a, b}
+      let a' : {c // c ∈ A} := ⟨a, by simp [A]⟩
+      let b' : {c // c ∈ A} := ⟨b, by simp [A]⟩
+      obtain ⟨f, hf⟩ := h A (by simp [A, hab])
+      have hn : (f a').1 ≠ (f b').1 := by
+        intro heq
+        exact hab (congrArg Subtype.val (f.injective (Subtype.ext heq)))
+      have ha : (f a').1 = a ∨ (f a').1 = b := by
+        simpa only [A, Finset.mem_insert, Finset.mem_singleton] using (f a').2
+      have hb : (f b').1 = a ∨ (f b').1 = b := by
+        simpa only [A, Finset.mem_insert, Finset.mem_singleton] using (f b').2
+      have hi := hf a' b'
+      change ((f a').1 = (f b').1 ∨ H.Adj (f a').1 (f b').1) ↔ (a = b ∨ G.Adj a b) at hi
+      simp only [hn, hab, false_or] at hi
+      rcases ha with ha | ha <;> rcases hb with hb | hb
+      · exact (hn (ha.trans hb.symm)).elim
+      · simpa only [ha, hb] using hi.symm
+      · simpa only [ha, hb, H.adj_comm b a] using hi.symm
+      · exact (hn (ha.trans hb.symm)).elim
+  · rintro rfl s _
+    exact ⟨Equiv.refl _, fun _ _ => Iff.rfl⟩
+
+/-- Aligning H once (by the deck alignment, a filled map, or any other
+    permutation) does not give the labelled sub-premise in a nonisomorphic pair. -/
+theorem not_sameHypLE_two_after_relabel {V : Type u} {W : Type*}
+    (G : SimpleGraph V) (H : SimpleGraph W) (p : V ≃ W)
+    (hnon : ¬ Nonempty (G ≃g H)) :
+    ¬ SameHypLE 2 (asRelation G) (asRelation (H.comap p)) := by
+  intro h
+  have heq := (sameHypLE_two_iff_eq _ _).mp h
+  exact hnon ⟨heq.symm ▸ SimpleGraph.Iso.comap p H⟩
+
+section Cards
+
+variable {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+
+/-- Each chosen card map pulls H back to the source labels, with its own frame. -/
+def pull (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x : Fin n) :
+    SimpleGraph (Fin n) := H.comap (extE (e x))
+
+lemma map_induced_survivors (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (x : Fin n) (S : Set (Fin n)) (hx : x ∉ S) :
+    Nonempty (G.induce S ≃g H.induce (extE (e x) '' S)) := by
+  refine ⟨isoOn (extE (e x)) _ _ ?_ ?_⟩
+  · intro a
+    constructor
+    · intro ha
+      exact ⟨a, ha, rfl⟩
+    · rintro ⟨b, hb, heq⟩
+      rwa [← (extE (e x)).injective heq]
+  · intro a b ha hb
+    exact extE_adj (e x) a b (fun h => hx (h ▸ ha)) (fun h => hx (h ▸ hb))
+
+lemma pull_adj (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    {x a b : Fin n} (ha : a ≠ x) (hb : b ≠ x) :
+    (pull e x).Adj a b ↔ G.Adj a b :=
+  extE_adj (e x) a b ha hb
+
+/-- A symmetric-difference edge needs a disagreement at an endpoint as well as a hole.
+    This is only an inclusion, not an identification with a difference class. -/
+lemma pull_mismatch_hits (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (x y a b : Fin n) (h : ¬ ((pull e x).Adj a b ↔ (pull e y).Adj a b)) :
+    (a = x ∨ a = y ∨ b = x ∨ b = y) ∧
+      (extE (e x) a ≠ extE (e y) a ∨ extE (e x) b ≠ extE (e y) b) := by
+  constructor
+  · by_contra hn
+    push Not at hn
+    exact h ((pull_adj e hn.1 hn.2.2.1).trans (pull_adj e hn.2.1 hn.2.2.2).symm)
+  · by_contra hn
+    push Not at hn
+    apply h
+    change H.Adj (extE (e x) a) (extE (e x) b) ↔ H.Adj (extE (e y) a) (extE (e y) b)
+    rw [hn.1, hn.2]
+
+lemma iso_of_pull_eq (hn : 3 ≤ n)
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    {x y : Fin n} (hxy : x ≠ y) (heq : pull e x = pull e y) :
+    Nonempty (G ≃g H) := by
+  classical
+  have hGH : Recon.Hypomorphic G H := ⟨σ, fun t => ⟨e t⟩⟩
+  have hdeg (t : Fin n) : (pull e t).degree t = H.degree (σ t) := by
+    rw [← extE_a (e t)]
+    exact ((SimpleGraph.Iso.comap (extE (e t)) H).degree_eq t).symm
+  have hdegY : H.degree (extE (e x) y) = G.degree y := by
+    calc
+      H.degree (extE (e x) y) = (pull e x).degree y :=
+        (SimpleGraph.Iso.comap (extE (e x)) H).degree_eq y
+      _ = (pull e y).degree y := by rw [heq]
+      _ = H.degree (σ y) := hdeg y
+      _ = G.degree y := by
+        simpa only [ncard_neighborSet] using deg_T0 hn hGH (e y).symm
+  have hone : (pull e x).Adj x y ↔ G.Adj x y := by
+    have h := deg_extE (e x) y hxy.symm
+    rw [ncard_neighborSet, ncard_neighborSet, hdegY] at h
+    change H.Adj (extE (e x) x) (extE (e x) y) ↔ G.Adj x y
+    rw [extE_a]
+    by_cases hg : G.Adj x y <;> by_cases hh : H.Adj (σ x) (extE (e x) y) <;>
+      simp_all
+  have hx : pull e x = G := by
+    apply SimpleGraph.ext
+    funext a b
+    apply propext
+    by_cases hax : a = x
+    · subst a
+      by_cases hbx : b = x
+      · subst b
+        simp
+      · by_cases hby : b = y
+        · subst b
+          exact hone
+        · rw [heq]
+          exact pull_adj e hxy hby
+    · by_cases hbx : b = x
+      · subst b
+        rw [(pull e x).adj_comm a x, G.adj_comm a x]
+        by_cases hay : a = y
+        · subst a
+          exact hone
+        · rw [heq]
+          exact pull_adj e hxy hay
+      · exact pull_adj e hax hbx
+  exact ⟨hx ▸ SimpleGraph.Iso.comap (extE (e x)) H⟩
+
+/-- Failed bridge, as an explicit negative translation of the ≤2 sub-premise:
+    at distinct holes, no pair of these actual frames supplies it under non-isomorphism. -/
+theorem not_sameHypLE_two_of_card_pair (hn : 3 ≤ n)
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    {x y : Fin n} (hxy : x ≠ y) (hnon : ¬ Nonempty (G ≃g H)) :
+    ¬ SameHypLE 2 (asRelation (pull e x)) (asRelation (pull e y)) := by
+  intro h
+  exact hnon (iso_of_pull_eq hn e hxy ((sameHypLE_two_iff_eq _ _).mp h))
+
+theorem not_sameHypLE_three_of_card_pair (hn : 3 ≤ n)
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    {x y : Fin n} (hxy : x ≠ y) (hnon : ¬ Nonempty (G ≃g H)) :
+    ¬ SameHypLE 3 (asRelation (pull e x)) (asRelation (pull e y)) := by
+  intro h
+  exact not_sameHypLE_two_of_card_pair hn e hxy hnon (h.mono (by decide))
+
+end Cards
+
+end Recon.R31Difference
