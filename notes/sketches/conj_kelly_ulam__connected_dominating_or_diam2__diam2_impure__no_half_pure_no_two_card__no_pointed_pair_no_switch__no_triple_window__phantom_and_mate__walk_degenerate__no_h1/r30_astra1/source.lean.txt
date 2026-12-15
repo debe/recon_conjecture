@@ -1,0 +1,451 @@
+import Mathlib
+import Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1
+import Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+namespace Recon.R30Astra1
+
+open SimpleGraph
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+/-- Relative map and obligation copied from the r30 fullcard builder local draft. -/
+def targetRel {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) :
+    Equiv.Perm (Fin n) := (extE f).symm.trans (extE e)
+def ThreeCycleBothHoles : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n))
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n), x ≠ y →
+    (targetRel (e x) (e y)).IsThreeCycle →
+    σ x ∈ (targetRel (e x) (e y)).support → σ y ∈ (targetRel (e x) (e y)).support →
+    Nonempty (G ≃g H)
+
+/- Definitions and transport lemmas in this block are from the locally recompiled
+   r30_fullcard_build draft. No Scratch module is imported. -/
+def OffStar {V : Type*} (A B : SimpleGraph V) (x : V) : Prop :=
+  ∀ u v, u ≠ x → v ≠ x → (A.Adj u v ↔ B.Adj u v)
+
+open Classical in
+noncomputable def bit {V : Type*} (A : SimpleGraph V) (u v : V) : ℤ :=
+  if A.Adj u v then 1 else 0
+
+lemma bit_eq {V : Type*} {A B : SimpleGraph V} {u v s t : V} :
+    bit A u v = bit B s t ↔ (A.Adj u v ↔ B.Adj s t) := by
+  classical
+  by_cases ha : A.Adj u v <;> by_cases hb : B.Adj s t <;> simp [bit, ha, hb]
+
+lemma bit_comm {V : Type*} (A : SimpleGraph V) (u v : V) : bit A u v = bit A v u :=
+  bit_eq.mpr (A.adj_comm u v)
+
+def lift {n : ℕ} {G H : SimpleGraph (Fin n)} {x y : Fin n}
+    (e : Recon.card G x ≃g Recon.card H y) : SimpleGraph (Fin n) :=
+  G.comap (extE e).symm
+
+lemma lift_off {n : ℕ} {G H : SimpleGraph (Fin n)} {x y : Fin n}
+    (e : Recon.card G x ≃g Recon.card H y) : OffStar (lift e) H y := by
+  intro u v hu hv
+  have hpre : ∀ t, t ≠ y → (extE e).symm t ≠ x := by
+    intro t ht h
+    apply ht
+    exact ((extE e).apply_symm_apply t).symm.trans ((congrArg (extE e) h).trans (extE_a e))
+  have h := extE_adj e _ _ (hpre u hu) (hpre v hv)
+  simpa only [lift, SimpleGraph.comap_adj, Equiv.apply_symm_apply] using h.symm
+
+lemma targetRel_comp {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) (t : Fin n) :
+    (extE e).symm (targetRel e f t) = (extE f).symm t := by
+  simp [targetRel]
+
+lemma lift_targetRel {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) :
+    (lift e).comap (targetRel e f) = lift f := by
+  apply SimpleGraph.ext
+  funext s t
+  simp only [lift, SimpleGraph.comap_adj, targetRel_comp]
+
+lemma targetRel_not_swap_holes {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (hxy : x ≠ y) (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) :
+    targetRel e f v ≠ u := by
+  intro h
+  have he : (extE e).symm u = x := (extE e).symm_apply_eq.mpr (extE_a e).symm
+  have hf : (extE f).symm v = y := (extE f).symm_apply_eq.mpr (extE_a f).symm
+  have h' := targetRel_comp e f v
+  rw [h, he, hf] at h'
+  exact hxy h'
+
+lemma threecycle_pivots {n : ℕ} {r : Equiv.Perm (Fin n)} {x y : Fin n} (hxy : x ≠ y)
+    (hr : r.IsThreeCycle) (hx : x ∈ r.support) (hy : y ∈ r.support) (hrnot : r y ≠ x) :
+    ∃ z, x ≠ z ∧ y ≠ z ∧ r x = y ∧ r y = z ∧ r z = x ∧
+      ∀ t, t ≠ x → t ≠ y → t ≠ z → r t = t := by
+  let z := r y
+  have hyz : y ≠ z := Ne.symm (Equiv.Perm.mem_support.mp hy)
+  have hui := hr.support_eq_iff_mem_support.mpr hy
+  have hzr : r z = x := by
+    rw [hui] at hx
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+    rcases hx with h | h | h
+    · exact (hxy h).elim
+    · exact (hrnot h.symm).elim
+    · exact h.symm
+  have hpow : r ^ 3 = 1 := by rw [← hr.orderOf, pow_orderOf_eq_one]
+  have hxr : r x = y := by
+    have h := congrArg (fun p : Equiv.Perm (Fin n) => p y) hpow
+    change r (r (r y)) = y at h
+    simpa only [← hzr] using h
+  refine ⟨z, hrnot.symm, hyz, hxr, rfl, hzr, ?_⟩
+  intro t htx hty htz
+  by_contra ht
+  have hmem := Equiv.Perm.mem_support.mpr ht
+  rw [hui] at hmem
+  have hzr' : r (r y) = x := hzr
+  simp [hty, show t ≠ r y from htz, hzr', htx] at hmem
+
+/-- The two restrictions of a three-cycle with both holes in its support
+    duplicate one trace in the source and the other trace at the center. -/
+lemma threecycle_traces {n : ℕ} {A K : SimpleGraph (Fin n)} {r : Equiv.Perm (Fin n)}
+    {x y z : Fin n} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
+    (hrx : r x = y) (hrz : r z = x) (hfix : ∀ t, t ≠ x → t ≠ y → t ≠ z → r t = t)
+    (hx : OffStar A K x) (hy : OffStar (A.comap r) K y) :
+    ∀ t, t ≠ x → t ≠ y → t ≠ z →
+      (A.Adj x t ↔ A.Adj z t) ∧ (K.Adj x t ↔ A.Adj y t) ∧
+      (K.Adj y t ↔ A.Adj y t) ∧ (K.Adj z t ↔ A.Adj z t) := by
+  intro t htx hty htz
+  have hf := hfix t htx hty htz
+  have hz := hy z t hyz.symm hty
+  have huw := hy x t hxy hty
+  change A.Adj (r z) (r t) ↔ K.Adj z t at hz
+  change A.Adj (r x) (r t) ↔ K.Adj x t at huw
+  rw [hrz, hf] at hz
+  rw [hrx, hf] at huw
+  exact ⟨hz.trans (hx z t hxz.symm htx).symm, huw.symm,
+    (hx y t hxy.symm htx).symm, (hx z t hxz.symm htx).symm⟩
+
+/- All weights below concern cliques in an ordinary unmarked card. The same
+   unmarked invariant on the complement counts independent sets. -/
+open Classical in
+noncomputable def weight {V : Type*} (A : SimpleGraph V) (q : ℤ) (T : Finset V) : ℤ :=
+  if A.IsClique (T : Set V) then q ^ T.card else 0
+
+noncomputable def panel {V : Type*} (A : SimpleGraph V) (q : ℤ) (S : Finset V) : ℤ :=
+  ∑ T ∈ S.powerset, weight A q T
+
+open Classical in
+noncomputable def accepts {V : Type*} (A : SimpleGraph V) (a : V) (T : Finset V) : ℤ :=
+  if ∀ w ∈ T, A.Adj a w then 1 else 0
+
+noncomputable def exposed {V : Type*} (A K : SimpleGraph V) (u v z : V)
+    (q : ℤ) (S : Finset V) : ℤ :=
+  ∑ T ∈ S.powerset,
+    let i := accepts A u T
+    let j := accepts A v T
+    let b := bit A u z
+    let d := bit K u v
+    weight A q T * (q * (i-j) + q^2 * (b*i-d*j) +
+      q^3 * bit A u v * bit A v z * (b-d) * i*j)
+
+noncomputable def doubled {V : Type*} (A K : SimpleGraph V) (u v z : V)
+    (q : ℤ) (S : Finset V) : ℤ :=
+  ∑ T ∈ S.powerset,
+    weight A q T * ((2*q + q^2 * bit A u z) * accepts A u T -
+      (2*q + q^2 * bit K u v) * accepts A v T)
+
+def mode {V : Type*} (anti : Bool) (A : SimpleGraph V) : SimpleGraph V :=
+  if anti then Aᶜ else A
+
+def exterior {n : ℕ} (u v z : Fin n) : Finset (Fin n) :=
+  ((Finset.univ.erase u).erase v).erase z
+
+/-- The finite defect budget is demanded on each invariant set of the actual
+    residual alignment, not just after summing all cards. The unique exceptional
+    label z does not have to map to itself. -/
+def ExteriorBudget : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n))
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n), x ≠ y →
+    (targetRel (e x) (e y)).IsThreeCycle →
+    σ x ∈ (targetRel (e x) (e y)).support → σ y ∈ (targetRel (e x) (e y)).support →
+    let u := σ x
+    let v := σ y
+    let z := targetRel (e x) (e y) v
+    let W := exterior u v z
+    let π := (Equiv.swap v z).trans ((extE (e x)).symm.trans σ)
+    π u = u ∧ π v = v ∧ ∀ (anti : Bool) (q : ℤ),
+      let A := mode anti (lift (e x))
+      let K := mode anti H
+      let P := fun t => panel K q (Finset.univ.erase t)
+      (∀ w ∈ W, P (π w) - P w = exposed A K u v z q (W.erase w)) ∧
+      P (π z) - P z = doubled A K u v z q W ∧
+      ∀ J : Finset (Fin n), J ⊆ insert z W → J.map π.toEmbedding = J →
+        (∑ w ∈ J.erase z, exposed A K u v z q (W.erase w)) +
+          (if z ∈ J then doubled A K u v z q W else 0) = 0
+
+open Classical in
+lemma accepts_insert {V : Type*} [DecidableEq V] (A : SimpleGraph V) (x y : V) (T : Finset V) :
+    accepts A x (insert y T) = bit A x y * accepts A x T := by
+  by_cases h : A.Adj x y <;> simp [accepts, bit, h]
+
+lemma weight_insert {V : Type*} [DecidableEq V] (A : SimpleGraph V) (q : ℤ) {x : V} {T : Finset V}
+    (hx : x ∉ T) : weight A q (insert x T) = q * accepts A x T * weight A q T := by
+  classical
+  have hi := @SimpleGraph.isClique_insert_of_notMem _ A _ x (show x ∉ (T : Set V) from hx)
+  by_cases hc : A.IsClique (T : Set V) <;> by_cases ht : ∀ w ∈ T, A.Adj x w <;>
+    simp [weight, accepts, Finset.coe_insert, hi, hc, ht, Finset.card_insert_of_notMem hx,
+      pow_succ, mul_comm]
+
+lemma panel_pair {V : Type*} [DecidableEq V] (A : SimpleGraph V) (q : ℤ) {u v : V} {S : Finset V}
+    (huv : u ≠ v) (hu : u ∉ S) (hv : v ∉ S) :
+    panel A q (insert u (insert v S)) =
+      ∑ T ∈ S.powerset, weight A q T * (1 + q * (accepts A u T + accepts A v T) +
+        q^2 * bit A u v * accepts A u T * accepts A v T) := by
+  have hu' : u ∉ insert v S := by simp [huv, hu]
+  rw [panel, Finset.sum_powerset_insert hu']
+  simp only [Finset.sum_powerset_insert hv, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro T hT
+  have htu := Finset.notMem_mono (Finset.mem_powerset.mp hT) hu
+  have htv := Finset.notMem_mono (Finset.mem_powerset.mp hT) hv
+  simp [weight_insert, accepts_insert, htu, htv, huv]
+  ring
+
+lemma panel_triple {V : Type*} [DecidableEq V] (A : SimpleGraph V) (q : ℤ) {u v z : V} {S : Finset V}
+    (huv : u ≠ v) (huz : u ≠ z) (hvz : v ≠ z) (hu : u ∉ S) (hv : v ∉ S) (hz : z ∉ S) :
+    panel A q (insert u (insert v (insert z S))) =
+      ∑ T ∈ S.powerset,
+        let i := accepts A u T
+        let j := accepts A v T
+        let k := accepts A z T
+        let a := bit A u v
+        let b := bit A u z
+        let c := bit A v z
+        weight A q T * (1 + q*(i+j+k) + q^2*(a*i*j+b*i*k+c*j*k) + q^3*a*b*c*i*j*k) := by
+  have hu' : u ∉ insert v (insert z S) := by simp [huv, huz, hu]
+  have hv' : v ∉ insert z S := by simp [hvz, hv]
+  rw [panel, Finset.sum_powerset_insert hu']
+  simp only [Finset.sum_powerset_insert hv', Finset.sum_powerset_insert hz, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro T hT
+  have htu := Finset.notMem_mono (Finset.mem_powerset.mp hT) hu
+  have htv := Finset.notMem_mono (Finset.mem_powerset.mp hT) hv
+  have htz := Finset.notMem_mono (Finset.mem_powerset.mp hT) hz
+  simp [weight_insert, accepts_insert, htu, htv, htz, huv, huz, hvz]
+  ring
+
+lemma mem_exterior {n : ℕ} {u v z t : Fin n} : t ∈ exterior u v z ↔ t ≠ u ∧ t ≠ v ∧ t ≠ z := by
+  simp only [exterior, Finset.mem_erase, Finset.mem_univ, and_true]
+  tauto
+
+lemma mode_adj {V V' : Type*} (anti : Bool) {A : SimpleGraph V} {K : SimpleGraph V'}
+    {s t : V} {s' t' : V'} (hne : s ≠ t ↔ s' ≠ t') (ha : A.Adj s t ↔ K.Adj s' t') :
+    (mode anti A).Adj s t ↔ (mode anti K).Adj s' t' := by
+  cases anti <;> simp [mode, compl_adj, hne, ha]
+
+def TraceData {n : ℕ} (A K : SimpleGraph (Fin n)) (u v z : Fin n) : Prop :=
+  (∀ a ∈ exterior u v z, ∀ b ∈ exterior u v z, A.Adj a b ↔ K.Adj a b) ∧
+  (∀ t ∈ exterior u v z, (A.Adj z t ↔ A.Adj u t) ∧ (K.Adj u t ↔ A.Adj v t) ∧
+    (K.Adj v t ↔ A.Adj v t) ∧ (K.Adj z t ↔ A.Adj u t)) ∧
+  bit K u z = bit A u v ∧ bit K v z = bit A v z
+
+lemma traceData_of_cycle {n : ℕ} {A K : SimpleGraph (Fin n)} {r : Equiv.Perm (Fin n)}
+    {u v z : Fin n} (huv : u ≠ v) (huz : u ≠ z) (hvz : v ≠ z)
+    (hru : r u = v) (hrz : r z = u) (hfix : ∀ t, t ≠ u → t ≠ v → t ≠ z → r t = t)
+    (hx : OffStar A K u) (hy : OffStar (A.comap r) K v) (anti : Bool) :
+    TraceData (mode anti A) (mode anti K) u v z := by
+  have hbits := hy u z huv hvz.symm
+  change A.Adj (r u) (r z) ↔ K.Adj u z at hbits
+  rw [hru, hrz, A.adj_comm v u] at hbits
+  refine ⟨?_, ?_, bit_eq.mpr (mode_adj anti (iff_of_true huz huv) hbits.symm),
+    bit_eq.mpr (mode_adj anti Iff.rfl (hx v z huv.symm huz.symm).symm)⟩
+  · intro a ha b hb
+    exact mode_adj anti Iff.rfl (hx a b (mem_exterior.mp ha).1 (mem_exterior.mp hb).1)
+  · intro t ht
+    obtain ⟨htu, htv, htz⟩ := mem_exterior.mp ht
+    obtain ⟨hzu, hku, hkv, hkz⟩ := threecycle_traces huv huz hvz hru hrz hfix hx hy t htu htv htz
+    exact ⟨mode_adj anti (iff_of_true htz.symm htu.symm) hzu.symm,
+      mode_adj anti (iff_of_true htu.symm htv.symm) hku, mode_adj anti Iff.rfl hkv,
+      mode_adj anti (iff_of_true htz.symm htu.symm) (hkz.trans hzu.symm)⟩
+
+lemma accepts_congr {V : Type*} {A K : SimpleGraph V} {u v : V} {T : Finset V}
+    (h : ∀ w ∈ T, A.Adj u w ↔ K.Adj v w) : accepts A u T = accepts K v T := by
+  classical
+  have e : (∀ w ∈ T, A.Adj u w) ↔ ∀ w ∈ T, K.Adj v w :=
+    ⟨fun f w hw => (h w hw).mp (f w hw), fun f w hw => (h w hw).mpr (f w hw)⟩
+  simp [accepts, e]
+
+lemma accepts_binary {V : Type*} (A : SimpleGraph V) (x : V) (T : Finset V) :
+    accepts A x T = 0 ∨ accepts A x T = 1 := by
+  classical
+  unfold accepts
+  split <;> simp
+
+lemma trace_values {n : ℕ} {A K : SimpleGraph (Fin n)} {u v z : Fin n}
+    (h : TraceData A K u v z) (q : ℤ) {T : Finset (Fin n)} (hT : T ⊆ exterior u v z) :
+    weight K q T = weight A q T ∧ accepts A z T = accepts A u T ∧
+    accepts K u T = accepts A v T ∧ accepts K v T = accepts A v T ∧
+    accepts K z T = accepts A u T := by
+  have hc : K.IsClique (T : Set (Fin n)) ↔ A.IsClique (T : Set (Fin n)) :=
+    ⟨fun f _ ha _ hb hab => (h.1 _ (hT ha) _ (hT hb)).mpr (f ha hb hab),
+      fun f _ ha _ hb hab => (h.1 _ (hT ha) _ (hT hb)).mp (f ha hb hab)⟩
+  refine ⟨?_, accepts_congr (fun w hw => (h.2.1 w (hT hw)).1),
+    accepts_congr (fun w hw => (h.2.1 w (hT hw)).2.1),
+    accepts_congr (fun w hw => (h.2.1 w (hT hw)).2.2.1),
+    accepts_congr (fun w hw => (h.2.1 w (hT hw)).2.2.2)⟩
+  by_cases hk : K.IsClique (T : Set (Fin n))
+  · simp only [weight, ite_eq_left hk, ite_eq_left (hc.mp hk)]
+  · simp only [weight, ite_eq_right hk, ite_eq_right (mt hc.mpr hk)]
+
+lemma panel_differences {n : ℕ} {A K : SimpleGraph (Fin n)} {u v z : Fin n}
+    (huv : u ≠ v) (huz : u ≠ z) (hvz : v ≠ z) (h : TraceData A K u v z) (q : ℤ)
+    {S : Finset (Fin n)} (hS : S ⊆ exterior u v z) :
+    (panel A q (insert u (insert v (insert z S))) - panel K q (insert u (insert v (insert z S))) =
+      exposed A K u v z q S) ∧
+    panel A q (insert u (insert z S)) - panel K q (insert u (insert v S)) = doubled A K u v z q S := by
+  have hu : u ∉ S := fun hs => (mem_exterior.mp (hS hs)).1 rfl
+  have hv : v ∉ S := fun hs => (mem_exterior.mp (hS hs)).2.1 rfl
+  have hz : z ∉ S := fun hs => (mem_exterior.mp (hS hs)).2.2 rfl
+  constructor
+  · rw [panel_triple A q huv huz hvz hu hv hz, panel_triple K q huv huz hvz hu hv hz,
+      ← Finset.sum_sub_distrib, exposed]
+    apply Finset.sum_congr rfl
+    intro T ht
+    obtain ⟨hwt, hza, huk, hvk, hzk⟩ := trace_values h q ((Finset.mem_powerset.mp ht).trans hS)
+    dsimp only
+    rw [hwt, hza, huk, hvk, hzk, h.2.2.1, h.2.2.2]
+    rcases accepts_binary A u T with hi | hi <;> rcases accepts_binary A v T with hj | hj <;>
+      rw [hi, hj] <;> ring
+  · rw [panel_pair A q huz hu hz, panel_pair K q huv hu hv, ← Finset.sum_sub_distrib, doubled]
+    apply Finset.sum_congr rfl
+    intro T ht
+    obtain ⟨hwt, hza, huk, hvk, _⟩ := trace_values h q ((Finset.mem_powerset.mp ht).trans hS)
+    rw [hwt, hza, huk, hvk]
+    rcases accepts_binary A u T with hi | hi <;> rcases accepts_binary A v T with hj | hj <;>
+      rw [hi, hj] <;> ring
+
+/-- Use a single actual deletion. Only membership in the card is transported;
+    the map need not preserve an exterior or any of the marked vertices. -/
+lemma panel_transport {n : ℕ} {A K : SimpleGraph (Fin n)} (f : Equiv.Perm (Fin n))
+    {s t : Fin n} (hs : f s = t)
+    (ha : ∀ a b, a ≠ s → b ≠ s → (A.Adj a b ↔ K.Adj (f a) (f b))) (q : ℤ) :
+    panel A q (Finset.univ.erase s) = panel K q (Finset.univ.erase t) := by
+  have hmap : (Finset.univ.erase s).map f.toEmbedding = Finset.univ.erase t := by
+    rw [Finset.map_erase, Finset.map_univ_equiv]; exact congrArg Finset.univ.erase hs
+  apply Finset.sum_equiv f.finsetCongr
+  · intro T
+    rw [Finset.mem_powerset, Finset.mem_powerset, Equiv.finsetCongr_apply, ← hmap,
+      Finset.map_subset_map]
+  intro T ht
+  rw [Equiv.finsetCongr_apply]
+  have hne : ∀ a ∈ T, a ≠ s := fun _ h => Finset.ne_of_mem_erase (Finset.mem_powerset.mp ht h)
+  have hc : A.IsClique (T : Set (Fin n)) ↔ K.IsClique (T.map f.toEmbedding : Finset (Fin n)) := by
+    constructor
+    · intro h a ha' b hb' hab
+      obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp ha'
+      obtain ⟨j, hj, rfl⟩ := Finset.mem_map.mp hb'
+      exact (ha i j (hne i hi) (hne j hj)).mp (h hi hj (fun h => hab (congrArg f h)))
+    · intro h a ha' b hb' hab
+      exact (ha a b (hne a ha') (hne b hb')).mpr
+        (h (Finset.mem_map.mpr ⟨a, ha', rfl⟩) (Finset.mem_map.mpr ⟨b, hb', rfl⟩)
+          (fun he => hab (f.injective he)))
+  by_cases h : A.IsClique (T : Set (Fin n))
+  · simp only [weight, ite_eq_left h, ite_eq_left (hc.mp h), Finset.card_map]
+  · simp only [weight, ite_eq_right h, ite_eq_right (mt hc.mpr h)]
+
+lemma actual_panel {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x s : Fin n) (anti : Bool) (q : ℤ) :
+    panel (mode anti (lift (e x))) q (Finset.univ.erase s) =
+      panel (mode anti H) q (Finset.univ.erase (σ ((extE (e x)).symm s))) := by
+  let p := extE (e x)
+  let t := p.symm s
+  let f := p.symm.trans (extE (e t))
+  have hfs : f s = σ t := extE_a (e t)
+  apply panel_transport f hfs _ q
+  intro a b has hbs
+  apply mode_adj anti (not_congr f.injective.eq_iff).symm
+  exact (extE_adj (e t) (p.symm a) (p.symm b)
+    (fun h => has (p.symm.injective h)) (fun h => hbs (p.symm.injective h))).symm
+
+lemma exterior_erase {n : ℕ} {u v z w : Fin n} (hw : w ∈ exterior u v z) :
+    insert u (insert v (insert z ((exterior u v z).erase w))) = Finset.univ.erase w := by
+  obtain ⟨hwu, hwv, hwz⟩ := mem_exterior.mp hw
+  ext t
+  simp only [Finset.mem_insert, Finset.mem_erase, mem_exterior, Finset.mem_univ, and_true]
+  grind
+
+lemma exterior_pair {n : ℕ} {u v z : Fin n} (huv : u ≠ v) (huz : u ≠ z) (hvz : v ≠ z) :
+    insert u (insert z (exterior u v z)) = Finset.univ.erase v ∧
+    insert u (insert v (exterior u v z)) = Finset.univ.erase z := by
+  constructor <;> ext t <;>
+    simp only [Finset.mem_insert, mem_exterior, Finset.mem_erase, Finset.mem_univ, and_true] <;> grind
+
+lemma closed_budget {V : Type*} [DecidableEq V] (P D : V → ℤ) (π : Equiv.Perm V)
+    {W : Finset V} {z : V} {E : ℤ} (hW : ∀ w ∈ W, P (π w) - P w = D w)
+    (hz : P (π z) - P z = E) (J : Finset V) (hj : J ⊆ insert z W) (hp : J.map π.toEmbedding = J) :
+    (∑ w ∈ J.erase z, D w) + (if z ∈ J then E else 0) = 0 := by
+  have hsum : ∑ w ∈ J, (P (π w) - P w) = 0 := by
+    rw [Finset.sum_sub_distrib]
+    apply sub_eq_zero.mpr
+    calc
+      _ = ∑ w ∈ J.map π.toEmbedding, P w := (Finset.sum_map J π.toEmbedding P).symm
+      _ = _ := by rw [hp]
+  have he : ∑ w ∈ J.erase z, D w = ∑ w ∈ J.erase z, (P (π w) - P w) := by
+    apply Finset.sum_congr rfl
+    intro w hw
+    obtain ⟨hwz, hwj⟩ := Finset.mem_erase.mp hw
+    exact (hW w ((Finset.mem_insert.mp (hj hwj)).resolve_left hwz)).symm
+  rw [he]
+  by_cases h : z ∈ J
+  · rw [ite_eq_left h, ← hz, add_comm, Finset.add_sum_erase J (fun w => P (π w) - P w) h, hsum]
+  · rwa [ite_eq_right h, add_zero, Finset.erase_eq_of_notMem h]
+
+/-- Necessary full-family obstruction. Every orbit, even the one running
+    through the exceptional z, has zero total defect for both tests and every
+    integer weight. No actual card map has to carry the marked triple along. -/
+theorem exteriorBudget : ExteriorBudget := by
+  intro n _ G H σ e x y hxy hc hu hv
+  let u := σ x
+  let v := σ y
+  let r := targetRel (e x) (e y)
+  let z := r v
+  let W := exterior u v z
+  let p := extE (e x)
+  let β := p.symm.trans σ
+  let π := (Equiv.swap v z).trans β
+  have huv : u ≠ v := fun h => hxy (σ.injective h)
+  obtain ⟨w, huz, hvz, hru, hrv, hrz, hfix⟩ :=
+    threecycle_pivots huv hc hu hv (targetRel_not_swap_holes hxy (e x) (e y))
+  subst w
+  have hpreu : p.symm u = x := p.symm_apply_eq.mpr (extE_a (e x)).symm
+  have hprez : p.symm z = y := (targetRel_comp (e x) (e y) v).trans
+    ((extE (e y)).symm_apply_eq.mpr (extE_a (e y)).symm)
+  have hπu : π u = u := by
+    change σ (p.symm ((Equiv.swap v z) u)) = u
+    rw [Equiv.swap_apply_of_ne_of_ne huv huz, hpreu]
+  have hπv : π v = v := by
+    change σ (p.symm ((Equiv.swap v z) v)) = v
+    rw [Equiv.swap_apply_left, hprez]
+  refine ⟨hπu, hπv, ?_⟩
+  intro anti q
+  let A := mode anti (lift (e x))
+  let K := mode anti H
+  let P := fun t => panel K q (Finset.univ.erase t)
+  have hf : OffStar ((lift (e x)).comap r) H v := lift_targetRel (e x) (e y) ▸ lift_off (e y)
+  have ht : TraceData A K u v z :=
+    traceData_of_cycle huv huz hvz hru hrz hfix (lift_off (e x)) hf anti
+  have hpoint : ∀ w ∈ W, P (π w) - P w = exposed A K u v z q (W.erase w) := by
+    intro w hw
+    obtain ⟨_, hwv, hwz⟩ := mem_exterior.mp hw
+    have hπ : π w = σ (p.symm w) := congrArg β (Equiv.swap_apply_of_ne_of_ne hwv hwz)
+    have hp : P (π w) = panel A q (Finset.univ.erase w) :=
+      (congrArg P hπ).trans (actual_panel e x w anti q).symm
+    rw [hp]
+    have hse : insert u (insert v (insert z (W.erase w))) = Finset.univ.erase w := exterior_erase hw
+    have h := (panel_differences (z := z) huv huz hvz ht q (Finset.erase_subset w W)).1
+    rw [hse] at h
+    exact h
+  have hexc : P (π z) - P z = doubled A K u v z q W := by
+    have hπ : π z = σ (p.symm v) := congrArg β (Equiv.swap_apply_right v z)
+    have hp : P (π z) = panel A q (Finset.univ.erase v) :=
+      (congrArg P hπ).trans (actual_panel e x v anti q).symm
+    rw [hp]
+    have h := (panel_differences huv huz hvz ht q (S := exterior u v z) (Finset.Subset.refl _)).2
+    rw [(exterior_pair huv huz hvz).1, (exterior_pair huv huz hvz).2] at h
+    exact h
+  exact ⟨hpoint, hexc, closed_budget P _ π hpoint hexc⟩
+
+end Recon.R30Astra1

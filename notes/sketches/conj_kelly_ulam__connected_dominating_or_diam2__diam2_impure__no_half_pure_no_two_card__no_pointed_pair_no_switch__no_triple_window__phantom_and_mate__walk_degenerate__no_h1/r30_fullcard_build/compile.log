@@ -1,0 +1,339 @@
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Command from the repository root: cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean
+All runs used this command on the indicated source revision.
+Final Scratch/source archive SHA-256: cde1bab8244add16c96456d5583b45093efb3df44d3a9fda2487a19205b644cb
+
+Final source plus probes.txt (temporarily appended); exit 1:
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:649:2: error: `exact?` could not close the goal. Try `apply?` to see partial suggestions.
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:662:2: error: `exact?` could not close the goal. Try `apply?` to see partial suggestions.
+n : ℕ
+hn : 3 ≤ n
+G H : SimpleGraph (Fin n)
+σ : Equiv.Perm (Fin n)
+e : (t : Fin n) → Recon.card G t ≃g Recon.card H (σ t)
+x y : Fin n
+hxy : x ≠ y
+hc : (targetRel (e x) (e y)).IsThreeCycle
+hu : σ x ∈ (targetRel (e x) (e y)).support
+hv : σ y ∈ (targetRel (e x) (e y)).support
+hnon : ¬Nonempty (G ≃g H)
+hσ : ∀ (t : Fin n), Nonempty (Recon.card G t ≃g Recon.card H (σ t))
+z : Fin n
+huz : σ x ≠ z
+hvz : σ y ≠ z
+hru : (targetRel (e x) (e y)) (σ x) = σ y
+hrv : (targetRel (e x) (e y)) (σ y) = z
+hrz : (targetRel (e x) (e y)) z = σ x
+htrace :
+  ∀ (t : Fin n),
+    t ≠ σ x →
+      t ≠ σ y →
+        t ≠ z →
+          ((lift (e x)).Adj (σ x) t ↔ (lift (e x)).Adj z t) ∧
+            (H.Adj (σ x) t ↔ (lift (e x)).Adj (σ y) t) ∧
+              (H.Adj (σ y) t ↔ (lift (e x)).Adj (σ y) t) ∧ (H.Adj z t ↔ (lift (e x)).Adj z t)
+hdiff : ∃ t, t ≠ σ x ∧ t ≠ σ y ∧ t ≠ z ∧ ¬((lift (e x)).Adj (σ x) t ↔ (lift (e x)).Adj (σ y) t)
+hsep :
+  ∀ (x y : Fin n),
+    x ≠ y →
+      (¬∃ a,
+            ∀ (t : Fin n),
+              (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                    (e x))
+                  t =
+                (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                    (e y))
+                  (a t)) ∧
+        3 ≤ (targetRel (e x) (e y)).support.card
+⊢ False
+
+Final source only; exit 0:
+(no compiler output)
+
+Earlier iterations (not the final source):
+
+direct.log: exit 1
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:16:2: error: `exact?` could not close the goal. Try `apply?` to see partial suggestions.
+
+bootstrap.log: exit 1
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:15:75: error: unexpected token 'open'; expected 'lemma'
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:43:14: error: Tactic `rewrite` failed: motive is not type correct:
+  fun _a =>
+    (↑(G.neighborSet z).ncard + if G.Adj x z then 1 else 0) =
+      ↑(G.neighborSet z).ncard + if H.Adj _a ((extE e) z) then 1 else 0
+Error: Application type mismatch: The argument
+  e
+has type
+  card G x ≃g card H (σ x)
+but is expected to have type
+  card G x ≃g card H _a
+in the application
+  extE e
+
+Explanation: The rewrite tactic rewrites an expression 'e' using an equality 'a = b' by the following process. First, it looks for all 'a' in 'e'. Second, it tries to abstract these occurrences of 'a' to create a function 'm := fun _a => ...', called the *motive*, with the property that 'm a' is definitionally equal to 'e'. Third, we observe that 'congrArg' implies that 'm a = m b', which can be used with lemmas such as 'Eq.mpr' to change the goal. However, if 'e' depends on specific properties of 'a', then the motive 'm' might not typecheck.
+
+Possible solutions: use rewrite's 'occs' configuration option to limit which occurrences are rewritten, or use 'simp' or 'conv' mode, which have strategies for certain kinds of dependencies (these tactics can handle proofs and 'Decidable' instances whose types depend on the rewritten term, and 'simp' can apply user-defined '@[congr]' theorems as well).
+
+n : ℕ
+hn : 3 ≤ n
+G H : SimpleGraph (Fin n)
+σ : Fin n ≃ Fin n
+hσ : ∀ (t : Fin n), Nonempty (card G t ≃g card H (σ t))
+x y : Fin n
+hxy : x ≠ y
+e : card G x ≃g card H (σ x)
+f : card G y ≃g card H (σ y)
+a : G ≃g G
+heq : ∀ (t : Fin n), (extE e) t = (extE f) (a t)
+z : Fin n := a.symm y
+haz : a z = y
+hez : (extE e) z = σ y
+hxz : x ≠ z
+hoff : ∀ (u v : Fin n), u ≠ z → v ≠ z → (H.Adj ((extE e) u) ((extE e) v) ↔ G.Adj u v)
+hdeg : (H.neighborSet ((extE e) z)).ncard = (G.neighborSet z).ncard
+hd :
+  (↑(G.neighborSet z).ncard + if G.Adj x z then 1 else 0) =
+    ↑(G.neighborSet z).ncard + if H.Adj (σ x) ((extE e) z) then 1 else 0
+⊢ H.Adj ((extE e) x) ((extE e) z) ↔ G.Adj x z
+
+bootstrap-fix.log: exit 0
+(no compiler output)
+
+star.log: exit 1
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:81:7: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Set.ncard', which is 'noncomputable'
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:89:13: error: Application type mismatch: The argument
+  adj_comm A
+has type
+  ∀ (u v : V), A.Adj u v ↔ A.Adj v u
+but is expected to have type
+  A.Adj u v ↔ A.Adj v u
+in the application
+  bit_eq.mpr (adj_comm A)
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:107:8: error: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+V : Type u_1
+A B : SimpleGraph V
+x : V
+hoff : OffStar A B x
+hrow : ∀ (t : V), t ≠ x → (A.Adj x t ↔ B.Adj x t)
+⊢ A.Adj = B.Adj
+
+swap.log: exit 1
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:251:37: error: unsolved goals
+case inl
+n : ℕ
+A K : SimpleGraph (Fin n)
+x y a b : Fin n
+hxy : x ≠ y
+hab : a ≠ b
+hax : a ≠ x
+hbx : b ≠ x
+hay : a ≠ y
+hby : b ≠ y
+hx : OffStar A K x
+hy : OffStar (SimpleGraph.comap (⇑(Equiv.swap a b)) A) K y
+hdx : degI A x = degI K x
+hdy : degI K y = degI A y
+hdsq : ∑ t, degI A t ^ 2 = ∑ t, degI K t ^ 2
+r : Equiv.Perm (Fin n) := Equiv.swap a b
+hra : r a = b
+hrb : r b = a
+hrx : r x = x
+hry : r y = y
+hpair : bit K x y = bit A x y
+hrow : ∀ (t : Fin n), t ≠ x → bit K x t = bit A x (r t)
+hX : ¬bit A x a = bit A x b
+hsame : ∀ (t : Fin n), t ≠ a → t ≠ b → degI A t = degI K t
+hda : degI A a - degI K a = bit A x a - bit A x b
+hdb : degI A b - degI K b = bit A x b - bit A x a
+hsq : 0 = degI A a ^ 2 - degI K a ^ 2 + (degI A b ^ 2 - degI K b ^ 2)
+htwins : ∀ (t : Fin n), t ≠ x → t ≠ y → bit A a t = bit A b (r t)
+hbits : degI A a - degI A b = bit A x a - bit A x b + (bit A y a - bit A y b)
+h : bit A x a - bit A x b = 1
+ha' : degI K a = degI A a - (bit A x a - bit A x b)
+⊢ bit A y a = bit A y b
+
+case inr
+n : ℕ
+A K : SimpleGraph (Fin n)
+x y a b : Fin n
+hxy : x ≠ y
+hab : a ≠ b
+hax : a ≠ x
+hbx : b ≠ x
+hay : a ≠ y
+hby : b ≠ y
+hx : OffStar A K x
+hy : OffStar (SimpleGraph.comap (⇑(Equiv.swap a b)) A) K y
+hdx : degI A x = degI K x
+hdy : degI K y = degI A y
+hdsq : ∑ t, degI A t ^ 2 = ∑ t, degI K t ^ 2
+r : Equiv.Perm (Fin n) := Equiv.swap a b
+hra : r a = b
+hrb : r b = a
+hrx : r x = x
+hry : r y = y
+hpair : bit K x y = bit A x y
+hrow : ∀ (t : Fin n), t ≠ x → bit K x t = bit A x (r t)
+hX : ¬bit A x a = bit A x b
+hsame : ∀ (t : Fin n), t ≠ a → t ≠ b → degI A t = degI K t
+hda : degI A a - degI K a = bit A x a - bit A x b
+hdb : degI A b - degI K b = bit A x b - bit A x a
+hsq : 0 = degI A a ^ 2 - degI K a ^ 2 + (degI A b ^ 2 - degI K b ^ 2)
+htwins : ∀ (t : Fin n), t ≠ x → t ≠ y → bit A a t = bit A b (r t)
+hbits : degI A a - degI A b = bit A x a - bit A x b + (bit A y a - bit A y b)
+h : bit A x a - bit A x b = -1
+ha' : degI K a = degI A a - (bit A x a - bit A x b)
+⊢ bit A y a = bit A y b
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:195:44: error: unsolved goals
+case neg
+n : ℕ
+A K : SimpleGraph (Fin n)
+x y a b : Fin n
+hxy : x ≠ y
+hab : a ≠ b
+hax : a ≠ x
+hbx : b ≠ x
+hay : a ≠ y
+hby : b ≠ y
+hx : OffStar A K x
+hy : OffStar (SimpleGraph.comap (⇑(Equiv.swap a b)) A) K y
+hdx : degI A x = degI K x
+hdy : degI K y = degI A y
+hdsq : ∑ t, degI A t ^ 2 = ∑ t, degI K t ^ 2
+r : Equiv.Perm (Fin n) := Equiv.swap a b
+hra : r a = b
+hrb : r b = a
+hrx : r x = x
+hry : r y = y
+hpair : bit K x y = bit A x y
+hrow : ∀ (t : Fin n), t ≠ x → bit K x t = bit A x (r t)
+hX : ¬bit A x a = bit A x b
+hsame : ∀ (t : Fin n), t ≠ a → t ≠ b → degI A t = degI K t
+hda : degI A a - degI K a = bit A x a - bit A x b
+hdb : degI A b - degI K b = bit A x b - bit A x a
+hsq : 0 = degI A a ^ 2 - degI K a ^ 2 + (degI A b ^ 2 - degI K b ^ 2)
+htwins : ∀ (t : Fin n), t ≠ x → t ≠ y → bit A a t = bit A b (r t)
+hbits : degI A a - degI A b = bit A x a - bit A x b + (bit A y a - bit A y b)
+heps : bit A x a - bit A x b = 1 ∨ bit A x a - bit A x b = -1
+hY : bit A y a = bit A y b
+⊢ SimpleGraph.comap (⇑(Equiv.swap a b)) A = K
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:254:6: error: unexpected token 'have'; expected command
+
+lift.log: exit 1
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:301:41: error(lean.invalidField): Invalid field `symm`: The environment does not contain `Function.symm`, so it is not possible to project the field `symm` from an expression
+  hab
+of type `x = b → False`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:316:40: error(lean.invalidField): Invalid field `symm`: The environment does not contain `Function.symm`, so it is not possible to project the field `symm` from an expression
+  hab
+of type `y = b → False`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:316:49: error(lean.invalidField): Invalid field `symm`: The environment does not contain `Function.symm`, so it is not possible to project the field `symm` from an expression
+  hxb
+of type `x = b → False`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:318:6: error: Tactic `assumption` failed
+
+case pos.hdy
+n : ℕ
+A K : SimpleGraph (Fin n)
+x y b : Fin n
+hxy : x ≠ y
+hx : OffStar A K x
+hdx : degI A x = degI K x
+hdsq : ∑ t, degI A t ^ 2 = ∑ t, degI K t ^ 2
+hxb : ¬x = b
+hnotswap : (Equiv.swap y b) y ≠ x
+hy : OffStar (SimpleGraph.comap (⇑(Equiv.swap y b)) A) K y
+hdy : degI K y = degI (SimpleGraph.comap (⇑(Equiv.swap y b)) A) y
+hab : ¬y = b
+hxa : ¬x = y
+hback : SimpleGraph.comap (⇑(Equiv.swap y b)) (SimpleGraph.comap (⇑(Equiv.swap y b)) A) = A
+⊢ degI K x = degI A x
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:324:44: error(lean.invalidField): Invalid field `symm`: The environment does not contain `Function.symm`, so it is not possible to project the field `symm` from an expression
+  hxa
+of type `x = a → False`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:326:6: error: Tactic `assumption` failed
+
+case pos.hdy
+n : ℕ
+A K : SimpleGraph (Fin n)
+x y a : Fin n
+hxy : x ≠ y
+hx : OffStar A K x
+hdx : degI A x = degI K x
+hdsq : ∑ t, degI A t ^ 2 = ∑ t, degI K t ^ 2
+hxa : ¬x = a
+hya : ¬y = a
+hnotswap : (Equiv.swap a y) y ≠ x
+hy : OffStar (SimpleGraph.comap (⇑(Equiv.swap y a)) A) K y
+hdy : degI K y = degI (SimpleGraph.comap (⇑(Equiv.swap y a)) A) y
+hab : ¬a = y
+hxb : ¬x = y
+hback : SimpleGraph.comap (⇑(Equiv.swap y a)) (SimpleGraph.comap (⇑(Equiv.swap y a)) A) = A
+⊢ degI K x = degI A x
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:327:38: error(lean.invalidField): Invalid field `symm`: The environment does not contain `Function.symm`, so it is not possible to project the field `symm` from an expression
+  hxa
+of type `x = a → False`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:327:47: error(lean.invalidField): Invalid field `symm`: The environment does not contain `Function.symm`, so it is not possible to project the field `symm` from an expression
+  hxb
+of type `x = b → False`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:327:56: error(lean.invalidField): Invalid field `symm`: The environment does not contain `Function.symm`, so it is not possible to project the field `symm` from an expression
+  hya
+of type `y = a → False`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:327:65: error(lean.invalidField): Invalid field `symm`: The environment does not contain `Function.symm`, so it is not possible to project the field `symm` from an expression
+  hyb
+of type `y = b → False`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:362:11: error: Tactic `rewrite` failed: motive is not type correct:
+  fun _a => (extE f).symm _a = (extE e).symm (σ x)
+Error: Application type mismatch: The argument
+  f
+has type
+  card G y ≃g card H (σ y)
+but is expected to have type
+  card G y ≃g card H _a
+in the application
+  extE f
+
+Explanation: The rewrite tactic rewrites an expression 'e' using an equality 'a = b' by the following process. First, it looks for all 'a' in 'e'. Second, it tries to abstract these occurrences of 'a' to create a function 'm := fun _a => ...', called the *motive*, with the property that 'm a' is definitionally equal to 'e'. Third, we observe that 'congrArg' implies that 'm a = m b', which can be used with lemmas such as 'Eq.mpr' to change the goal. However, if 'e' depends on specific properties of 'a', then the motive 'm' might not typecheck.
+
+Possible solutions: use rewrite's 'occs' configuration option to limit which occurrences are rewritten, or use 'simp' or 'conv' mode, which have strategies for certain kinds of dependencies (these tactics can handle proofs and 'Decidable' instances whose types depend on the rewritten term, and 'simp' can apply user-defined '@[congr]' theorems as well).
+
+n : ℕ
+hn : 3 ≤ n
+G H : SimpleGraph (Fin n)
+σ : Equiv.Perm (Fin n)
+hσ : ∀ (t : Fin n), Nonempty (card G t ≃g card H (σ t))
+hnon : ¬Nonempty (G ≃g H)
+x y : Fin n
+hxy : x ≠ y
+e : card G x ≃g card H (σ x)
+f : card G y ≃g card H (σ y)
+a b : Fin n
+hr : ∀ (t : Fin n), (extE f).symm t = (extE e).symm ((Equiv.swap a b) t)
+h : (Equiv.swap a b) (σ y) = σ x
+hρ : (extE f).symm (σ y) = (extE e).symm (σ x)
+⊢ False
+
+lift-fix.log: exit 0
+(no compiler output)
+
+family.log: exit 0
+(no compiler output)
+
+threecycle.log: exit 1
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:472:2: error: Type mismatch: After simplification, term
+  hmem
+ has type
+  t = r (r y)
+but is expected to have type
+  False
+
+exchange.log: exit 0
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean:470:2: warning: `simp` already closes the goal
+
+Hint: Use `simp` instead of `simpa`:
+  [apply] simp [hty, show t ≠ r y from htz, hzr', htx] at hmem
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+
+balance.log: exit 0
+(no compiler output)

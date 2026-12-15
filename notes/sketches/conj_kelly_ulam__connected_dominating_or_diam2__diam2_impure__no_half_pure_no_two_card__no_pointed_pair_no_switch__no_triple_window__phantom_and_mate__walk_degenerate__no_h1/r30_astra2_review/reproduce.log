@@ -1,0 +1,269 @@
+Mo 14. Dez 18:32:19 UTC 2026
++ git rev-parse --short HEAD
+dafeb73
+exit=0
++ sha256sum lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2.lean notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review/source.lean.txt lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review.lean
+c7feac35e751c397b25754498a570a9ed28a849480ad7af6b6c7d45e0eb7aeff  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2.lean
+c7feac35e751c397b25754498a570a9ed28a849480ad7af6b6c7d45e0eb7aeff  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review/source.lean.txt
+c7feac35e751c397b25754498a570a9ed28a849480ad7af6b6c7d45e0eb7aeff  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review.lean
+exit=0
++ cmp lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2.lean notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review/source.lean.txt
+exit=0
++ cmp notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review/source.lean.txt lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review.lean
+exit=0
++ cd lean && lake env lean --version
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+exit=0
++ cd lean && time lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review.lean
+
+real	0m26,625s
+user	0m21,240s
+sys	0m8,536s
+exit=0
+
++ sha256sum lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2.lean lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review.lean
+c7feac35e751c397b25754498a570a9ed28a849480ad7af6b6c7d45e0eb7aeff  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2.lean
+800e37c357fea218c6a6ab0905b5fe85bdcb637b3bf76d05446def09d7f8e6f0  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review.lean
+exit=0
++ /usr/bin/time -p lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review.lean (cwd lean; stdout/stderr in types.lean.txt)
+exit=127
+/usr/bin/bash: Zeile 15: /usr/bin/time: Datei oder Verzeichnis nicht gefunden
+
++ cd lean && time -p lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review.lean (stdout/stderr in types.lean.txt)
+exit=0
+def Recon.R30Astra2.ThreeCycleBothHoles : Prop :=
+∀ (n : ℕ),
+  3 ≤ n →
+    ∀ (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n)) (e : (t : Fin n) → Recon.card G t ≃g Recon.card H (σ t))
+      (x y : Fin n),
+      x ≠ y →
+        (Recon.R30Astra2.targetRel (e x) (e y)).IsThreeCycle →
+          σ x ∈ (Recon.R30Astra2.targetRel (e x) (e y)).support →
+            σ y ∈ (Recon.R30Astra2.targetRel (e x) (e y)).support → Nonempty (G ≃g H)
+def Recon.R30Astra2.RunObstruction : Prop :=
+∀ (n : ℕ),
+  3 ≤ n →
+    ∀ (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n)) (e : (t : Fin n) → Recon.card G t ≃g Recon.card H (σ t))
+      (x y : Fin n),
+      x ≠ y →
+        (Recon.R30Astra2.targetRel (e x) (e y)).IsThreeCycle →
+          σ x ∈ (Recon.R30Astra2.targetRel (e x) (e y)).support →
+            σ y ∈ (Recon.R30Astra2.targetRel (e x) (e y)).support →
+              ¬Nonempty (G ≃g H) →
+                have u := σ x;
+                have v := σ y;
+                have z := (Recon.R30Astra2.targetRel (e x) (e y)) v;
+                ∀ (w : Fin n),
+                  w ≠ u →
+                    w ≠ v →
+                      w ≠ z →
+                        have f := Recon.R30Astra2.fill e x w;
+                        f.SameCycle w u ∨
+                          f.SameCycle w v ∨
+                            f.SameCycle w z ∨
+                              ∃ j,
+                                ¬f.SameCycle w j ∧
+                                  ¬(H.Adj (f w) ((Recon.R30Astra2.pullCol f u z)^[Recon.R30Astra2.stride f w] j) ↔
+                                        H.Adj (f w) j) ∧
+                                    ¬Recon.R30Astra2.ColumnLink f w u v z
+                                        ((Recon.R30Astra2.pullCol f u z)^[Recon.R30Astra2.stride f w] j) j
+@Recon.R30Astra2.fill : {n : ℕ} →
+  {G H : SimpleGraph (Fin n)} →
+    {σ : Equiv.Perm (Fin n)} → ((t : Fin n) → Recon.card G t ≃g Recon.card H (σ t)) → Fin n → Fin n → Equiv.Perm (Fin n)
+@Recon.R30Astra2.fill_off : ∀ {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+  (e : (t : Fin n) → Recon.card G t ≃g Recon.card H (σ t)) (x w : Fin n),
+  Recon.R30Astra2.OffStar (Recon.R30Astra2.lift (e x)) (SimpleGraph.comap (⇑(Recon.R30Astra2.fill e x w)) H) w
+def Recon.R30Astra2.pullCol : {n : ℕ} → Equiv.Perm (Fin n) → Fin n → Fin n → Fin n → Fin n :=
+fun {n} f u z j => if (Equiv.symm f) j = u then z else (Equiv.symm f) j
+def Recon.R30Astra2.stride.{u_1} : {V : Type u_1} → [Finite V] → Equiv.Perm V → V → ℕ :=
+fun {V} [Finite V] f w => if (Recon.R30Astra2.lastPos f w + 1) % 2 = 0 then 2 else 1
+def Recon.R30Astra2.ColumnLink : {n : ℕ} → Equiv.Perm (Fin n) → Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → Prop :=
+fun {n} f w u v z =>
+  Relation.EqvGen fun a b =>
+    ∃ i ≤ Recon.R30Astra2.lastPos f w,
+      (Recon.R30Astra2.pullCol f u z)^[i] u = a ∧ (Recon.R30Astra2.pullCol f u z)^[i] v = b
+@Recon.R30Astra2.iterate_row : ∀ {n : ℕ} {A K : SimpleGraph (Fin n)} {u z w : Fin n} {f : Equiv.Perm (Fin n)},
+  ¬f.SameCycle w z →
+    (∀ (t : Fin n), f.SameCycle w t → ∀ (j : Fin n), A.Adj t j ↔ K.Adj t (if j = u then z else j)) →
+      Recon.R30Astra2.OffStar A (SimpleGraph.comap (⇑f) K) w →
+        ∀ {i : ℕ},
+          i ≤ Recon.R30Astra2.lastPos f w →
+            ∀ {j : Fin n},
+              ¬f.SameCycle w j →
+                (K.Adj (Recon.R30Astra2.pos f w i) j ↔ K.Adj (f w) ((Recon.R30Astra2.pullCol f u z)^[i] j))
+@Recon.R30Astra2.equal_on_links : ∀ {n : ℕ} {A K : SimpleGraph (Fin n)} {u v z w : Fin n} {f : Equiv.Perm (Fin n)},
+  ¬f.SameCycle w u →
+    ¬f.SameCycle w v →
+      ¬f.SameCycle w z →
+        (∀ (t : Fin n), f.SameCycle w t → ∀ (j : Fin n), A.Adj t j ↔ K.Adj t (if j = u then z else j)) →
+          (∀ (t : Fin n), f.SameCycle w t → (K.Adj t u ↔ K.Adj t v)) →
+            Recon.R30Astra2.OffStar A (SimpleGraph.comap (⇑f) K) w →
+              ∀ {a b : Fin n}, Recon.R30Astra2.ColumnLink f w u v z a b → (K.Adj (f w) a ↔ K.Adj (f w) b)
+@Recon.R30Astra2.repair_of_run : ∀ {n : ℕ} (A K : SimpleGraph (Fin n)) (u z w : Fin n) (f : Equiv.Perm (Fin n)),
+  ¬f.SameCycle w u →
+    ¬f.SameCycle w z →
+      (∀ (t : Fin n), f.SameCycle w t → ∀ (j : Fin n), A.Adj t j ↔ K.Adj t (if j = u then z else j)) →
+        Recon.R30Astra2.OffStar A (SimpleGraph.comap (⇑f) K) w →
+          (∀ (j : Fin n),
+              ¬f.SameCycle w j →
+                (K.Adj (f w) ((Recon.R30Astra2.pullCol f u z)^[Recon.R30Astra2.stride f w] j) ↔ K.Adj (f w) j)) →
+            ∃ g,
+              (∀ i ≤ Recon.R30Astra2.lastPos f w,
+                  g (Recon.R30Astra2.pos f w i) = Recon.R30Astra2.pos f w (Recon.R30Astra2.lastPos f w - i)) ∧
+                (∀ (j : Fin n), ¬f.SameCycle w j → g j = f j) ∧ ∀ (a b : Fin n), A.Adj a b ↔ K.Adj (g a) (g b)
+Recon.R30Astra2.runObstruction : Recon.R30Astra2.RunObstruction
+@Recon.R30Astra2.crossedFourRepair : ∀ {n : ℕ},
+  3 ≤ n →
+    ∀ (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n)) (e : (t : Fin n) → Recon.card G t ≃g Recon.card H (σ t))
+      (x y : Fin n),
+      x ≠ y →
+        (Recon.R30Astra2.targetRel (e x) (e y)).IsThreeCycle →
+          σ x ∈ (Recon.R30Astra2.targetRel (e x) (e y)).support →
+            σ y ∈ (Recon.R30Astra2.targetRel (e x) (e y)).support →
+              ∀ (w a : Fin n),
+                have f := Recon.R30Astra2.fill e x w;
+                have u := σ x;
+                have v := σ y;
+                have z := (Recon.R30Astra2.targetRel (e x) (e y)) v;
+                ¬f.SameCycle w u →
+                  2 ≤ Recon.R30Astra2.lastPos f w →
+                    f u = a →
+                      f a = v →
+                        f v = z →
+                          f z = u →
+                            (∀ (j : Fin n), ¬f.SameCycle w j → j ≠ u → j ≠ a → j ≠ v → j ≠ z → f j = j) →
+                              Nonempty (G ≃g H)
+'Recon.R30Astra2.lift_off' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra2.targetRel_comp' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra2.lift_targetRel' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra2.targetRel_not_swap_holes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.threecycle_pivots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.fill_off' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra2.fold_row' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra2.pos_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.pos_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.end_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.pos_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.pos_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.pos_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.pos_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.pos_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.cycle_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.exists_run_patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.path_reversal' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra2.outside_pull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.iterate_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.equal_on_links' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.measured_mod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.repair_of_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.runObstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.crossedFourRepair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.ThreeCycleBothHoles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.RunObstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+real 27,59
+user 22,38
+sys 9,20
+
++ sha256sum lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review.lean
+c5d4a2840091e3865aff5bdd8d231412aa7d7038a52216144d7f6ccd01b17b21  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review.lean
+exit=0
++ cd lean && time -p lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review.lean (diagnostics plus prospective type probe; stdout/stderr in types.lean.txt)
+exit=0
+'Recon.R30Astra2.crossedFourRepair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.ThreeCycleBothHoles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.RunObstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Recon.R30Astra2Review.BoundaryCardExclusion : Prop :=
+∀ (n : ℕ),
+  3 ≤ n →
+    ∀ (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n)) (e : (t : Fin n) → Recon.card G t ≃g Recon.card H (σ t))
+      (x y : Fin n),
+      x ≠ y →
+        (Recon.R30Astra2.targetRel (e x) (e y)).IsThreeCycle →
+          σ x ∈ (Recon.R30Astra2.targetRel (e x) (e y)).support →
+            σ y ∈ (Recon.R30Astra2.targetRel (e x) (e y)).support →
+              have u := σ x;
+              have v := σ y;
+              have z := (Recon.R30Astra2.targetRel (e x) (e y)) v;
+              have β :=
+                (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                        (e x)).symm.trans
+                  σ;
+              ∀ (w : Fin n),
+                have f := Recon.R30Astra2.fill e x w;
+                ¬f.SameCycle w u →
+                  ¬f.SameCycle w v →
+                    ¬f.SameCycle w z →
+                      have τ := Recon.R30Astra2.pullCol f u z;
+                      ∀ (j : Fin n),
+                        ¬f.SameCycle w j →
+                          have k := τ^[Recon.R30Astra2.stride f w] j;
+                          ¬(H.Adj (f w) k ↔ H.Adj (f w) j) →
+                            ∃ h c,
+                              (h = j ∧ c = k ∨ h = k ∧ c = j) ∧
+                                h ≠ u ∧
+                                  h ≠ v ∧
+                                    have s := β.symm h;
+                                    have q := Recon.R30Astra2.fill e x s;
+                                    s ≠ w ∧
+                                      s ≠ u ∧
+                                        s ≠ z ∧
+                                          ∀ i ≤ Recon.R30Astra2.lastPos f w,
+                                            ∀ (b : Fin n),
+                                              ¬f.SameCycle w b →
+                                                Recon.R30Astra2.ColumnLink f w u v z (τ^[i] (if b = u then z else b))
+                                                    h →
+                                                  ¬(q (Recon.R30Astra2.pos f w i) = f w ∧ q b = c ∨
+                                                      q (Recon.R30Astra2.pos f w i) = c ∧ q b = f w)
+real 11,09
+user 12,36
+sys 2,63
++ sha256sum notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review/types.lean.txt
+e82fc8b402e436941592cacec18f9ad17fec53be562554c45e50b427e3e4a8ce  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review/types.lean.txt
+exit=0
+
+Separate read-only dependency check (performed at 18:36:26 UTC):
+With s=STEP and f=conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric, the path set D was lean/Recon/Basic.lean lean/Recon/Statements/S_$s.lean lean/Recon/Checked/L_$f.lean ledger/steps/$s.json ledger/steps/$f.json.
++ git diff --exit-code 2113de6 a4a277a -- <D>
+exit=0 (no output)
++ git diff --exit-code a4a277a -- <D>
+exit=1 (sole change: older R29 tooling-stop history entry in leaf ledger record; no Lean file difference)
++ git show a4a277a:ledger/steps/$s.json  [extract id and status]
+exit=0; target frozen
++ git show a4a277a:ledger/steps/$f.json  [extract id and status]
+exit=0; direct dependency checked
+
++ cmp lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2.lean notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review/source.lean.txt
+exit=0
++ cmp -n 23881 notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review/source.lean.txt lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review.lean
+exit=0
++ sha256sum lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2.lean notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review/source.lean.txt
+c7feac35e751c397b25754498a570a9ed28a849480ad7af6b6c7d45e0eb7aeff  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2.lean
+c7feac35e751c397b25754498a570a9ed28a849480ad7af6b6c7d45e0eb7aeff  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review/source.lean.txt
+exit=0
+
+Final read-only coordination check: Mo 14. Dez 18:39:12 UTC 2026
++ python3 tools/desk.py leases
+conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure	expired	debe/round10	until 2026-11-26T03:54:52+00:00	reduce: Theorem D + narrow two-card class + remainder
+conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__level_half_pure	expired	debe/round10-b1	until 2026-11-26T04:04:21+00:00	builder: Theorem D (level-wise half purity)
+conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1	live	debe/r30-fullcard	until 2026-12-14T20:30:14+00:00	User resumed at 18:29 UTC; recover quota-interrupted cycle repair with direct compilation and independent review; borg unavailable
+conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__two_card_narrow__extension_eigen	expired	Allgoerithm/b1	until 2026-11-26T23:20:59+00:00	build: Zinchenko Stage A (A0, A2, A3, A5)
+conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__two_card_narrow__extension_pair_compl	expired	debe/round11-build	until 2026-11-26T17:42:55+00:00	b1 reading statement
+conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__two_card_narrow__low_extension_pair	expired	Allgoerithm/b1	until 2026-11-27T14:31:18+00:00	core lemma compiles; writing transport and main
+conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__two_card_narrow__three_extensions	expired	debe/round11-build	until 2026-11-26T17:42:50+00:00	b1 reading statement
+conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure	expired	debe/round10	until 2026-11-26T03:54:54+00:00	reduce: Theorem D + narrow two-card class + remainder
+conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__level_half_pure	expired	debe/round10-b1	until 2026-11-26T01:08:38+00:00	reuse checked twin
+conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__two_card_narrow	expired	Allgoerithm/reuse	until 2026-11-27T14:34:26+00:00	reuse checked diam2 twin
+found_intertwining_card_extension	expired	debe/foundations-build	until 2026-12-02T23:31:22+00:00	
+found_matching_twist_iso_cut	expired	debe/iso-build	until 2026-12-03T10:58:42+00:00	
+found_matching_twist_normal_form	expired	debe/foundations-build	until 2026-12-02T23:30:42+00:00	
+found_orbit_deletion_separation	expired	debe/c13-build	until 2026-12-01T19:38:29+00:00	
+found_orbitwise_involution_rigidity	expired	debe/lemma-s-build	until 2026-12-02T09:23:21+00:00	
+found_pair_deletion_descent	expired	debe/foundations-build	until 2026-12-02T23:31:34+00:00	
+found_pinned_degree_parity_cut	expired	debe/parity-build	until 2026-12-04T09:31:01+00:00	
+found_pinned_normal_form	expired	debe/pinned-build	until 2026-12-04T01:18:15+00:00	
+found_pinned_pair_separation	expired	debe/pinned-build	until 2026-12-03T19:26:46+00:00	
+found_pinned_parity_reconstruction	expired	debe/pdp-build	until 2026-12-04T15:20:26+00:00	
+kelly_fixed_point_localization	expired	debe/localization-build	until 2026-12-01T18:58:35+00:00	
+kelly_fixed_point_parity	expired	debe/fpk-build	until 2026-12-01T16:48:23+00:00	
+kelly_hom_count	expired	debe/hom-submit	until 2026-12-11T10:57:00+00:00	gate check of approved draft (Claude Code resume)
+exit=0

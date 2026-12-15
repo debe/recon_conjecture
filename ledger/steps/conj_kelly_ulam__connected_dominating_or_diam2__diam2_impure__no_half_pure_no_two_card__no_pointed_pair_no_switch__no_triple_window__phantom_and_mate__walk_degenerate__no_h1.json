@@ -29,6 +29,12 @@
       "reason": "other",
       "by": "debe/r29-core",
       "at": "2026-12-13T21:23:08+00:00"
+    },
+    {
+      "approach": "r30 support ladder + descent by legal changes (card automorphisms, realignment, cocycle): descent on relative support is equivalent to the leaf (legalDescent_iff, no graph theory), and on rigid pairwise-distinct decks the family is unique so no move exists (rigid_no_descent_at_min). Rung-by-rung support bounds (>=3 compiled locally) never terminate. See notes/sketches/<id>/r30_descent/handoff.md",
+      "reason": "missing_lemma",
+      "by": "debe/r30-descent",
+      "at": "2026-12-15T08:18:20+00:00"
     }
   ],
   "sketches": [],

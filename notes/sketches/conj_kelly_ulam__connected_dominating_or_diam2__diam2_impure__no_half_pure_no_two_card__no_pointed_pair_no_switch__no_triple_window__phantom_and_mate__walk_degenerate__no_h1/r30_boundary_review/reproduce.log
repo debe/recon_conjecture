@@ -1,0 +1,53 @@
+Review start UTC: 2026-12-14T18:45:27Z
+HEAD, local main, tracking origin/main:
+dafeb73
+7f39f25
+a4a277a
+Input hashes before compile:
+5a24c17eb9ca707ec020952fbae83e1273d06fb8dae5bc4a8adfe234791c9f59  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_boundary_build/source.lean.txt
+5a24c17eb9ca707ec020952fbae83e1273d06fb8dae5bc4a8adfe234791c9f59  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_boundary_build.lean
+c5d4a2840091e3865aff5bdd8d231412aa7d7038a52216144d7f6ccd01b17b21  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review.lean
+4d6079f3639f15e15c41e45a64ad98974730250814ef75a536fce196da01257b  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_boundary_build/handoff.md
+bef5c09903aeb3b3dfba0bdd2459fa988ed8828376dfbf6aacfe29e476a08413  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_boundary_build/compile.log
+912a1c07bfb4c7735b01cf4f8c420d7e5231729aae2b9c1c4b5085c8a86535b9  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra2_review/review.md
+
+Standalone review source hash:
+5a24c17eb9ca707ec020952fbae83e1273d06fb8dae5bc4a8adfe234791c9f59  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_boundary_review.lean
+cmp -s archived source vs standalone copy: exit 0
+cmp -s author Scratch vs standalone copy: exit 0
+BoundaryCardExclusion declaration byte comparison against original review Scratch: equal (1146 bytes; SHA-256 d794c8387ef3d8365ef34a5b59075a7f09823e45a599ca41f0d53d22094f84f6)
+
+Local Lean version and build from lean/:
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_boundary_review.lean
+
+real	0m3,837s
+user	0m3,006s
+sys	0m1,297s
+Lean build exit: 0
+
+Separate diagnostic: supply standalone source followed by #check and #print axioms of Recon.R30Astra2Review.boundaryCardExclusion to lake env lean --stdin from lean/.
+Recon.R30Astra2Review.boundaryCardExclusion : Recon.R30Astra2Review.BoundaryCardExclusion
+'Recon.R30Astra2Review.boundaryCardExclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+real	0m3,752s
+user	0m2,929s
+sys	0m1,271s
+Lean diagnostic exit: 0
+
+Relevant dependency and target snapshot at origin/main (a4a277a):
+conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric checked
+conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1 frozen
+Checked module blobs, 2113de6 and a4a277a:
+3e34fe90c07e01ad9f0f20dc7370f2cd99e18cf5
+3e34fe90c07e01ad9f0f20dc7370f2cd99e18cf5
+git diff --exit-code 2113de6 a4a277a for checked module: exit 0
+git diff --exit-code a4a277a vs working tree for checked module and statement: exit 0
+Copied normalization/row/link definitions byte-identical to prior review Scratch: targetRel, OffStar, lift, fill, pos, lastPos, pullCol, stride, ColumnLink
+
+Input hashes after review (comparison to the initial hashes):
+All six input hashes unchanged. Standalone source remains byte-identical: exit 0
+
+Final read-only lease check (python3 tools/desk.py leases):
+2026-12-14T18:47:09Z
+conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1	live	debe/r30-fullcard	until 2026-12-14T20:30:14+00:00	User resumed at 18:29 UTC; recover quota-interrupted cycle repair with direct compilation and independent review; borg unavailable

@@ -1,0 +1,500 @@
+import Mathlib
+import Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1
+import Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+namespace Recon.R30Astra2
+
+open SimpleGraph
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+/-- Relative map and obligation copied from the r30 fullcard builder local draft. -/
+def targetRel {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) :
+    Equiv.Perm (Fin n) := (extE f).symm.trans (extE e)
+def ThreeCycleBothHoles : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n))
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n), x ≠ y →
+    (targetRel (e x) (e y)).IsThreeCycle →
+    σ x ∈ (targetRel (e x) (e y)).support → σ y ∈ (targetRel (e x) (e y)).support →
+    Nonempty (G ≃g H)
+
+
+/- Lifts, off-star transport and pivot orientation: copied from the r30 fullcard
+   builder, as reproduced in r30_astra1. No Scratch imports. -/
+def OffStar {V : Type*} (A B : SimpleGraph V) (x : V) : Prop :=
+  ∀ u v, u ≠ x → v ≠ x → (A.Adj u v ↔ B.Adj u v)
+def lift {n : ℕ} {G H : SimpleGraph (Fin n)} {x y : Fin n}
+    (e : Recon.card G x ≃g Recon.card H y) : SimpleGraph (Fin n) :=
+  G.comap (extE e).symm
+
+lemma lift_off {n : ℕ} {G H : SimpleGraph (Fin n)} {x y : Fin n}
+    (e : Recon.card G x ≃g Recon.card H y) : OffStar (lift e) H y := by
+  intro u v hu hv
+  have hpre : ∀ t, t ≠ y → (extE e).symm t ≠ x := by
+    intro t ht h
+    apply ht
+    exact ((extE e).apply_symm_apply t).symm.trans ((congrArg (extE e) h).trans (extE_a e))
+  have h := extE_adj e _ _ (hpre u hu) (hpre v hv)
+  simpa only [lift, SimpleGraph.comap_adj, Equiv.apply_symm_apply] using h.symm
+
+lemma targetRel_comp {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) (t : Fin n) :
+    (extE e).symm (targetRel e f t) = (extE f).symm t := by
+  simp [targetRel]
+
+lemma lift_targetRel {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) :
+    (lift e).comap (targetRel e f) = lift f := by
+  apply SimpleGraph.ext
+  funext s t
+  simp only [lift, SimpleGraph.comap_adj, targetRel_comp]
+
+lemma targetRel_not_swap_holes {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (hxy : x ≠ y) (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) :
+    targetRel e f v ≠ u := by
+  intro h
+  have he : (extE e).symm u = x := (extE e).symm_apply_eq.mpr (extE_a e).symm
+  have hf : (extE f).symm v = y := (extE f).symm_apply_eq.mpr (extE_a f).symm
+  have h' := targetRel_comp e f v
+  rw [h, he, hf] at h'
+  exact hxy h'
+
+lemma threecycle_pivots {n : ℕ} {r : Equiv.Perm (Fin n)} {x y : Fin n} (hxy : x ≠ y)
+    (hr : r.IsThreeCycle) (hx : x ∈ r.support) (hy : y ∈ r.support) (hrnot : r y ≠ x) :
+    ∃ z, x ≠ z ∧ y ≠ z ∧ r x = y ∧ r y = z ∧ r z = x ∧
+      ∀ t, t ≠ x → t ≠ y → t ≠ z → r t = t := by
+  let z := r y
+  have hyz : y ≠ z := Ne.symm (Equiv.Perm.mem_support.mp hy)
+  have hui := hr.support_eq_iff_mem_support.mpr hy
+  have hzr : r z = x := by
+    rw [hui] at hx
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+    rcases hx with h | h | h
+    · exact (hxy h).elim
+    · exact (hrnot h.symm).elim
+    · exact h.symm
+  have hpow : r ^ 3 = 1 := by rw [← hr.orderOf, pow_orderOf_eq_one]
+  have hxr : r x = y := by
+    have h := congrArg (fun p : Equiv.Perm (Fin n) => p y) hpow
+    change r (r (r y)) = y at h
+    simpa only [← hzr] using h
+  refine ⟨z, hrnot.symm, hyz, hxr, rfl, hzr, ?_⟩
+  intro t htx hty htz
+  by_contra ht
+  have hmem := Equiv.Perm.mem_support.mpr ht
+  rw [hui] at hmem
+  have hzr' : r (r y) = x := hzr
+  simp [hty, show t ≠ r y from htz, hzr', htx] at hmem
+
+/-- The actual map from normalized source to target, filled at the hole. -/
+def fill {n} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x w : Fin n) : Equiv.Perm (Fin n) :=
+  (extE (e x)).symm.trans (extE (e ((extE (e x)).symm w)))
+
+lemma fill_off {n} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x w : Fin n) :
+    OffStar (lift (e x)) (H.comap (fill e x w)) w := by
+  intro a b ha hb
+  let p := extE (e x)
+  exact (extE_adj (e (p.symm w)) (p.symm a) (p.symm b)
+    (fun h => ha (p.symm.injective h)) (fun h => hb (p.symm.injective h))).symm
+
+/-- Outside the pivots the missing source entry at u is exactly the target entry at z. -/
+lemma fold_row {n} {A K : SimpleGraph (Fin n)} {u v z : Fin n} {r : Equiv.Perm (Fin n)}
+    (hvz : v ≠ z) (hrz : r z = u) (hfix : ∀ t, t ≠ u → t ≠ v → t ≠ z → r t = t)
+    (hA : OffStar A K u) (hB : OffStar (A.comap r) K v) {t : Fin n}
+    (htu : t ≠ u) (htv : t ≠ v) (htz : t ≠ z) (j : Fin n) :
+    A.Adj t j ↔ K.Adj t (if j = u then z else j) := by
+  split_ifs with h
+  · subst j
+    have H := hB t z htv hvz.symm
+    change A.Adj (r t) (r z) ↔ _ at H
+    simpa only [hrz, hfix t htu htv htz] using H
+  · exact hA _ _ htu h
+
+/-- Walk along the hole cycle, starting immediately after the missing point. -/
+def pos {V} (f : Equiv.Perm V) (w : V) (i : ℕ) : V := (f ^ (i+1)) w
+
+lemma pos_zero {V} (f : Equiv.Perm V) (w : V) : pos f w 0 = f w := by simp [pos]
+
+lemma pos_succ {V} (f : Equiv.Perm V) (w : V) (i : ℕ) : pos f w (i+1) = f (pos f w i) := by
+  simp only [pos, pow_succ', Equiv.Perm.mul_apply]
+
+lemma end_exists {V} [Finite V] (f : Equiv.Perm V) (w : V) : ∃ i, pos f w i = w := by
+  have h := orderOf_pos f
+  refine ⟨orderOf f - 1, ?_⟩
+  simp [pos, show orderOf f - 1 + 1 = orderOf f by omega, pow_orderOf_eq_one]
+
+open Classical in
+noncomputable def lastPos {V} [Finite V] (f : Equiv.Perm V) (w : V) : ℕ :=
+  Nat.find (end_exists f w)
+
+lemma pos_last {V} [Finite V] (f : Equiv.Perm V) (w : V) : pos f w (lastPos f w) = w := by
+  classical
+  exact Nat.find_spec (end_exists f w)
+
+lemma pos_ne {V} [Finite V] {f : Equiv.Perm V} {w : V} {i : ℕ} (hi : i < lastPos f w) :
+    pos f w i ≠ w := by
+  classical
+  exact Nat.find_min (end_exists f w) hi
+
+lemma pos_add {V} (f : Equiv.Perm V) (w : V) (i j : ℕ) :
+    pos f w (i+j) = (f^j) (pos f w i) := by
+  simp only [pos, show i+j+1 = j+(i+1) by omega, pow_add, Equiv.Perm.mul_apply]
+
+lemma pos_inj {V} [Finite V] {f : Equiv.Perm V} {w : V} {i j : ℕ}
+    (hi : i ≤ lastPos f w) (hj : j ≤ lastPos f w) (h : pos f w i = pos f w j) : i = j := by
+  have no : ∀ a b, a < b → b ≤ lastPos f w → pos f w a ≠ pos f w b := by
+    intro a b hab hb he
+    let k := lastPos f w - b
+    have e' : pos f w (a+k) = pos f w (b+k) := by simp only [pos_add, he]
+    have hb' : b + k = lastPos f w := by dsimp [k]; omega
+    rw [hb', pos_last] at e'
+    exact pos_ne (by dsimp [k]; omega) e'
+  rcases lt_trichotomy i j with hij | hij | hij
+  · exact (no i j hij hj h).elim
+  · exact hij
+  · exact (no j i hij hi h.symm).elim
+
+lemma pos_cycle {V} (f : Equiv.Perm V) (w : V) (i : ℕ) : f.SameCycle w (pos f w i) :=
+  Equiv.Perm.SameCycle.rfl.pow_right
+
+lemma cycle_pos {V} [Finite V] {f : Equiv.Perm V} {w t : V} (h : f.SameCycle w t) :
+    ∃ i ≤ lastPos f w, pos f w i = t := by
+  obtain ⟨k, rfl⟩ := h.exists_nat_pow_eq
+  clear h
+  induction k with
+  | zero => exact ⟨_, le_rfl, (pos_last f w).trans (by simp)⟩
+  | succ k ih =>
+    obtain ⟨i, hi, he⟩ := ih
+    rw [pow_succ', Equiv.Perm.mul_apply, ← he]
+    by_cases hil : i = lastPos f w
+    · subst i; exact ⟨0, Nat.zero_le _, by rw [pos_last, pos_zero]⟩
+    · exact ⟨i+1, by omega, pos_succ _ _ _⟩
+
+/-- The column update for one joint row, with the original values of the actual map. -/
+def pullCol {n} (f : Equiv.Perm (Fin n)) (u z j : Fin n) : Fin n :=
+  if f.symm j = u then z else f.symm j
+
+/-- Test one outside row at the beginning of the cut cycle. Its step is 2 on an even
+cycle and 1 on an odd cycle. This is not a period condition on the permutation. -/
+noncomputable def stride {V} [Finite V] (f : Equiv.Perm V) (w : V) : ℕ :=
+  if (lastPos f w + 1) % 2 = 0 then 2 else 1
+
+/-- Ties between two target columns, pulled back to the row at fw by the actual map.
+    Vertices of this relation are full labels, including any crossed markers. -/
+def ColumnLink {n} (f : Equiv.Perm (Fin n)) (w u v z : Fin n) : Fin n → Fin n → Prop :=
+  Relation.EqvGen (fun a b => ∃ i ≤ lastPos f w,
+    (pullCol f u z)^[i] u = a ∧ (pullCol f u z)^[i] v = b)
+
+/-- A forbidden actual-map pattern. In particular, f need not preserve the three pivots. -/
+def RunObstruction : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n))
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n), x ≠ y →
+    (targetRel (e x) (e y)).IsThreeCycle →
+    σ x ∈ (targetRel (e x) (e y)).support → σ y ∈ (targetRel (e x) (e y)).support →
+    ¬ Nonempty (G ≃g H) →
+    let u := σ x
+    let v := σ y
+    let z := targetRel (e x) (e y) v
+    ∀ w : Fin n, w ≠ u → w ≠ v → w ≠ z →
+      let f := fill e x w
+      f.SameCycle w u ∨ f.SameCycle w v ∨ f.SameCycle w z ∨
+        ∃ j, ¬ f.SameCycle w j ∧
+          ¬ (H.Adj (f w) ((pullCol f u z)^[stride f w] j) ↔ H.Adj (f w) j) ∧
+          ¬ ColumnLink f w u v z ((pullCol f u z)^[stride f w] j) j
+
+/-- Reverse the linear order beginning at fw and ending at w; retain f on its complement. -/
+lemma exists_run_patch {V} [Finite V] (f : Equiv.Perm V) (w : V) :
+    ∃ g : Equiv.Perm V,
+      (∀ i ≤ lastPos f w, g (pos f w i) = pos f w (lastPos f w - i)) ∧
+      (∀ j, ¬ f.SameCycle w j → g j = f j) := by
+  classical
+  let C := f.SameCycle w
+  let m := lastPos f w
+  let coord : Fin (m+1) → {j // C j} := fun i => ⟨pos f w i.val, pos_cycle _ _ _⟩
+  have bi : Function.Bijective coord := by
+    constructor
+    · intro i j he
+      exact Fin.ext (pos_inj (Nat.le_of_lt_succ i.isLt) (Nat.le_of_lt_succ j.isLt)
+        (congrArg Subtype.val he))
+    · rintro ⟨j,hj⟩
+      obtain ⟨i,hi,he⟩ := cycle_pos hj
+      exact ⟨⟨i, Nat.lt_succ_of_le hi⟩, Subtype.ext he⟩
+  let q := Equiv.ofBijective coord bi
+  let rev := q.symm.trans (Fin.revPerm.trans q)
+  let out := f.subtypeEquiv (p := fun j => ¬ C j) (q := fun j => ¬ C j)
+    (fun j => (not_congr Equiv.Perm.sameCycle_apply_right).symm)
+  let inc := Equiv.sumCompl C
+  let g := inc.symm.trans ((rev.sumCongr out).trans inc)
+  refine ⟨g, ?_, ?_⟩
+  · intro i hi
+    let k : Fin (m+1) := ⟨i, Nat.lt_succ_of_le hi⟩
+    have he : g (inc (.inl (q k))) = inc (.inl (q (Fin.revPerm k))) := by
+      simp [g, rev]
+    change g (pos f w i) = pos f w k.rev.val at he
+    rw [Fin.val_rev] at he
+    simpa [k, m, Nat.succ_sub_succ_eq_sub] using he
+  · intro t ht
+    let v : {j // ¬ C j} := ⟨t, ht⟩
+    have he : g (inc (.inr v)) = inc (.inr (out v)) := by simp [g]
+    exact he
+
+/-- Along a cut cycle an undirected pair can be shifted along its diagonal.
+    Reversal preserves every internal pair, including those at the cut. -/
+lemma path_reversal {V} (K : SimpleGraph V) (p : ℕ → V) (m : ℕ)
+    (step : ∀ i j, i < m → j < m → (K.Adj (p i) (p j) ↔ K.Adj (p (i+1)) (p (j+1))))
+    {i j : ℕ} (hi : i ≤ m) (hj : j ≤ m) :
+    K.Adj (p i) (p j) ↔ K.Adj (p (m-i)) (p (m-j)) := by
+  have diag : ∀ a d, a + d ≤ m → (K.Adj (p 0) (p d) ↔ K.Adj (p a) (p (a+d))) := by
+    intro a
+    induction a with
+    | zero => simp
+    | succ a ih =>
+      intro d hd
+      have H := (ih d (by omega)).trans (step a (a+d) (by omega) (by omega))
+      simpa only [show a.succ + d = a+d+1 by omega] using H
+  have dir : ∀ a b, a ≤ b → b ≤ m →
+      (K.Adj (p a) (p b) ↔ K.Adj (p (m-a)) (p (m-b))) := by
+    intro a b hab hb
+    have H := (diag a (b-a) (by omega)).symm.trans (diag (m-b) (b-a) (by omega))
+    rw [show a+(b-a) = b by omega, show m-b+(b-a) = m-a by omega] at H
+    exact H.trans (K.adj_comm _ _)
+  by_cases h : i ≤ j
+  · exact dir _ _ h hj
+  · exact (K.adj_comm _ _).trans ((dir _ _ (by omega) hi).trans (K.adj_comm _ _))
+
+lemma outside_pull {n} {f : Equiv.Perm (Fin n)} {w u z j : Fin n} (hz : ¬ f.SameCycle w z)
+    (hj : ¬ f.SameCycle w j) : ¬ f.SameCycle w (pullCol f u z j) := by
+  unfold pullCol
+  split_ifs
+  · exact hz
+  · exact fun h => hj h.of_symm_apply_right
+
+lemma iterate_row {n} {A K : SimpleGraph (Fin n)} {u z w : Fin n} {f : Equiv.Perm (Fin n)}
+    (hz : ¬ f.SameCycle w z)
+    (hfold : ∀ t, f.SameCycle w t → ∀ j, A.Adj t j ↔ K.Adj t (if j = u then z else j))
+    (hcard : OffStar A (K.comap f) w) {i : ℕ} (hi : i ≤ lastPos f w) {j : Fin n}
+    (hj : ¬ f.SameCycle w j) :
+    K.Adj (pos f w i) j ↔ K.Adj (f w) ((pullCol f u z)^[i] j) := by
+  induction i generalizing j with
+  | zero => simp [pos_zero]
+  | succ i ih =>
+    have hjw : f.symm j ≠ w := by
+      intro h
+      apply hj
+      apply Equiv.Perm.SameCycle.of_symm_apply_right
+      rw [h]
+    have hc := hcard (pos f w i) (f.symm j) (pos_ne (by omega)) hjw
+    change A.Adj (pos f w i) (f.symm j) ↔ K.Adj (f (pos f w i)) (f (f.symm j)) at hc
+    rw [Equiv.apply_symm_apply] at hc
+    rw [pos_succ, Function.iterate_succ_apply]
+    exact hc.symm.trans ((hfold _ (pos_cycle _ _ _) _).trans
+      (ih (by omega) (outside_pull hz hj)))
+
+lemma equal_on_links {n} {A K : SimpleGraph (Fin n)} {u v z w : Fin n} {f : Equiv.Perm (Fin n)}
+    (hu : ¬ f.SameCycle w u) (hv : ¬ f.SameCycle w v) (hz : ¬ f.SameCycle w z)
+    (hfold : ∀ t, f.SameCycle w t → ∀ j, A.Adj t j ↔ K.Adj t (if j = u then z else j))
+    (htie : ∀ t, f.SameCycle w t → (K.Adj t u ↔ K.Adj t v))
+    (hcard : OffStar A (K.comap f) w) {a b : Fin n} (h : ColumnLink f w u v z a b) :
+    K.Adj (f w) a ↔ K.Adj (f w) b := by
+  induction h with
+  | rel a b h =>
+    obtain ⟨i,hi,rfl,rfl⟩ := h
+    exact (iterate_row hz hfold hcard hi hu).symm.trans
+      ((htie _ (pos_cycle _ _ _)).trans (iterate_row hz hfold hcard hi hv))
+  | refl => exact Iff.rfl
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ih ij => exact ih.trans ij
+
+lemma measured_mod {V} [Finite V] (f : Equiv.Perm V) (w : V) {i : ℕ} (hi : i ≤ lastPos f w) :
+    (lastPos f w - i) % stride f w = (i+1) % stride f w := by
+  unfold stride
+  split_ifs with h
+  · omega
+  · omega
+
+/-- Use one actual exterior card. The cut cycle is repaired internally by reversal;
+    outside it the same original card map acts, even on markers that cross. -/
+lemma repair_of_run {n} (A K : SimpleGraph (Fin n)) (u z w : Fin n) (f : Equiv.Perm (Fin n))
+    (hu : ¬ f.SameCycle w u) (hz : ¬ f.SameCycle w z)
+    (hfold : ∀ t, f.SameCycle w t → ∀ j, A.Adj t j ↔ K.Adj t (if j = u then z else j))
+    (hcard : OffStar A (K.comap f) w)
+    (htest : ∀ j, ¬ f.SameCycle w j →
+      (K.Adj (f w) ((pullCol f u z)^[stride f w] j) ↔ K.Adj (f w) j)) :
+    ∃ g : Equiv.Perm (Fin n),
+      (∀ i ≤ lastPos f w, g (pos f w i) = pos f w (lastPos f w - i)) ∧
+      (∀ j, ¬ f.SameCycle w j → g j = f j) ∧
+      ∀ a b, A.Adj a b ↔ K.Adj (g a) (g b) := by
+  let C := f.SameCycle w
+  let U := {j // ¬ C j}
+  let τ : U → U := fun j => ⟨pullCol f u z j.1, outside_pull hz j.2⟩
+  let T (b : U → Prop) : U → Prop := fun j => b (τ j)
+  let row : U → Prop := fun j => K.Adj (f w) j.1
+  let m := lastPos f w
+  let p := pos f w
+  have hp (i : ℕ) : C (p i) := pos_cycle _ _ _
+  have P (i : ℕ) (j : U) : ((τ^[i]) j).val = (pullCol f u z)^[i] j.val := by
+    induction i generalizing j with
+    | zero => rfl
+    | succ i ih => exact ih (τ j)
+  have TI (i : ℕ) (b : U → Prop) (j : U) : (T^[i] b) j = b (τ^[i] j) := by
+    induction i generalizing j with
+    | zero => rfl
+    | succ i ih =>
+      rw [Function.iterate_succ_apply' T, Function.iterate_succ_apply τ]
+      exact ih (τ j)
+  have hperiod : Function.IsPeriodicPt T (stride f w) row := by
+    change T^[stride f w] row = row
+    funext j
+    rw [TI]
+    exact propext (by simpa only [row, P] using htest j.1 j.2)
+  have hrow (i : ℕ) (hi : i ≤ m) : (fun j : U => K.Adj (p i) j.val) = T^[i] row := by
+    funext j
+    rw [TI]
+    exact propext (by simpa only [row, P] using iterate_row hz hfold hcard hi j.2)
+  have foldNext (i : ℕ) (hi : i ≤ m) (t : U) :
+      A.Adj (p i) t.val ↔
+        (T^[i+1] row) ⟨f t.val, (not_congr Equiv.Perm.sameCycle_apply_right).2 t.2⟩ := by
+    rw [Function.iterate_succ_apply' T, ← hrow i hi]
+    simpa only [T, τ, pullCol, Equiv.symm_apply_apply] using hfold (p i) (hp i) t.val
+  have inside (i j : ℕ) : A.Adj (p i) (p j) ↔ K.Adj (p i) (p j) := by
+    have hju : p j ≠ u := fun h => hu (h ▸ hp j)
+    simpa [hju] using hfold (p i) (hp i) (p j)
+  have step (i j : ℕ) (hi : i < m) (hj : j < m) :
+      K.Adj (p i) (p j) ↔ K.Adj (p (i+1)) (p (j+1)) := by
+    rw [show p (i+1) = f (p i) from pos_succ _ _ _, show p (j+1) = f (p j) from pos_succ _ _ _]
+    exact (inside i j).symm.trans (hcard _ _ (pos_ne hi) (pos_ne hj))
+  obtain ⟨g, gc, gu⟩ := exists_run_patch f w
+  refine ⟨g, gc, gu, ?_⟩
+  have mix {a t} (ha : C a) (ht : ¬ C t) : A.Adj a t ↔ K.Adj (g a) (g t) := by
+    obtain ⟨i,hi,rfl⟩ := cycle_pos ha
+    rw [gc i hi, gu t ht]
+    let t' : U := ⟨f t, (not_congr Equiv.Perm.sameCycle_apply_right).2 ht⟩
+    have shift : T^[m-i] row = T^[i+1] row := by
+      rw [← hperiod.iterate_mod_apply (m-i), ← hperiod.iterate_mod_apply (i+1), measured_mod f w hi]
+    have ev := congrFun (hrow (m-i) (Nat.sub_le _ _)) t'
+    rw [shift] at ev
+    exact (foldNext i hi ⟨t, ht⟩).trans (Iff.of_eq ev.symm)
+  intro a b
+  by_cases ha : C a
+  · by_cases hb : C b
+    · obtain ⟨i,hi,rfl⟩ := cycle_pos ha
+      obtain ⟨j,hj,rfl⟩ := cycle_pos hb
+      rw [gc i hi, gc j hj]
+      exact (inside i j).trans (path_reversal K p m step hi hj)
+    · exact mix ha hb
+  · by_cases hb : C b
+    · exact (A.adj_comm _ _).trans ((mix hb ha).trans (K.adj_comm _ _))
+    · rw [gu a ha, gu b hb]
+      exact hcard _ _ (fun h => ha (h ▸ Equiv.Perm.SameCycle.rfl))
+        (fun h => hb (h ▸ Equiv.Perm.SameCycle.rfl))
+
+/-- Use both pivot cards and the normalized actual exterior fill. No hypothesis that
+    this fill, or a power of it, preserves any marked set. -/
+theorem runObstruction : RunObstruction := by
+  intro n _ G H σ e x y hxy hc hx hy hnon
+  let r := targetRel (e x) (e y)
+  let u := σ x
+  let v := σ y
+  let z := r v
+  let A := lift (e x)
+  have huv : u ≠ v := fun h => hxy (σ.injective h)
+  obtain ⟨z',huz,hvz,hru,hrv,hrz,hfix⟩ :=
+    threecycle_pivots huv hc hx hy (targetRel_not_swap_holes hxy (e x) (e y))
+  subst z'
+  have offx := lift_off (e x)
+  have offy : OffStar (A.comap r) H v := lift_targetRel (e x) (e y) ▸ lift_off (e y)
+  dsimp only
+  intro w _ _ _
+  let f := fill e x w
+  by_cases hu : f.SameCycle w u
+  · exact Or.inl hu
+  by_cases hv : f.SameCycle w v
+  · exact Or.inr (Or.inl hv)
+  by_cases hz : f.SameCycle w z
+  · exact Or.inr (Or.inr (Or.inl hz))
+  refine Or.inr (Or.inr (Or.inr ?_))
+  have hclear {t} (ht : f.SameCycle w t) : t ≠ u ∧ t ≠ v ∧ t ≠ z :=
+    ⟨fun h => hu (h ▸ ht), fun h => hv (h ▸ ht), fun h => hz (h ▸ ht)⟩
+  have hfold (t) (ht : f.SameCycle w t) (j) :
+      A.Adj t j ↔ H.Adj t (if j = u then z else j) := by
+    obtain ⟨htu,htv,htz⟩ := hclear ht
+    exact fold_row hvz hrz hfix offx offy htu htv htz j
+  have htie (t) (ht : f.SameCycle w t) : H.Adj t u ↔ H.Adj t v := by
+    obtain ⟨htu,htv,htz⟩ := hclear ht
+    have H := offy t u htv huv
+    change A.Adj (r t) (r u) ↔ _ at H
+    rw [show r t = t from hfix t htu htv htz, show r u = v from hru] at H
+    exact H.symm.trans (offx t v htu huv.symm)
+  have actual : OffStar A (H.comap f) w := fill_off e x w
+  have fail : ¬ ∀ j, ¬ f.SameCycle w j →
+      (H.Adj (f w) ((pullCol f u z)^[stride f w] j) ↔ H.Adj (f w) j) := by
+    intro good
+    obtain ⟨g,_,_,hg⟩ := repair_of_run A H u z w f hu hz hfold actual good
+    let i : A ≃g H := ⟨g, fun {a b} => (hg a b).symm⟩
+    exact hnon ⟨(SimpleGraph.Iso.comap (extE (e x)).symm G).symm.trans i⟩
+  push Not at fail
+  obtain ⟨j,hj,bad⟩ := fail
+  have ne : ¬ (H.Adj (f w) ((pullCol f u z)^[stride f w] j) ↔ H.Adj (f w) j) := by tauto
+  exact ⟨j, hj, ne, fun linked => ne (equal_on_links hu hv hz hfold htie actual linked)⟩
+
+/-- Concrete crossing excluded by the general obstruction, without a row-equality premise:
+    the hole cycle has arbitrary length at least three, and, away from it, the filled map
+    runs u to a to v to z to u, fixing all remaining labels. -/
+theorem crossedFourRepair {n : ℕ} (hn : 3 ≤ n) (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n))
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n) (hxy : x ≠ y)
+    (hc : (targetRel (e x) (e y)).IsThreeCycle)
+    (hx : σ x ∈ (targetRel (e x) (e y)).support) (hy : σ y ∈ (targetRel (e x) (e y)).support)
+    (w a : Fin n) :
+    let f := fill e x w
+    let u := σ x
+    let v := σ y
+    let z := targetRel (e x) (e y) v
+    ¬ f.SameCycle w u → 2 ≤ lastPos f w →
+    f u = a → f a = v → f v = z → f z = u →
+    (∀ j, ¬ f.SameCycle w j → j ≠ u → j ≠ a → j ≠ v → j ≠ z → f j = j) →
+    Nonempty (G ≃g H) := by
+  intro f u v z hu hlen fua fav fvz fzu fixed
+  have huv : u ≠ v := fun h => hxy (σ.injective h)
+  have hau : a ≠ u := fun h => huv (h.symm.trans (fua.symm.trans ((congrArg f h).symm.trans fav)))
+  have hz : ¬ f.SameCycle w z := fun h => hu (fzu ▸ h.apply_right)
+  have hv : ¬ f.SameCycle w v := fun h => hz (fvz ▸ h.apply_right)
+  let τ := pullCol f u z
+  have tu : τ u = z := by simp [τ, pullCol, f.symm_apply_eq.mpr fzu.symm]
+  have ta : τ a = z := by simp [τ, pullCol, f.symm_apply_eq.mpr fua.symm]
+  have tv : τ v = a := by simp [τ, pullCol, f.symm_apply_eq.mpr fav.symm, hau]
+  have tz : τ z = v := by simp [τ, pullCol, f.symm_apply_eq.mpr fvz.symm, huv.symm]
+  let L := ColumnLink f w u v z
+  have uv : L u v := Relation.EqvGen.rel _ _ ⟨0, Nat.zero_le _, rfl, rfl⟩
+  have za : L z a := Relation.EqvGen.rel _ _ ⟨1, by omega, tu, tv⟩
+  have vz : L v z := Relation.EqvGen.rel _ _ ⟨2, hlen, by change τ (τ u) = v; rw [tu,tz],
+    by change τ (τ v) = z; rw [tv,ta]⟩
+  have step (j) (hj : ¬ f.SameCycle w j) : L (τ j) j := by
+    by_cases ju : j = u
+    · rw [ju, tu]; exact (uv.trans _ _ _ vz).symm _ _
+    by_cases ja : j = a
+    · rw [ja, ta]; exact za
+    by_cases jv : j = v
+    · rw [jv, tv]; exact (vz.trans _ _ _ za).symm _ _
+    by_cases jz : j = z
+    · rw [jz, tz]; exact vz
+    have H := fixed j hj ju ja jv jz
+    have tfix : τ j = j := by simp [τ, pullCol, f.symm_apply_eq.mpr H.symm, ju]
+    rw [tfix]; exact Relation.EqvGen.refl _
+  have iter (k : ℕ) (j) (hj : ¬ f.SameCycle w j) : L (τ^[k] j) j := by
+    induction k generalizing j with
+    | zero => exact Relation.EqvGen.refl _
+    | succ k ih =>
+      exact Relation.EqvGen.trans _ _ _ (ih _ (outside_pull hz hj)) (step _ hj)
+  by_contra noniso
+  have W := runObstruction n hn G H σ e x y hxy hc hx hy noniso w
+    (fun h => hu (h ▸ Equiv.Perm.SameCycle.rfl)) (fun h => hv (h ▸ Equiv.Perm.SameCycle.rfl))
+    (fun h => hz (h ▸ Equiv.Perm.SameCycle.rfl))
+  rcases W with hit | hit | hit | ⟨j,hj,_,unlinked⟩
+  · exact hu hit
+  · exact hv hit
+  · exact hz hit
+  · exact unlinked (iter _ _ hj)
+
+end Recon.R30Astra2

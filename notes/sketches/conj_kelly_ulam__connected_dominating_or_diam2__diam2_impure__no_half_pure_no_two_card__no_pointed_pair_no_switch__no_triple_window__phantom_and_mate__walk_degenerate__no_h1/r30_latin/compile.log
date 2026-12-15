@@ -1,0 +1,94 @@
+Round 30 Latin sitting: compile log
+date (UTC): 2026-12-15T08:46:06Z
+lean: Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+command: cd lean && lake env lean Recon/Scratch/$STEP/<file>.lean
+STEP=conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1
+
+== r30_latin.lean  (archive: latin.lean.txt)
+sha256: 16f4d9294441ad9f7e8c6ab7b569bc721ab602ef125cea98b4aa31335fb46f88
+exit: 0
+output:
+
+
+== r30_latin_descent.lean  (archive: latin_descent.lean.txt)
+sha256: 9879b5d63aa57d41b4326212566e33354d07b7429bea01ea3cac07cabb0f4637
+exit: 0
+output:
+
+
+== r30_latin_witness.lean  (archive: latin_witness.lean.txt)
+sha256: 4860cdbaa35a9dfa2218da246abad3320d41608c9a2ff30155784b86bf1f3c00
+exit: 0
+output:
+
+
+== r30_latin_root_candidate.lean  (archive: latin_root_candidate.lean.txt)
+sha256: 51d92c8a488b224ce24c502f06f72b478a5eeeafb637041019641280ccfff8ed
+exit: 0
+output:
+
+
+== r30_latin_tournament.lean  (archive: latin_tournament.lean.txt)
+sha256: 066e39391e4d29d28e0e279cd8504ef5b27c296d2471bbb598e00ba747efce07
+exit: 0
+output:
+
+
+== r30_latin_axioms.lean  (archive: latin_axioms.lean.txt)
+sha256: 94c13d91fd6c58df7940a056dac469f4357d4ac3c4dce9470c6c4e0f8bcebce8
+exit: 0
+output:
+'Recon.R30LatinClose.latin_two_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinClose.col_bij' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinClose.row_bij' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinClose.regular_card_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinClose.latin_deg_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinClose.latin_two_degree_sigma_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinClose.latin_closes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinClose.latinCloses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinClose.extE_cardOfPerm' depends on axioms: [propext, Quot.sound]
+'Recon.R30LatinClose.latin_closes_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinClose.latinFamilyIso' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+== r30_latin_descent_axioms.lean  (archive: latin_descent_axioms.lean.txt)
+sha256: 3bb2a0fb9b997fa2abfde4081c4dd1e5b666a88118e9980a2676ed6629e70ba1
+exit: 0
+output:
+'Recon.R30LatinClose.latinCloses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinClose.latinFamilyIso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinDescent.support_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinDescent.coherent_min_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinDescent.extends_coherent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinDescent.globalMin_extends_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinDescent.globalMin_not_extends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinDescent.globalMin_support_proper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinDescent.extE_cardIso' depends on axioms: [propext, Quot.sound]
+'Recon.R30LatinDescent.iso_iff_coherent_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinDescent.extensionAtMin_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinDescent.exists_globalMinAll' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinDescent.globalMinAll_of_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinDescent.extensionAtMinAll_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinDescent.extensionAtMinNonIso_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinDescent.nonIso_min_facts' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+== r30_latin_witness_axioms.lean  (archive: latin_witness_axioms.lean.txt)
+sha256: e71b14788d9c1cd9bef2aa8c36e2b1cf0b13e3e67affacc22ca9306a0bb54d98
+exit: 0
+output:
+'Recon.R30LatinWitness.p3_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30LatinWitness.k3_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+== r30_latin_root_candidate_axioms.lean  (archive: latin_root_candidate_axioms.lean.txt)
+sha256: 7ecff34cda99272418054580c4f75d2bf1a23bba817ed648ee8debefbdf0c5f9
+exit: 0
+output:
+'Recon.Checked.L_found_latin_family_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+== r30_latin_tournament_axioms.lean  (archive: latin_tournament_axioms.lean.txt)
+sha256: c5794a9b75497cd15b073308658eb77f18835d1ce3583d8acff47d851f6efaad
+exit: 0
+output:
+'Recon.R30LatinTournament.both_tournaments' depends on axioms: [propext]
+'Recon.R30LatinTournament.latin_family' depends on axioms: [propext]
+'Recon.R30LatinTournament.not_isomorphic' depends on axioms: [propext, Quot.sound]
+

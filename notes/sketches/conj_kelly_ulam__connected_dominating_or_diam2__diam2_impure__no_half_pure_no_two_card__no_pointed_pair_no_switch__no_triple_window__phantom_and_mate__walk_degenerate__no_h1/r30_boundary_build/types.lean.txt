@@ -1,0 +1,62 @@
+def Recon.R30Astra2Review.BoundaryCardExclusion : Prop :=
+∀ (n : ℕ),
+  3 ≤ n →
+    ∀ (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n)) (e : (t : Fin n) → Recon.card G t ≃g Recon.card H (σ t))
+      (x y : Fin n),
+      x ≠ y →
+        (Recon.R30Astra2.targetRel (e x) (e y)).IsThreeCycle →
+          σ x ∈ (Recon.R30Astra2.targetRel (e x) (e y)).support →
+            σ y ∈ (Recon.R30Astra2.targetRel (e x) (e y)).support →
+              have u := σ x;
+              have v := σ y;
+              have z := (Recon.R30Astra2.targetRel (e x) (e y)) v;
+              have β :=
+                (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                        (e x)).symm.trans
+                  σ;
+              ∀ (w : Fin n),
+                have f := Recon.R30Astra2.fill e x w;
+                ¬f.SameCycle w u →
+                  ¬f.SameCycle w v →
+                    ¬f.SameCycle w z →
+                      have τ := Recon.R30Astra2.pullCol f u z;
+                      ∀ (j : Fin n),
+                        ¬f.SameCycle w j →
+                          have k := τ^[Recon.R30Astra2.stride f w] j;
+                          ¬(H.Adj (f w) k ↔ H.Adj (f w) j) →
+                            ∃ h c,
+                              (h = j ∧ c = k ∨ h = k ∧ c = j) ∧
+                                h ≠ u ∧
+                                  h ≠ v ∧
+                                    have s := β.symm h;
+                                    have q := Recon.R30Astra2.fill e x s;
+                                    s ≠ w ∧
+                                      s ≠ u ∧
+                                        s ≠ z ∧
+                                          ∀ i ≤ Recon.R30Astra2.lastPos f w,
+                                            ∀ (b : Fin n),
+                                              ¬f.SameCycle w b →
+                                                Recon.R30Astra2.ColumnLink f w u v z (τ^[i] (if b = u then z else b))
+                                                    h →
+                                                  ¬(q (Recon.R30Astra2.pos f w i) = f w ∧ q b = c ∨
+                                                      q (Recon.R30Astra2.pos f w i) = c ∧ q b = f w)
+Recon.R30Astra2Review.boundaryCardExclusion : Recon.R30Astra2Review.BoundaryCardExclusion
+'Recon.R30Astra2Review.BoundaryCardExclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.lift_off' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra2.targetRel_comp' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra2.lift_targetRel' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra2.targetRel_not_swap_holes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.threecycle_pivots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.fill_off' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra2.fold_row' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra2.pos_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.pos_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.end_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.pos_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.pos_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.pos_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.outside_pull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.iterate_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.equal_on_links' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2Review.fill_hole' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra2Review.boundaryCardExclusion' depends on axioms: [propext, Classical.choice, Quot.sound]

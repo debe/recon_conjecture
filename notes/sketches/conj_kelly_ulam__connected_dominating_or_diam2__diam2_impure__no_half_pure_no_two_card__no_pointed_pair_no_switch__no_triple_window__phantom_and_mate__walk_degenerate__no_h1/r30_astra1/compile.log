@@ -1,0 +1,76 @@
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Command (in lean): lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra1.lean
+277fab2aa83ce92bea8576a44d63fa7ea3a6bc5d1c980ae866819aa7f1f72e25  Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra1.lean
+exit: 0
+Command (in lean): lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra1_axioms.lean
+fa60189b2767d2644496d7ce07bae7459f8209f2e9502516babec57c5592577a  Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra1_axioms.lean
+'Recon.R30Astra1.bit_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.bit_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.lift_off' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra1.targetRel_comp' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra1.lift_targetRel' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra1.targetRel_not_swap_holes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.threecycle_pivots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.threecycle_traces' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra1.accepts_insert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.weight_insert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.panel_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.panel_triple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.mem_exterior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.mode_adj' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra1.traceData_of_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.accepts_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.accepts_binary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.trace_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.panel_differences' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.panel_transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.actual_panel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.exterior_erase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.exterior_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.closed_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.exteriorBudget' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit: 0
+Command (in lean): lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra1_api.lean
+eb56de88ffbdd621dc1961f5e3611e00dcc2ce6b4aa4f2c59fce3cba854272e1  Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra1_api.lean
+Finset.sum_equiv.{u_1, u_2, u_3} {ι : Type u_1} {κ : Type u_2} {M : Type u_3} [AddCommMonoid M] {s : Finset ι}
+  {t : Finset κ} {f : ι → M} {g : κ → M} (e : ι ≃ κ) (hst : ∀ (i : ι), i ∈ s ↔ e i ∈ t) (hfg : ∀ i ∈ s, f i = g (e i)) :
+  ∑ i ∈ s, f i = ∑ i ∈ t, g i
+Finset.sum_map.{u_1, u_2, u_3} {ι : Type u_1} {κ : Type u_2} {M : Type u_3} [AddCommMonoid M] (s : Finset ι) (e : ι ↪ κ)
+  (f : κ → M) : ∑ x ∈ Finset.map e s, f x = ∑ x ∈ s, f (e x)
+Finset.sum_bij.{u_1, u_2, u_3} {ι : Type u_1} {κ : Type u_2} {M : Type u_3} [AddCommMonoid M] {s : Finset ι}
+  {t : Finset κ} {f : ι → M} {g : κ → M} (i : (a : ι) → a ∈ s → κ) (hi : ∀ (a : ι) (ha : a ∈ s), i a ha ∈ t)
+  (i_inj : ∀ (a₁ : ι) (ha₁ : a₁ ∈ s) (a₂ : ι) (ha₂ : a₂ ∈ s), i a₁ ha₁ = i a₂ ha₂ → a₁ = a₂)
+  (i_surj : ∀ b ∈ t, ∃ a, ∃ (ha : a ∈ s), i a ha = b) (h : ∀ (a : ι) (ha : a ∈ s), f a = g (i a ha)) :
+  ∑ x ∈ s, f x = ∑ x ∈ t, g x
+Equiv.finsetCongr.{u_1, u_2} {α : Type u_1} {β : Type u_2} (e : α ≃ β) : Finset α ≃ Finset β
+Equiv.finsetCongr_apply.{u_1, u_2} {α : Type u_1} {β : Type u_2} (e : α ≃ β) (s : Finset α) :
+  e.finsetCongr s = Finset.map e.toEmbedding s
+Finset.map_subset_map.{u_1, u_2} {α : Type u_1} {β : Type u_2} {f : α ↪ β} {s₁ s₂ : Finset α} :
+  Finset.map f s₁ ⊆ Finset.map f s₂ ↔ s₁ ⊆ s₂
+Finset.map_erase.{u_1, u_2} {α : Type u_1} {β : Type u_2} [DecidableEq β] [DecidableEq α] (f : α ↪ β) (s : Finset α)
+  (a : α) : Finset.map f (s.erase a) = (Finset.map f s).erase (f a)
+Finset.map_univ_equiv.{u_1, u_2} {α : Type u_1} {β : Type u_2} [Fintype α] [Fintype β] (f : β ≃ α) :
+  Finset.map f.toEmbedding Finset.univ = Finset.univ
+Finset.card_map.{u_1, u_2} {α : Type u_1} {β : Type u_2} {s : Finset α} (f : α ↪ β) : (Finset.map f s).card = s.card
+Finset.mem_map_equiv.{u_1, u_2} {α : Type u_1} {β : Type u_2} {s : Finset α} {f : α ≃ β} {b : β} :
+  b ∈ Finset.map f.toEmbedding s ↔ f.symm b ∈ s
+Finset.map_eq_image.{u_1, u_2} {α : Type u_1} {β : Type u_2} [DecidableEq β] (f : α ↪ β) (s : Finset α) :
+  Finset.map f s = Finset.image (⇑f) s
+Finset.sum_sub_distrib.{u_1, u_5} {ι : Type u_1} {G : Type u_5} {s : Finset ι} [SubtractionCommMonoid G] (f g : ι → G) :
+  ∑ x ∈ s, (f x - g x) = ∑ x ∈ s, f x - ∑ x ∈ s, g x
+Finset.add_sum_erase.{u_1, u_4} {ι : Type u_1} {M : Type u_4} [AddCommMonoid M] [DecidableEq ι] (s : Finset ι)
+  (f : ι → M) {a : ι} (h : a ∈ s) : f a + ∑ x ∈ s.erase a, f x = ∑ x ∈ s, f x
+Finset.erase_eq_of_notMem.{u_1} {α : Type u_1} [DecidableEq α] {a : α} {s : Finset α} (h : a ∉ s) : s.erase a = s
+Finset.erase_subset.{u_1} {α : Type u_1} [DecidableEq α] (a : α) (s : Finset α) : s.erase a ⊆ s
+Finset.sum_congr.{u_1, u_4} {ι : Type u_1} {M : Type u_4} {s₁ s₂ : Finset ι} [AddCommMonoid M] {f g : ι → M}
+  (h : s₁ = s₂) : (∀ x ∈ s₂, f x = g x) → s₁.sum f = s₂.sum g
+Finset.mem_powerset.{u_1} {α : Type u_1} {s t : Finset α} : s ∈ t.powerset ↔ s ⊆ t
+Equiv.injective.{u, v} {α : Sort u} {β : Sort v} (e : α ≃ β) : Function.Injective ⇑e
+Equiv.swap_apply_of_ne_of_ne.{u_1} {α : Sort u_1} [DecidableEq α] {a b x : α} : x ≠ a → x ≠ b → (Equiv.swap a b) x = x
+Equiv.swap_apply_right.{u_1} {α : Sort u_1} [DecidableEq α] (a b : α) : (Equiv.swap a b) b = a
+SimpleGraph.Iso.comap.{u_1, u_2} {V : Type u_1} {W : Type u_2} (f : V ≃ W) (G : SimpleGraph W) :
+  SimpleGraph.comap (⇑f) G ≃g G
+Finset.mem_map.{u_1, u_2} {α : Type u_1} {β : Type u_2} {f : α ↪ β} {s : Finset α} {b : β} :
+  b ∈ Finset.map f s ↔ ∃ a ∈ s, f a = b
+Finset.insert_erase.{u_1} {α : Type u_1} [DecidableEq α] {s : Finset α} {a : α} (h : a ∈ s) : insert a (s.erase a) = s
+exit: 0

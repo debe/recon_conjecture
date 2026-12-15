@@ -1,0 +1,322 @@
+import Mathlib
+import Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1
+import Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+-- Local draft dependencies copied from r30_astra2_review/source.lean.txt.
+-- Archived source SHA-256: c7feac35e751c397b25754498a570a9ed28a849480ad7af6b6c7d45e0eb7aeff.
+-- Only the extE interface comes from the checked library.
+namespace Recon.R30Astra2
+
+open SimpleGraph
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+/-- Relative map and obligation copied from the r30 fullcard builder local draft. -/
+def targetRel {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) :
+    Equiv.Perm (Fin n) := (extE f).symm.trans (extE e)
+/- Lifts, off-star transport and pivot orientation: copied from the r30 fullcard
+   builder, as reproduced in r30_astra1. No Scratch imports. -/
+def OffStar {V : Type*} (A B : SimpleGraph V) (x : V) : Prop :=
+  ∀ u v, u ≠ x → v ≠ x → (A.Adj u v ↔ B.Adj u v)
+def lift {n : ℕ} {G H : SimpleGraph (Fin n)} {x y : Fin n}
+    (e : Recon.card G x ≃g Recon.card H y) : SimpleGraph (Fin n) :=
+  G.comap (extE e).symm
+
+lemma lift_off {n : ℕ} {G H : SimpleGraph (Fin n)} {x y : Fin n}
+    (e : Recon.card G x ≃g Recon.card H y) : OffStar (lift e) H y := by
+  intro u v hu hv
+  have hpre : ∀ t, t ≠ y → (extE e).symm t ≠ x := by
+    intro t ht h
+    apply ht
+    exact ((extE e).apply_symm_apply t).symm.trans ((congrArg (extE e) h).trans (extE_a e))
+  have h := extE_adj e _ _ (hpre u hu) (hpre v hv)
+  simpa only [lift, SimpleGraph.comap_adj, Equiv.apply_symm_apply] using h.symm
+
+lemma targetRel_comp {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) (t : Fin n) :
+    (extE e).symm (targetRel e f t) = (extE f).symm t := by
+  simp [targetRel]
+
+lemma lift_targetRel {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) :
+    (lift e).comap (targetRel e f) = lift f := by
+  apply SimpleGraph.ext
+  funext s t
+  simp only [lift, SimpleGraph.comap_adj, targetRel_comp]
+
+lemma targetRel_not_swap_holes {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (hxy : x ≠ y) (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) :
+    targetRel e f v ≠ u := by
+  intro h
+  have he : (extE e).symm u = x := (extE e).symm_apply_eq.mpr (extE_a e).symm
+  have hf : (extE f).symm v = y := (extE f).symm_apply_eq.mpr (extE_a f).symm
+  have h' := targetRel_comp e f v
+  rw [h, he, hf] at h'
+  exact hxy h'
+
+lemma threecycle_pivots {n : ℕ} {r : Equiv.Perm (Fin n)} {x y : Fin n} (hxy : x ≠ y)
+    (hr : r.IsThreeCycle) (hx : x ∈ r.support) (hy : y ∈ r.support) (hrnot : r y ≠ x) :
+    ∃ z, x ≠ z ∧ y ≠ z ∧ r x = y ∧ r y = z ∧ r z = x ∧
+      ∀ t, t ≠ x → t ≠ y → t ≠ z → r t = t := by
+  let z := r y
+  have hyz : y ≠ z := Ne.symm (Equiv.Perm.mem_support.mp hy)
+  have hui := hr.support_eq_iff_mem_support.mpr hy
+  have hzr : r z = x := by
+    rw [hui] at hx
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+    rcases hx with h | h | h
+    · exact (hxy h).elim
+    · exact (hrnot h.symm).elim
+    · exact h.symm
+  have hpow : r ^ 3 = 1 := by rw [← hr.orderOf, pow_orderOf_eq_one]
+  have hxr : r x = y := by
+    have h := congrArg (fun p : Equiv.Perm (Fin n) => p y) hpow
+    change r (r (r y)) = y at h
+    simpa only [← hzr] using h
+  refine ⟨z, hrnot.symm, hyz, hxr, rfl, hzr, ?_⟩
+  intro t htx hty htz
+  by_contra ht
+  have hmem := Equiv.Perm.mem_support.mpr ht
+  rw [hui] at hmem
+  have hzr' : r (r y) = x := hzr
+  simp [hty, show t ≠ r y from htz, hzr', htx] at hmem
+
+/-- The actual map from normalized source to target, filled at the hole. -/
+def fill {n} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x w : Fin n) : Equiv.Perm (Fin n) :=
+  (extE (e x)).symm.trans (extE (e ((extE (e x)).symm w)))
+
+lemma fill_off {n} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x w : Fin n) :
+    OffStar (lift (e x)) (H.comap (fill e x w)) w := by
+  intro a b ha hb
+  let p := extE (e x)
+  exact (extE_adj (e (p.symm w)) (p.symm a) (p.symm b)
+    (fun h => ha (p.symm.injective h)) (fun h => hb (p.symm.injective h))).symm
+
+/-- Outside the pivots the missing source entry at u is exactly the target entry at z. -/
+lemma fold_row {n} {A K : SimpleGraph (Fin n)} {u v z : Fin n} {r : Equiv.Perm (Fin n)}
+    (hvz : v ≠ z) (hrz : r z = u) (hfix : ∀ t, t ≠ u → t ≠ v → t ≠ z → r t = t)
+    (hA : OffStar A K u) (hB : OffStar (A.comap r) K v) {t : Fin n}
+    (htu : t ≠ u) (htv : t ≠ v) (htz : t ≠ z) (j : Fin n) :
+    A.Adj t j ↔ K.Adj t (if j = u then z else j) := by
+  split_ifs with h
+  · subst j
+    have H := hB t z htv hvz.symm
+    change A.Adj (r t) (r z) ↔ _ at H
+    simpa only [hrz, hfix t htu htv htz] using H
+  · exact hA _ _ htu h
+
+/-- Walk along the hole cycle, starting immediately after the missing point. -/
+def pos {V} (f : Equiv.Perm V) (w : V) (i : ℕ) : V := (f ^ (i+1)) w
+
+lemma pos_zero {V} (f : Equiv.Perm V) (w : V) : pos f w 0 = f w := by simp [pos]
+
+lemma pos_succ {V} (f : Equiv.Perm V) (w : V) (i : ℕ) : pos f w (i+1) = f (pos f w i) := by
+  simp only [pos, pow_succ', Equiv.Perm.mul_apply]
+
+lemma end_exists {V} [Finite V] (f : Equiv.Perm V) (w : V) : ∃ i, pos f w i = w := by
+  have h := orderOf_pos f
+  refine ⟨orderOf f - 1, ?_⟩
+  simp [pos, show orderOf f - 1 + 1 = orderOf f by omega, pow_orderOf_eq_one]
+
+open Classical in
+noncomputable def lastPos {V} [Finite V] (f : Equiv.Perm V) (w : V) : ℕ :=
+  Nat.find (end_exists f w)
+
+lemma pos_last {V} [Finite V] (f : Equiv.Perm V) (w : V) : pos f w (lastPos f w) = w := by
+  classical
+  exact Nat.find_spec (end_exists f w)
+
+lemma pos_ne {V} [Finite V] {f : Equiv.Perm V} {w : V} {i : ℕ} (hi : i < lastPos f w) :
+    pos f w i ≠ w := by
+  classical
+  exact Nat.find_min (end_exists f w) hi
+
+lemma pos_cycle {V} (f : Equiv.Perm V) (w : V) (i : ℕ) : f.SameCycle w (pos f w i) :=
+  Equiv.Perm.SameCycle.rfl.pow_right
+/-- The column update for one joint row, with the original values of the actual map. -/
+def pullCol {n} (f : Equiv.Perm (Fin n)) (u z j : Fin n) : Fin n :=
+  if f.symm j = u then z else f.symm j
+
+/-- Test one outside row at the beginning of the cut cycle. Its step is 2 on an even
+cycle and 1 on an odd cycle. This is not a period condition on the permutation. -/
+noncomputable def stride {V} [Finite V] (f : Equiv.Perm V) (w : V) : ℕ :=
+  if (lastPos f w + 1) % 2 = 0 then 2 else 1
+
+/-- Ties between two target columns, pulled back to the row at fw by the actual map.
+    Vertices of this relation are full labels, including any crossed markers. -/
+def ColumnLink {n} (f : Equiv.Perm (Fin n)) (w u v z : Fin n) : Fin n → Fin n → Prop :=
+  Relation.EqvGen (fun a b => ∃ i ≤ lastPos f w,
+    (pullCol f u z)^[i] u = a ∧ (pullCol f u z)^[i] v = b)
+lemma outside_pull {n} {f : Equiv.Perm (Fin n)} {w u z j : Fin n} (hz : ¬ f.SameCycle w z)
+    (hj : ¬ f.SameCycle w j) : ¬ f.SameCycle w (pullCol f u z j) := by
+  unfold pullCol
+  split_ifs
+  · exact hz
+  · exact fun h => hj h.of_symm_apply_right
+
+lemma iterate_row {n} {A K : SimpleGraph (Fin n)} {u z w : Fin n} {f : Equiv.Perm (Fin n)}
+    (hz : ¬ f.SameCycle w z)
+    (hfold : ∀ t, f.SameCycle w t → ∀ j, A.Adj t j ↔ K.Adj t (if j = u then z else j))
+    (hcard : OffStar A (K.comap f) w) {i : ℕ} (hi : i ≤ lastPos f w) {j : Fin n}
+    (hj : ¬ f.SameCycle w j) :
+    K.Adj (pos f w i) j ↔ K.Adj (f w) ((pullCol f u z)^[i] j) := by
+  induction i generalizing j with
+  | zero => simp [pos_zero]
+  | succ i ih =>
+    have hjw : f.symm j ≠ w := by
+      intro h
+      apply hj
+      apply Equiv.Perm.SameCycle.of_symm_apply_right
+      rw [h]
+    have hc := hcard (pos f w i) (f.symm j) (pos_ne (by omega)) hjw
+    change A.Adj (pos f w i) (f.symm j) ↔ K.Adj (f (pos f w i)) (f (f.symm j)) at hc
+    rw [Equiv.apply_symm_apply] at hc
+    rw [pos_succ, Function.iterate_succ_apply]
+    exact hc.symm.trans ((hfold _ (pos_cycle _ _ _) _).trans
+      (ih (by omega) (outside_pull hz hj)))
+
+lemma equal_on_links {n} {A K : SimpleGraph (Fin n)} {u v z w : Fin n} {f : Equiv.Perm (Fin n)}
+    (hu : ¬ f.SameCycle w u) (hv : ¬ f.SameCycle w v) (hz : ¬ f.SameCycle w z)
+    (hfold : ∀ t, f.SameCycle w t → ∀ j, A.Adj t j ↔ K.Adj t (if j = u then z else j))
+    (htie : ∀ t, f.SameCycle w t → (K.Adj t u ↔ K.Adj t v))
+    (hcard : OffStar A (K.comap f) w) {a b : Fin n} (h : ColumnLink f w u v z a b) :
+    K.Adj (f w) a ↔ K.Adj (f w) b := by
+  induction h with
+  | rel a b h =>
+    obtain ⟨i,hi,rfl,rfl⟩ := h
+    exact (iterate_row hz hfold hcard hi hu).symm.trans
+      ((htie _ (pos_cycle _ _ _)).trans (iterate_row hz hfold hcard hi hv))
+  | refl => exact Iff.rfl
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ih ij => exact ih.trans ij
+
+end Recon.R30Astra2
+
+namespace Recon.R30Astra2Review
+
+open Recon.R30Astra2
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+def BoundaryCardExclusion : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n))
+  (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n), x ≠ y →
+  (targetRel (e x) (e y)).IsThreeCycle →
+  σ x ∈ (targetRel (e x) (e y)).support → σ y ∈ (targetRel (e x) (e y)).support →
+  let u := σ x
+  let v := σ y
+  let z := targetRel (e x) (e y) v
+  let β := (extE (e x)).symm.trans σ
+  ∀ w : Fin n,
+    let f := fill e x w
+    ¬ f.SameCycle w u → ¬ f.SameCycle w v → ¬ f.SameCycle w z →
+    let τ := pullCol f u z
+    ∀ j : Fin n, ¬ f.SameCycle w j →
+      let k := (τ^[stride f w]) j
+      ¬ (H.Adj (f w) k ↔ H.Adj (f w) j) →
+      ∃ h c : Fin n, ((h = j ∧ c = k) ∨ (h = k ∧ c = j)) ∧ h ≠ u ∧ h ≠ v ∧
+        let s := β.symm h
+        let q := fill e x s
+        s ≠ w ∧ s ≠ u ∧ s ≠ z ∧
+        ∀ i ≤ lastPos f w, ∀ b : Fin n, ¬ f.SameCycle w b →
+          ColumnLink f w u v z ((τ^[i]) (if b = u then z else b)) h →
+          ¬ ((q (pos f w i) = f w ∧ q b = c) ∨
+             (q (pos f w i) = c ∧ q b = f w))
+
+/-- The extension sends the normalized source hole to its aligned target hole. -/
+lemma fill_hole {n} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+    (e : ∀ a, Recon.card G a ≃g Recon.card H (σ a)) (x a : Fin n) :
+    fill e x a a = ((extE (e x)).symm.trans σ) a :=
+  extE_a (e ((extE (e x)).symm a))
+
+/-- A boundary witness restricts survivor placements in the actual card at a
+    different target hole. The maps are not required to agree on overlaps. -/
+theorem boundaryCardExclusion : BoundaryCardExclusion := by
+  intro n _ G H σ e x y hxy hcycle hx hy u v z β w f hu hv hz τ j hj k bad
+  let r := targetRel (e x) (e y)
+  let A := lift (e x)
+  have huv : u ≠ v := fun h => hxy (σ.injective h)
+  obtain ⟨z', _, hvz, hru, hrv, hrz, hfix⟩ :=
+    threecycle_pivots huv hcycle hx hy (targetRel_not_swap_holes hxy (e x) (e y))
+  subst z'
+  have offx : OffStar A H u := lift_off (e x)
+  have offy : OffStar (A.comap r) H v := lift_targetRel (e x) (e y) ▸ lift_off (e y)
+  have hclear {a} (ha : f.SameCycle w a) : a ≠ u ∧ a ≠ v ∧ a ≠ z :=
+    ⟨fun h => hu (h ▸ ha), fun h => hv (h ▸ ha), fun h => hz (h ▸ ha)⟩
+  have hfold (a) (ha : f.SameCycle w a) (b) :
+      A.Adj a b ↔ H.Adj a (if b = u then z else b) := by
+    obtain ⟨hau, hav, haz⟩ := hclear ha
+    exact fold_row hvz hrz hfix offx offy hau hav haz b
+  have htie (a) (ha : f.SameCycle w a) : H.Adj a u ↔ H.Adj a v := by
+    obtain ⟨hau, hav, haz⟩ := hclear ha
+    have hb := offy a u hav huv
+    change A.Adj (r a) (r u) ↔ _ at hb
+    rw [hfix a hau hav haz, show r u = v from hru] at hb
+    exact hb.symm.trans (offx a v hau huv.symm)
+  have hfw : f.SameCycle w (f w) := Equiv.Perm.SameCycle.rfl.apply_right
+  have iterate_out (d : ℕ) (a : Fin n) (ha : ¬ f.SameCycle w a) :
+      ¬ f.SameCycle w ((τ^[d]) a) := by
+    induction d generalizing a with
+    | zero => exact ha
+    | succ d ih =>
+      rw [Function.iterate_succ_apply]
+      exact ih _ (outside_pull hz ha)
+  have hk : ¬ f.SameCycle w k := iterate_out _ _ hj
+  have tied {a b : Fin n} (ha : a = u ∨ a = v) (hb : b = u ∨ b = v) :
+      H.Adj (f w) a ↔ H.Adj (f w) b := by
+    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
+    · exact Iff.rfl
+    · exact htie _ hfw
+    · exact (htie _ hfw).symm
+    · exact Iff.rfl
+  have pick : ∃ h c : Fin n,
+      ((h = j ∧ c = k) ∨ (h = k ∧ c = j)) ∧ h ≠ u ∧ h ≠ v ∧
+      ¬ f.SameCycle w h ∧ ¬ (H.Adj (f w) h ↔ H.Adj (f w) c) := by
+    by_cases hjp : j = u ∨ j = v
+    · have hkp : ¬ (k = u ∨ k = v) := fun h => bad (tied h hjp)
+      exact ⟨k, j, Or.inr ⟨rfl, rfl⟩, fun h => hkp (.inl h), fun h => hkp (.inr h), hk, bad⟩
+    · exact ⟨j, k, Or.inl ⟨rfl, rfl⟩, fun h => hjp (.inl h), fun h => hjp (.inr h), hj,
+        fun h => bad h.symm⟩
+  obtain ⟨h, c, horder, hhu, hhv, hout, hbad⟩ := pick
+  have hth : f w ≠ h := fun he => hout (he ▸ hfw)
+  have hch : c ≠ h := fun he => hbad (by rw [he])
+  let s := β.symm h
+  let q := fill e x s
+  have hsapply : β s = h := β.apply_symm_apply h
+  have hqs : q s = h := (fill_hole e x s).trans hsapply
+  have hβu : β u = u :=
+    congrArg σ ((extE (e x)).symm_apply_eq.mpr (extE_a (e x)).symm)
+  have hβz : β z = v :=
+    congrArg σ ((targetRel_comp (e x) (e y) v).trans
+      ((extE (e y)).symm_apply_eq.mpr (extE_a (e y)).symm))
+  have separate {a} (ha : β a ≠ h) : s ≠ a :=
+    fun he => ha ((congrArg β he).symm.trans hsapply)
+  have hsw : s ≠ w := separate (fun he => hth ((fill_hole e x w).trans he))
+  have hsu : s ≠ u := separate (fun he => hhu (he.symm.trans hβu))
+  have hsz : s ≠ z := separate (fun he => hhv (he.symm.trans hβz))
+  refine ⟨h, c, horder, hhu, hhv, hsw, hsu, hsz, ?_⟩
+  intro i hi b hb linked places
+  have actual : OffStar A (H.comap f) w := fill_off e x w
+  have hfoldOut : ¬ f.SameCycle w (if b = u then z else b) := by
+    split_ifs
+    · exact hz
+    · exact hb
+  have hrow : A.Adj (pos f w i) b ↔ H.Adj (f w) h :=
+    (hfold _ (pos_cycle f w i) b).trans ((iterate_row hz hfold actual hi hfoldOut).trans
+      (equal_on_links hu hv hz hfold htie actual linked))
+  have survivor {a t} (ha : q a = t) (ht : t ≠ h) : a ≠ s :=
+    fun he => ht (ha.symm.trans ((congrArg q he).trans hqs))
+  have other : OffStar A (H.comap q) s := fill_off e x s
+  apply hbad (hrow.symm.trans ?_)
+  rcases places with ⟨ha, hb'⟩ | ⟨ha, hb'⟩
+  · have hpair := other _ _ (survivor ha hth) (survivor hb' hch)
+    change A.Adj (pos f w i) b ↔ H.Adj (q (pos f w i)) (q b) at hpair
+    rw [ha, hb'] at hpair
+    exact hpair
+  · have hpair := other _ _ (survivor ha hch) (survivor hb' hth)
+    change A.Adj (pos f w i) b ↔ H.Adj (q (pos f w i)) (q b) at hpair
+    rw [ha, hb'] at hpair
+    exact hpair.trans (H.adj_comm _ _)
+
+end Recon.R30Astra2Review

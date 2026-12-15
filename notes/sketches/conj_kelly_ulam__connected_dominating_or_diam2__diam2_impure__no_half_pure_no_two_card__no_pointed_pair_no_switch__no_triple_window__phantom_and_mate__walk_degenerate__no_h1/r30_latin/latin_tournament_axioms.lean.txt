@@ -1,0 +1,61 @@
+import Mathlib
+
+/-!
+Round 30 Latin sitting (Scratch; local compilation only, nothing here is checked).
+
+Sanity witness: the Latin statement is false for tournaments. `R1` is a source joined to
+a cyclic triangle, `R2` is a cyclic triangle joined to a sink (scores `3,1,1,1` and
+`0,2,2,2`). The table `tp` is a family of bijections, `tp t` preserving arcs off `t` and
+fixing `t`, pairwise disagreeing everywhere (Latin), and the two tournaments are not
+isomorphic. So the proof of `latin_closes` cannot transfer to tournaments: it breaks at
+`deg_T0` (the alignment preserves the degree of the deleted vertex), which here fails at
+vertex `0` (score `3` against score `0`).
+-/
+
+namespace Recon.R30LatinTournament
+
+/-- Source `0` joined to the cyclic triangle `1 → 2 → 3 → 1`. -/
+abbrev R1 (a b : Fin 4) : Prop :=
+  (a = 0 ∧ b ≠ 0) ∨ (a = 1 ∧ b = 2) ∨ (a = 2 ∧ b = 3) ∨ (a = 3 ∧ b = 1)
+
+/-- The cyclic triangle `1 → 2 → 3 → 1` joined to the sink `0`. -/
+abbrev R2 (a b : Fin 4) : Prop :=
+  (b = 0 ∧ a ≠ 0) ∨ (a = 1 ∧ b = 2) ∨ (a = 2 ∧ b = 3) ∨ (a = 3 ∧ b = 1)
+
+instance : DecidableRel R1 := fun a b => by
+  unfold R1
+  infer_instance
+
+instance : DecidableRel R2 := fun a b => by
+  unfold R2
+  infer_instance
+
+/-- The Latin family: row `t` is the map of the card at `t`. -/
+def tp : Fin 4 → Fin 4 → Fin 4 := ![![0, 3, 1, 2], ![2, 1, 3, 0], ![3, 0, 2, 1], ![1, 2, 0, 3]]
+
+theorem both_tournaments :
+    (∀ a b : Fin 4, a ≠ b → (R1 a b ↔ ¬ R1 b a)) ∧ (∀ a : Fin 4, ¬ R1 a a) ∧
+    (∀ a b : Fin 4, a ≠ b → (R2 a b ↔ ¬ R2 b a)) ∧ (∀ a : Fin 4, ¬ R2 a a) := by
+  decide
+
+theorem latin_family :
+    (∀ t a b, tp t a = tp t b → a = b) ∧
+    (∀ t, tp t t = t) ∧
+    (∀ t a b, a ≠ t → b ≠ t → (R2 (tp t a) (tp t b) ↔ R1 a b)) ∧
+    (∀ t t', t ≠ t' → ∀ a, tp t a ≠ tp t' a) := by
+  decide
+
+theorem not_isomorphic :
+    ¬ ∃ f : Fin 4 → Fin 4, Function.Surjective f ∧ ∀ a b, R2 (f a) (f b) ↔ R1 a b := by
+  rintro ⟨f, hf, h⟩
+  have hlose : ∀ c : Fin 4, ∃ d, d ≠ c ∧ ¬ R2 c d := by decide
+  obtain ⟨d, hdc, hd⟩ := hlose (f 0)
+  obtain ⟨b, rfl⟩ := hf d
+  have hb : b ≠ 0 := fun hb => hdc (by rw [hb])
+  exact hd ((h 0 b).mpr (Or.inl ⟨rfl, hb⟩))
+
+end Recon.R30LatinTournament
+
+#print axioms Recon.R30LatinTournament.both_tournaments
+#print axioms Recon.R30LatinTournament.latin_family
+#print axioms Recon.R30LatinTournament.not_isomorphic

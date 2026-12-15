@@ -1,0 +1,129 @@
+# compile log, r30 descent sitting, 2026-12-15T08:12:55Z
+# pinned toolchain per CLAUDE.md: Lean v4.36.0, Mathlib v4.36.0
+# git HEAD: dafeb73fdebfe830b69f4c59eb632811f216074d (branch debe/round-30-fullcard)
+
+## r30_descent.lean
+sha256: 0de845bca83ed51f233c87f3cce7b10cd7787306924f0b25da04f1f14b6b4600
+$ cd lean && lake env lean Recon/Scratch/$STEP/r30_descent.lean
+exit: 0
+
+## r30_descent_barrier.lean
+sha256: 7f4758735c9ad8a953907c591d9716934d775672741b98e6130b7bc4f618f3d6
+$ cd lean && lake env lean Recon/Scratch/$STEP/r30_descent_barrier.lean
+exit: 0
+
+## r30_descent_leaf.lean
+sha256: dd782cb07c8b8ef23208f4ec68896f79346d6e67e8295362438593a9ae766f65
+$ cd lean && lake env lean Recon/Scratch/$STEP/r30_descent_leaf.lean
+exit: 0
+
+## r30_descent_exterior.lean
+sha256: b9eec1ba19226c2e66eebda137ec732ae2ff0eb3217b482b40efe5e4e70be790
+$ cd lean && lake env lean Recon/Scratch/$STEP/r30_descent_exterior.lean
+exit: 0
+
+## r30_descent_latin.lean
+sha256: 7fc7048ba54e4c71ae4ff7e823804606c659b804e60dcb70bbfe27fb6b23a05e
+$ cd lean && lake env lean Recon/Scratch/$STEP/r30_descent_latin.lean
+exit: 0
+
+## r30_descent_axioms.lean
+sha256: 8bb1ae1f3e83666e7ee2b24a12fb60c123fb62737c6a00f4f6138991afd26b4a
+$ cd lean && lake env lean Recon/Scratch/$STEP/r30_descent_axioms.lean
+'Recon.R30Descent.extE_nearIso' depends on axioms: [propext, Quot.sound]
+'Recon.R30Descent.NearIso.ne_iff' depends on axioms: [propext, Quot.sound]
+'Recon.R30Descent.extE_ofNearIso' depends on axioms: [propext, Quot.sound]
+'Recon.R30Descent.extE_injective' depends on axioms: [propext, Quot.sound]
+'Recon.R30Descent.nearIso_iff' depends on axioms: [propext, Quot.sound]
+'Recon.R30Descent.nearIso_compl' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.extE_trans' depends on axioms: [propext, Quot.sound]
+'Recon.R30Descent.extE_symm' depends on axioms: [propext, Quot.sound]
+'Recon.R30Descent.extE_refl' depends on axioms: [propext, Quot.sound]
+'Recon.R30Descent.same_card_change' depends on axioms: [propext, Quot.sound]
+'Recon.R30Descent.realign_change' depends on axioms: [propext, Quot.sound]
+'Recon.R30Descent.target_move' depends on axioms: [propext, Quot.sound]
+'Recon.R30Descent.extE_castIso' depends on axioms: [propext, Quot.sound]
+'Recon.R30Descent.swap_type' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.pair_extends_to_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.targetRel_support_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.targetRel_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.targetRel_cocycle' depends on axioms: [propext, Quot.sound]
+'Recon.R30Descent.targetRel_adj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.rigid_unique' depends on axioms: [propext, Quot.sound]
+'Recon.R30Descent.rigid_family_unique' depends on axioms: [propext, Quot.sound]
+'Recon.R30Descent.rigid_targetRel_invariant' depends on axioms: [propext, Quot.sound]
+'Recon.R30Descent.rigid_no_descent_at_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.rigid_no_target_move' depends on axioms: [propext, Quot.sound]
+'Recon.R30Descent.legalDescent_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.anyDescent_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.minDescent_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.split_by_rigid_deck' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.rigid_potential_constant' depends on axioms: [propext, Quot.sound]
+'Recon.R30Descent.one_card_descent_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.swap_nearIso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.swap_descent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.inner_twin_descent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.rigid_no_swap_descent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.min_inner_distinguisher' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.one_bit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.transfer_iff_aut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.targetRel_conj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.extend_of_source_aut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.iso_nearIso' depends on axioms: [Quot.sound]
+'Recon.R30Descent.rigid_iso_iff_collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.rigid_class_iff_collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.column_collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.column_support_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Descent.latin_almost_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit: 0
+
+## r30_descent_barrier_axioms.lean
+sha256: 842130fcf1288e20df9e65b548e50c8072582ae1e964611d0f677e49c5fc07f5
+$ cd lean && lake env lean Recon/Scratch/$STEP/r30_descent_barrier_axioms.lean
+'Recon.R30Forcing.witnessCorrectionBarrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit: 0
+
+## r30_descent_leaf_axioms.lean
+sha256: 9242d571c20fb273abfcbb17103ba8d69e1e6521ea8f8aa4d1caee2ddbabd86d
+$ cd lean && lake env lean Recon/Scratch/$STEP/r30_descent_leaf_axioms.lean
+'Recon.R30DescentLeaf.aut_trivial' depends on axioms: [propext, Quot.sound]
+'Recon.R30DescentLeaf.parent_statement_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30DescentLeaf.leaf_statement_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30DescentLeaf.rigid_parent_no_h1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30DescentLeaf.leaf_covers_rigid_parent' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit: 0
+
+## r30_descent_exterior_axioms.lean
+sha256: ff7f78e54fb5247099213b0605a744d0f043d78a66050a97487f585a21a13b85
+$ cd lean && lake env lean Recon/Scratch/$STEP/r30_descent_exterior_axioms.lean
+'Recon.R30Exterior.support_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Exterior.minPair_of_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Exterior.coherent_of_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Exterior.maps_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Exterior.latin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Exterior.column' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Exterior.trace_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Exterior.trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Exterior.support_is_module' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Exterior.glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Exterior.small_hypomorphic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Exterior.card_ge_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Exterior.exterior_rigid_descent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Exterior.exterior_rigid_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Exterior.hypomorphic_transport' depends on axioms: [propext, Quot.sound]
+'Recon.R30Exterior.exterior_rigid_reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Exterior.exterior_unique_reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Exterior.exterior_extend_reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Exterior.exterior_induction_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Exterior.exists_globalMin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Exterior.min_counterexample_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Exterior.extends_of_inner' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit: 0
+
+## r30_descent_latin_axioms.lean
+sha256: fa6acd38e0bff86fde095b1d2442a3811849d07550911a7f9acbbb05becbc6ab
+$ cd lean && lake env lean Recon/Scratch/$STEP/r30_descent_latin_axioms.lean
+'Recon.R30Latin.latin_two_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Latin.latin_change_trivial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Latin.latin_all_card_rigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit: 0

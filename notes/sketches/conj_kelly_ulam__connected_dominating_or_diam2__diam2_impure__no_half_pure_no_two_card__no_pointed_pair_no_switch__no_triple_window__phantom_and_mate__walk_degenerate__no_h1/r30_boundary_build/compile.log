@@ -1,0 +1,55 @@
+The first setup command had a sed expression typo and omitted the copied dependencies. Retrying exact statement probe with corrected source ranges.
+From lean/: lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_boundary_build.lean
+eda481dd5a791b835c492397226640f5a9c264e7e0bc58995fa36b8e598e8b99  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_boundary_build.lean
+
+real	0m3,705s
+user	0m2,857s
+sys	0m1,289s
+Statement probe exit: 0
+
+
+Direct build (from lean/): lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_boundary_build.lean
+853a5ad6a8aeae2f9bd1bcccabdc48aa747a579cf9fb06add55c019e0a86a527  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_boundary_build.lean
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_boundary_build.lean:296:38: error: Type mismatch
+  Ne.symm hhu
+has type
+  u ≠ h
+but is expected to have type
+  β (β u) ≠ h
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_boundary_build.lean:313:4: error: Type mismatch: After simplification, term
+  other (pos f w i) b (survivor ha hth) (survivor hb' hch)
+ has type
+  A.Adj (pos f w i) b ↔ H.Adj (q (pos f w i)) (q b)
+but is expected to have type
+  A.Adj (pos f w i) b ↔ H.Adj (f w) c
+
+real	0m3,786s
+user	0m2,884s
+sys	0m1,352s
+Direct build exit: 1
+
+Full source (Lean version and compile from lean/)
+5a24c17eb9ca707ec020952fbae83e1273d06fb8dae5bc4a8adfe234791c9f59  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_boundary_build.lean
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+
+real	0m3,876s
+user	0m2,885s
+sys	0m1,484s
+Full source exit: 0
+BoundaryCardExclusion definition: byte-identical to the review probe.
+5a24c17eb9ca707ec020952fbae83e1273d06fb8dae5bc4a8adfe234791c9f59  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_boundary_build/source.lean.txt
+
+Diagnostic reproduction from repository root (input stream, no diagnostic commands in source):
+{
+  cat "$OUT/source.lean.txt"
+  printf '\n#print Recon.R30Astra2Review.BoundaryCardExclusion\n#check @Recon.R30Astra2Review.boundaryCardExclusion\n#print axioms Recon.R30Astra2Review.BoundaryCardExclusion\n'
+  awk '/^namespace / { ns=$2 } /^(lemma|theorem) / { print "#print axioms " ns "." $2 }' "$OUT/source.lean.txt"
+} | (cd lean && lake env lean --stdin)
+
+The first diagnostics shell stopped on an RVM environment nounset error before Lean. Retried under the default shell option, with pipefail.
+Diagnostics exit: 0
+All 19 axiom reports (the target definition and every lemma/theorem) use only the permitted standard axioms.
+
+Final read-only lease check:
+2026-12-14T18:44:07Z
+conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1	live	debe/r30-fullcard	until 2026-12-14T20:30:14+00:00	User resumed at 18:29 UTC; recover quota-interrupted cycle repair with direct compilation and independent review; borg unavailable

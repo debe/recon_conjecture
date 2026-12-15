@@ -1,0 +1,174 @@
+def Recon.R30Astra2.ThreeCycleBothHoles : Prop :=
+∀ (n : ℕ),
+  3 ≤ n →
+    ∀ (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n)) (e : (t : Fin n) → Recon.card G t ≃g Recon.card H (σ t))
+      (x y : Fin n),
+      x ≠ y →
+        (Recon.R30Astra2.targetRel (e x) (e y)).IsThreeCycle →
+          σ x ∈ (Recon.R30Astra2.targetRel (e x) (e y)).support →
+            σ y ∈ (Recon.R30Astra2.targetRel (e x) (e y)).support → Nonempty (G ≃g H)
+def Recon.R30Astra2.RunObstruction : Prop :=
+∀ (n : ℕ),
+  3 ≤ n →
+    ∀ (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n)) (e : (t : Fin n) → Recon.card G t ≃g Recon.card H (σ t))
+      (x y : Fin n),
+      x ≠ y →
+        (Recon.R30Astra2.targetRel (e x) (e y)).IsThreeCycle →
+          σ x ∈ (Recon.R30Astra2.targetRel (e x) (e y)).support →
+            σ y ∈ (Recon.R30Astra2.targetRel (e x) (e y)).support →
+              ¬Nonempty (G ≃g H) →
+                have u := σ x;
+                have v := σ y;
+                have z := (Recon.R30Astra2.targetRel (e x) (e y)) v;
+                ∀ (w : Fin n),
+                  w ≠ u →
+                    w ≠ v →
+                      w ≠ z →
+                        have f := Recon.R30Astra2.fill e x w;
+                        f.SameCycle w u ∨
+                          f.SameCycle w v ∨
+                            f.SameCycle w z ∨
+                              ∃ j,
+                                ¬f.SameCycle w j ∧
+                                  ¬(H.Adj (f w) ((Recon.R30Astra2.pullCol f u z)^[Recon.R30Astra2.stride f w] j) ↔
+                                        H.Adj (f w) j) ∧
+                                    ¬Recon.R30Astra2.ColumnLink f w u v z
+                                        ((Recon.R30Astra2.pullCol f u z)^[Recon.R30Astra2.stride f w] j) j
+@Recon.R30Astra2.fill : {n : ℕ} →
+  {G H : SimpleGraph (Fin n)} →
+    {σ : Equiv.Perm (Fin n)} → ((t : Fin n) → Recon.card G t ≃g Recon.card H (σ t)) → Fin n → Fin n → Equiv.Perm (Fin n)
+@Recon.R30Astra2.fill_off : ∀ {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+  (e : (t : Fin n) → Recon.card G t ≃g Recon.card H (σ t)) (x w : Fin n),
+  Recon.R30Astra2.OffStar (Recon.R30Astra2.lift (e x)) (SimpleGraph.comap (⇑(Recon.R30Astra2.fill e x w)) H) w
+def Recon.R30Astra2.pullCol : {n : ℕ} → Equiv.Perm (Fin n) → Fin n → Fin n → Fin n → Fin n :=
+fun {n} f u z j => if (Equiv.symm f) j = u then z else (Equiv.symm f) j
+def Recon.R30Astra2.stride.{u_1} : {V : Type u_1} → [Finite V] → Equiv.Perm V → V → ℕ :=
+fun {V} [Finite V] f w => if (Recon.R30Astra2.lastPos f w + 1) % 2 = 0 then 2 else 1
+def Recon.R30Astra2.ColumnLink : {n : ℕ} → Equiv.Perm (Fin n) → Fin n → Fin n → Fin n → Fin n → Fin n → Fin n → Prop :=
+fun {n} f w u v z =>
+  Relation.EqvGen fun a b =>
+    ∃ i ≤ Recon.R30Astra2.lastPos f w,
+      (Recon.R30Astra2.pullCol f u z)^[i] u = a ∧ (Recon.R30Astra2.pullCol f u z)^[i] v = b
+@Recon.R30Astra2.iterate_row : ∀ {n : ℕ} {A K : SimpleGraph (Fin n)} {u z w : Fin n} {f : Equiv.Perm (Fin n)},
+  ¬f.SameCycle w z →
+    (∀ (t : Fin n), f.SameCycle w t → ∀ (j : Fin n), A.Adj t j ↔ K.Adj t (if j = u then z else j)) →
+      Recon.R30Astra2.OffStar A (SimpleGraph.comap (⇑f) K) w →
+        ∀ {i : ℕ},
+          i ≤ Recon.R30Astra2.lastPos f w →
+            ∀ {j : Fin n},
+              ¬f.SameCycle w j →
+                (K.Adj (Recon.R30Astra2.pos f w i) j ↔ K.Adj (f w) ((Recon.R30Astra2.pullCol f u z)^[i] j))
+@Recon.R30Astra2.equal_on_links : ∀ {n : ℕ} {A K : SimpleGraph (Fin n)} {u v z w : Fin n} {f : Equiv.Perm (Fin n)},
+  ¬f.SameCycle w u →
+    ¬f.SameCycle w v →
+      ¬f.SameCycle w z →
+        (∀ (t : Fin n), f.SameCycle w t → ∀ (j : Fin n), A.Adj t j ↔ K.Adj t (if j = u then z else j)) →
+          (∀ (t : Fin n), f.SameCycle w t → (K.Adj t u ↔ K.Adj t v)) →
+            Recon.R30Astra2.OffStar A (SimpleGraph.comap (⇑f) K) w →
+              ∀ {a b : Fin n}, Recon.R30Astra2.ColumnLink f w u v z a b → (K.Adj (f w) a ↔ K.Adj (f w) b)
+@Recon.R30Astra2.repair_of_run : ∀ {n : ℕ} (A K : SimpleGraph (Fin n)) (u z w : Fin n) (f : Equiv.Perm (Fin n)),
+  ¬f.SameCycle w u →
+    ¬f.SameCycle w z →
+      (∀ (t : Fin n), f.SameCycle w t → ∀ (j : Fin n), A.Adj t j ↔ K.Adj t (if j = u then z else j)) →
+        Recon.R30Astra2.OffStar A (SimpleGraph.comap (⇑f) K) w →
+          (∀ (j : Fin n),
+              ¬f.SameCycle w j →
+                (K.Adj (f w) ((Recon.R30Astra2.pullCol f u z)^[Recon.R30Astra2.stride f w] j) ↔ K.Adj (f w) j)) →
+            ∃ g,
+              (∀ i ≤ Recon.R30Astra2.lastPos f w,
+                  g (Recon.R30Astra2.pos f w i) = Recon.R30Astra2.pos f w (Recon.R30Astra2.lastPos f w - i)) ∧
+                (∀ (j : Fin n), ¬f.SameCycle w j → g j = f j) ∧ ∀ (a b : Fin n), A.Adj a b ↔ K.Adj (g a) (g b)
+Recon.R30Astra2.runObstruction : Recon.R30Astra2.RunObstruction
+@Recon.R30Astra2.crossedFourRepair : ∀ {n : ℕ},
+  3 ≤ n →
+    ∀ (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n)) (e : (t : Fin n) → Recon.card G t ≃g Recon.card H (σ t))
+      (x y : Fin n),
+      x ≠ y →
+        (Recon.R30Astra2.targetRel (e x) (e y)).IsThreeCycle →
+          σ x ∈ (Recon.R30Astra2.targetRel (e x) (e y)).support →
+            σ y ∈ (Recon.R30Astra2.targetRel (e x) (e y)).support →
+              ∀ (w a : Fin n),
+                have f := Recon.R30Astra2.fill e x w;
+                have u := σ x;
+                have v := σ y;
+                have z := (Recon.R30Astra2.targetRel (e x) (e y)) v;
+                ¬f.SameCycle w u →
+                  2 ≤ Recon.R30Astra2.lastPos f w →
+                    f u = a →
+                      f a = v →
+                        f v = z →
+                          f z = u →
+                            (∀ (j : Fin n), ¬f.SameCycle w j → j ≠ u → j ≠ a → j ≠ v → j ≠ z → f j = j) →
+                              Nonempty (G ≃g H)
+'Recon.R30Astra2.lift_off' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra2.targetRel_comp' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra2.lift_targetRel' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra2.targetRel_not_swap_holes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.threecycle_pivots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.fill_off' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra2.fold_row' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra2.pos_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.pos_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.end_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.pos_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.pos_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.pos_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.pos_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.pos_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.cycle_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.exists_run_patch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.path_reversal' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra2.outside_pull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.iterate_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.equal_on_links' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.measured_mod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.repair_of_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.runObstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.crossedFourRepair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.ThreeCycleBothHoles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra2.RunObstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Recon.R30Astra2Review.BoundaryCardExclusion : Prop :=
+∀ (n : ℕ),
+  3 ≤ n →
+    ∀ (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n)) (e : (t : Fin n) → Recon.card G t ≃g Recon.card H (σ t))
+      (x y : Fin n),
+      x ≠ y →
+        (Recon.R30Astra2.targetRel (e x) (e y)).IsThreeCycle →
+          σ x ∈ (Recon.R30Astra2.targetRel (e x) (e y)).support →
+            σ y ∈ (Recon.R30Astra2.targetRel (e x) (e y)).support →
+              have u := σ x;
+              have v := σ y;
+              have z := (Recon.R30Astra2.targetRel (e x) (e y)) v;
+              have β :=
+                (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                        (e x)).symm.trans
+                  σ;
+              ∀ (w : Fin n),
+                have f := Recon.R30Astra2.fill e x w;
+                ¬f.SameCycle w u →
+                  ¬f.SameCycle w v →
+                    ¬f.SameCycle w z →
+                      have τ := Recon.R30Astra2.pullCol f u z;
+                      ∀ (j : Fin n),
+                        ¬f.SameCycle w j →
+                          have k := τ^[Recon.R30Astra2.stride f w] j;
+                          ¬(H.Adj (f w) k ↔ H.Adj (f w) j) →
+                            ∃ h c,
+                              (h = j ∧ c = k ∨ h = k ∧ c = j) ∧
+                                h ≠ u ∧
+                                  h ≠ v ∧
+                                    have s := β.symm h;
+                                    have q := Recon.R30Astra2.fill e x s;
+                                    s ≠ w ∧
+                                      s ≠ u ∧
+                                        s ≠ z ∧
+                                          ∀ i ≤ Recon.R30Astra2.lastPos f w,
+                                            ∀ (b : Fin n),
+                                              ¬f.SameCycle w b →
+                                                Recon.R30Astra2.ColumnLink f w u v z (τ^[i] (if b = u then z else b))
+                                                    h →
+                                                  ¬(q (Recon.R30Astra2.pos f w i) = f w ∧ q b = c ∨
+                                                      q (Recon.R30Astra2.pos f w i) = c ∧ q b = f w)
+real 11,09
+user 12,36
+sys 2,63

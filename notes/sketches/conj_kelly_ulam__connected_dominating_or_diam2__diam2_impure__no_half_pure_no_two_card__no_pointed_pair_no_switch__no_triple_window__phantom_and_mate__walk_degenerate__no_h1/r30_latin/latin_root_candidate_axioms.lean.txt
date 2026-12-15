@@ -1,0 +1,412 @@
+import Mathlib
+import Recon.Basic
+import Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+/-!
+Round 30 Latin sitting: gate-shaped draft for a candidate root `found_latin_family_iso`.
+The step does not exist: nothing here is proposed, frozen or checked. The final theorem
+spells the candidate statement out in place of `Recon.Statements.S_found_latin_family_iso`.
+-/
+
+namespace Recon.Checked.L_found_latin_family_iso
+
+open SimpleGraph
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+variable {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+
+lemma ite_one_pos {p : Prop} [Decidable p] (h : p) : (if p then (1 : ℤ) else 0) = 1 := by
+  simp [h]
+
+lemma ite_one_neg {p : Prop} [Decidable p] (h : ¬ p) : (if p then (1 : ℤ) else 0) = 0 := by
+  simp [h]
+
+open Classical in
+lemma nbr_card (G : SimpleGraph (Fin n)) (a : Fin n) :
+    (G.neighborSet a).ncard = (Finset.univ.filter fun z => G.Adj a z).card := by
+  rw [SimpleGraph.ncard_neighborSet, ← SimpleGraph.card_neighborFinset_eq_degree,
+    SimpleGraph.neighborFinset_eq_filter]
+
+open Classical in
+/-- Latin family with two degrees: at every card the hole of `H` is adjacent to the image
+of `a` exactly when `a` has the low degree. -/
+theorem latin_two_degree (hn : 3 ≤ n) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (hL : ∀ x y, x ≠ y → ∀ a, extE (e x) a ≠ extE (e y) a) (d : ℕ) (a₀ b₀ : Fin n)
+    (ha₀ : (G.neighborSet a₀).ncard = d) (hb₀ : (G.neighborSet b₀).ncard = d + 1) :
+    ∀ z a, a ≠ z → (H.Adj (σ z) (extE (e z) a) ↔ (G.neighborSet a).ncard = d) := by
+  have hdT : ∀ x, (H.neighborSet (σ x)).ncard = (G.neighborSet x).ncard := fun x =>
+    deg_T0 hn ⟨σ, fun t => ⟨e t⟩⟩ (e x).symm
+  have hcol : ∀ a, Function.Bijective (fun z => extE (e z) a) := fun a =>
+    Finite.injective_iff_bijective.mp (fun x y h => by
+      by_contra hne
+      exact hL x y hne a h)
+  have key : ∀ z a, a ≠ z →
+      ((H.neighborSet (extE (e z) a)).ncard : ℤ) + (if G.Adj z a then 1 else 0) =
+        ((G.neighborSet a).ncard : ℤ) + (if H.Adj (σ z) (extE (e z) a) then 1 else 0) :=
+    fun z a h => deg_extE (e z) a h
+  have hH : ∀ b, (H.neighborSet b).ncard = d ∨ (H.neighborSet b).ncard = d + 1 := by
+    intro b
+    obtain ⟨z, hz⟩ := (hcol a₀).2 b
+    obtain ⟨z', hz'⟩ := (hcol b₀).2 b
+    simp only at hz hz'
+    have h1 : (H.neighborSet b).ncard ≤ d + 1 := by
+      by_cases h : a₀ = z
+      · subst h
+        rw [extE_a] at hz
+        have := hdT a₀
+        rw [hz] at this
+        omega
+      · have := key z a₀ h
+        rw [hz, ha₀] at this
+        split_ifs at this <;> omega
+    have h2 : d ≤ (H.neighborSet b).ncard := by
+      by_cases h : b₀ = z'
+      · subst h
+        rw [extE_a] at hz'
+        have := hdT b₀
+        rw [hz'] at this
+        omega
+      · have := key z' b₀ h
+        rw [hz', hb₀] at this
+        split_ifs at this <;> omega
+    omega
+  -- the number of low vertices of `H`, counted along every column
+  have hW : ∀ a, (Finset.univ.filter fun z => (H.neighborSet (extE (e z) a)).ncard = d).card =
+      (Finset.univ.filter fun t => (H.neighborSet t).ncard = d).card := by
+    intro a
+    apply Finset.card_bij (fun z _ => extE (e z) a)
+    · intro z hz
+      simpa using hz
+    · intro z _ z' _ h
+      exact (hcol a).1 h
+    · intro t ht
+      obtain ⟨z, hz⟩ := (hcol a).2 t
+      simp only at hz
+      refine ⟨z, ?_, hz⟩
+      rw [Finset.mem_filter] at ht ⊢
+      exact ⟨Finset.mem_univ z, hz ▸ ht.2⟩
+  have hsubLow : ∀ a, (G.neighborSet a).ncard = d →
+      insert a (Finset.univ.filter fun z => G.Adj a z) ⊆
+        Finset.univ.filter fun z => (H.neighborSet (extE (e z) a)).ncard = d := by
+    intro a ha z hz
+    rw [Finset.mem_filter]
+    refine ⟨Finset.mem_univ z, ?_⟩
+    rw [Finset.mem_insert] at hz
+    rcases hz with rfl | hz
+    · rw [extE_a, hdT, ha]
+    · have hadj : G.Adj a z := (Finset.mem_filter.mp hz).2
+      have h := key z a hadj.ne
+      rw [ite_one_pos hadj.symm, ha] at h
+      have h4 := hH (extE (e z) a)
+      split_ifs at h <;> omega
+  have hsubHigh : ∀ b, (G.neighborSet b).ncard = d + 1 →
+      (Finset.univ.filter fun z => (H.neighborSet (extE (e z) b)).ncard = d) ⊆
+        Finset.univ.filter fun z => G.Adj b z := by
+    intro b hb z hz
+    rw [Finset.mem_filter] at hz ⊢
+    refine ⟨Finset.mem_univ z, ?_⟩
+    by_contra hadj
+    by_cases hzb : b = z
+    · subst hzb
+      have h := hz.2
+      rw [extE_a, hdT, hb] at h
+      omega
+    · have h := key z b hzb
+      rw [ite_one_neg (fun h => hadj h.symm), hb, hz.2] at h
+      split_ifs at h <;> omega
+  have hℓ : (Finset.univ.filter fun t => (H.neighborSet t).ncard = d).card = d + 1 := by
+    have h1 := Finset.card_le_card (hsubLow a₀ ha₀)
+    rw [Finset.card_insert_of_notMem (by simp), ← nbr_card, ha₀, hW] at h1
+    have h2 := Finset.card_le_card (hsubHigh b₀ hb₀)
+    rw [hW, ← nbr_card, hb₀] at h2
+    omega
+  intro z a haz
+  have hk := key z a haz
+  have h4 := hH (extE (e z) a)
+  have h5 := hH (σ a)
+  rw [hdT] at h5
+  constructor
+  · intro hadjH
+    by_contra hne
+    have ha : (G.neighborSet a).ncard = d + 1 := by omega
+    have heq := Finset.eq_of_subset_of_card_le (hsubHigh a ha)
+      (by rw [hW, hℓ, ← nbr_card, ha])
+    rw [ite_one_pos hadjH, ha] at hk
+    have hGadj : G.Adj a z := by
+      by_contra hno
+      rw [ite_one_neg (fun h => hno h.symm)] at hk
+      omega
+    have hmem : z ∈ Finset.univ.filter fun z => G.Adj a z :=
+      Finset.mem_filter.mpr ⟨Finset.mem_univ z, hGadj⟩
+    rw [← heq] at hmem
+    have hlow := (Finset.mem_filter.mp hmem).2
+    rw [ite_one_pos hGadj.symm, hlow] at hk
+    omega
+  · intro ha
+    have heq := Finset.eq_of_subset_of_card_le (hsubLow a ha)
+      (by rw [hW, hℓ, Finset.card_insert_of_notMem (by simp), ← nbr_card, ha])
+    rw [ha] at hk
+    by_contra hnadj
+    rw [ite_one_neg hnadj] at hk
+    have hGnadj : ¬ G.Adj z a := by
+      intro h
+      rw [ite_one_pos h] at hk
+      omega
+    rw [ite_one_neg hGnadj] at hk
+    have hlow : (H.neighborSet (extE (e z) a)).ncard = d := by omega
+    have hmem : z ∈ Finset.univ.filter fun z => (H.neighborSet (extE (e z) a)).ncard = d :=
+      Finset.mem_filter.mpr ⟨Finset.mem_univ z, hlow⟩
+    rw [← heq, Finset.mem_insert, Finset.mem_filter] at hmem
+    rcases hmem with h | h
+    · exact haz h.symm
+    · exact hGnadj h.2.symm
+
+/-- Columns of a Latin family are bijections. -/
+lemma col_bij (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (hL : ∀ x y, x ≠ y → ∀ a, extE (e x) a ≠ extE (e y) a) (a : Fin n) :
+    Function.Bijective (fun z => extE (e z) a) :=
+  Finite.injective_iff_bijective.mp (fun x y h => by
+    by_contra hne
+    exact hL x y hne a h)
+
+/-- Rows of the inverse square are bijections: every target `c` is hit from every source
+exactly once. -/
+lemma row_bij (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (hL : ∀ x y, x ≠ y → ∀ a, extE (e x) a ≠ extE (e y) a) (c : Fin n) :
+    Function.Bijective (fun z => (extE (e z)).symm c) :=
+  Finite.injective_iff_bijective.mp (fun x y h => by
+    by_contra hne
+    apply hL x y hne ((extE (e x)).symm c)
+    have h' : (extE (e x)).symm c = (extE (e y)).symm c := h
+    rw [Equiv.apply_symm_apply, h', Equiv.apply_symm_apply])
+
+open Classical in
+/-- Regular case (no Latin hypothesis): every filled card map is an isomorphism. -/
+theorem regular_card_iso (hn : 3 ≤ n) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (hreg : ∀ x y, (G.neighborSet x).ncard = (G.neighborSet y).ncard) (z : Fin n) :
+    ∀ a b, H.Adj (extE (e z) a) (extE (e z) b) ↔ G.Adj a b := by
+  have hdT : ∀ x, (H.neighborSet (σ x)).ncard = (G.neighborSet x).ncard := fun x =>
+    deg_T0 hn ⟨σ, fun t => ⟨e t⟩⟩ (e x).symm
+  have hH : ∀ w x, (H.neighborSet w).ncard = (G.neighborSet x).ncard := by
+    intro w x
+    have h := hdT (σ.symm w)
+    rw [Equiv.apply_symm_apply] at h
+    rw [h]
+    exact hreg _ _
+  have key : ∀ b, b ≠ z → (H.Adj (σ z) (extE (e z) b) ↔ G.Adj z b) := by
+    intro b hb
+    have hk := deg_extE (e z) b hb
+    rw [hH (extE (e z) b) b] at hk
+    by_cases h1 : G.Adj z b <;> by_cases h2 : H.Adj (σ z) (extE (e z) b) <;>
+      simp only [h1, h2, ite_true, ite_false] at hk ⊢ <;> omega
+  intro a b
+  by_cases ha : a = z
+  · subst ha
+    by_cases hb : b = a
+    · subst hb
+      simp
+    · rw [extE_a]
+      exact key b hb
+  · by_cases hb : b = z
+    · subst hb
+      rw [extE_a, H.adj_comm, G.adj_comm]
+      exact key a ha
+    · exact extE_adj (e z) a b ha hb
+
+open Classical in
+/-- In a Latin family the degrees of `G` are pairwise within one. -/
+theorem latin_deg_le (hn : 3 ≤ n) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (hL : ∀ x y, x ≠ y → ∀ a, extE (e x) a ≠ extE (e y) a) (x y : Fin n) :
+    (G.neighborSet y).ncard ≤ (G.neighborSet x).ncard + 1 := by
+  have hdT : ∀ x, (H.neighborSet (σ x)).ncard = (G.neighborSet x).ncard := fun x =>
+    deg_T0 hn ⟨σ, fun t => ⟨e t⟩⟩ (e x).symm
+  obtain ⟨z, hz⟩ := (col_bij e hL x).2 (σ y)
+  simp only at hz
+  by_cases hxz : x = z
+  · subst hxz
+    rw [extE_a] at hz
+    rw [σ.injective hz]
+    omega
+  · have hk := deg_extE (e z) x hxz
+    rw [hz, hdT] at hk
+    split_ifs at hk <;> omega
+
+open Classical in
+/-- Two-degree Latin case: the alignment `σ` is an isomorphism `G → H`. -/
+theorem latin_two_degree_sigma_iso (hn : 3 ≤ n)
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (hL : ∀ x y, x ≠ y → ∀ a, extE (e x) a ≠ extE (e y) a) (d : ℕ) (a₀ b₀ : Fin n)
+    (ha₀ : (G.neighborSet a₀).ncard = d) (hb₀ : (G.neighborSet b₀).ncard = d + 1) :
+    ∀ y a, H.Adj (σ y) (σ a) ↔ G.Adj y a := by
+  have hdT : ∀ x, (H.neighborSet (σ x)).ncard = (G.neighborSet x).ncard := fun x =>
+    deg_T0 hn ⟨σ, fun t => ⟨e t⟩⟩ (e x).symm
+  have hi := latin_two_degree hn e hL d a₀ b₀ ha₀ hb₀
+  have hdeg : ∀ x, (G.neighborSet x).ncard = d ∨ (G.neighborSet x).ncard = d + 1 := by
+    intro x
+    have h1 := latin_deg_le hn e hL a₀ x
+    have h2 := latin_deg_le hn e hL x b₀
+    omega
+  -- (ii): the source hole is joined to `x` exactly when the image of `x` is low in `H`
+  have hii : ∀ z x, x ≠ z → (G.Adj z x ↔ (H.neighborSet (extE (e z) x)).ncard = d) := by
+    intro z x hxz
+    have hk := deg_extE (e z) x hxz
+    have h1 := hi z x hxz
+    rcases hdeg x with hx | hx
+    · rw [ite_one_pos (h1.mpr hx), hx] at hk
+      constructor
+      · intro h
+        rw [ite_one_pos h] at hk
+        omega
+      · intro h
+        by_contra hno
+        rw [ite_one_neg hno, h] at hk
+        omega
+    · have hno : ¬ H.Adj (σ z) (extE (e z) x) := fun h => by
+        have := h1.mp h
+        omega
+      rw [ite_one_neg hno, hx] at hk
+      constructor
+      · intro h
+        rw [ite_one_pos h] at hk
+        omega
+      · intro h
+        by_contra hno'
+        rw [ite_one_neg hno', h] at hk
+        omega
+  intro y a
+  by_cases hya : y = a
+  · subst hya
+    simp
+  -- double count: `f` along the row of `σ y`, `g` along the column of `a`
+  let f : Fin n → ℤ := fun z => if G.Adj ((extE (e z)).symm (σ y)) a then 1 else 0
+  let g : Fin n → ℤ := fun z => if H.Adj (σ y) (extE (e z) a) then 1 else 0
+  have hf : ∑ z, f z = ((G.neighborSet a).ncard : ℤ) := by
+    rw [ncard_sum, ← Equiv.sum_comp (Equiv.ofBijective _ (row_bij e hL (σ y)))
+      (fun w => if G.Adj a w then (1 : ℤ) else 0)]
+    apply Finset.sum_congr rfl
+    intro z _
+    simp only [f, Equiv.ofBijective_apply]
+    rw [G.adj_comm]
+  have hg : ∑ z, g z = ((H.neighborSet (σ y)).ncard : ℤ) := by
+    rw [ncard_sum, ← Equiv.sum_comp (Equiv.ofBijective _ (col_bij e hL a))
+      (fun w => if H.Adj (σ y) w then (1 : ℤ) else 0)]
+    apply Finset.sum_congr rfl
+    intro z _
+    simp only [g, Equiv.ofBijective_apply]
+  have hoff : ∀ z, z ≠ y ∧ z ≠ a → f z - g z = 0 := by
+    rintro z ⟨hzy, hza⟩
+    have hx : (extE (e z)).symm (σ y) ≠ z := by
+      intro h
+      apply hzy
+      apply σ.injective
+      have h' := congrArg (extE (e z)) h
+      rw [Equiv.apply_symm_apply, extE_a] at h'
+      exact h'.symm
+    have h := extE_adj (e z) ((extE (e z)).symm (σ y)) a hx (Ne.symm hza)
+    rw [Equiv.apply_symm_apply] at h
+    simp only [f, g]
+    rw [if_congr h rfl rfl]
+    ring
+  have hsum : ∑ z, (f z - g z) = (f y - g y) + (f a - g a) :=
+    Fintype.sum_eq_add y a hya hoff
+  rw [Finset.sum_sub_distrib, hf, hg, hdT] at hsum
+  have hfy : f y = if G.Adj y a then 1 else 0 := by
+    have hs : (extE (e y)).symm (σ y) = y :=
+      (Equiv.symm_apply_eq _).mpr (extE_a (e y)).symm
+    simp only [f]
+    rw [hs]
+  have hgy : g y = if (G.neighborSet a).ncard = d then 1 else 0 :=
+    if_congr (hi y a (Ne.symm hya)) rfl rfl
+  have hfa : f a = if (G.neighborSet y).ncard = d then 1 else 0 := by
+    have hb : (extE (e a)).symm (σ y) ≠ a := by
+      intro h
+      apply hya
+      apply σ.injective
+      have h' := congrArg (extE (e a)) h
+      rw [Equiv.apply_symm_apply, extE_a] at h'
+      exact h'
+    have h := hii a _ hb
+    rw [Equiv.apply_symm_apply, hdT, G.adj_comm] at h
+    exact if_congr h rfl rfl
+  have hga : g a = if H.Adj (σ y) (σ a) then 1 else 0 := by
+    simp only [g]
+    rw [extE_a]
+  rw [hfy, hgy, hfa, hga] at hsum
+  rcases hdeg a with h1 | h1 <;> rcases hdeg y with h2 | h2 <;>
+    by_cases h3 : G.Adj y a <;> by_cases h4 : H.Adj (σ y) (σ a) <;>
+    simp only [h1, h2, h3, h4, ite_true, ite_false, iff_true, iff_false,
+      not_true_eq_false] at hsum ⊢ <;> omega
+
+/-- (B2) A Latin family gives an isomorphism: in the regular case any filled card map,
+in the two-degree case the alignment `σ`. -/
+theorem latin_closes (hn : 3 ≤ n) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (hL : ∀ x y, x ≠ y → ∀ a, extE (e x) a ≠ extE (e y) a) : Nonempty (G ≃g H) := by
+  by_cases hreg : ∀ x y, (G.neighborSet x).ncard = (G.neighborSet y).ncard
+  · exact ⟨{ toEquiv := extE (e ⟨0, by omega⟩)
+             map_rel_iff' := fun {a b} => regular_card_iso hn e hreg ⟨0, by omega⟩ a b }⟩
+  · obtain ⟨x, hx⟩ := not_forall.mp hreg
+    obtain ⟨y, hxy⟩ := not_forall.mp hx
+    have h1 := latin_deg_le hn e hL x y
+    have h2 := latin_deg_le hn e hL y x
+    rcases Nat.lt_or_gt_of_ne hxy with h | h
+    · exact ⟨{ toEquiv := σ
+               map_rel_iff' := fun {a b} =>
+                 latin_two_degree_sigma_iso hn e hL _ x y rfl (by omega) a b }⟩
+    · exact ⟨{ toEquiv := σ
+               map_rel_iff' := fun {a b} =>
+                 latin_two_degree_sigma_iso hn e hL _ y x rfl (by omega) a b }⟩
+
+/-- The obligation (B2), fully quantified, single-family version. -/
+def LatinCloses : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n))
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)),
+    (∀ x y, x ≠ y → ∀ a, extE (e x) a ≠ extE (e y) a) → Nonempty (G ≃g H)
+
+theorem latinCloses : LatinCloses := fun _ hn _ _ _ e hL => latin_closes hn e hL
+
+/-- The card isomorphism carried by a permutation that preserves adjacency off one
+vertex. -/
+def cardOfPerm {m : ℕ} {A B : SimpleGraph (Fin m)} (t u : Fin m) (p : Equiv.Perm (Fin m))
+    (h0 : p t = u) (hp : ∀ a b, a ≠ t → b ≠ t → (B.Adj (p a) (p b) ↔ A.Adj a b)) :
+    Recon.card A t ≃g Recon.card B u where
+  toEquiv := p.subtypeEquiv (fun a => by
+    simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+    rw [← h0]
+    exact p.injective.eq_iff.symm.not)
+  map_rel_iff' := by
+    intro a b
+    exact hp a.1 b.1 (fun h => a.2 h) (fun h => b.2 h)
+
+lemma extE_cardOfPerm {m : ℕ} {A B : SimpleGraph (Fin m)} (t u : Fin m)
+    (p : Equiv.Perm (Fin m)) (h0 : p t = u)
+    (hp : ∀ a b, a ≠ t → b ≠ t → (B.Adj (p a) (p b) ↔ A.Adj a b)) (a : Fin m) :
+    extE (cardOfPerm (A := A) (B := B) t u p h0 hp) a = p a := by
+  by_cases h : a = t
+  · subst h
+    rw [extE_a, h0]
+  · rw [extE_ne _ h]
+    rfl
+
+/-- `latin_closes` for a family given by permutations. -/
+theorem latin_closes_perm {m : ℕ} (hm : 3 ≤ m) {A B : SimpleGraph (Fin m)}
+    (p : Fin m → Equiv.Perm (Fin m))
+    (hinj : Function.Injective (fun t => p t t))
+    (hp : ∀ t a b, a ≠ t → b ≠ t → (B.Adj (p t a) (p t b) ↔ A.Adj a b))
+    (hL : ∀ t t', t ≠ t' → ∀ a, p t a ≠ p t' a) : Nonempty (A ≃g B) := by
+  let s : Equiv.Perm (Fin m) :=
+    Equiv.ofBijective (fun t => p t t) (Finite.injective_iff_bijective.mp hinj)
+  let e : ∀ t, Recon.card A t ≃g Recon.card B (s t) := fun t =>
+    cardOfPerm t (s t) (p t) rfl (hp t)
+  refine latin_closes hm e ?_
+  intro x y hxy a
+  have hx : extE (e x) a = p x a := extE_cardOfPerm x (s x) (p x) rfl (hp x) a
+  have hy : extE (e y) a = p y a := extE_cardOfPerm y (s y) (p y) rfl (hp y) a
+  rw [hx, hy]
+  exact hL x y hxy a
+
+end Recon.Checked.L_found_latin_family_iso
+
+theorem Recon.Checked.L_found_latin_family_iso : ∀ n : ℕ, 3 ≤ n → ∀ (G H : SimpleGraph (Fin n)) (p : Fin n → Equiv.Perm (Fin n)), Function.Injective (fun t => p t t) → (∀ t a b, a ≠ t → b ≠ t → (H.Adj (p t a) (p t b) ↔ G.Adj a b)) → (∀ t t', t ≠ t' → ∀ a, p t a ≠ p t' a) → Nonempty (G ≃g H) :=
+  fun _ hn _ _ p hinj hp hL => Recon.Checked.L_found_latin_family_iso.latin_closes_perm hn p hinj hp hL
+
+#print axioms Recon.Checked.L_found_latin_family_iso

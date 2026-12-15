@@ -1,0 +1,27 @@
+def ThreeCycleBothHoles : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n))
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n), x ≠ y →
+    (targetRel (e x) (e y)).IsThreeCycle →
+    σ x ∈ (targetRel (e x) (e y)).support → σ y ∈ (targetRel (e x) (e y)).support →
+    Nonempty (G ≃g H)
+
+def ExteriorBudget : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n))
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n), x ≠ y →
+    (targetRel (e x) (e y)).IsThreeCycle →
+    σ x ∈ (targetRel (e x) (e y)).support → σ y ∈ (targetRel (e x) (e y)).support →
+    let u := σ x
+    let v := σ y
+    let z := targetRel (e x) (e y) v
+    let W := exterior u v z
+    let π := (Equiv.swap v z).trans ((extE (e x)).symm.trans σ)
+    π u = u ∧ π v = v ∧ ∀ (anti : Bool) (q : ℤ),
+      let A := mode anti (lift (e x))
+      let K := mode anti H
+      let P := fun t => panel K q (Finset.univ.erase t)
+      (∀ w ∈ W, P (π w) - P w = exposed A K u v z q (W.erase w)) ∧
+      P (π z) - P z = doubled A K u v z q W ∧
+      ∀ J : Finset (Fin n), J ⊆ insert z W → J.map π.toEmbedding = J →
+        (∑ w ∈ J.erase z, exposed A K u v z q (W.erase w)) +
+          (if z ∈ J then doubled A K u v z q W else 0) = 0
+
