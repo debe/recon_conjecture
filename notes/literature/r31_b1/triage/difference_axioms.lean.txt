@@ -1,0 +1,12 @@
+
+#check @Recon.R31Difference.SameHypLE
+#check @Recon.R31Difference.DifferenceClassIntervals
+#check @Recon.R31Difference.not_sameHypLE_three_of_card_pair
+#print axioms Recon.R31Difference.simple_difference_class
+#print axioms Recon.R31Difference.sameHypLE_two_iff_eq
+#print axioms Recon.R31Difference.not_sameHypLE_two_after_relabel
+#print axioms Recon.R31Difference.map_induced_survivors
+#print axioms Recon.R31Difference.pull_mismatch_hits
+#print axioms Recon.R31Difference.iso_of_pull_eq
+#print axioms Recon.R31Difference.not_sameHypLE_two_of_card_pair
+#print axioms Recon.R31Difference.not_sameHypLE_three_of_card_pair

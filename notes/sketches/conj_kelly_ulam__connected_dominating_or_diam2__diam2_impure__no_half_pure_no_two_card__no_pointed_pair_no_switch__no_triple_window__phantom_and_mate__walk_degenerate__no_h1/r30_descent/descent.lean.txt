@@ -1,0 +1,841 @@
+import Mathlib
+import Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1
+import Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+/-!
+Round 30 descent sitting (Scratch; local compilation only, nothing here is checked).
+
+Part A  permutation model of card maps (`NearIso`), faithful to `extE`.
+Part B  the legal changes of a family are translations by card automorphisms.
+Part C  the potential: support of the relative map = Hamming distance of filled maps.
+Part D  rigid deck: the family is unique, so no legal change exists.
+Part E  unconditional descent is equivalent to class reconstructibility.
+Part F  conditional descent: a legal transposition of a moved pair.
+-/
+
+namespace Recon.R30Descent
+
+open SimpleGraph
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+/-- Relative map on the target, copied from the r30 fullcard builder draft. -/
+def targetRel {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) :
+    Equiv.Perm (Fin n) := (extE f).symm.trans (extE e)
+
+/-! ## Part A: permutation model -/
+
+/-- `p` sends `x` to `u` and is an isomorphism from `G - x` onto `H - u`. -/
+def NearIso {n : ℕ} (G H : SimpleGraph (Fin n)) (x u : Fin n) (p : Equiv.Perm (Fin n)) : Prop :=
+  p x = u ∧ ∀ a b, a ≠ x → b ≠ x → (H.Adj (p a) (p b) ↔ G.Adj a b)
+
+lemma extE_nearIso {n : ℕ} {G H : SimpleGraph (Fin n)} {x u : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) : NearIso G H x u (extE e) :=
+  ⟨extE_a e, extE_adj e⟩
+
+lemma NearIso.ne_iff {n : ℕ} {G H : SimpleGraph (Fin n)} {x u : Fin n} {p : Equiv.Perm (Fin n)}
+    (h : NearIso G H x u p) (a : Fin n) : a ∈ ({x}ᶜ : Set (Fin n)) ↔ p a ∈ ({u}ᶜ : Set (Fin n)) := by
+  simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+  rw [← h.1]
+  exact p.injective.eq_iff.symm.not
+
+/-- The card isomorphism carried by a near-isomorphism. -/
+def ofNearIso {n : ℕ} {G H : SimpleGraph (Fin n)} {x u : Fin n} {p : Equiv.Perm (Fin n)}
+    (h : NearIso G H x u p) : Recon.card G x ≃g Recon.card H u :=
+  isoOn p _ _ h.ne_iff (fun a b ha hb => h.2 a b ha hb)
+
+lemma extE_ofNearIso {n : ℕ} {G H : SimpleGraph (Fin n)} {x u : Fin n} {p : Equiv.Perm (Fin n)}
+    (h : NearIso G H x u p) : extE (ofNearIso h) = p := by
+  ext a
+  by_cases ha : a = x
+  · subst ha
+    rw [extE_a, h.1]
+  · rw [extE_ne _ ha]
+    rfl
+
+lemma extE_injective {n : ℕ} {G H : SimpleGraph (Fin n)} {x u : Fin n}
+    (e e' : Recon.card G x ≃g Recon.card H u) (h : extE e = extE e') : e = e' := by
+  apply RelIso.ext
+  rintro ⟨a, ha⟩
+  apply Subtype.ext
+  rw [← extE_ne e ha, ← extE_ne e' ha, h]
+
+/-- Card maps from `G - x` to `H - u` are exactly the near-isomorphisms. -/
+theorem nearIso_iff {n : ℕ} {G H : SimpleGraph (Fin n)} {x u : Fin n} (p : Equiv.Perm (Fin n)) :
+    NearIso G H x u p ↔ ∃ e : Recon.card G x ≃g Recon.card H u, extE e = p :=
+  ⟨fun h => ⟨ofNearIso h, extE_ofNearIso h⟩, fun ⟨e, he⟩ => he ▸ extE_nearIso e⟩
+
+/-- Complementation, the one classical operation on hypomorphic pairs, does not change
+the set of filled card maps, hence not the potential either. -/
+theorem nearIso_compl {n : ℕ} {G H : SimpleGraph (Fin n)} {x u : Fin n}
+    (p : Equiv.Perm (Fin n)) : NearIso Gᶜ Hᶜ x u p ↔ NearIso G H x u p := by
+  unfold NearIso
+  refine and_congr Iff.rfl (forall_congr' fun a => forall_congr' fun b =>
+    forall_congr' fun _ => forall_congr' fun _ => ?_)
+  by_cases hab : a = b
+  · subst hab
+    simp
+  · have hp : p a ≠ p b := fun h => hab (p.injective h)
+    simp [SimpleGraph.compl_adj, hab, hp, not_iff_not]
+
+lemma extE_trans {n : ℕ} {G K H : SimpleGraph (Fin n)} {x y u : Fin n}
+    (a : Recon.card G x ≃g Recon.card K y) (e : Recon.card K y ≃g Recon.card H u) :
+    extE (a.trans e) = (extE a).trans (extE e) := by
+  ext t
+  by_cases ht : t = x
+  · subst ht
+    simp [extE_a]
+  · have h2 : (a ⟨t, ht⟩ : Fin n) ≠ y := (a ⟨t, ht⟩).2
+    simp only [Equiv.trans_apply]
+    rw [extE_ne _ ht, extE_ne a ht, extE_ne e h2]
+    rfl
+
+lemma extE_symm {n : ℕ} {G H : SimpleGraph (Fin n)} {x u : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) : extE e.symm = (extE e).symm :=
+  Equiv.ext fun _ => rfl
+
+lemma extE_refl {n : ℕ} {G : SimpleGraph (Fin n)} {x : Fin n} :
+    extE (SimpleGraph.Iso.refl : Recon.card G x ≃g Recon.card G x) = Equiv.refl _ := by
+  ext t
+  by_cases ht : t = x
+  · subst ht
+    simp [extE_a]
+  · rw [extE_ne _ ht]
+    rfl
+
+/-! ## Part B: legal changes are coset translations -/
+
+/-- Two maps of the same card to the same target card differ by a source card
+automorphism, and the filled maps differ by its filled permutation. -/
+theorem same_card_change {n : ℕ} {G H : SimpleGraph (Fin n)} {x u : Fin n}
+    (e e' : Recon.card G x ≃g Recon.card H u) :
+    ∃ a : Recon.card G x ≃g Recon.card G x,
+      e' = a.trans e ∧ extE e' = (extE a).trans (extE e) ∧ NearIso G G x x (extE a) := by
+  refine ⟨e'.trans e.symm, ?_, ?_, extE_nearIso _⟩
+  · apply RelIso.ext
+    intro t
+    simp
+  · rw [← extE_trans]
+    congr 1
+    apply RelIso.ext
+    intro t
+    simp
+
+/-- A change of alignment at one source card is a translation by an isomorphism
+between two target cards. -/
+theorem realign_change {n : ℕ} {G H : SimpleGraph (Fin n)} {x u u' : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (e' : Recon.card G x ≃g Recon.card H u') :
+    ∃ b : Recon.card H u ≃g Recon.card H u',
+      e' = e.trans b ∧ extE e' = (extE e).trans (extE b) ∧ NearIso H H u u' (extE b) := by
+  refine ⟨e.symm.trans e', ?_, ?_, extE_nearIso _⟩
+  · apply RelIso.ext
+    intro t
+    simp
+  · rw [← extE_trans]
+    congr 1
+    apply RelIso.ext
+    intro t
+    simp
+
+/-- Every target card automorphism is a legal change of the map of that card. -/
+theorem target_move {n : ℕ} {G H : SimpleGraph (Fin n)} {x u : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) {b : Equiv.Perm (Fin n)} (hb : NearIso H H u u b) :
+    ∃ e' : Recon.card G x ≃g Recon.card H u, extE e' = (extE e).trans b :=
+  ⟨e.trans (ofNearIso hb), by rw [extE_trans, extE_ofNearIso]⟩
+
+/-- Transport of a card map along equalities of the two holes. -/
+def castIso {n : ℕ} {G H : SimpleGraph (Fin n)} {x t u w : Fin n} (h1 : x = t) (h2 : u = w)
+    (e : Recon.card G x ≃g Recon.card H u) : Recon.card G t ≃g Recon.card H w :=
+  h1 ▸ h2 ▸ e
+
+lemma extE_castIso {n : ℕ} {G H : SimpleGraph (Fin n)} {x t u w : Fin n} (h1 : x = t)
+    (h2 : u = w) (e : Recon.card G x ≃g Recon.card H u) : extE (castIso h1 h2 e) = extE e := by
+  subst h1
+  subst h2
+  rfl
+
+lemma swap_type {n : ℕ} {H : SimpleGraph (Fin n)} {a u : Fin n}
+    (h : Nonempty (Recon.card H a ≃g Recon.card H u)) :
+    ∀ w, Nonempty (Recon.card H w ≃g Recon.card H (Equiv.swap a u w)) := by
+  intro w
+  by_cases hwa : w = a
+  · subst hwa
+    rw [Equiv.swap_apply_left]
+    exact h
+  by_cases hwu : w = u
+  · subst hwu
+    rw [Equiv.swap_apply_right]
+    exact ⟨h.some.symm⟩
+  rw [Equiv.swap_apply_of_ne_of_ne hwa hwu]
+  exact ⟨SimpleGraph.Iso.refl⟩
+
+/-- Changing the alignment costs nothing: any two card maps with distinct source holes
+and distinct target holes are members of one family of a hypomorphic pair. The potential
+therefore lives on pairs of card maps, with no reference to an alignment. -/
+theorem pair_extends_to_family {n : ℕ} {G H : SimpleGraph (Fin n)} (σ₀ : Equiv.Perm (Fin n))
+    (h₀ : ∀ t, Nonempty (Recon.card G t ≃g Recon.card H (σ₀ t))) {x y u v : Fin n}
+    (hxy : x ≠ y) (huv : u ≠ v)
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) :
+    ∃ (σ : Equiv.Perm (Fin n)) (e' : ∀ t, Recon.card G t ≃g Recon.card H (σ t)),
+      σ x = u ∧ σ y = v ∧ extE (e' x) = extE e ∧ extE (e' y) = extE f := by
+  classical
+  have ha : Nonempty (Recon.card H (σ₀ x) ≃g Recon.card H u) := ⟨(h₀ x).some.symm.trans e⟩
+  have hab : σ₀ x ≠ σ₀ y := fun h => hxy (σ₀.injective h)
+  have hb'u : Equiv.swap (σ₀ x) u (σ₀ y) ≠ u := by
+    intro h
+    apply hab
+    apply (Equiv.swap (σ₀ x) u).injective
+    rw [h, Equiv.swap_apply_left]
+  have hb' : Nonempty (Recon.card H (Equiv.swap (σ₀ x) u (σ₀ y)) ≃g Recon.card H v) :=
+    ⟨(swap_type ha (σ₀ y)).some.symm.trans ((h₀ y).some.symm.trans f)⟩
+  let σ : Equiv.Perm (Fin n) :=
+    σ₀.trans ((Equiv.swap (σ₀ x) u).trans (Equiv.swap (Equiv.swap (σ₀ x) u (σ₀ y)) v))
+  have hσx : σ x = u := by
+    show Equiv.swap _ v (Equiv.swap (σ₀ x) u (σ₀ x)) = u
+    rw [Equiv.swap_apply_left]
+    exact Equiv.swap_apply_of_ne_of_ne hb'u.symm huv
+  have hσy : σ y = v := by
+    show Equiv.swap _ v (Equiv.swap (σ₀ x) u (σ₀ y)) = v
+    rw [Equiv.swap_apply_left]
+  have hσ : ∀ t, Nonempty (Recon.card G t ≃g Recon.card H (σ t)) := by
+    intro t
+    exact ⟨(h₀ t).some.trans ((swap_type ha (σ₀ t)).some.trans
+      (swap_type hb' (Equiv.swap (σ₀ x) u (σ₀ t))).some)⟩
+  refine ⟨σ, fun t => if hx : t = x then castIso hx.symm (hx ▸ hσx).symm e
+    else if hy : t = y then castIso hy.symm (hy ▸ hσy).symm f else (hσ t).some,
+    hσx, hσy, ?_, ?_⟩
+  · simp only [↓reduceDIte, extE_castIso]
+  · simp only [hxy.symm, ↓reduceDIte, extE_castIso]
+
+/-! ## Part C: the potential -/
+
+/-- Hamming distance of two filled maps. -/
+def hd {n : ℕ} (p q : Equiv.Perm (Fin n)) : ℕ :=
+  Finset.card (Finset.univ.filter fun t => p t ≠ q t)
+
+theorem targetRel_support_card {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) :
+    Finset.card (targetRel e f).support = hd (extE e) (extE f) := by
+  unfold hd
+  symm
+  apply Finset.card_bij (fun t _ => extE f t)
+  · intro t ht
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ht
+    simpa [targetRel, Equiv.Perm.mem_support] using ht
+  · intro a _ b _ h
+    exact (extE f).injective h
+  · intro s hs
+    refine ⟨(extE f).symm s, ?_, by simp⟩
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    simpa [targetRel, Equiv.Perm.mem_support] using hs
+
+/-- The relative map after legal changes at both cards. -/
+theorem targetRel_change {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v)
+    (a : Recon.card G x ≃g Recon.card G x) (b : Recon.card G y ≃g Recon.card G y) :
+    Finset.card (targetRel (a.trans e) (b.trans f)).support =
+      hd ((extE a).trans (extE e)) ((extE b).trans (extE f)) := by
+  rw [targetRel_support_card, extE_trans, extE_trans]
+
+/-- The cocycle. -/
+theorem targetRel_cocycle {n : ℕ} {G H : SimpleGraph (Fin n)} {x y z u v w : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v)
+    (g : Recon.card G z ≃g Recon.card H w) :
+    (targetRel f g).trans (targetRel e f) = targetRel e g := by
+  ext t
+  simp [targetRel]
+
+/-- The relative map is an isomorphism of `H` between two doubly deleted subgraphs. -/
+theorem targetRel_adj {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v)
+    (a b : Fin n) (ha : a ≠ v) (hb : b ≠ v) (hra : targetRel e f a ≠ u)
+    (hrb : targetRel e f b ≠ u) :
+    H.Adj (targetRel e f a) (targetRel e f b) ↔ H.Adj a b := by
+  have hfa : (extE f).symm a ≠ y := fun h =>
+    ha (((extE f).symm_apply_eq.mp h).trans (extE_a f))
+  have hfb : (extE f).symm b ≠ y := fun h =>
+    hb (((extE f).symm_apply_eq.mp h).trans (extE_a f))
+  have hea : (extE f).symm a ≠ x := fun h => hra (by simp [targetRel, h, extE_a])
+  have heb : (extE f).symm b ≠ x := fun h => hrb (by simp [targetRel, h, extE_a])
+  have h1 := extE_adj e _ _ hea heb
+  have h2 := extE_adj f _ _ hfa hfb
+  simp only [Equiv.apply_symm_apply] at h2
+  simpa [targetRel] using h1.trans h2.symm
+
+/-! ## Part D: rigid deck, no legal change exists -/
+
+/-- Every card of `G` is rigid and no two cards at different vertices are isomorphic. -/
+def RigidDeck {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
+  (∀ x : Fin n, ∀ a : Recon.card G x ≃g Recon.card G x, a = SimpleGraph.Iso.refl) ∧
+  ∀ x y : Fin n, Nonempty (Recon.card G x ≃g Recon.card G y) → x = y
+
+/-- In a rigid deck, a target card receives one source card through one filled map. -/
+theorem rigid_unique {n : ℕ} {G H : SimpleGraph (Fin n)} (hR : RigidDeck G)
+    {x x' u u' : Fin n} (e : Recon.card G x ≃g Recon.card H u)
+    (e' : Recon.card G x' ≃g Recon.card H u') (huu : u = u') :
+    x = x' ∧ extE e = extE e' := by
+  subst huu
+  have hx : x = x' := hR.2 x x' ⟨e.trans e'.symm⟩
+  subst hx
+  refine ⟨rfl, ?_⟩
+  obtain ⟨a, ha, -, -⟩ := same_card_change e e'
+  rw [hR.1 x a] at ha
+  rw [ha]
+  congr 1
+
+/-- Rigid deck: the alignment and every filled map are forced. All legal changes
+of the family (other card maps, other alignment) are the identity change. -/
+theorem rigid_family_unique {n : ℕ} {G H : SimpleGraph (Fin n)} (hR : RigidDeck G)
+    (σ σ' : Equiv.Perm (Fin n))
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (e' : ∀ t, Recon.card G t ≃g Recon.card H (σ' t)) :
+    σ = σ' ∧ ∀ t, extE (e t) = extE (e' t) := by
+  have hσ : ∀ t, σ t = σ' t := by
+    intro t
+    have h := (rigid_unique hR (e t) (e' (σ'.symm (σ t))) (by simp)).1
+    have h2 : σ' t = σ' (σ'.symm (σ t)) := congrArg σ' h
+    simpa using h2.symm
+  have hσ' : σ = σ' := Equiv.ext hσ
+  subst hσ'
+  exact ⟨rfl, fun t => (rigid_unique hR (e t) (e' t) rfl).2⟩
+
+/-- Rigid deck: every relative map, hence every function of the relative maps,
+is the same for all families. -/
+theorem rigid_targetRel_invariant {n : ℕ} {G H : SimpleGraph (Fin n)} (hR : RigidDeck G)
+    (σ σ' : Equiv.Perm (Fin n))
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (e' : ∀ t, Recon.card G t ≃g Recon.card H (σ' t)) (x y : Fin n) :
+    targetRel (e x) (e y) = targetRel (e' x) (e' y) := by
+  obtain ⟨-, h⟩ := rigid_family_unique hR σ σ' e e'
+  unfold targetRel
+  rw [h x, h y]
+
+/-- Rigid deck: at a pair of minimal relative support of one family, no family and no
+pair has smaller relative support. The potential has no legal move below its minimum
+over the pairs of a single family. -/
+theorem rigid_no_descent_at_min {n : ℕ} {G H : SimpleGraph (Fin n)} (hR : RigidDeck G)
+    (σ : Equiv.Perm (Fin n)) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n)
+    (hmin : ∀ x' y', x' ≠ y' →
+      Finset.card (targetRel (e x) (e y)).support ≤
+        Finset.card (targetRel (e x') (e y')).support) :
+    ¬ ∃ (σ' : Equiv.Perm (Fin n)) (e' : ∀ t, Recon.card G t ≃g Recon.card H (σ' t))
+        (x' y' : Fin n), x' ≠ y' ∧
+        Finset.card (targetRel (e' x') (e' y')).support <
+          Finset.card (targetRel (e x) (e y)).support := by
+  rintro ⟨σ', e', x', y', hxy, hlt⟩
+  rw [← rigid_targetRel_invariant hR σ σ' e e' x' y'] at hlt
+  exact absurd (hmin x' y' hxy) (not_le.mpr hlt)
+
+/-- Rigid deck: the only legal target-side change of a card map is the identity. -/
+theorem rigid_no_target_move {n : ℕ} {G H : SimpleGraph (Fin n)} (hR : RigidDeck G)
+    {x u : Fin n} (e : Recon.card G x ≃g Recon.card H u) {b : Equiv.Perm (Fin n)}
+    (hb : NearIso H H u u b) : b = 1 := by
+  obtain ⟨e', he'⟩ := target_move e hb
+  have h := (rigid_unique hR e e' rfl).2
+  rw [he'] at h
+  refine Equiv.ext fun t => ?_
+  have ht := congrArg (fun p : Equiv.Perm (Fin n) => p ((extE e).symm t)) h
+  simp only [Equiv.apply_symm_apply, Equiv.trans_apply] at ht
+  simpa using ht.symm
+
+/-! ## Part E: unconditional descent is the reconstruction claim itself -/
+
+/-- Descent on the relative support, with every legal change allowed: another family
+(any alignment, any card maps) and another pair of cards. -/
+def LegalDescent (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G H : SimpleGraph (Fin n)), C n G → ¬ Nonempty (G ≃g H) →
+    ∀ (σ : Equiv.Perm (Fin n)) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n),
+      x ≠ y →
+      ∃ (σ' : Equiv.Perm (Fin n)) (e' : ∀ t, Recon.card G t ≃g Recon.card H (σ' t))
+        (x' y' : Fin n), x' ≠ y' ∧
+        Finset.card (targetRel (e' x') (e' y')).support <
+          Finset.card (targetRel (e x) (e y)).support
+
+/-- Descent for a class is equivalent to reconstructibility of the class. The proof
+uses no graph theory: descent is a restatement, not a reduction. -/
+theorem legalDescent_iff (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) :
+    LegalDescent C ↔ Recon.ClassReconstructible C := by
+  constructor
+  · intro hD n hn G hC H hGH
+    obtain ⟨σ, hσ⟩ := hGH
+    by_contra hne
+    have key : ∀ k : ℕ, ∀ (σ : Equiv.Perm (Fin n))
+        (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n), x ≠ y →
+        Finset.card (targetRel (e x) (e y)).support = k → False := by
+      intro k
+      induction k using Nat.strong_induction_on with
+      | _ k ih =>
+        intro σ e x y hxy hk
+        obtain ⟨σ', e', x', y', hxy', hlt⟩ := hD n hn G H hC hne σ e x y hxy
+        exact ih _ (hk ▸ hlt) σ' e' x' y' hxy' rfl
+    have h01 : (⟨0, by omega⟩ : Fin n) ≠ ⟨1, by omega⟩ := by
+      intro h
+      simp [Fin.ext_iff] at h
+    exact key _ σ (fun t => (hσ t).some) _ _ h01 rfl
+  · intro hC n hn G H hG hne σ e x y _
+    exact absurd (hC n hn G hG H ⟨σ, fun t => ⟨e t⟩⟩) hne
+
+/-- The same for an arbitrary natural-number potential of the family: whatever the
+potential, a descent lemma over all legal changes is equivalent to reconstructibility
+of the class. The choice of potential carries no information at this level. -/
+theorem anyDescent_iff (C : (n : ℕ) → SimpleGraph (Fin n) → Prop)
+    (Φ : ∀ (n : ℕ) (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n)),
+      (∀ t, Recon.card G t ≃g Recon.card H (σ t)) → ℕ) :
+    (∀ (n : ℕ), 3 ≤ n → ∀ (G H : SimpleGraph (Fin n)), C n G → ¬ Nonempty (G ≃g H) →
+      ∀ (σ : Equiv.Perm (Fin n)) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)),
+        ∃ (σ' : Equiv.Perm (Fin n)) (e' : ∀ t, Recon.card G t ≃g Recon.card H (σ' t)),
+          Φ n G H σ' e' < Φ n G H σ e) ↔ Recon.ClassReconstructible C := by
+  constructor
+  · intro hD n hn G hC H hGH
+    obtain ⟨σ, hσ⟩ := hGH
+    by_contra hne
+    have key : ∀ k : ℕ, ∀ (σ : Equiv.Perm (Fin n))
+        (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)), Φ n G H σ e = k → False := by
+      intro k
+      induction k using Nat.strong_induction_on with
+      | _ k ih =>
+        intro σ e hk
+        obtain ⟨σ', e', hlt⟩ := hD n hn G H hC hne σ e
+        exact ih _ (hk ▸ hlt) σ' e' rfl
+    exact key _ σ (fun t => (hσ t).some) rfl
+  · intro hC n hn G H hG hne σ e
+    exact absurd (hC n hn G hG H ⟨σ, fun t => ⟨e t⟩⟩) hne
+
+/-- Descent asked only at a global minimum of the relative support (the form in which
+the question was posed). -/
+def MinDescent (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G H : SimpleGraph (Fin n)), C n G → ¬ Nonempty (G ≃g H) →
+    ∀ (σ : Equiv.Perm (Fin n)) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n),
+      x ≠ y →
+      (∀ (σ' : Equiv.Perm (Fin n)) (e' : ∀ t, Recon.card G t ≃g Recon.card H (σ' t))
+        (x' y' : Fin n), x' ≠ y' →
+        Finset.card (targetRel (e x) (e y)).support ≤
+          Finset.card (targetRel (e' x') (e' y')).support) →
+      ∃ (σ' : Equiv.Perm (Fin n)) (e' : ∀ t, Recon.card G t ≃g Recon.card H (σ' t))
+        (x' y' : Fin n), x' ≠ y' ∧
+        Finset.card (targetRel (e' x') (e' y')).support <
+          Finset.card (targetRel (e x) (e y)).support
+
+/-- A descent lemma at the minimum is self-contradictory in every nonisomorphic pair
+of the class, hence equivalent to the class having no such pair. -/
+theorem minDescent_iff (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) :
+    MinDescent C ↔ Recon.ClassReconstructible C := by
+  classical
+  constructor
+  · intro hD n hn G hC H hGH
+    obtain ⟨σ, hσ⟩ := hGH
+    by_contra hne
+    have h01 : (⟨0, by omega⟩ : Fin n) ≠ ⟨1, by omega⟩ := by
+      intro h
+      simp [Fin.ext_iff] at h
+    let S : ℕ → Prop := fun k =>
+      ∃ (σ : Equiv.Perm (Fin n)) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+        (x y : Fin n), x ≠ y ∧ Finset.card (targetRel (e x) (e y)).support = k
+    have hS : ∃ k, S k := ⟨_, σ, fun t => (hσ t).some, _, _, h01, rfl⟩
+    obtain ⟨σ₀, e₀, x₀, y₀, hxy₀, hk₀⟩ := Nat.find_spec hS
+    have hmin : ∀ (σ' : Equiv.Perm (Fin n)) (e' : ∀ t, Recon.card G t ≃g Recon.card H (σ' t))
+        (x' y' : Fin n), x' ≠ y' →
+        Finset.card (targetRel (e₀ x₀) (e₀ y₀)).support ≤
+          Finset.card (targetRel (e' x') (e' y')).support := by
+      intro σ' e' x' y' hxy'
+      rw [hk₀]
+      exact Nat.find_min' hS ⟨σ', e', x', y', hxy', rfl⟩
+    obtain ⟨σ', e', x', y', hxy', hlt⟩ := hD n hn G H hC hne σ₀ e₀ x₀ y₀ hxy₀ hmin
+    exact absurd (hmin σ' e' x' y' hxy') (not_le.mpr hlt)
+  · intro hC n hn G H hG hne σ e x y _ _
+    exact absurd (hC n hn G hG H ⟨σ, fun t => ⟨e t⟩⟩) hne
+
+/-- The case split by deck rigidity is a valid decomposition of any class. -/
+theorem split_by_rigid_deck (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) :
+    Recon.ClassReconstructible (fun n G => C n G ∧ RigidDeck G) →
+    Recon.ClassReconstructible (fun n G => C n G ∧ ¬ RigidDeck G) →
+    Recon.ClassReconstructible C := by
+  intro h1 h2 n hn G hC
+  by_cases hR : RigidDeck G
+  · exact h1 n hn G ⟨hC, hR⟩
+  · exact h2 n hn G ⟨hC, hR⟩
+
+/-- Rigid deck: any potential of the filled maps takes one value on all families. -/
+theorem rigid_potential_constant {n : ℕ} {G H : SimpleGraph (Fin n)} (hR : RigidDeck G)
+    {β : Type*} (Φ : (Fin n → Equiv.Perm (Fin n)) → β)
+    (σ σ' : Equiv.Perm (Fin n))
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (e' : ∀ t, Recon.card G t ≃g Recon.card H (σ' t)) :
+    Φ (fun t => extE (e t)) = Φ (fun t => extE (e' t)) := by
+  congr 1
+  funext t
+  exact (rigid_family_unique hR σ σ' e e').2 t
+
+/-! ## Part F: conditional descent by a legal transposition -/
+
+/-- Exact form of a one-card descent step: the map of the first card can be changed so
+that the relative support drops if and only if some automorphism of the target card
+`H - u` shortens the relative map by left multiplication. -/
+theorem one_card_descent_iff {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) :
+    (∃ e' : Recon.card G x ≃g Recon.card H u,
+      Finset.card (targetRel e' f).support < Finset.card (targetRel e f).support) ↔
+    ∃ b : Equiv.Perm (Fin n), NearIso H H u u b ∧
+      Finset.card (b * targetRel e f).support < Finset.card (targetRel e f).support := by
+  constructor
+  · rintro ⟨e', hlt⟩
+    obtain ⟨b, -, hb, hnb⟩ := realign_change e e'
+    refine ⟨extE b, hnb, ?_⟩
+    have h : targetRel e' f = extE b * targetRel e f := by
+      ext t
+      simp [targetRel, hb]
+    rwa [h] at hlt
+  · rintro ⟨b, hnb, hlt⟩
+    obtain ⟨e', he'⟩ := target_move e hnb
+    refine ⟨e', ?_⟩
+    have h : targetRel e' f = b * targetRel e f := by
+      ext t
+      simp [targetRel, he']
+    rwa [h]
+
+/-- A transposition of two vertices with the same neighbours away from `u` (and from
+each other) is an automorphism of the card at `u`. Uses symmetry of adjacency. -/
+lemma swap_nearIso {n : ℕ} {H : SimpleGraph (Fin n)} {u c d : Fin n} (hcu : c ≠ u)
+    (hdu : d ≠ u)
+    (htw : ∀ b, b ≠ u → b ≠ c → b ≠ d → (H.Adj c b ↔ H.Adj d b)) :
+    NearIso H H u u (Equiv.swap c d) := by
+  refine ⟨Equiv.swap_apply_of_ne_of_ne hcu.symm hdu.symm, ?_⟩
+  intro a b ha hb
+  by_cases hac : a = c
+  · subst hac
+    by_cases hba : b = a
+    · subst hba; simp
+    by_cases hbd : b = d
+    · subst hbd; simp [H.adj_comm]
+    · rw [Equiv.swap_apply_left, Equiv.swap_apply_of_ne_of_ne hba hbd]
+      exact (htw b hb hba hbd).symm
+  by_cases had : a = d
+  · subst had
+    by_cases hbc : b = c
+    · subst hbc; simp [H.adj_comm]
+    by_cases hba : b = a
+    · subst hba; simp
+    · rw [Equiv.swap_apply_right, Equiv.swap_apply_of_ne_of_ne hbc hba]
+      exact htw b hb hbc hba
+  rw [Equiv.swap_apply_of_ne_of_ne hac had]
+  by_cases hbc : b = c
+  · subst hbc
+    rw [Equiv.swap_apply_left, H.adj_comm a d, H.adj_comm a b]
+    exact (htw a ha hac had).symm
+  by_cases hbd : b = d
+  · subst hbd
+    rw [Equiv.swap_apply_right, H.adj_comm a c, H.adj_comm a b]
+    exact htw a ha hac had
+  rw [Equiv.swap_apply_of_ne_of_ne hbc hbd]
+
+/-- Descent step. If a moved vertex `c` and its image are twins in the card `H - u`,
+the map of the first card can be changed legally so that the relative support drops. -/
+theorem swap_descent {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v)
+    (c : Fin n) (hc : targetRel e f c ≠ c) (hcu : c ≠ u) (hrcu : targetRel e f c ≠ u)
+    (htw : ∀ b, b ≠ u → b ≠ c → b ≠ targetRel e f c →
+      (H.Adj c b ↔ H.Adj (targetRel e f c) b)) :
+    ∃ e' : Recon.card G x ≃g Recon.card H u,
+      Finset.card (targetRel e' f).support < Finset.card (targetRel e f).support := by
+  obtain ⟨e', he'⟩ := target_move e (swap_nearIso hcu hrcu htw)
+  refine ⟨e', ?_⟩
+  have h : targetRel e' f = Equiv.swap c (targetRel e f c) * targetRel e f := by
+    ext t
+    simp [targetRel, he']
+  rw [h]
+  exact Equiv.Perm.card_support_swap_mul hc
+
+/-- The twin condition is automatic at fixed points of the relative map other than the
+second hole: only the moved vertices and `v` carry a real hypothesis. -/
+theorem inner_twin_descent {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v)
+    (c : Fin n) (hc : targetRel e f c ≠ c) (hcu : c ≠ u) (hcv : c ≠ v)
+    (hrcu : targetRel e f c ≠ u)
+    (hin : ∀ b, b ≠ u → b ≠ c → b ≠ targetRel e f c → (targetRel e f b ≠ b ∨ b = v) →
+      (H.Adj c b ↔ H.Adj (targetRel e f c) b)) :
+    ∃ e' : Recon.card G x ≃g Recon.card H u,
+      Finset.card (targetRel e' f).support < Finset.card (targetRel e f).support := by
+  apply swap_descent e f c hc hcu hrcu
+  intro b hbu hbc hbr
+  by_cases hfix : targetRel e f b = b
+  · by_cases hbv : b = v
+    · exact hin b hbu hbc hbr (Or.inr hbv)
+    · have h := targetRel_adj e f c b hcv hbv hrcu (by rw [hfix]; exact hbu)
+      rw [hfix] at h
+      exact h.symm
+  · exact hin b hbu hbc hbr (Or.inl hfix)
+
+/-- Rigid deck: the hypothesis of `swap_descent` is never satisfied. -/
+theorem rigid_no_swap_descent {n : ℕ} {G H : SimpleGraph (Fin n)} (hR : RigidDeck G)
+    {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v)
+    (c : Fin n) (hc : targetRel e f c ≠ c) (hcu : c ≠ u) (hrcu : targetRel e f c ≠ u) :
+    ¬ ∀ b, b ≠ u → b ≠ c → b ≠ targetRel e f c →
+      (H.Adj c b ↔ H.Adj (targetRel e f c) b) := by
+  intro htw
+  have h := rigid_no_target_move hR e (swap_nearIso hcu hrcu htw)
+  have h2 := congrArg (fun p : Equiv.Perm (Fin n) => p c) h
+  simp only [Equiv.swap_apply_left, Equiv.Perm.coe_one, id_eq] at h2
+  exact hc h2
+
+/-- Structural consequence of minimality within one coset: if no change of the map of
+the first card lowers the relative support, every moved vertex away from the holes is
+separated from its image by a vertex inside the support or by the second hole. -/
+theorem min_inner_distinguisher {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v)
+    (hmin : ∀ e' : Recon.card G x ≃g Recon.card H u,
+      Finset.card (targetRel e f).support ≤ Finset.card (targetRel e' f).support)
+    (c : Fin n) (hc : targetRel e f c ≠ c) (hcu : c ≠ u) (hcv : c ≠ v)
+    (hrcu : targetRel e f c ≠ u) :
+    ∃ b, b ≠ u ∧ b ≠ c ∧ b ≠ targetRel e f c ∧ (targetRel e f b ≠ b ∨ b = v) ∧
+      ¬ (H.Adj c b ↔ H.Adj (targetRel e f c) b) := by
+  by_contra hno
+  obtain ⟨e', he'⟩ := inner_twin_descent e f c hc hcu hcv hrcu
+    (fun b h1 h2 h3 h4 => by_contra fun h5 => hno ⟨b, h1, h2, h3, h4, h5⟩)
+  exact absurd (hmin e') (not_le.mpr he')
+
+/-! ## Part G: changes at different cards are independent -/
+
+open Classical in
+/-- One unordered pair is one bit, and the edge count sees it. This is the step that
+needs undirected simple graphs. -/
+lemma one_bit {n : ℕ} {A B : SimpleGraph (Fin n)} (φ : A ≃g B) {u w : Fin n}
+    (h : ∀ a c, ¬ (a = u ∧ c = w) → ¬ (a = w ∧ c = u) → (A.Adj a c ↔ B.Adj a c)) :
+    A.Adj u w ↔ B.Adj u w := by
+  have hcard : A.edgeFinset.card = B.edgeFinset.card := φ.card_edgeFinset_eq
+  have key : ∀ (A B : SimpleGraph (Fin n)),
+      (∀ a c, ¬ (a = u ∧ c = w) → ¬ (a = w ∧ c = u) → (A.Adj a c ↔ B.Adj a c)) →
+      A.Adj u w → ¬ B.Adj u w → B.edgeFinset.card < A.edgeFinset.card := by
+    intro A B h hA hB
+    apply Finset.card_lt_card
+    rw [SimpleGraph.edgeFinset_ssubset_edgeFinset]
+    refine lt_of_le_of_ne ?_ ?_
+    · intro a c hac
+      by_cases h1 : a = u ∧ c = w
+      · rw [h1.1, h1.2]; exact hA
+      by_cases h2 : a = w ∧ c = u
+      · rw [h2.1, h2.2]; exact hA.symm
+      exact (h a c h1 h2).mpr hac
+    · intro hEq
+      rw [hEq] at hB
+      exact hB hA
+  by_cases hA : A.Adj u w
+  · by_cases hB : B.Adj u w
+    · exact ⟨fun _ => hB, fun _ => hA⟩
+    · have := key A B h hA hB
+      omega
+  · by_cases hB : B.Adj u w
+    · have := key B A (fun a c h1 h2 => (h a c h1 h2).symm) hB hA
+      omega
+    · exact ⟨fun h => (hA h).elim, fun h => (hB h).elim⟩
+
+/-- A correction that is legal at the card `w` of `H` can be applied to the map of a
+card with a different target hole `u` exactly when it is an automorphism of `H`. -/
+theorem transfer_iff_aut {n : ℕ} {G H : SimpleGraph (Fin n)} {x u w w' : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (b : Equiv.Perm (Fin n)) (hwu : w ≠ u)
+    (hb : NearIso H H w w' b) :
+    NearIso G H x (b u) ((extE e).trans b) ↔ ∀ a c, H.Adj (b a) (b c) ↔ H.Adj a c := by
+  constructor
+  · intro h
+    have hoffu : ∀ a c, a ≠ u → c ≠ u → (H.Adj (b a) (b c) ↔ H.Adj a c) := by
+      intro a c ha hc
+      have hax : (extE e).symm a ≠ x := fun hh =>
+        ha (((extE e).symm_apply_eq.mp hh).trans (extE_a e))
+      have hcx : (extE e).symm c ≠ x := fun hh =>
+        hc (((extE e).symm_apply_eq.mp hh).trans (extE_a e))
+      have h1 := h.2 _ _ hax hcx
+      have h2 := extE_adj e _ _ hax hcx
+      simp only [Equiv.trans_apply, Equiv.apply_symm_apply] at h1 h2
+      exact h1.trans h2.symm
+    have hoff : ∀ a c, ¬ (a = u ∧ c = w) → ¬ (a = w ∧ c = u) →
+        ((H.comap b).Adj a c ↔ H.Adj a c) := by
+      intro a c h1 h2
+      rw [SimpleGraph.comap_adj]
+      by_cases haw : a = w
+      · by_cases hcw : c = w
+        · subst haw; subst hcw; simp
+        · have hcu : c ≠ u := fun hcu => h2 ⟨haw, hcu⟩
+          have hau : a ≠ u := haw ▸ hwu
+          exact hoffu a c hau hcu
+      · by_cases hcw : c = w
+        · have hau : a ≠ u := fun hau => h1 ⟨hau, hcw⟩
+          have hcu : c ≠ u := hcw ▸ hwu
+          exact hoffu a c hau hcu
+        · exact hb.2 a c haw hcw
+    have hbit := one_bit (SimpleGraph.Iso.comap b H) hoff
+    rw [SimpleGraph.comap_adj] at hbit
+    intro a c
+    by_cases h1 : a = u ∧ c = w
+    · rw [h1.1, h1.2]; exact hbit
+    by_cases h2 : a = w ∧ c = u
+    · rw [h2.1, h2.2, H.adj_comm (b w), H.adj_comm w]; exact hbit
+    have := hoff a c h1 h2
+    rwa [SimpleGraph.comap_adj] at this
+  · intro h
+    refine ⟨by simp [extE_a], ?_⟩
+    intro a c ha hc
+    simp only [Equiv.trans_apply]
+    exact (h _ _).trans (extE_adj e a c ha hc)
+
+/-- Applying one permutation of the target to both maps conjugates the relative map.
+The relative support is unchanged: the diagonal changes do not act on the potential. -/
+theorem targetRel_conj {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v u' v' : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v)
+    (e' : Recon.card G x ≃g Recon.card H u') (f' : Recon.card G y ≃g Recon.card H v')
+    (b : Equiv.Perm (Fin n)) (he : extE e' = (extE e).trans b)
+    (hf : extE f' = (extE f).trans b) :
+    Finset.card (targetRel e' f').support = Finset.card (targetRel e f).support := by
+  have h : targetRel e' f' = b * targetRel e f * b⁻¹ := by
+    ext t
+    simp [targetRel, he, hf]
+  rw [h, Equiv.Perm.card_support_conj]
+
+/-! ## Part H: the exact residual in the rigid regime -/
+
+/- Copied verbatim from the round 30 fullcard builder draft (local, not checked). -/
+open Classical in
+/-- A source automorphism relating maps of cards with distinct aligned
+    roots forces the first map to preserve all adjacency. The deleted-card
+    degree identity recovers the pair not covered by the two restrictions. -/
+lemma extend_of_source_aut {n : ℕ} (hn : 3 ≤ n) {G H : SimpleGraph (Fin n)}
+    {σ : Fin n ≃ Fin n} (hσ : ∀ t, Nonempty (Recon.card G t ≃g Recon.card H (σ t)))
+    {x y : Fin n} (hxy : x ≠ y) (e : Recon.card G x ≃g Recon.card H (σ x))
+    (f : Recon.card G y ≃g Recon.card H (σ y)) (a : G ≃g G)
+    (heq : ∀ t, extE e t = extE f (a t)) :
+    ∀ u v, H.Adj (extE e u) (extE e v) ↔ G.Adj u v := by
+  let z := a.symm y
+  have haz : a z = y := by simp [z]
+  have hez : extE e z = σ y := by rw [heq, haz, extE_a]
+  have hxz : x ≠ z := by
+    intro h
+    apply hxy
+    exact σ.injective ((extE_a e).symm.trans (h ▸ hez))
+  have hoff : ∀ u v, u ≠ z → v ≠ z →
+      (H.Adj (extE e u) (extE e v) ↔ G.Adj u v) := by
+    intro u v hu hv
+    have hau : a u ≠ y := fun h => hu (a.injective (h.trans haz.symm))
+    have hav : a v ≠ y := fun h => hv (a.injective (h.trans haz.symm))
+    rw [heq u, heq v, extE_adj f _ _ hau hav, a.map_adj_iff]
+  have hdeg : (H.neighborSet (extE e z)).ncard = (G.neighborSet z).ncard := by
+    have ha : (G.neighborSet y).ncard = (G.neighborSet z).ncard := by
+      rw [← haz]
+      exact Nat.card_congr (a.mapNeighborSet z).symm
+    exact hez ▸ (deg_T0 hn ⟨σ, hσ⟩ f.symm).trans ha
+  have hlast : H.Adj (extE e x) (extE e z) ↔ G.Adj x z := by
+    have hd := deg_extE e z hxz.symm
+    rw [extE_a e]
+    rw [hdeg] at hd
+    by_cases h₁ : H.Adj (σ x) (extE e z) <;>
+      by_cases h₂ : G.Adj x z <;> simp [h₁, h₂] at hd ⊢
+  intro u v
+  by_cases hu : u = x
+  · subst u
+    by_cases hv : v = x
+    · subst v; simp
+    by_cases hv' : v = z
+    · subst v; exact hlast
+    · exact hoff x v hxz hv'
+  by_cases hv : v = x
+  · subst v
+    by_cases hu' : u = z
+    · subst u
+      rw [H.adj_comm, G.adj_comm]
+      exact hlast
+    · exact hoff u x hu' hxz
+  exact extE_adj e u v hu hv
+
+/-- A whole-graph isomorphism restricts to a family all of whose filled maps are equal. -/
+lemma iso_nearIso {n : ℕ} {G H : SimpleGraph (Fin n)} (φ : G ≃g H) (t : Fin n) :
+    NearIso G H t (φ t) φ.toEquiv :=
+  ⟨rfl, fun _ _ _ _ => φ.map_adj_iff⟩
+
+/-- Rigid deck, `3 ≤ n`: the pair is isomorphic exactly when two filled maps of the
+(unique) family coincide, and then all of them coincide. The minimum of the potential
+is `0` or the pair is not isomorphic; there is nothing in between to move. -/
+theorem rigid_iso_iff_collision {n : ℕ} (hn : 3 ≤ n) {G H : SimpleGraph (Fin n)}
+    (hR : RigidDeck G) (σ : Equiv.Perm (Fin n))
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) :
+    Nonempty (G ≃g H) ↔ ∃ x y, x ≠ y ∧ extE (e x) = extE (e y) := by
+  constructor
+  · rintro ⟨φ⟩
+    have h := rigid_family_unique hR σ φ.toEquiv e (fun t => ofNearIso (iso_nearIso φ t))
+    refine ⟨⟨0, by omega⟩, ⟨1, by omega⟩, by simp [Fin.ext_iff], ?_⟩
+    rw [h.2, h.2, extE_ofNearIso, extE_ofNearIso]
+  · rintro ⟨x, y, hxy, hcol⟩
+    exact ⟨⟨extE (e x), fun {a b} => extend_of_source_aut hn (fun t => ⟨e t⟩) hxy (e x) (e y)
+      SimpleGraph.Iso.refl (fun t => by rw [hcol]; rfl) a b⟩⟩
+
+/-- The rigid part of a class is reconstructible exactly when, in every hypomorphic
+pair, the unique family has a collision. This is the fully quantified obligation that
+any descent would have to discharge without a single legal move. -/
+theorem rigid_class_iff_collision (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) :
+    Recon.ClassReconstructible (fun n G => C n G ∧ RigidDeck G) ↔
+    ∀ (n : ℕ), 3 ≤ n → ∀ (G H : SimpleGraph (Fin n)), C n G → RigidDeck G →
+      ∀ (σ : Equiv.Perm (Fin n)) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)),
+        ∃ x y, x ≠ y ∧ extE (e x) = extE (e y) := by
+  constructor
+  · intro h n hn G H hC hR σ e
+    exact (rigid_iso_iff_collision hn hR σ e).mp (h n hn G ⟨hC, hR⟩ H ⟨σ, fun t => ⟨e t⟩⟩)
+  · rintro h n hn G ⟨hC, hR⟩ H ⟨σ, hσ⟩
+    exact (rigid_iso_iff_collision hn hR σ (fun t => (hσ t).some)).mpr
+      (h n hn G H hC hR σ _)
+
+/-! ## Part I: a first bound from above (pigeonhole on a column) -/
+
+open Classical in
+/-- If some target vertex has degree at distance at least two from the degree of the
+source vertex `a`, two filled maps of the family agree at `a`. -/
+theorem column_collision {n : ℕ} (hn : 3 ≤ n) {G H : SimpleGraph (Fin n)}
+    (σ : Equiv.Perm (Fin n)) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (a b : Fin n)
+    (hdeg : (H.neighborSet b).ncard + 2 ≤ (G.neighborSet a).ncard ∨
+      (G.neighborSet a).ncard + 2 ≤ (H.neighborSet b).ncard) :
+    ∃ x y, x ≠ y ∧ extE (e x) a = extE (e y) a := by
+  by_contra hno
+  have hinj : Function.Injective (fun x => extE (e x) a) := by
+    intro x y hxy
+    by_contra hne
+    exact hno ⟨x, y, hne, hxy⟩
+  obtain ⟨x, hx⟩ := (Finite.injective_iff_surjective.mp hinj) b
+  simp only at hx
+  by_cases hxa : x = a
+  · subst hxa
+    rw [extE_a] at hx
+    have h := deg_T0 hn ⟨σ, fun t => ⟨e t⟩⟩ (e x).symm
+    rw [hx] at h
+    omega
+  · have h := deg_extE (e x) a (Ne.symm hxa)
+    rw [hx] at h
+    split_ifs at h <;> omega
+
+/-- In that case the relative map of the two cards has a fixed point: its support has
+at most `n - 1` elements. -/
+theorem column_support_bound {n : ℕ} (hn : 3 ≤ n) {G H : SimpleGraph (Fin n)}
+    (σ : Equiv.Perm (Fin n)) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (a b : Fin n)
+    (hdeg : (H.neighborSet b).ncard + 2 ≤ (G.neighborSet a).ncard ∨
+      (G.neighborSet a).ncard + 2 ≤ (H.neighborSet b).ncard) :
+    ∃ x y, x ≠ y ∧ Finset.card (targetRel (e x) (e y)).support ≤ n - 1 := by
+  obtain ⟨x, y, hxy, hcol⟩ := column_collision hn σ e a b hdeg
+  refine ⟨x, y, hxy, ?_⟩
+  have hfix : targetRel (e x) (e y) (extE (e y) a) = extE (e y) a := by
+    simp [targetRel, hcol]
+  have hsub : (targetRel (e x) (e y)).support ⊆ Finset.univ.erase (extE (e y) a) := by
+    intro t ht
+    rw [Finset.mem_erase]
+    refine ⟨fun h => ?_, Finset.mem_univ t⟩
+    rw [h] at ht
+    exact (Equiv.Perm.mem_support.mp ht) hfix
+  have := Finset.card_le_card hsub
+  simpa using this
+
+/-- A family whose filled maps pairwise disagree everywhere (a Latin family, relative
+support `n` for every pair) forces all degrees of `G` and `H` within one of each other. -/
+theorem latin_almost_regular {n : ℕ} (hn : 3 ≤ n) {G H : SimpleGraph (Fin n)}
+    (σ : Equiv.Perm (Fin n)) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (hL : ∀ x y, x ≠ y → ∀ a, extE (e x) a ≠ extE (e y) a) (a b : Fin n) :
+    (H.neighborSet b).ncard ≤ (G.neighborSet a).ncard + 1 ∧
+      (G.neighborSet a).ncard ≤ (H.neighborSet b).ncard + 1 := by
+  by_contra h
+  obtain ⟨x, y, hxy, hcol⟩ := column_collision hn σ e a b (by omega)
+  exact hL x y hxy a hcol
+
+end Recon.R30Descent

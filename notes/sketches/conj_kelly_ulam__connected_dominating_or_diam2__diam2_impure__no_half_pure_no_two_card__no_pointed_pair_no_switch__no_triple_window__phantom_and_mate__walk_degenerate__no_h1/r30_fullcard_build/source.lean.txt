@@ -1,0 +1,639 @@
+import Mathlib
+import Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1
+import Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+namespace Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1
+
+open SimpleGraph
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+open Classical in
+/-- A source automorphism relating maps of cards with distinct aligned
+    roots forces the first map to preserve all adjacency. The deleted-card
+    degree identity recovers the pair not covered by the two restrictions. -/
+lemma extend_of_source_aut {n : ℕ} (hn : 3 ≤ n) {G H : SimpleGraph (Fin n)}
+    {σ : Fin n ≃ Fin n} (hσ : ∀ t, Nonempty (Recon.card G t ≃g Recon.card H (σ t)))
+    {x y : Fin n} (hxy : x ≠ y) (e : Recon.card G x ≃g Recon.card H (σ x))
+    (f : Recon.card G y ≃g Recon.card H (σ y)) (a : G ≃g G)
+    (heq : ∀ t, extE e t = extE f (a t)) :
+    ∀ u v, H.Adj (extE e u) (extE e v) ↔ G.Adj u v := by
+  let z := a.symm y
+  have haz : a z = y := by simp [z]
+  have hez : extE e z = σ y := by rw [heq, haz, extE_a]
+  have hxz : x ≠ z := by
+    intro h
+    apply hxy
+    exact σ.injective ((extE_a e).symm.trans (h ▸ hez))
+  have hoff : ∀ u v, u ≠ z → v ≠ z →
+      (H.Adj (extE e u) (extE e v) ↔ G.Adj u v) := by
+    intro u v hu hv
+    have hau : a u ≠ y := fun h => hu (a.injective (h.trans haz.symm))
+    have hav : a v ≠ y := fun h => hv (a.injective (h.trans haz.symm))
+    rw [heq u, heq v, extE_adj f _ _ hau hav, a.map_adj_iff]
+  have hdeg : (H.neighborSet (extE e z)).ncard = (G.neighborSet z).ncard := by
+    have ha : (G.neighborSet y).ncard = (G.neighborSet z).ncard := by
+      rw [← haz]
+      exact Nat.card_congr (a.mapNeighborSet z).symm
+    exact hez ▸ (deg_T0 hn ⟨σ, hσ⟩ f.symm).trans ha
+  have hlast : H.Adj (extE e x) (extE e z) ↔ G.Adj x z := by
+    have hd := deg_extE e z hxz.symm
+    rw [extE_a e]
+    rw [hdeg] at hd
+    by_cases h₁ : H.Adj (σ x) (extE e z) <;>
+      by_cases h₂ : G.Adj x z <;> simp [h₁, h₂] at hd ⊢
+  intro u v
+  by_cases hu : u = x
+  · subst u
+    by_cases hv : v = x
+    · subst v; simp
+    by_cases hv' : v = z
+    · subst v; exact hlast
+    · exact hoff x v hxz hv'
+  by_cases hv : v = x
+  · subst v
+    by_cases hu' : u = z
+    · subst u
+      rw [H.adj_comm, G.adj_comm]
+      exact hlast
+    · exact hoff u x hu' hxz
+  exact extE_adj e u v hu hv
+
+lemma distinct_source_cosets {n : ℕ} (hn : 3 ≤ n) {G H : SimpleGraph (Fin n)}
+    {σ : Fin n ≃ Fin n} (hσ : ∀ t, Nonempty (Recon.card G t ≃g Recon.card H (σ t)))
+    (hnot : ¬ Nonempty (G ≃g H)) {x y : Fin n} (hxy : x ≠ y)
+    (e : Recon.card G x ≃g Recon.card H (σ x))
+    (f : Recon.card G y ≃g Recon.card H (σ y)) :
+    ¬ ∃ a : G ≃g G, ∀ t, extE e t = extE f (a t) := by
+  rintro ⟨a, ha⟩
+  exact hnot ⟨⟨extE e, extend_of_source_aut hn hσ hxy e f a ha _ _⟩⟩
+
+/-- Agreement after erasing one vertex, in a common labelling. -/
+def OffStar {V : Type*} (A B : SimpleGraph V) (x : V) : Prop :=
+  ∀ u v, u ≠ x → v ≠ x → (A.Adj u v ↔ B.Adj u v)
+
+open Classical in
+noncomputable def bit {V : Type*} (A : SimpleGraph V) (u v : V) : ℤ :=
+  if A.Adj u v then 1 else 0
+
+noncomputable abbrev degI {V : Type*} (A : SimpleGraph V) (v : V) : ℤ := (A.neighborSet v).ncard
+
+lemma bit_eq {V : Type*} {A B : SimpleGraph V} {u v s t : V} :
+    bit A u v = bit B s t ↔ (A.Adj u v ↔ B.Adj s t) := by
+  classical
+  by_cases ha : A.Adj u v <;> by_cases hb : B.Adj s t <;> simp [bit, ha, hb]
+
+lemma bit_comm {V : Type*} (A : SimpleGraph V) (u v : V) : bit A u v = bit A v u :=
+  bit_eq.mpr (A.adj_comm u v)
+
+lemma degI_sum {n : ℕ} (A : SimpleGraph (Fin n)) (v : Fin n) :
+    degI A v = ∑ t, bit A v t := ncard_sum A v
+
+lemma degI_off {n : ℕ} {A B : SimpleGraph (Fin n)} {x t : Fin n}
+    (hoff : OffStar A B x) (ht : t ≠ x) :
+    degI A t - degI B t = bit A x t - bit B x t := by
+  rw [degI_sum, degI_sum, ← Finset.add_sum_erase Finset.univ (bit A t) (Finset.mem_univ x),
+    ← Finset.add_sum_erase Finset.univ (bit B t) (Finset.mem_univ x)]
+  have heq : ∑ v ∈ Finset.univ.erase x, bit A t v = ∑ v ∈ Finset.univ.erase x, bit B t v :=
+    Finset.sum_congr rfl fun v hv => bit_eq.mpr (hoff t v ht (Finset.ne_of_mem_erase hv))
+  rw [heq, bit_comm A t x, bit_comm B t x]
+  ring
+
+lemma eq_of_off_and_row {V : Type*} {A B : SimpleGraph V} {x : V}
+    (hoff : OffStar A B x) (hrow : ∀ t, t ≠ x → (A.Adj x t ↔ B.Adj x t)) : A = B := by
+  apply SimpleGraph.ext
+  funext u v
+  apply propext
+  by_cases hu : u = x
+  · subst u
+    by_cases hv : v = x
+    · subst v; simp
+    · exact hrow v hv
+  by_cases hv : v = x
+  · subst v
+    rw [A.adj_comm, B.adj_comm]
+    exact hrow u hu
+  exact hoff u v hu hv
+
+lemma degI_comap {V : Type*} (A : SimpleGraph V) (r : Equiv.Perm V) (t : V) :
+    degI (A.comap r) t = degI A (r t) :=
+  (congrArg (fun m : ℕ => (m : ℤ)) (Nat.card_congr ((SimpleGraph.Iso.comap r A).mapNeighborSet t)))
+
+/-- A relative swap moving one of the two target holes does not force any
+    new disagreements: off the second hole, comparing the other swapped
+    vertex fixes the entire first row. No graph or card symmetry is assumed. -/
+lemma swap_moving_hole {n : ℕ} {A K : SimpleGraph (Fin n)} {x y a : Fin n}
+    (hxy : x ≠ y) (hax : a ≠ x) (hay : a ≠ y)
+    (hx : OffStar A K x) (hy : OffStar (A.comap (Equiv.swap x a)) K y)
+    (hdy : degI K y = degI (A.comap (Equiv.swap x a)) y) : A = K := by
+  have hdy' : degI A y = degI K y := by
+    rw [hdy, degI_comap, Equiv.swap_apply_of_ne_of_ne hxy.symm hay.symm]
+  apply eq_of_off_and_row hx
+  intro t ht
+  by_cases hty : t = y
+  · subst t
+    apply bit_eq.mp
+    have h := degI_off hx hxy.symm
+    omega
+  by_cases hta : t = a
+  · subst t
+    simpa [A.adj_comm a x] using (hy x a hxy hay)
+  have hfix := Equiv.swap_apply_of_ne_of_ne ht hta
+  have h1 := hy x t hxy hty
+  have h2 := hy a t hay hty
+  change A.Adj ((Equiv.swap x a) x) ((Equiv.swap x a) t) ↔ K.Adj x t at h1
+  change A.Adj ((Equiv.swap x a) a) ((Equiv.swap x a) t) ↔ K.Adj a t at h2
+  rw [Equiv.swap_apply_left, hfix] at h1
+  rw [Equiv.swap_apply_right, hfix] at h2
+  exact (h2.trans (hx a t hax ht).symm).trans h1
+
+lemma sum_sub_sum_two {n : ℕ} {a b : Fin n} (hab : a ≠ b) {f g : Fin n → ℤ}
+    (hoff : ∀ t, t ≠ a → t ≠ b → f t = g t) :
+    (∑ t, f t) - (∑ t, g t) = (f a - g a) + (f b - g b) := by
+  have ha : a ∈ (Finset.univ : Finset (Fin n)) := Finset.mem_univ _
+  have hb : b ∈ Finset.univ.erase a := Finset.mem_erase.mpr ⟨hab.symm, Finset.mem_univ _⟩
+  rw [← Finset.add_sum_erase _ f ha, ← Finset.add_sum_erase _ g ha,
+    ← Finset.add_sum_erase _ f hb, ← Finset.add_sum_erase _ g hb]
+  have heq : ∑ t ∈ (Finset.univ.erase a).erase b, f t =
+      ∑ t ∈ (Finset.univ.erase a).erase b, g t :=
+    Finset.sum_congr rfl fun t ht =>
+      hoff t (Finset.ne_of_mem_erase (Finset.mem_of_mem_erase ht)) (Finset.ne_of_mem_erase ht)
+  rw [heq]
+  ring
+
+lemma degI_sq_sum_of_iso {n : ℕ} {A B : SimpleGraph (Fin n)} (e : A ≃g B) :
+    (∑ t, (degI A t)^2) = ∑ t, (degI B t)^2 := by
+  rw [← Equiv.sum_comp e.toEquiv (fun t => (degI B t)^2)]
+  apply Finset.sum_congr rfl
+  intro t _
+  have h : (A.neighborSet t).ncard = (B.neighborSet (e t)).ncard :=
+    Nat.card_congr (e.mapNeighborSet t)
+  change ((A.neighborSet t).ncard : ℤ)^2 = ((B.neighborSet (e t)).ncard : ℤ)^2
+  rw [h]
+
+lemma degI_sq_sum_of_deck {n : ℕ} (hn : 3 ≤ n) {A B : SimpleGraph (Fin n)}
+    {σ : Equiv.Perm (Fin n)} (hσ : ∀ t, Nonempty (Recon.card A t ≃g Recon.card B (σ t))) :
+    (∑ t, (degI A t)^2) = ∑ t, (degI B t)^2 := by
+  rw [← Equiv.sum_comp σ (fun t => (degI B t)^2)]
+  apply Finset.sum_congr rfl
+  intro t _
+  have h := deg_T0 hn ⟨σ, hσ⟩ (hσ t).some.symm
+  change ((A.neighborSet t).ncard : ℤ)^2 = ((B.neighborSet (σ t)).ncard : ℤ)^2
+  rw [h]
+
+/-- If the relative swap fixes both holes, the two moved vertices have the
+    same outside degree contribution. Two unequal hole bits would make
+    the one-row edit change the sum of squared degrees. -/
+lemma swap_fixing_holes {n : ℕ} {A K : SimpleGraph (Fin n)} {x y a b : Fin n}
+    (hxy : x ≠ y) (hab : a ≠ b)
+    (hax : a ≠ x) (hbx : b ≠ x) (hay : a ≠ y) (hby : b ≠ y)
+    (hx : OffStar A K x) (hy : OffStar (A.comap (Equiv.swap a b)) K y)
+    (hdx : degI A x = degI K x) (hdy : degI K y = degI (A.comap (Equiv.swap a b)) y)
+    (hdsq : (∑ t, (degI A t)^2) = ∑ t, (degI K t)^2) :
+    A = K ∨ A.comap (Equiv.swap a b) = K := by
+  let r := Equiv.swap a b
+  have hra : r a = b := Equiv.swap_apply_left a b
+  have hrb : r b = a := Equiv.swap_apply_right a b
+  have hrx : r x = x := Equiv.swap_apply_of_ne_of_ne hax.symm hbx.symm
+  have hry : r y = y := Equiv.swap_apply_of_ne_of_ne hay.symm hby.symm
+  rw [degI_comap, hry] at hdy
+  have hpair : bit K x y = bit A x y := by
+    have h := degI_off hx hxy.symm
+    omega
+  have hrow : ∀ t, t ≠ x → bit K x t = bit A x (r t) := by
+    intro t ht
+    by_cases hty : t = y
+    · subst t; simpa only [hry] using hpair
+    · have h := hy x t hxy hty
+      change A.Adj (r x) (r t) ↔ K.Adj x t at h
+      rw [hrx] at h
+      exact bit_eq.mpr h.symm
+  by_cases hX : bit A x a = bit A x b
+  · left
+    apply eq_of_off_and_row hx
+    intro t ht
+    apply bit_eq.mp
+    rw [hrow t ht]
+    by_cases hta : t = a
+    · subst t; rwa [hra]
+    by_cases htb : t = b
+    · subst t; rwa [hrb, eq_comm]
+    rw [Equiv.swap_apply_of_ne_of_ne hta htb]
+  right
+  have hsame : ∀ t, t ≠ a → t ≠ b → degI A t = degI K t := by
+    intro t hta htb
+    by_cases ht : t = x
+    · subst t; exact hdx
+    have h := degI_off hx ht
+    rw [hrow t ht, Equiv.swap_apply_of_ne_of_ne hta htb] at h
+    omega
+  have hda := degI_off hx hax
+  have hdb := degI_off hx hbx
+  rw [hrow a hax, hra] at hda
+  rw [hrow b hbx, hrb] at hdb
+  have hsq := sum_sub_sum_two hab (f := fun t => (degI A t)^2) (g := fun t => (degI K t)^2)
+    (fun t ha hb => congrArg (· ^ 2) (hsame t ha hb))
+  rw [hdsq, sub_self] at hsq
+  have htwins : ∀ t, t ≠ x → t ≠ y → bit A a t = bit A b (r t) := by
+    intro t htx hty
+    have h := hy a t hay hty
+    change A.Adj (r a) (r t) ↔ K.Adj a t at h
+    rw [hra] at h
+    exact bit_eq.mpr ((hx a t hax htx).trans h.symm)
+  have hbits := sum_sub_sum_two hxy htwins
+  rw [Equiv.sum_comp r (bit A b), ← degI_sum, ← degI_sum, hrx, hry,
+    bit_comm A a x, bit_comm A b x, bit_comm A a y, bit_comm A b y] at hbits
+  have heps : bit A x a - bit A x b = 1 ∨ bit A x a - bit A x b = -1 := by
+    classical
+    by_cases ha : A.Adj x a <;> by_cases hb : A.Adj x b <;> simp [bit, ha, hb] at hX ⊢
+  have hY : bit A y a = bit A y b := by
+    rcases heps with h | h
+    all_goals
+      have ha' : degI K a = degI A a - (bit A x a - bit A x b) := by omega
+      have hb' : degI K b = degI A b + (bit A x a - bit A x b) := by omega
+      rw [h] at ha' hb' hbits
+      rw [ha', hb'] at hsq
+      nlinarith
+  apply eq_of_off_and_row hy
+  intro t ht
+  change A.Adj (r y) (r t) ↔ K.Adj y t
+  rw [hry]
+  apply bit_eq.mp
+  by_cases htx : t = x
+  · subst t
+    rw [hrx, bit_comm A y x, bit_comm K y x, hpair]
+  have h := bit_eq.mpr (hx y t hxy.symm htx)
+  rw [← h]
+  by_cases hta : t = a
+  · subst t; rwa [hra, eq_comm]
+  by_cases htb : t = b
+  · subst t; rwa [hrb]
+  rw [Equiv.swap_apply_of_ne_of_ne hta htb]
+
+/-- The graph at the center of two star restrictions is one of the source
+    copies if the copies differ by a single relative transposition that does
+    not interchange the two omitted vertices. -/
+lemma swap_star_glue {n : ℕ} {A K : SimpleGraph (Fin n)} {x y a b : Fin n}
+    (hxy : x ≠ y) (hnotswap : Equiv.swap a b y ≠ x)
+    (hx : OffStar A K x) (hy : OffStar (A.comap (Equiv.swap a b)) K y)
+    (hdx : degI A x = degI K x) (hdy : degI K y = degI (A.comap (Equiv.swap a b)) y)
+    (hdsq : (∑ t, (degI A t)^2) = ∑ t, (degI K t)^2) :
+    A = K ∨ A.comap (Equiv.swap a b) = K := by
+  by_cases hab : a = b
+  · subst b
+    simp only [Equiv.swap_self, Equiv.coe_refl, SimpleGraph.comap_id] at hy hdy
+    left
+    apply eq_of_off_and_row hx
+    intro t ht
+    by_cases hty : t = y
+    · subst t
+      apply bit_eq.mp
+      have hd := degI_off hx hxy.symm
+      omega
+    · exact hy x t hxy hty
+  by_cases hxa : x = a
+  · subst a
+    have hby : b ≠ y := by
+      intro h; subst b
+      exact hnotswap (Equiv.swap_apply_right x y)
+    exact .inl (swap_moving_hole hxy (Ne.symm hab) hby hx hy hdy)
+  by_cases hxb : x = b
+  · subst b
+    rw [Equiv.swap_comm a x] at hy hdy hnotswap
+    have hay : a ≠ y := by
+      intro h; subst a
+      exact hnotswap (Equiv.swap_apply_right x y)
+    exact .inl (swap_moving_hole hxy hab hay hx hy hdy)
+  have hback : (A.comap (Equiv.swap a b)).comap (Equiv.swap a b) = A := by
+    apply SimpleGraph.ext
+    funext u v
+    simp only [SimpleGraph.comap_adj, Equiv.swap_apply_self]
+  by_cases hya : y = a
+  · subst a
+    right
+    apply swap_moving_hole hxy.symm (Ne.symm hab) (Ne.symm hxb) hy
+    · rwa [hback]
+    · rw [hback]; exact hdx.symm
+  by_cases hyb : y = b
+  · subst b
+    right
+    rw [Equiv.swap_comm a y] at hy hdy ⊢
+    rw [Equiv.swap_comm a y] at hback
+    apply swap_moving_hole hxy.symm hab (Ne.symm hxa) hy
+    · rwa [hback]
+    · rw [hback]; exact hdx.symm
+  exact swap_fixing_holes hxy hab (Ne.symm hxa) (Ne.symm hxb) (Ne.symm hya) (Ne.symm hyb) hx hy hdx hdy hdsq
+
+/-- The source graph transported by a filled card isomorphism. -/
+def lift {n : ℕ} {G H : SimpleGraph (Fin n)} {x y : Fin n}
+    (e : Recon.card G x ≃g Recon.card H y) : SimpleGraph (Fin n) :=
+  G.comap (extE e).symm
+
+lemma lift_off {n : ℕ} {G H : SimpleGraph (Fin n)} {x y : Fin n}
+    (e : Recon.card G x ≃g Recon.card H y) : OffStar (lift e) H y := by
+  intro u v hu hv
+  have hpre : ∀ t, t ≠ y → (extE e).symm t ≠ x := by
+    intro t ht h
+    apply ht
+    exact ((extE e).apply_symm_apply t).symm.trans ((congrArg (extE e) h).trans (extE_a e))
+  have h := extE_adj e _ _ (hpre u hu) (hpre v hv)
+  simpa only [lift, SimpleGraph.comap_adj, Equiv.apply_symm_apply] using h.symm
+
+lemma lift_deg {n : ℕ} (hn : 3 ≤ n) {G H : SimpleGraph (Fin n)} (hGH : Recon.Hypomorphic G H)
+    {x y : Fin n} (e : Recon.card G x ≃g Recon.card H y) : degI (lift e) y = degI H y := by
+  have h : (extE e).symm y = x := (extE e).symm_apply_eq.mpr (extE_a e).symm
+  rw [lift, degI_comap, h]
+  exact_mod_cast (deg_T0 hn hGH e.symm).symm
+
+/-- For any choice of distinct aligned card maps, a single transposition
+    between their inverses is impossible in a nonisomorphic pair. This
+    excludes those relative permutations; it does not assert one exists. -/
+lemma distinct_not_one_swap {n : ℕ} (hn : 3 ≤ n) {G H : SimpleGraph (Fin n)}
+    {σ : Equiv.Perm (Fin n)} (hσ : ∀ t, Nonempty (Recon.card G t ≃g Recon.card H (σ t)))
+    (hnon : ¬ Nonempty (G ≃g H)) {x y : Fin n} (hxy : x ≠ y)
+    (e : Recon.card G x ≃g Recon.card H (σ x)) (f : Recon.card G y ≃g Recon.card H (σ y))
+    (a b : Fin n) : ¬ ∀ t, (extE f).symm t = (extE e).symm (Equiv.swap a b t) := by
+  intro hr
+  have hnot : Equiv.swap a b (σ y) ≠ σ x := by
+    intro h
+    have hρ := hr (σ y)
+    have hx : (extE e).symm (σ x) = x := (extE e).symm_apply_eq.mpr (extE_a e).symm
+    have hy : (extE f).symm (σ y) = y := (extE f).symm_apply_eq.mpr (extE_a f).symm
+    rw [h, hx, hy] at hρ
+    exact hxy hρ.symm
+  have hl : (lift e).comap (Equiv.swap a b) = lift f := by
+    apply SimpleGraph.ext
+    funext u v
+    simp only [lift, SimpleGraph.comap_adj, hr]
+  have hdsq := (degI_sq_sum_of_iso (SimpleGraph.Iso.comap (extE e).symm G)).trans
+    (degI_sq_sum_of_deck hn hσ)
+  have hx := lift_deg hn ⟨σ, hσ⟩ e
+  have hy := (lift_deg hn ⟨σ, hσ⟩ f).symm
+  rw [← hl] at hy
+  have ho : OffStar ((lift e).comap (Equiv.swap a b)) H (σ y) := hl ▸ lift_off f
+  obtain h | h := swap_star_glue (fun h => hxy (σ.injective h)) hnot (lift_off e) ho hx hy hdsq
+  · apply hnon
+    refine ⟨?_⟩
+    exact h ▸ (SimpleGraph.Iso.comap (extE e).symm G).symm
+  · rw [hl] at h
+    apply hnon
+    refine ⟨?_⟩
+    exact h ▸ (SimpleGraph.Iso.comap (extE f).symm G).symm
+
+/-- The target-side relative permutation, with the convention that the
+    copy for the second card is the first copy pulled back along this map. -/
+def targetRel {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) :
+    Equiv.Perm (Fin n) := (extE f).symm.trans (extE e)
+
+lemma targetRel_comp {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) (t : Fin n) :
+    (extE e).symm (targetRel e f t) = (extE f).symm t := by
+  simp [targetRel]
+
+lemma lift_targetRel {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) :
+    (lift e).comap (targetRel e f) = lift f := by
+  apply SimpleGraph.ext
+  funext s t
+  simp only [lift, SimpleGraph.comap_adj, targetRel_comp]
+
+lemma targetRel_not_swap_holes {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n}
+    (hxy : x ≠ y) (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) :
+    targetRel e f v ≠ u := by
+  intro h
+  have he : (extE e).symm u = x := (extE e).symm_apply_eq.mpr (extE_a e).symm
+  have hf : (extE f).symm v = y := (extE f).symm_apply_eq.mpr (extE_a f).symm
+  have h' := targetRel_comp e f v
+  rw [h, he, hf] at h'
+  exact hxy h'
+
+lemma targetRel_support_ge_three {n : ℕ} (hn : 3 ≤ n) {G H : SimpleGraph (Fin n)}
+    {σ : Equiv.Perm (Fin n)} (hσ : ∀ t, Nonempty (Recon.card G t ≃g Recon.card H (σ t)))
+    (hnon : ¬ Nonempty (G ≃g H)) {x y : Fin n} (hxy : x ≠ y)
+    (e : Recon.card G x ≃g Recon.card H (σ x)) (f : Recon.card G y ≃g Recon.card H (σ y)) :
+    3 ≤ Finset.card (targetRel e f).support := by
+  have hnoswap : ∀ a b, targetRel e f ≠ Equiv.swap a b := by
+    intro a b h
+    apply distinct_not_one_swap hn hσ hnon hxy e f a b
+    intro t
+    rw [← h, targetRel_comp]
+  have hone : targetRel e f ≠ 1 := by
+    simpa only [Equiv.swap_self, Equiv.Perm.one_def] using hnoswap (σ x) (σ x)
+  have htwo : Finset.card (targetRel e f).support ≠ 2 := by
+    intro h
+    obtain ⟨a, b, _, hab⟩ := Equiv.Perm.card_support_eq_two.mp h
+    exact hnoswap a b hab
+  have hlo := Equiv.Perm.two_le_card_support_of_ne_one hone
+  omega
+
+/-- The restrictions for every hole can be collected in one arbitrary family.
+    Distinct rows are separated both in the source automorphism fibres and in
+    the support distance on filled maps. -/
+lemma simultaneous_separation {n : ℕ} (hn : 3 ≤ n) {G H : SimpleGraph (Fin n)}
+    {σ : Equiv.Perm (Fin n)} (hσ : ∀ t, Nonempty (Recon.card G t ≃g Recon.card H (σ t)))
+    (hnon : ¬ Nonempty (G ≃g H))
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) :
+    ∀ x y, x ≠ y →
+      (¬ ∃ a : G ≃g G, ∀ t, extE (e x) t = extE (e y) (a t)) ∧
+      3 ≤ Finset.card (targetRel (e x) (e y)).support := by
+  intro x y hxy
+  exact ⟨distinct_source_cosets hn hσ hnon hxy (e x) (e y),
+    targetRel_support_ge_three hn hσ hnon hxy (e x) (e y)⟩
+
+/-- A relative three-cycle cannot send the second hole to the first.
+    If it moves both, its order at the holes is consequently forced. -/
+lemma threecycle_pivots {n : ℕ} {r : Equiv.Perm (Fin n)} {x y : Fin n} (hxy : x ≠ y)
+    (hr : r.IsThreeCycle) (hx : x ∈ r.support) (hy : y ∈ r.support) (hrnot : r y ≠ x) :
+    ∃ z, x ≠ z ∧ y ≠ z ∧ r x = y ∧ r y = z ∧ r z = x ∧
+      ∀ t, t ≠ x → t ≠ y → t ≠ z → r t = t := by
+  let z := r y
+  have hyz : y ≠ z := Ne.symm (Equiv.Perm.mem_support.mp hy)
+  have hui := hr.support_eq_iff_mem_support.mpr hy
+  have hzr : r z = x := by
+    rw [hui] at hx
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+    rcases hx with h | h | h
+    · exact (hxy h).elim
+    · exact (hrnot h.symm).elim
+    · exact h.symm
+  have hpow : r ^ 3 = 1 := by rw [← hr.orderOf, pow_orderOf_eq_one]
+  have hxr : r x = y := by
+    have h := congrArg (fun p : Equiv.Perm (Fin n) => p y) hpow
+    change r (r (r y)) = y at h
+    simpa only [← hzr] using h
+  refine ⟨z, hrnot.symm, hyz, hxr, rfl, hzr, ?_⟩
+  intro t htx hty htz
+  by_contra ht
+  have hmem := Equiv.Perm.mem_support.mpr ht
+  rw [hui] at hmem
+  have hzr' : r (r y) = x := hzr
+  simp [hty, show t ≠ r y from htz, hzr', htx] at hmem
+
+/-- The two restrictions of a three-cycle with both holes in its support
+    duplicate one trace in the source and the other trace at the center. -/
+lemma threecycle_traces {n : ℕ} {A K : SimpleGraph (Fin n)} {r : Equiv.Perm (Fin n)}
+    {x y z : Fin n} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
+    (hrx : r x = y) (hrz : r z = x) (hfix : ∀ t, t ≠ x → t ≠ y → t ≠ z → r t = t)
+    (hx : OffStar A K x) (hy : OffStar (A.comap r) K y) :
+    ∀ t, t ≠ x → t ≠ y → t ≠ z →
+      (A.Adj x t ↔ A.Adj z t) ∧ (K.Adj x t ↔ A.Adj y t) ∧
+      (K.Adj y t ↔ A.Adj y t) ∧ (K.Adj z t ↔ A.Adj z t) := by
+  intro t htx hty htz
+  have hf := hfix t htx hty htz
+  have hz := hy z t hyz.symm hty
+  have huw := hy x t hxy hty
+  change A.Adj (r z) (r t) ↔ K.Adj z t at hz
+  change A.Adj (r x) (r t) ↔ K.Adj x t at huw
+  rw [hrz, hf] at hz
+  rw [hrx, hf] at huw
+  exact ⟨hz.trans (hx z t hxz.symm htx).symm, huw.symm,
+    (hx y t hxy.symm htx).symm, (hx z t hxz.symm htx).symm⟩
+
+/-- The difference in the two exterior trace sizes is compensated by one
+    internal edge bit. In particular it is at most one in absolute value. -/
+lemma threecycle_boundary_balance {n : ℕ} {A K : SimpleGraph (Fin n)} {r : Equiv.Perm (Fin n)}
+    {x y z : Fin n} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
+    (hrx : r x = y) (hrz : r z = x) (hfix : ∀ t, t ≠ x → t ≠ y → t ≠ z → r t = t)
+    (hx : OffStar A K x) (hy : OffStar (A.comap r) K y) (hdx : degI A x = degI K x) :
+    let W := ((Finset.univ.erase x).erase y).erase z
+    (∑ t ∈ W, bit A x t) - (∑ t ∈ W, bit A y t) = bit K x y - bit A x z := by
+  intro W
+  have hxzbit : bit K x z = bit A x y := by
+    have h := hy x z hxy hyz.symm
+    change A.Adj (r x) (r z) ↔ K.Adj x z at h
+    rw [hrx, hrz, A.adj_comm y x] at h
+    exact bit_eq.mpr h.symm
+  have hW : ∑ t ∈ W, bit K x t = ∑ t ∈ W, bit A y t := by
+    apply Finset.sum_congr rfl
+    intro t ht
+    have hz' := Finset.ne_of_mem_erase ht
+    have hty := Finset.mem_of_mem_erase ht
+    exact bit_eq.mpr ((threecycle_traces hxy hxz hyz hrx hrz hfix hx hy t
+      (Finset.ne_of_mem_erase (Finset.mem_of_mem_erase hty)) (Finset.ne_of_mem_erase hty) hz').2.1)
+  have mx : x ∈ (Finset.univ : Finset (Fin n)) := Finset.mem_univ _
+  have my : y ∈ Finset.univ.erase x := by simp [hxy.symm]
+  have mz : z ∈ (Finset.univ.erase x).erase y := by simp [hxz.symm, hyz.symm]
+  rw [degI_sum, degI_sum, ← Finset.add_sum_erase _ (bit A x) mx,
+    ← Finset.add_sum_erase _ (bit K x) mx, ← Finset.add_sum_erase _ (bit A x) my,
+    ← Finset.add_sum_erase _ (bit K x) my, ← Finset.add_sum_erase _ (bit A x) mz,
+    ← Finset.add_sum_erase _ (bit K x) mz] at hdx
+  change bit A x x + (bit A x y + (bit A x z + ∑ t ∈ W, bit A x t)) =
+    bit K x x + (bit K x y + (bit K x z + ∑ t ∈ W, bit K x t)) at hdx
+  have hloop : bit A x x = bit K x x := by simp [bit]
+  rw [hW, hxzbit, hloop] at hdx
+  omega
+
+lemma equal_traces_threecycle {n : ℕ} {A K : SimpleGraph (Fin n)} {r : Equiv.Perm (Fin n)}
+    {x y z : Fin n} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
+    (hrx : r x = y) (hrz : r z = x) (hfix : ∀ t, t ≠ x → t ≠ y → t ≠ z → r t = t)
+    (hx : OffStar A K x) (hy : OffStar (A.comap r) K y) (hdx : degI A x = degI K x)
+    (hsame : ∀ t, t ≠ x → t ≠ y → t ≠ z → (A.Adj x t ↔ A.Adj y t)) :
+    A.comap (Equiv.swap y z) = K := by
+  let q := Equiv.swap y z
+  let B := A.comap q
+  have hqx : q x = x := Equiv.swap_apply_of_ne_of_ne hxy hxz
+  have hqy : q y = z := Equiv.swap_apply_left y z
+  have hqz : q z = y := Equiv.swap_apply_right y z
+  have hsy : ∀ t, t ≠ x → t ≠ y → t ≠ z → (A.Adj y t ↔ A.Adj z t) :=
+    fun t htx hty htz => (hsame t htx hty htz).symm.trans
+      (threecycle_traces hxy hxz hyz hrx hrz hfix hx hy t htx hty htz).1
+  have hoff : OffStar B K x := by
+    have rowY : ∀ t, t ≠ x → (B.Adj y t ↔ A.Adj y t) := by
+      intro t ht
+      change A.Adj (q y) (q t) ↔ A.Adj y t
+      by_cases hty : t = y
+      · subst t; simp [hqy]
+      by_cases htz : t = z
+      · subst t; simpa only [hqy, hqz] using (A.adj_comm z y)
+      rw [hqy, Equiv.swap_apply_of_ne_of_ne hty htz]
+      exact (hsy t ht hty htz).symm
+    have rowZ : ∀ t, t ≠ x → (B.Adj z t ↔ A.Adj z t) := by
+      intro t ht
+      change A.Adj (q z) (q t) ↔ A.Adj z t
+      by_cases hty : t = y
+      · subst t; simpa only [hqy, hqz] using (A.adj_comm y z)
+      by_cases htz : t = z
+      · subst t; simp [hqz]
+      rw [hqz, Equiv.swap_apply_of_ne_of_ne hty htz]
+      exact hsy t ht hty htz
+    intro s t hs ht
+    apply Iff.trans _ (hx s t hs ht)
+    by_cases hsy : s = y
+    · subst s; exact rowY t ht
+    by_cases hsz : s = z
+    · subst s; exact rowZ t ht
+    by_cases hty : t = y
+    · subst t; rw [B.adj_comm, A.adj_comm]; exact rowY s hs
+    by_cases htz : t = z
+    · subst t; rw [B.adj_comm, A.adj_comm]; exact rowZ s hs
+    change A.Adj (q s) (q t) ↔ A.Adj s t
+    rw [Equiv.swap_apply_of_ne_of_ne hsy hsz, Equiv.swap_apply_of_ne_of_ne hty htz]
+  have hrow : ∀ t, t ≠ x → t ≠ y → (B.Adj x t ↔ K.Adj x t) := by
+    intro t htx hty
+    change A.Adj (q x) (q t) ↔ K.Adj x t
+    rw [hqx]
+    by_cases htz : t = z
+    · subst t
+      rw [hqz]
+      have h := hy x z hxy hyz.symm
+      change A.Adj (r x) (r z) ↔ K.Adj x z at h
+      rw [hrx, hrz, A.adj_comm y x] at h
+      exact h
+    rw [Equiv.swap_apply_of_ne_of_ne hty htz]
+    exact (hsame t htx hty htz).trans
+      (threecycle_traces hxy hxz hyz hrx hrz hfix hx hy t htx hty htz).2.1.symm
+  have hd : degI B x = degI K x := by rw [show B = A.comap q from rfl, degI_comap, hqx, hdx]
+  have hlast := sum_sub_sum_two hxy (fun t htx hty => bit_eq.mpr (hrow t htx hty))
+  rw [← degI_sum, ← degI_sum, hd] at hlast
+  have hb : bit B x x = bit K x x := by simp [bit]
+  apply eq_of_off_and_row hoff
+  intro t ht
+  by_cases hty : t = y
+  · subst t; apply bit_eq.mp; omega
+  · exact hrow t ht hty
+
+/-- Both moved holes force a duplicate trace exchange, and the exchanged
+    traces must differ if the two graphs are not isomorphic. -/
+lemma threecycle_noniso_exchange {n : ℕ} (hn : 3 ≤ n) {G H : SimpleGraph (Fin n)}
+    {σ : Equiv.Perm (Fin n)} (hσ : ∀ t, Nonempty (Recon.card G t ≃g Recon.card H (σ t)))
+    (hnon : ¬ Nonempty (G ≃g H)) {x y : Fin n} (hxy : x ≠ y)
+    (e : Recon.card G x ≃g Recon.card H (σ x)) (f : Recon.card G y ≃g Recon.card H (σ y))
+    (hc : (targetRel e f).IsThreeCycle)
+    (hu : σ x ∈ (targetRel e f).support) (hv : σ y ∈ (targetRel e f).support) :
+    ∃ z, σ x ≠ z ∧ σ y ≠ z ∧ targetRel e f (σ x) = σ y ∧ targetRel e f (σ y) = z ∧
+      targetRel e f z = σ x ∧
+      (∀ t, t ≠ σ x → t ≠ σ y → t ≠ z →
+        ((lift e).Adj (σ x) t ↔ (lift e).Adj z t) ∧ (H.Adj (σ x) t ↔ (lift e).Adj (σ y) t) ∧
+        (H.Adj (σ y) t ↔ (lift e).Adj (σ y) t) ∧ (H.Adj z t ↔ (lift e).Adj z t)) ∧
+      (∃ t, t ≠ σ x ∧ t ≠ σ y ∧ t ≠ z ∧
+        ¬ ((lift e).Adj (σ x) t ↔ (lift e).Adj (σ y) t)) := by
+  have huv : σ x ≠ σ y := fun h => hxy (σ.injective h)
+  obtain ⟨z, huz, hvz, hru, hrv, hrz, hfix⟩ :=
+    threecycle_pivots huv hc hu hv (targetRel_not_swap_holes hxy e f)
+  have he := lift_off e
+  have hf : OffStar ((lift e).comap (targetRel e f)) H (σ y) := lift_targetRel e f ▸ lift_off f
+  refine ⟨z, huz, hvz, hru, hrv, hrz, threecycle_traces huv huz hvz hru hrz hfix he hf, ?_⟩
+  by_contra habs
+  have hs : ∀ t, t ≠ σ x → t ≠ σ y → t ≠ z →
+      ((lift e).Adj (σ x) t ↔ (lift e).Adj (σ y) t) := by
+    intro t ht₁ ht₂ ht₃
+    by_contra h
+    exact habs ⟨t, ht₁, ht₂, ht₃, h⟩
+  have eq := equal_traces_threecycle huv huz hvz hru hrz hfix he hf (lift_deg hn ⟨σ, hσ⟩ e) hs
+  have i := (SimpleGraph.Iso.comap (Equiv.swap (σ y) z) (lift e)).trans
+    (SimpleGraph.Iso.comap (extE e).symm G)
+  exact hnon ⟨eq ▸ i.symm⟩
+
+/-- The next obstruction to exclude with the full family. This definition
+    records the proposed obligation only. No small support bound is assumed
+    on the whole family, and excluding this pattern would not close the
+    frozen target. -/
+def ThreeCycleBothHoles : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n))
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n), x ≠ y →
+    (targetRel (e x) (e y)).IsThreeCycle →
+    σ x ∈ (targetRel (e x) (e y)).support → σ y ∈ (targetRel (e x) (e y)).support →
+    Nonempty (G ≃g H)
+
+end Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1
+

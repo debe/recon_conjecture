@@ -1,0 +1,348 @@
+Mo 14. Dez 07:59:08 UTC 2026
+dafeb73fdebfe830b69f4c59eb632811f216074d
+a4a277aa207b80a2a8d2c42f58ec8341c01b12a8
+
+$ python3 tools/desk.py leases (target row only)
+Lease query exit: 0
+conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1	live	debe/r30-fullcard	until 2026-12-14T09:52:23+00:00	User resumed full-card campaign; Astra on ThreeCycleBothHoles and independent Sol artifact review; borg unavailable
+
+Input and review SHA-256:
+cde1bab8244add16c96456d5583b45093efb3df44d3a9fda2487a19205b644cb  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build/source.lean.txt
+cde1bab8244add16c96456d5583b45093efb3df44d3a9fda2487a19205b644cb  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build.lean
+36f90ee78a98fe115635b3b010f11b95658de877772a6895f3ad279d5e95b061  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build/handoff.md
+684a67714188bc73cdd11f0dd3e30d13ade2527283ddfdec2145afbe24b6b377  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build/compile.log
+9a91cccfb3e1a35fa4c612ff1e7db7e621ce1a78bb04fc084c3cfdce7f026d61  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_fullcard_build/probes.txt
+8e23ff4c633df5eda6368210e0999d204949c853a778cd109db12af3ba5d6f41  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_build_review.lean
+Author source is the exact 29814-byte prefix of the review scratch.
+
+$ cd lean && lake env lean --version
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Exit: 0
+
+$ cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_build_review.lean
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.extend_of_source_aut' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.distinct_source_cosets' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.OffStar' does not depend on any axioms
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.bit' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.degI' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.bit_eq' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.bit_comm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.degI_sum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.degI_off' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.eq_of_off_and_row' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.degI_comap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.swap_moving_hole' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.sum_sub_sum_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.degI_sq_sum_of_iso' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.degI_sq_sum_of_deck' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.swap_fixing_holes' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.swap_star_glue' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.lift' depends on axioms: [propext,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.lift_off' depends on axioms: [propext,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.lift_deg' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.distinct_not_one_swap' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.targetRel' depends on axioms: [propext,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.targetRel_comp' depends on axioms: [propext,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.lift_targetRel' depends on axioms: [propext,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.targetRel_not_swap_holes' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.targetRel_support_ge_three' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.simultaneous_separation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.threecycle_pivots' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.threecycle_traces' depends on axioms: [propext,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.threecycle_boundary_balance' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.equal_traces_threecycle' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.threecycle_noniso_exchange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.ThreeCycleBothHoles' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.extend_of_source_aut
+  {n : ℕ} (hn : 3 ≤ n) {G H : SimpleGraph (Fin n)} {σ : Fin n ≃ Fin n}
+  (hσ : ∀ (t : Fin n), Nonempty (Recon.card G t ≃g Recon.card H (σ t))) {x y : Fin n} (hxy : x ≠ y)
+  (e : Recon.card G x ≃g Recon.card H (σ x)) (f : Recon.card G y ≃g Recon.card H (σ y)) (a : G ≃g G)
+  (heq :
+    ∀ (t : Fin n),
+      (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+            e)
+          t =
+        (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+            f)
+          (a t))
+  (u v : Fin n) :
+  H.Adj
+      ((Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+          e)
+        u)
+      ((Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+          e)
+        v) ↔
+    G.Adj u v
+Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.targetRel_comp
+  {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n} (e : Recon.card G x ≃g Recon.card H u)
+  (f : Recon.card G y ≃g Recon.card H v) (t : Fin n) :
+  (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+          e).symm
+      ((Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.targetRel
+          e f)
+        t) =
+    (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+          f).symm
+      t
+Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.lift_targetRel
+  {n : ℕ} {G H : SimpleGraph (Fin n)} {x y u v : Fin n} (e : Recon.card G x ≃g Recon.card H u)
+  (f : Recon.card G y ≃g Recon.card H v) :
+  SimpleGraph.comap
+      (⇑(Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.targetRel
+          e f))
+      (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.lift
+        e) =
+    Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.lift
+      f
+Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.simultaneous_separation
+  {n : ℕ} (hn : 3 ≤ n) {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+  (hσ : ∀ (t : Fin n), Nonempty (Recon.card G t ≃g Recon.card H (σ t))) (hnon : ¬Nonempty (G ≃g H))
+  (e : (t : Fin n) → Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n) :
+  x ≠ y →
+    (¬∃ a,
+          ∀ (t : Fin n),
+            (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                  (e x))
+                t =
+              (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                  (e y))
+                (a t)) ∧
+      3 ≤
+        (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.targetRel
+              (e x) (e y)).support.card
+Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.threecycle_boundary_balance
+  {n : ℕ} {A K : SimpleGraph (Fin n)} {r : Equiv.Perm (Fin n)} {x y z : Fin n} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
+  (hrx : r x = y) (hrz : r z = x) (hfix : ∀ (t : Fin n), t ≠ x → t ≠ y → t ≠ z → r t = t)
+  (hx :
+    Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.OffStar
+      A K x)
+  (hy :
+    Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.OffStar
+      (SimpleGraph.comap (⇑r) A) K y)
+  (hdx :
+    Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.degI
+        A x =
+      Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.degI
+        K x) :
+  have W := ((Finset.univ.erase x).erase y).erase z;
+  ∑ t ∈ W,
+        Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.bit
+          A x t -
+      ∑ t ∈ W,
+        Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.bit
+          A y t =
+    Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.bit
+        K x y -
+      Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.bit
+        A x z
+Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.equal_traces_threecycle
+  {n : ℕ} {A K : SimpleGraph (Fin n)} {r : Equiv.Perm (Fin n)} {x y z : Fin n} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
+  (hrx : r x = y) (hrz : r z = x) (hfix : ∀ (t : Fin n), t ≠ x → t ≠ y → t ≠ z → r t = t)
+  (hx :
+    Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.OffStar
+      A K x)
+  (hy :
+    Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.OffStar
+      (SimpleGraph.comap (⇑r) A) K y)
+  (hdx :
+    Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.degI
+        A x =
+      Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.degI
+        K x)
+  (hsame : ∀ (t : Fin n), t ≠ x → t ≠ y → t ≠ z → (A.Adj x t ↔ A.Adj y t)) : SimpleGraph.comap (⇑(Equiv.swap y z)) A = K
+Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.threecycle_noniso_exchange
+  {n : ℕ} (hn : 3 ≤ n) {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+  (hσ : ∀ (t : Fin n), Nonempty (Recon.card G t ≃g Recon.card H (σ t))) (hnon : ¬Nonempty (G ≃g H)) {x y : Fin n}
+  (hxy : x ≠ y) (e : Recon.card G x ≃g Recon.card H (σ x)) (f : Recon.card G y ≃g Recon.card H (σ y))
+  (hc :
+    (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.targetRel
+        e f).IsThreeCycle)
+  (hu :
+    σ x ∈
+      (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.targetRel
+          e f).support)
+  (hv :
+    σ y ∈
+      (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.targetRel
+          e f).support) :
+  ∃ z,
+    σ x ≠ z ∧
+      σ y ≠ z ∧
+        (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.targetRel
+                e f)
+              (σ x) =
+            σ y ∧
+          (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.targetRel
+                  e f)
+                (σ y) =
+              z ∧
+            (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.targetRel
+                    e f)
+                  z =
+                σ x ∧
+              (∀ (t : Fin n),
+                  t ≠ σ x →
+                    t ≠ σ y →
+                      t ≠ z →
+                        ((Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.lift
+                                  e).Adj
+                              (σ x) t ↔
+                            (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.lift
+                                  e).Adj
+                              z t) ∧
+                          (H.Adj (σ x) t ↔
+                              (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.lift
+                                    e).Adj
+                                (σ y) t) ∧
+                            (H.Adj (σ y) t ↔
+                                (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.lift
+                                      e).Adj
+                                  (σ y) t) ∧
+                              (H.Adj z t ↔
+                                (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.lift
+                                      e).Adj
+                                  z t)) ∧
+                ∃ t,
+                  t ≠ σ x ∧
+                    t ≠ σ y ∧
+                      t ≠ z ∧
+                        ¬((Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.lift
+                                  e).Adj
+                              (σ x) t ↔
+                            (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.lift
+                                  e).Adj
+                              (σ y) t)
+def Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.ThreeCycleBothHoles : Prop :=
+∀ (n : ℕ),
+  3 ≤ n →
+    ∀ (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n)) (e : (t : Fin n) → Recon.card G t ≃g Recon.card H (σ t))
+      (x y : Fin n),
+      x ≠ y →
+        (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.targetRel
+              (e x) (e y)).IsThreeCycle →
+          σ x ∈
+              (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.targetRel
+                  (e x) (e y)).support →
+            σ y ∈
+                (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.targetRel
+                    (e x) (e y)).support →
+              Nonempty (G ≃g H)
+Lean reproduction exit: 0
+Mo 14. Dez 07:59:15 UTC 2026
+
+$ python3 tools/desk.py leases (target row only)
+Lease query exit: 0
+conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1	live	debe/r30-fullcard	until 2026-12-14T09:52:23+00:00	User resumed full-card campaign; Astra on ThreeCycleBothHoles and independent Sol artifact review; borg unavailable
+
+$ cat "$A/source.lean.txt" "$A/probes.txt" | (cd lean && lake env lean --stdin)
+<stdin>:649:2: error: `exact?` could not close the goal. Try `apply?` to see partial suggestions.
+<stdin>:662:2: error: `exact?` could not close the goal. Try `apply?` to see partial suggestions.
+n : ℕ
+hn : 3 ≤ n
+G H : SimpleGraph (Fin n)
+σ : Equiv.Perm (Fin n)
+e : (t : Fin n) → Recon.card G t ≃g Recon.card H (σ t)
+x y : Fin n
+hxy : x ≠ y
+hc : (targetRel (e x) (e y)).IsThreeCycle
+hu : σ x ∈ (targetRel (e x) (e y)).support
+hv : σ y ∈ (targetRel (e x) (e y)).support
+hnon : ¬Nonempty (G ≃g H)
+hσ : ∀ (t : Fin n), Nonempty (Recon.card G t ≃g Recon.card H (σ t))
+z : Fin n
+huz : σ x ≠ z
+hvz : σ y ≠ z
+hru : (targetRel (e x) (e y)) (σ x) = σ y
+hrv : (targetRel (e x) (e y)) (σ y) = z
+hrz : (targetRel (e x) (e y)) z = σ x
+htrace :
+  ∀ (t : Fin n),
+    t ≠ σ x →
+      t ≠ σ y →
+        t ≠ z →
+          ((lift (e x)).Adj (σ x) t ↔ (lift (e x)).Adj z t) ∧
+            (H.Adj (σ x) t ↔ (lift (e x)).Adj (σ y) t) ∧
+              (H.Adj (σ y) t ↔ (lift (e x)).Adj (σ y) t) ∧ (H.Adj z t ↔ (lift (e x)).Adj z t)
+hdiff : ∃ t, t ≠ σ x ∧ t ≠ σ y ∧ t ≠ z ∧ ¬((lift (e x)).Adj (σ x) t ↔ (lift (e x)).Adj (σ y) t)
+hsep :
+  ∀ (x y : Fin n),
+    x ≠ y →
+      (¬∃ a,
+            ∀ (t : Fin n),
+              (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                    (e x))
+                  t =
+                (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                    (e y))
+                  (a t)) ∧
+        3 ≤ (targetRel (e x) (e y)).support.card
+⊢ False
+Open probes exit: 1
+
+$ git diff --exit-code 2113de6 a4a277a -- <direct and transitive project dependency files>
+Dependency diff exit: 0
+7dbf813f91867e9567d8d1a7c088179df8d444f6392f1c03931459e43405779d  lean/Recon/Statements/S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.lean
+108321b9738b33462109f84fdd8a64f3fea88f2be72b82e470cd3bccab6a7932  lean/Recon/Checked/L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.lean
+0d766a8c4fa2458ba9390b230d9c2d49fb95c4219faf0119846ac36824c99ace  notes/literature/r30_fullcard/source.md
+Mo 14. Dez 08:00:31 UTC 2026
+Final lease query exit: 0
+conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1	live	debe/r30-fullcard	until 2026-12-14T09:52:23+00:00	User resumed full-card campaign; Astra on ThreeCycleBothHoles and independent Sol artifact review; borg unavailable

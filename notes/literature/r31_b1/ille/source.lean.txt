@@ -1,0 +1,192 @@
+import Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+/-! Round 31 source-convention and premise barrier, local only. -/
+namespace Recon.R31Ille
+
+open SimpleGraph
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+variable {V : Type*} [DecidableEq V] {G H : SimpleGraph V} {x y z u v w : V}
+
+/-- The paper writes products left to right. Transport of `G` by `p` is a pullback by `p⁻¹`. -/
+def push (G : SimpleGraph V) (p : Equiv.Perm V) : SimpleGraph V := G.comap p.symm
+
+def paperRow (σ : Equiv.Perm V) (e : Recon.card G x ≃g Recon.card H u) : Equiv.Perm V :=
+  (extE e).trans σ.symm
+
+def sourceRel (e : Recon.card G x ≃g Recon.card H u)
+    (f : Recon.card G y ≃g Recon.card H v) : Equiv.Perm V :=
+  (extE e).trans (extE f).symm
+
+/-- Same definition as `targetRel` in the round-30 local artifacts. -/
+def targetRel (e : Recon.card G x ≃g Recon.card H u)
+    (f : Recon.card G y ≃g Recon.card H v) : Equiv.Perm V :=
+  (extE f).symm.trans (extE e)
+
+lemma paper_rel (σ : Equiv.Perm V) (e : Recon.card G x ≃g Recon.card H u)
+    (f : Recon.card G y ≃g Recon.card H v) :
+    (paperRow σ e).trans (paperRow σ f).symm = sourceRel e f := by
+  ext a
+  simp [paperRow, sourceRel]
+
+lemma conj_apply (e : Recon.card G x ≃g Recon.card H u)
+    (f : Recon.card G y ≃g Recon.card H v) (a : V) :
+    targetRel e f (extE e a) = extE e (sourceRel e f a) := rfl
+
+lemma conj_apply_right (e : Recon.card G x ≃g Recon.card H u)
+    (f : Recon.card G y ≃g Recon.card H v) (a : V) :
+    targetRel e f (extE f a) = extE f (sourceRel e f a) := by
+  simp [targetRel, sourceRel]
+
+lemma fixed_holes (e : Recon.card G x ≃g Recon.card H u)
+    (f : Recon.card G y ≃g Recon.card H v) :
+    ((targetRel e f u = u ↔ sourceRel e f x = x) ∧
+      (targetRel e f v = v ↔ sourceRel e f y = y)) := by
+  constructor
+  · have h : targetRel e f (extE e x) = extE e x ↔ sourceRel e f x = x := by
+      rw [conj_apply, (extE e).injective.eq_iff]
+    simpa only [extE_a] using h
+  · have h : targetRel e f (extE f y) = extE f y ↔ sourceRel e f y = y := by
+      rw [conj_apply_right, (extE f).injective.eq_iff]
+    simpa only [extE_a] using h
+
+omit [DecidableEq V] in
+lemma push_symm_eq_push_iff_square {A : SimpleGraph V} (r : Equiv.Perm V) :
+    push A r = push A r.symm ↔ A.comap (r.trans r) = A := by
+  constructor
+  · intro h
+    ext a b
+    have h' := congrArg (fun K : SimpleGraph V => K.Adj (r a) (r b)) h
+    simpa [push] using h'.symm
+  · intro h
+    ext a b
+    have h' := congrArg (fun K : SimpleGraph V => K.Adj (r.symm a) (r.symm b)) h
+    simpa [push] using h'.symm
+
+lemma square_translation (e : Recon.card G x ≃g Recon.card H u)
+    (f : Recon.card G y ≃g Recon.card H v) :
+    push G (sourceRel e f) = push G (sourceRel e f).symm ↔
+    (push G (extE e)).comap ((targetRel e f).trans (targetRel e f)) = push G (extE e) := by
+  have hcomp (a : V) : (extE e).symm (targetRel e f a) = sourceRel e f ((extE e).symm a) := by
+    simp [targetRel, sourceRel]
+  rw [push_symm_eq_push_iff_square]
+  constructor
+  · intro h
+    ext a b
+    have h' := congrArg (fun K : SimpleGraph V => K.Adj ((extE e).symm a) ((extE e).symm b)) h
+    simpa [push, hcomp] using h'
+  · intro h
+    ext a b
+    have h' := congrArg (fun K : SimpleGraph V => K.Adj (extE e a) (extE e b)) h
+    simpa [push, hcomp] using h'
+
+/-- The equality used throughout §§3–4 is exactly this automorphism premise
+    on the first filled copy, not on `H`. -/
+lemma sharedLeft_iff_targetAut (e : Recon.card G x ≃g Recon.card H u)
+    (f : Recon.card G y ≃g Recon.card H v) (g : Recon.card G z ≃g Recon.card H w) :
+    push G (sourceRel e f) = push G (sourceRel e g) ↔
+    (push G (extE e)).comap (targetRel f g) = push G (extE e) := by
+  constructor
+  · intro h
+    ext a b
+    have h' := congrArg (fun K : SimpleGraph V => K.Adj ((extE g).symm a) ((extE g).symm b)) h
+    simpa [push, sourceRel, targetRel] using h'
+  · intro h
+    ext a b
+    have h' := congrArg (fun K : SimpleGraph V => K.Adj (extE g a) (extE g b)) h
+    simpa [push, sourceRel, targetRel] using h'
+
+omit [DecidableEq V] in
+lemma aut_eq_refl_of_distinctCards {A : SimpleGraph V}
+    (hDistinct : ∀ a b, Nonempty (Recon.card A a ≃g Recon.card A b) → a = b)
+    (p : Equiv.Perm V) (hp : A.comap p = A) : p = Equiv.refl V := by
+  ext a
+  refine hDistinct (p a) a ⟨(isoOn p _ _ ?_ ?_).symm⟩
+  · intro t
+    simp [p.injective.eq_iff]
+  · intro t s _ _
+    have h := congrArg (fun K : SimpleGraph V => K.Adj t s) hp
+    exact h.to_iff
+
+/-- Premise barrier for the common-left transport equality in §§3–4.
+    Card rigidity is not needed: the source cards need only be pairwise distinct. -/
+theorem sharedLeft_iff_equalRows_of_distinctCards
+    (hDistinct : ∀ a b, Nonempty (Recon.card G a ≃g Recon.card G b) → a = b)
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v)
+    (g : Recon.card G z ≃g Recon.card H w) :
+    push G (sourceRel e f) = push G (sourceRel e g) ↔ extE f = extE g := by
+  constructor
+  · intro h
+    let p : Equiv.Perm V := ((extE e).trans (extE g).symm).trans
+      ((extE f).trans (extE e).symm)
+    have ha : G.comap p = G := by
+      ext a b
+      have h' := congrArg (fun K : SimpleGraph V =>
+        K.Adj (sourceRel e g a) (sourceRel e g b)) h
+      simpa [push, p, sourceRel] using h'
+    have hid := aut_eq_refl_of_distinctCards hDistinct p ha
+    ext a
+    have h' := congrArg (fun k : Equiv.Perm V => k ((extE e).symm (extE g a))) hid
+    have h'' : (extE e).symm (extE f a) = (extE e).symm (extE g a) := by
+      simpa [p] using h'
+    exact (extE e).symm.injective h''
+  · intro h
+    simp [sourceRel, h]
+
+/-- The equal-row case of Ille–Kocay Corollary 1.9: only the pair of the two
+    source holes could fail adjacency, and the degree at the second hole settles it. -/
+lemma iso_of_equalRows {n : ℕ} (hn : 3 ≤ n) {A B : SimpleGraph (Fin n)}
+    (hAB : Recon.Hypomorphic A B) {i j a b : Fin n} (hij : i ≠ j)
+    (f : Recon.card A i ≃g Recon.card B a) (g : Recon.card A j ≃g Recon.card B b)
+    (h : extE f = extE g) : Nonempty (A ≃g B) := by
+  classical
+  have hpair : B.Adj (extE f i) (extE f j) ↔ A.Adj i j := by
+    have hd : (B.neighborSet (extE f j)).ncard = (A.neighborSet j).ncard := by
+      rw [h, extE_a g]
+      exact deg_T0 hn hAB g.symm
+    have he := deg_extE f j hij.symm
+    rw [hd] at he
+    simp only [extE_a f]
+    by_cases hA : A.Adj i j <;> by_cases hB : B.Adj a (extE f j) <;>
+      simp [hA, hB] at he ⊢
+  have hf (s t : Fin n) (hs : s ≠ i) (ht : t ≠ i) := extE_adj f s t hs ht
+  have hg (s t : Fin n) (hs : s ≠ j) (ht : t ≠ j) :
+      B.Adj (extE f s) (extE f t) ↔ A.Adj s t := by
+    rw [h]
+    exact extE_adj g s t hs ht
+  refine ⟨{ toEquiv := extE f, map_rel_iff' := ?_ }⟩
+  intro s t
+  by_cases hs : s = i
+  · subst s
+    by_cases ht : t = i
+    · subst t; simp
+    · by_cases ht' : t = j
+      · subst t; exact hpair
+      · exact hg i t hij ht'
+  · by_cases ht : t = i
+    · subst t
+      rw [B.adj_comm, A.adj_comm]
+      by_cases hs' : s = j
+      · subst s; exact hpair
+      · exact hg i s hij hs'
+    · exact hf s t hs ht
+
+/-- The common-left premise is impossible for a nonisomorphic hypomorphic pair
+    with pairwise distinct source cards, regardless of which rows are chosen. -/
+theorem no_sharedLeft_of_distinctCards {n : ℕ} (hn : 3 ≤ n)
+    {A B : SimpleGraph (Fin n)} (hAB : Recon.Hypomorphic A B) (hnon : ¬ Nonempty (A ≃g B))
+    (hDistinct : ∀ i j, Nonempty (Recon.card A i ≃g Recon.card A j) → i = j)
+    {i j k a b c : Fin n} (hjk : j ≠ k)
+    (e : Recon.card A i ≃g Recon.card B a) (f : Recon.card A j ≃g Recon.card B b)
+    (g : Recon.card A k ≃g Recon.card B c) :
+    push A (sourceRel e f) ≠ push A (sourceRel e g) := by
+  intro h
+  exact hnon (iso_of_equalRows hn hAB hjk f g
+    ((sharedLeft_iff_equalRows_of_distinctCards hDistinct e f g).mp h))
+
+end Recon.R31Ille
+
+#print axioms Recon.R31Ille.fixed_holes
+#print axioms Recon.R31Ille.square_translation
+#print axioms Recon.R31Ille.sharedLeft_iff_targetAut
+#print axioms Recon.R31Ille.no_sharedLeft_of_distinctCards

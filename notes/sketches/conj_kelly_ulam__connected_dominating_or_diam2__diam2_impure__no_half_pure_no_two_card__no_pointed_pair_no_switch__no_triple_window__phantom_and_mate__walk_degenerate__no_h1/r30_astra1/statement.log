@@ -1,0 +1,10 @@
+Command (in lean, before extending the draft): lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra1.lean
+Source: statement.lean.txt (SHA-256 bc4e6bd36d6ce3ea3ffdc0ae3a2cfff69ee53b1b2ca62cafd19e0780fe5bb8fd)
+def Recon.R30Astra1.ThreeCycleBothHoles : Prop :=
+∀ (n : ℕ),
+  3 ≤ n →
+    ∀ (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n)) (e : (t : Fin n) → card G t ≃g card H (σ t)) (x y : Fin n),
+      x ≠ y →
+        (targetRel (e x) (e y)).IsThreeCycle →
+          σ x ∈ (targetRel (e x) (e y)).support → σ y ∈ (targetRel (e x) (e y)).support → Nonempty (G ≃g H)
+exit: 0

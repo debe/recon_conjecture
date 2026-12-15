@@ -1,0 +1,7 @@
+
+#check @Recon.R31Ille.no_sharedLeft_of_distinctCards
+#print axioms Recon.R31Ille.paper_rel
+#print axioms Recon.R31Ille.conj_apply
+#print axioms Recon.R31Ille.conj_apply_right
+#print axioms Recon.R31Ille.sharedLeft_iff_equalRows_of_distinctCards
+#print axioms Recon.R31Ille.iso_of_equalRows

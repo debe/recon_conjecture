@@ -1,0 +1,230 @@
+STEP=conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1
+A=notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra1
+F=lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1
+R=Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra1_review.lean
+Start: 2026-12-14T13:12:52Z
++ git rev-parse --short HEAD; git rev-parse --short origin/main
+dafeb73
+exit: 0
+a4a277a
+exit: 0
++ python3 tools/desk.py leases (display assigned step)
+conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1	live	debe/r30-fullcard	until 2026-12-14T15:11:55+00:00	User resumed at 13:11 UTC; independent review then second actual-card-map sitting; borg unavailable
+desk exit: 0; grep exit: 0
++ cmp "$F/r30_astra1.lean" "$A/source.lean.txt"
+exit: 0
++ cmp -n $(wc -c < "$A/source.lean.txt") "$A/source.lean.txt" "$A/blocker.lean.txt"
+exit: 0
++ diff -u "$A/types.lean.txt" <(sed -n "14,20p;159,178p" "$A/source.lean.txt")
+exit: 0
++ cp "$A/source.lean.txt" "lean/$R"
+exit: 0
++ sha256sum "$F/r30_astra1.lean" "lean/$R" "$A"/{source.lean.txt,types.lean.txt,axioms_suffix.lean.txt,compile.log,blocker.lean.txt,blocker.log}
+277fab2aa83ce92bea8576a44d63fa7ea3a6bc5d1c980ae866819aa7f1f72e25  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra1.lean
+277fab2aa83ce92bea8576a44d63fa7ea3a6bc5d1c980ae866819aa7f1f72e25  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra1_review.lean
+277fab2aa83ce92bea8576a44d63fa7ea3a6bc5d1c980ae866819aa7f1f72e25  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra1/source.lean.txt
+080f9c039218b442af5df8f012971323760185a1dcd25241a6e085fa71381b60  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra1/types.lean.txt
+d0758b9479afce46c520ee8f46ee89b5b3e1af5ed1d0af02dd5959e3a370013e  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra1/axioms_suffix.lean.txt
+546b235a99dca4dd4b7632ea2e8eaa7fc1376307d1223078e137c7ccc26f07c1  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra1/compile.log
+35d0354599e969c5f3afafc0823b4e3502c797520751bf6934d087eb4596a007  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra1/blocker.lean.txt
+fdae080677eae9a251ccf71cfedeb0a83b07233271eea6c3724b7cea2e5d4065  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra1/blocker.log
+exit: 0
++ (cd lean && lake env lean --version)
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+exit: 0
++ (cd lean && lake env lean "$R") [byte-identical source]
+exit: 0
++ cat "$A/axioms_suffix.lean.txt" >> "lean/$R"
+exit: 0
++ sha256sum "lean/$R"
+fa60189b2767d2644496d7ce07bae7459f8209f2e9502516babec57c5592577a  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra1_review.lean
+exit: 0
++ (cd lean && lake env lean "$R") [source with axiom diagnostics]
+'Recon.R30Astra1.bit_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.bit_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.lift_off' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra1.targetRel_comp' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra1.lift_targetRel' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra1.targetRel_not_swap_holes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.threecycle_pivots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.threecycle_traces' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra1.accepts_insert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.weight_insert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.panel_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.panel_triple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.mem_exterior' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.mode_adj' depends on axioms: [propext, Quot.sound]
+'Recon.R30Astra1.traceData_of_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.accepts_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.accepts_binary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.trace_values' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.panel_differences' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.panel_transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.actual_panel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.exterior_erase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.exterior_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.closed_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.exteriorBudget' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit: 0
++ cat "$A/blocker.lean.txt" | (cd lean && lake env lean --stdin)
+<stdin>:612:33: error: unsolved goals
+n : ℕ
+hn : 3 ≤ n
+G H : SimpleGraph (Fin n)
+σ : Equiv.Perm (Fin n)
+e : (t : Fin n) → card G t ≃g card H (σ t)
+x y : Fin n
+hxy : x ≠ y
+hc : (targetRel (e x) (e y)).IsThreeCycle
+hu : σ x ∈ (targetRel (e x) (e y)).support
+hv : σ y ∈ (targetRel (e x) (e y)).support
+hnon : ¬Nonempty (G ≃g H)
+hσ : ∀ (t : Fin n), Nonempty (card G t ≃g card H (σ t))
+left✝⁴ : (targetRel (e x) (e y)) (σ x) = σ y
+left✝³ : σ x ≠ (targetRel (e x) (e y)) (σ y)
+left✝² : σ y ≠ (targetRel (e x) (e y)) (σ y)
+left✝¹ : (targetRel (e x) (e y)) ((targetRel (e x) (e y)) (σ y)) = σ x
+left✝ :
+  ∀ (t : Fin n),
+    t ≠ σ x →
+      t ≠ σ y →
+        t ≠ (targetRel (e x) (e y)) (σ y) →
+          ((lift (e x)).Adj (σ x) t ↔ (lift (e x)).Adj ((targetRel (e x) (e y)) (σ y)) t) ∧
+            (H.Adj (σ x) t ↔ (lift (e x)).Adj (σ y) t) ∧
+              (H.Adj (σ y) t ↔ (lift (e x)).Adj (σ y) t) ∧
+                (H.Adj ((targetRel (e x) (e y)) (σ y)) t ↔ (lift (e x)).Adj ((targetRel (e x) (e y)) (σ y)) t)
+A : SimpleGraph (Fin n) := lift (e x)
+u : Fin n := σ x
+v : Fin n := σ y
+z : Fin n := (targetRel (e x) (e y)) v
+W : Finset (Fin n) := exterior u v z
+π : Fin n ≃ Fin n := Equiv.trans (Equiv.swap v z) ((extE (e x)).symm.trans σ)
+w : Fin n
+hwu : w ≠ σ x
+hwv : w ≠ σ y
+hwz : w ≠ (targetRel (e x) (e y)) (σ y)
+hbad : ¬((lift (e x)).Adj (σ x) w ↔ (lift (e x)).Adj (σ y) w)
+hwW : w ∈ W
+bad : ¬(A.Adj u w ↔ A.Adj v w)
+hterm :
+  let i := accepts A u {w};
+  let j := accepts A v {w};
+  let b := bit A u z;
+  let d := bit H u v;
+  weight A 1 {w} * (i - j + (b * i - d * j) + bit A u v * bit A v z * (b - d) * i * j) ≠ 0
+hbudget :
+  have u := σ x;
+  have v := σ y;
+  have z := (targetRel (e x) (e y)) v;
+  have W := exterior u v z;
+  have π := Equiv.trans (Equiv.swap v z) ((extE (e x)).symm.trans σ);
+  π u = u ∧
+    π v = v ∧
+      ∀ (anti : Bool) (q : ℤ),
+        have A := mode anti (lift (e x));
+        have K := mode anti H;
+        have P := fun t => panel K q (Finset.univ.erase t);
+        (∀ w ∈ W, P (π w) - P w = exposed A K u v z q (W.erase w)) ∧
+          P (π z) - P z = doubled A K u v z q W ∧
+            ∀ J ⊆ insert z W,
+              Finset.map π.toEmbedding J = J →
+                (∑ w ∈ J.erase z, exposed A K u v z q (W.erase w) + if z ∈ J then doubled A K u v z q W else 0) = 0
+hzero : ∀ (anti : Bool) (q : ℤ), ∀ J ⊆ insert z W, Finset.map π.toEmbedding J = J → flux A H u v z anti q J = 0
+⊢ ∃ anti q, ∃ J ⊆ insert z W, Finset.map π.toEmbedding J = J ∧ flux A H u v z anti q J ≠ 0
+n : ℕ
+hn : 3 ≤ n
+G H : SimpleGraph (Fin n)
+σ : Equiv.Perm (Fin n)
+e : (t : Fin n) → card G t ≃g card H (σ t)
+x y : Fin n
+hxy : x ≠ y
+hc : (targetRel (e x) (e y)).IsThreeCycle
+hu : σ x ∈ (targetRel (e x) (e y)).support
+hv : σ y ∈ (targetRel (e x) (e y)).support
+hnon : ¬Nonempty (G ≃g H)
+hσ : ∀ (t : Fin n), Nonempty (card G t ≃g card H (σ t))
+left✝⁴ : (targetRel (e x) (e y)) (σ x) = σ y
+left✝³ : σ x ≠ (targetRel (e x) (e y)) (σ y)
+left✝² : σ y ≠ (targetRel (e x) (e y)) (σ y)
+left✝¹ : (targetRel (e x) (e y)) ((targetRel (e x) (e y)) (σ y)) = σ x
+left✝ :
+  ∀ (t : Fin n),
+    t ≠ σ x →
+      t ≠ σ y →
+        t ≠ (targetRel (e x) (e y)) (σ y) →
+          ((lift (e x)).Adj (σ x) t ↔ (lift (e x)).Adj ((targetRel (e x) (e y)) (σ y)) t) ∧
+            (H.Adj (σ x) t ↔ (lift (e x)).Adj (σ y) t) ∧
+              (H.Adj (σ y) t ↔ (lift (e x)).Adj (σ y) t) ∧
+                (H.Adj ((targetRel (e x) (e y)) (σ y)) t ↔ (lift (e x)).Adj ((targetRel (e x) (e y)) (σ y)) t)
+A : SimpleGraph (Fin n) := lift (e x)
+u : Fin n := σ x
+v : Fin n := σ y
+z : Fin n := (targetRel (e x) (e y)) v
+W : Finset (Fin n) := exterior u v z
+π : Fin n ≃ Fin n := Equiv.trans (Equiv.swap v z) ((extE (e x)).symm.trans σ)
+w : Fin n
+hwu : w ≠ σ x
+hwv : w ≠ σ y
+hwz : w ≠ (targetRel (e x) (e y)) (σ y)
+hbad : ¬((lift (e x)).Adj (σ x) w ↔ (lift (e x)).Adj (σ y) w)
+hwW : w ∈ W
+bad : ¬(A.Adj u w ↔ A.Adj v w)
+hterm :
+  let i := accepts A u {w};
+  let j := accepts A v {w};
+  let b := bit A u z;
+  let d := bit H u v;
+  weight A 1 {w} * (i - j + (b * i - d * j) + bit A u v * bit A v z * (b - d) * i * j) ≠ 0
+hbudget :
+  have u := σ x;
+  have v := σ y;
+  have z := (targetRel (e x) (e y)) v;
+  have W := exterior u v z;
+  have π := Equiv.trans (Equiv.swap v z) ((extE (e x)).symm.trans σ);
+  π u = u ∧
+    π v = v ∧
+      ∀ (anti : Bool) (q : ℤ),
+        have A := mode anti (lift (e x));
+        have K := mode anti H;
+        have P := fun t => panel K q (Finset.univ.erase t);
+        (∀ w ∈ W, P (π w) - P w = exposed A K u v z q (W.erase w)) ∧
+          P (π z) - P z = doubled A K u v z q W ∧
+            ∀ J ⊆ insert z W,
+              Finset.map π.toEmbedding J = J →
+                (∑ w ∈ J.erase z, exposed A K u v z q (W.erase w) + if z ∈ J then doubled A K u v z q W else 0) = 0
+hzero : ∀ (anti : Bool) (q : ℤ), ∀ J ⊆ insert z W, Finset.map π.toEmbedding J = J → flux A H u v z anti q J = 0
+⊢ ∃ anti q, ∃ J ⊆ insert z W, Finset.map π.toEmbedding J = J ∧ flux A H u v z anti q J ≠ 0
+<stdin>:635:54: warning: This simp argument is unused:
+  SimpleGraph.isClique_singleton
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [weight]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+cat exit: 0; Lean exit: 1
++ git show 2113de6:ledger/steps/[conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1 or conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric].json (selected status fields)
+{'id': 'conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1', 'status': 'frozen'}
+git exit: 0; Python exit: 0
+{'id': 'conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric', 'status': 'checked'}
+git exit: 0; Python exit: 0
++ git diff --exit-code 2113de6 a4a277a -- lean/Recon/Basic.lean lean/Recon/Statements/S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.lean lean/Recon/Checked/L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.lean ledger/steps/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1.json ledger/steps/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.json
+exit: 0
++ grep -nE "^import |^(noncomputable )?(def|lemma) (extE|extE_a|extE_adj|deg_T0|ncard_sum)\b" lean/Recon/Checked/L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.lean
+1:import Mathlib
+2:import Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+3:import Recon.Checked.L_kelly_edge_count
+4:import Recon.Checked.L_kelly_card_edges_add_degree
+10:def extE {V W : Type*} [DecidableEq V] [DecidableEq W] {G : SimpleGraph V} {H : SimpleGraph W}
+25:lemma extE_a {V W : Type*} [DecidableEq V] [DecidableEq W] {G : SimpleGraph V}
+35:lemma extE_adj {V W : Type*} [DecidableEq V] [DecidableEq W] {G : SimpleGraph V}
+156:lemma ncard_sum {n : ℕ} (M : SimpleGraph (Fin n)) (w : Fin n) :
+182:lemma deg_T0 {n : ℕ} (hn : 3 ≤ n) {G H : SimpleGraph (Fin n)} (hGH : Recon.Hypomorphic G H)
+exit: 0
++ { sed '/^\/-- Attempt the assigned proposition/,$d' "$A/blocker.lean.txt"; printf "%s\n" "end Recon.R30Astra1" "#print axioms Recon.R30Astra1.equal_traces_threecycle" "#print axioms Recon.R30Astra1.threecycle_noniso_exchange"; } | (cd lean && lake env lean --stdin)
+'Recon.R30Astra1.equal_traces_threecycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R30Astra1.threecycle_noniso_exchange' depends on axioms: [propext, Classical.choice, Quot.sound]
+source pipeline exit: 0; Lean exit: 0
++ python3 tools/desk.py leases (display assigned step)
+conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1	live	debe/r30-fullcard	until 2026-12-14T15:11:55+00:00	User resumed at 13:11 UTC; independent review then second actual-card-map sitting; borg unavailable
+desk exit: 0; grep exit: 0
+Finish: 2026-12-14T13:16:49Z

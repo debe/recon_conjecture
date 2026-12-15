@@ -1,0 +1,1322 @@
+import Mathlib
+import Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1
+import Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+/-!
+Round 30 Latin sitting (Scratch; local compilation only, nothing here is checked).
+
+Obligation (B2): a Latin family of card isomorphisms gives an isomorphism.
+
+* regular case: every filled card map is an isomorphism (`regular_card_iso`);
+* two-degree case: the alignment `σ` itself is an isomorphism
+  (`latin_two_degree_sigma_iso`), by a double count along one row and one column of the
+  Latin square `(z, a) ↦ extE (e z) a`;
+* `latin_closes` / `latinCloses`: the single-family statement;
+* `latin_closes_perm` / `latinFamilyIso`: the same for a family of permutations, with a
+  statement that mentions only Mathlib declarations.
+
+`ite_one_pos`, `ite_one_neg`, `nbr_card` and `latin_two_degree` are copied verbatim from
+the local draft `r30_descent_latin.lean` (not a checked import).
+-/
+
+namespace Recon.R30LatinClose
+
+open SimpleGraph
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+variable {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+
+lemma ite_one_pos {p : Prop} [Decidable p] (h : p) : (if p then (1 : ℤ) else 0) = 1 := by
+  simp [h]
+
+lemma ite_one_neg {p : Prop} [Decidable p] (h : ¬ p) : (if p then (1 : ℤ) else 0) = 0 := by
+  simp [h]
+
+open Classical in
+lemma nbr_card (G : SimpleGraph (Fin n)) (a : Fin n) :
+    (G.neighborSet a).ncard = (Finset.univ.filter fun z => G.Adj a z).card := by
+  rw [SimpleGraph.ncard_neighborSet, ← SimpleGraph.card_neighborFinset_eq_degree,
+    SimpleGraph.neighborFinset_eq_filter]
+
+open Classical in
+/-- Latin family with two degrees: at every card the hole of `H` is adjacent to the image
+of `a` exactly when `a` has the low degree. -/
+theorem latin_two_degree (hn : 3 ≤ n) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (hL : ∀ x y, x ≠ y → ∀ a, extE (e x) a ≠ extE (e y) a) (d : ℕ) (a₀ b₀ : Fin n)
+    (ha₀ : (G.neighborSet a₀).ncard = d) (hb₀ : (G.neighborSet b₀).ncard = d + 1) :
+    ∀ z a, a ≠ z → (H.Adj (σ z) (extE (e z) a) ↔ (G.neighborSet a).ncard = d) := by
+  have hdT : ∀ x, (H.neighborSet (σ x)).ncard = (G.neighborSet x).ncard := fun x =>
+    deg_T0 hn ⟨σ, fun t => ⟨e t⟩⟩ (e x).symm
+  have hcol : ∀ a, Function.Bijective (fun z => extE (e z) a) := fun a =>
+    Finite.injective_iff_bijective.mp (fun x y h => by
+      by_contra hne
+      exact hL x y hne a h)
+  have key : ∀ z a, a ≠ z →
+      ((H.neighborSet (extE (e z) a)).ncard : ℤ) + (if G.Adj z a then 1 else 0) =
+        ((G.neighborSet a).ncard : ℤ) + (if H.Adj (σ z) (extE (e z) a) then 1 else 0) :=
+    fun z a h => deg_extE (e z) a h
+  have hH : ∀ b, (H.neighborSet b).ncard = d ∨ (H.neighborSet b).ncard = d + 1 := by
+    intro b
+    obtain ⟨z, hz⟩ := (hcol a₀).2 b
+    obtain ⟨z', hz'⟩ := (hcol b₀).2 b
+    simp only at hz hz'
+    have h1 : (H.neighborSet b).ncard ≤ d + 1 := by
+      by_cases h : a₀ = z
+      · subst h
+        rw [extE_a] at hz
+        have := hdT a₀
+        rw [hz] at this
+        omega
+      · have := key z a₀ h
+        rw [hz, ha₀] at this
+        split_ifs at this <;> omega
+    have h2 : d ≤ (H.neighborSet b).ncard := by
+      by_cases h : b₀ = z'
+      · subst h
+        rw [extE_a] at hz'
+        have := hdT b₀
+        rw [hz'] at this
+        omega
+      · have := key z' b₀ h
+        rw [hz', hb₀] at this
+        split_ifs at this <;> omega
+    omega
+  -- the number of low vertices of `H`, counted along every column
+  have hW : ∀ a, (Finset.univ.filter fun z => (H.neighborSet (extE (e z) a)).ncard = d).card =
+      (Finset.univ.filter fun t => (H.neighborSet t).ncard = d).card := by
+    intro a
+    apply Finset.card_bij (fun z _ => extE (e z) a)
+    · intro z hz
+      simpa using hz
+    · intro z _ z' _ h
+      exact (hcol a).1 h
+    · intro t ht
+      obtain ⟨z, hz⟩ := (hcol a).2 t
+      simp only at hz
+      refine ⟨z, ?_, hz⟩
+      rw [Finset.mem_filter] at ht ⊢
+      exact ⟨Finset.mem_univ z, hz ▸ ht.2⟩
+  have hsubLow : ∀ a, (G.neighborSet a).ncard = d →
+      insert a (Finset.univ.filter fun z => G.Adj a z) ⊆
+        Finset.univ.filter fun z => (H.neighborSet (extE (e z) a)).ncard = d := by
+    intro a ha z hz
+    rw [Finset.mem_filter]
+    refine ⟨Finset.mem_univ z, ?_⟩
+    rw [Finset.mem_insert] at hz
+    rcases hz with rfl | hz
+    · rw [extE_a, hdT, ha]
+    · have hadj : G.Adj a z := (Finset.mem_filter.mp hz).2
+      have h := key z a hadj.ne
+      rw [ite_one_pos hadj.symm, ha] at h
+      have h4 := hH (extE (e z) a)
+      split_ifs at h <;> omega
+  have hsubHigh : ∀ b, (G.neighborSet b).ncard = d + 1 →
+      (Finset.univ.filter fun z => (H.neighborSet (extE (e z) b)).ncard = d) ⊆
+        Finset.univ.filter fun z => G.Adj b z := by
+    intro b hb z hz
+    rw [Finset.mem_filter] at hz ⊢
+    refine ⟨Finset.mem_univ z, ?_⟩
+    by_contra hadj
+    by_cases hzb : b = z
+    · subst hzb
+      have h := hz.2
+      rw [extE_a, hdT, hb] at h
+      omega
+    · have h := key z b hzb
+      rw [ite_one_neg (fun h => hadj h.symm), hb, hz.2] at h
+      split_ifs at h <;> omega
+  have hℓ : (Finset.univ.filter fun t => (H.neighborSet t).ncard = d).card = d + 1 := by
+    have h1 := Finset.card_le_card (hsubLow a₀ ha₀)
+    rw [Finset.card_insert_of_notMem (by simp), ← nbr_card, ha₀, hW] at h1
+    have h2 := Finset.card_le_card (hsubHigh b₀ hb₀)
+    rw [hW, ← nbr_card, hb₀] at h2
+    omega
+  intro z a haz
+  have hk := key z a haz
+  have h4 := hH (extE (e z) a)
+  have h5 := hH (σ a)
+  rw [hdT] at h5
+  constructor
+  · intro hadjH
+    by_contra hne
+    have ha : (G.neighborSet a).ncard = d + 1 := by omega
+    have heq := Finset.eq_of_subset_of_card_le (hsubHigh a ha)
+      (by rw [hW, hℓ, ← nbr_card, ha])
+    rw [ite_one_pos hadjH, ha] at hk
+    have hGadj : G.Adj a z := by
+      by_contra hno
+      rw [ite_one_neg (fun h => hno h.symm)] at hk
+      omega
+    have hmem : z ∈ Finset.univ.filter fun z => G.Adj a z :=
+      Finset.mem_filter.mpr ⟨Finset.mem_univ z, hGadj⟩
+    rw [← heq] at hmem
+    have hlow := (Finset.mem_filter.mp hmem).2
+    rw [ite_one_pos hGadj.symm, hlow] at hk
+    omega
+  · intro ha
+    have heq := Finset.eq_of_subset_of_card_le (hsubLow a ha)
+      (by rw [hW, hℓ, Finset.card_insert_of_notMem (by simp), ← nbr_card, ha])
+    rw [ha] at hk
+    by_contra hnadj
+    rw [ite_one_neg hnadj] at hk
+    have hGnadj : ¬ G.Adj z a := by
+      intro h
+      rw [ite_one_pos h] at hk
+      omega
+    rw [ite_one_neg hGnadj] at hk
+    have hlow : (H.neighborSet (extE (e z) a)).ncard = d := by omega
+    have hmem : z ∈ Finset.univ.filter fun z => (H.neighborSet (extE (e z) a)).ncard = d :=
+      Finset.mem_filter.mpr ⟨Finset.mem_univ z, hlow⟩
+    rw [← heq, Finset.mem_insert, Finset.mem_filter] at hmem
+    rcases hmem with h | h
+    · exact haz h.symm
+    · exact hGnadj h.2.symm
+
+/-- Columns of a Latin family are bijections. -/
+lemma col_bij (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (hL : ∀ x y, x ≠ y → ∀ a, extE (e x) a ≠ extE (e y) a) (a : Fin n) :
+    Function.Bijective (fun z => extE (e z) a) :=
+  Finite.injective_iff_bijective.mp (fun x y h => by
+    by_contra hne
+    exact hL x y hne a h)
+
+/-- Rows of the inverse square are bijections: every target `c` is hit from every source
+exactly once. -/
+lemma row_bij (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (hL : ∀ x y, x ≠ y → ∀ a, extE (e x) a ≠ extE (e y) a) (c : Fin n) :
+    Function.Bijective (fun z => (extE (e z)).symm c) :=
+  Finite.injective_iff_bijective.mp (fun x y h => by
+    by_contra hne
+    apply hL x y hne ((extE (e x)).symm c)
+    have h' : (extE (e x)).symm c = (extE (e y)).symm c := h
+    rw [Equiv.apply_symm_apply, h', Equiv.apply_symm_apply])
+
+open Classical in
+/-- Regular case (no Latin hypothesis): every filled card map is an isomorphism. -/
+theorem regular_card_iso (hn : 3 ≤ n) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (hreg : ∀ x y, (G.neighborSet x).ncard = (G.neighborSet y).ncard) (z : Fin n) :
+    ∀ a b, H.Adj (extE (e z) a) (extE (e z) b) ↔ G.Adj a b := by
+  have hdT : ∀ x, (H.neighborSet (σ x)).ncard = (G.neighborSet x).ncard := fun x =>
+    deg_T0 hn ⟨σ, fun t => ⟨e t⟩⟩ (e x).symm
+  have hH : ∀ w x, (H.neighborSet w).ncard = (G.neighborSet x).ncard := by
+    intro w x
+    have h := hdT (σ.symm w)
+    rw [Equiv.apply_symm_apply] at h
+    rw [h]
+    exact hreg _ _
+  have key : ∀ b, b ≠ z → (H.Adj (σ z) (extE (e z) b) ↔ G.Adj z b) := by
+    intro b hb
+    have hk := deg_extE (e z) b hb
+    rw [hH (extE (e z) b) b] at hk
+    by_cases h1 : G.Adj z b <;> by_cases h2 : H.Adj (σ z) (extE (e z) b) <;>
+      simp only [h1, h2, ite_true, ite_false] at hk ⊢ <;> omega
+  intro a b
+  by_cases ha : a = z
+  · subst ha
+    by_cases hb : b = a
+    · subst hb
+      simp
+    · rw [extE_a]
+      exact key b hb
+  · by_cases hb : b = z
+    · subst hb
+      rw [extE_a, H.adj_comm, G.adj_comm]
+      exact key a ha
+    · exact extE_adj (e z) a b ha hb
+
+open Classical in
+/-- In a Latin family the degrees of `G` are pairwise within one. -/
+theorem latin_deg_le (hn : 3 ≤ n) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (hL : ∀ x y, x ≠ y → ∀ a, extE (e x) a ≠ extE (e y) a) (x y : Fin n) :
+    (G.neighborSet y).ncard ≤ (G.neighborSet x).ncard + 1 := by
+  have hdT : ∀ x, (H.neighborSet (σ x)).ncard = (G.neighborSet x).ncard := fun x =>
+    deg_T0 hn ⟨σ, fun t => ⟨e t⟩⟩ (e x).symm
+  obtain ⟨z, hz⟩ := (col_bij e hL x).2 (σ y)
+  simp only at hz
+  by_cases hxz : x = z
+  · subst hxz
+    rw [extE_a] at hz
+    rw [σ.injective hz]
+    omega
+  · have hk := deg_extE (e z) x hxz
+    rw [hz, hdT] at hk
+    split_ifs at hk <;> omega
+
+open Classical in
+/-- Two-degree Latin case: the alignment `σ` is an isomorphism `G → H`. -/
+theorem latin_two_degree_sigma_iso (hn : 3 ≤ n)
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (hL : ∀ x y, x ≠ y → ∀ a, extE (e x) a ≠ extE (e y) a) (d : ℕ) (a₀ b₀ : Fin n)
+    (ha₀ : (G.neighborSet a₀).ncard = d) (hb₀ : (G.neighborSet b₀).ncard = d + 1) :
+    ∀ y a, H.Adj (σ y) (σ a) ↔ G.Adj y a := by
+  have hdT : ∀ x, (H.neighborSet (σ x)).ncard = (G.neighborSet x).ncard := fun x =>
+    deg_T0 hn ⟨σ, fun t => ⟨e t⟩⟩ (e x).symm
+  have hi := latin_two_degree hn e hL d a₀ b₀ ha₀ hb₀
+  have hdeg : ∀ x, (G.neighborSet x).ncard = d ∨ (G.neighborSet x).ncard = d + 1 := by
+    intro x
+    have h1 := latin_deg_le hn e hL a₀ x
+    have h2 := latin_deg_le hn e hL x b₀
+    omega
+  -- (ii): the source hole is joined to `x` exactly when the image of `x` is low in `H`
+  have hii : ∀ z x, x ≠ z → (G.Adj z x ↔ (H.neighborSet (extE (e z) x)).ncard = d) := by
+    intro z x hxz
+    have hk := deg_extE (e z) x hxz
+    have h1 := hi z x hxz
+    rcases hdeg x with hx | hx
+    · rw [ite_one_pos (h1.mpr hx), hx] at hk
+      constructor
+      · intro h
+        rw [ite_one_pos h] at hk
+        omega
+      · intro h
+        by_contra hno
+        rw [ite_one_neg hno, h] at hk
+        omega
+    · have hno : ¬ H.Adj (σ z) (extE (e z) x) := fun h => by
+        have := h1.mp h
+        omega
+      rw [ite_one_neg hno, hx] at hk
+      constructor
+      · intro h
+        rw [ite_one_pos h] at hk
+        omega
+      · intro h
+        by_contra hno'
+        rw [ite_one_neg hno', h] at hk
+        omega
+  intro y a
+  by_cases hya : y = a
+  · subst hya
+    simp
+  -- double count: `f` along the row of `σ y`, `g` along the column of `a`
+  let f : Fin n → ℤ := fun z => if G.Adj ((extE (e z)).symm (σ y)) a then 1 else 0
+  let g : Fin n → ℤ := fun z => if H.Adj (σ y) (extE (e z) a) then 1 else 0
+  have hf : ∑ z, f z = ((G.neighborSet a).ncard : ℤ) := by
+    rw [ncard_sum, ← Equiv.sum_comp (Equiv.ofBijective _ (row_bij e hL (σ y)))
+      (fun w => if G.Adj a w then (1 : ℤ) else 0)]
+    apply Finset.sum_congr rfl
+    intro z _
+    simp only [f, Equiv.ofBijective_apply]
+    rw [G.adj_comm]
+  have hg : ∑ z, g z = ((H.neighborSet (σ y)).ncard : ℤ) := by
+    rw [ncard_sum, ← Equiv.sum_comp (Equiv.ofBijective _ (col_bij e hL a))
+      (fun w => if H.Adj (σ y) w then (1 : ℤ) else 0)]
+    apply Finset.sum_congr rfl
+    intro z _
+    simp only [g, Equiv.ofBijective_apply]
+  have hoff : ∀ z, z ≠ y ∧ z ≠ a → f z - g z = 0 := by
+    rintro z ⟨hzy, hza⟩
+    have hx : (extE (e z)).symm (σ y) ≠ z := by
+      intro h
+      apply hzy
+      apply σ.injective
+      have h' := congrArg (extE (e z)) h
+      rw [Equiv.apply_symm_apply, extE_a] at h'
+      exact h'.symm
+    have h := extE_adj (e z) ((extE (e z)).symm (σ y)) a hx (Ne.symm hza)
+    rw [Equiv.apply_symm_apply] at h
+    simp only [f, g]
+    rw [if_congr h rfl rfl]
+    ring
+  have hsum : ∑ z, (f z - g z) = (f y - g y) + (f a - g a) :=
+    Fintype.sum_eq_add y a hya hoff
+  rw [Finset.sum_sub_distrib, hf, hg, hdT] at hsum
+  have hfy : f y = if G.Adj y a then 1 else 0 := by
+    have hs : (extE (e y)).symm (σ y) = y :=
+      (Equiv.symm_apply_eq _).mpr (extE_a (e y)).symm
+    simp only [f]
+    rw [hs]
+  have hgy : g y = if (G.neighborSet a).ncard = d then 1 else 0 :=
+    if_congr (hi y a (Ne.symm hya)) rfl rfl
+  have hfa : f a = if (G.neighborSet y).ncard = d then 1 else 0 := by
+    have hb : (extE (e a)).symm (σ y) ≠ a := by
+      intro h
+      apply hya
+      apply σ.injective
+      have h' := congrArg (extE (e a)) h
+      rw [Equiv.apply_symm_apply, extE_a] at h'
+      exact h'
+    have h := hii a _ hb
+    rw [Equiv.apply_symm_apply, hdT, G.adj_comm] at h
+    exact if_congr h rfl rfl
+  have hga : g a = if H.Adj (σ y) (σ a) then 1 else 0 := by
+    simp only [g]
+    rw [extE_a]
+  rw [hfy, hgy, hfa, hga] at hsum
+  rcases hdeg a with h1 | h1 <;> rcases hdeg y with h2 | h2 <;>
+    by_cases h3 : G.Adj y a <;> by_cases h4 : H.Adj (σ y) (σ a) <;>
+    simp only [h1, h2, h3, h4, ite_true, ite_false, iff_true, iff_false,
+      not_true_eq_false] at hsum ⊢ <;> omega
+
+/-- (B2) A Latin family gives an isomorphism: in the regular case any filled card map,
+in the two-degree case the alignment `σ`. -/
+theorem latin_closes (hn : 3 ≤ n) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (hL : ∀ x y, x ≠ y → ∀ a, extE (e x) a ≠ extE (e y) a) : Nonempty (G ≃g H) := by
+  by_cases hreg : ∀ x y, (G.neighborSet x).ncard = (G.neighborSet y).ncard
+  · exact ⟨{ toEquiv := extE (e ⟨0, by omega⟩)
+             map_rel_iff' := fun {a b} => regular_card_iso hn e hreg ⟨0, by omega⟩ a b }⟩
+  · obtain ⟨x, hx⟩ := not_forall.mp hreg
+    obtain ⟨y, hxy⟩ := not_forall.mp hx
+    have h1 := latin_deg_le hn e hL x y
+    have h2 := latin_deg_le hn e hL y x
+    rcases Nat.lt_or_gt_of_ne hxy with h | h
+    · exact ⟨{ toEquiv := σ
+               map_rel_iff' := fun {a b} =>
+                 latin_two_degree_sigma_iso hn e hL _ x y rfl (by omega) a b }⟩
+    · exact ⟨{ toEquiv := σ
+               map_rel_iff' := fun {a b} =>
+                 latin_two_degree_sigma_iso hn e hL _ y x rfl (by omega) a b }⟩
+
+/-- The obligation (B2), fully quantified, single-family version. -/
+def LatinCloses : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n))
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)),
+    (∀ x y, x ≠ y → ∀ a, extE (e x) a ≠ extE (e y) a) → Nonempty (G ≃g H)
+
+theorem latinCloses : LatinCloses := fun _ hn _ _ _ e hL => latin_closes hn e hL
+
+/-- The card isomorphism carried by a permutation that preserves adjacency off one
+vertex. -/
+def cardOfPerm {m : ℕ} {A B : SimpleGraph (Fin m)} (t u : Fin m) (p : Equiv.Perm (Fin m))
+    (h0 : p t = u) (hp : ∀ a b, a ≠ t → b ≠ t → (B.Adj (p a) (p b) ↔ A.Adj a b)) :
+    Recon.card A t ≃g Recon.card B u where
+  toEquiv := p.subtypeEquiv (fun a => by
+    simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+    rw [← h0]
+    exact p.injective.eq_iff.symm.not)
+  map_rel_iff' := by
+    intro a b
+    exact hp a.1 b.1 (fun h => a.2 h) (fun h => b.2 h)
+
+lemma extE_cardOfPerm {m : ℕ} {A B : SimpleGraph (Fin m)} (t u : Fin m)
+    (p : Equiv.Perm (Fin m)) (h0 : p t = u)
+    (hp : ∀ a b, a ≠ t → b ≠ t → (B.Adj (p a) (p b) ↔ A.Adj a b)) (a : Fin m) :
+    extE (cardOfPerm (A := A) (B := B) t u p h0 hp) a = p a := by
+  by_cases h : a = t
+  · subst h
+    rw [extE_a, h0]
+  · rw [extE_ne _ h]
+    rfl
+
+/-- `latin_closes` for a family given by permutations. -/
+theorem latin_closes_perm {m : ℕ} (hm : 3 ≤ m) {A B : SimpleGraph (Fin m)}
+    (p : Fin m → Equiv.Perm (Fin m))
+    (hinj : Function.Injective (fun t => p t t))
+    (hp : ∀ t a b, a ≠ t → b ≠ t → (B.Adj (p t a) (p t b) ↔ A.Adj a b))
+    (hL : ∀ t t', t ≠ t' → ∀ a, p t a ≠ p t' a) : Nonempty (A ≃g B) := by
+  let s : Equiv.Perm (Fin m) :=
+    Equiv.ofBijective (fun t => p t t) (Finite.injective_iff_bijective.mp hinj)
+  let e : ∀ t, Recon.card A t ≃g Recon.card B (s t) := fun t =>
+    cardOfPerm t (s t) (p t) rfl (hp t)
+  refine latin_closes hm e ?_
+  intro x y hxy a
+  have hx : extE (e x) a = p x a := extE_cardOfPerm x (s x) (p x) rfl (hp x) a
+  have hy : extE (e y) a = p y a := extE_cardOfPerm y (s y) (p y) rfl (hp y) a
+  rw [hx, hy]
+  exact hL x y hxy a
+
+/-- (B2) in self-contained form: no declaration outside Mathlib occurs in the statement.
+A family of permutations `p t`, each preserving adjacency off its own vertex `t`, with
+injective diagonal and pairwise disagreeing everywhere, gives an isomorphism. -/
+def LatinFamilyIso : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ (G H : SimpleGraph (Fin n)) (p : Fin n → Equiv.Perm (Fin n)),
+    Function.Injective (fun t => p t t) →
+    (∀ t a b, a ≠ t → b ≠ t → (H.Adj (p t a) (p t b) ↔ G.Adj a b)) →
+    (∀ t t', t ≠ t' → ∀ a, p t a ≠ p t' a) → Nonempty (G ≃g H)
+
+theorem latinFamilyIso : LatinFamilyIso := fun _ hn _ _ p hinj hp hL =>
+  latin_closes_perm hn p hinj hp hL
+
+end Recon.R30LatinClose
+
+/-!
+## Copy of the round 30 descent draft `r30_descent_exterior.lean`
+
+Everything in `namespace Recon.R30Exterior` below is copied verbatim from the local draft
+(not a checked import), so that this file imports no Scratch module.
+-/
+
+namespace Recon.R30Exterior
+
+open SimpleGraph
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+variable {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+
+/-- Relative map on the target, as in the other round 30 drafts. -/
+def targetRel {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) :
+    Equiv.Perm (Fin n) := (extE f).symm.trans (extE e)
+
+/-- The source vertices where the filled maps of the cards `x` and `y` disagree. -/
+def Dfin (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n) : Finset (Fin n) :=
+  Finset.univ.filter fun a => extE (e x) a ≠ extE (e y) a
+
+/-- Its image in the target under the filled map of the card `x`. -/
+def Sfin (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n) : Finset (Fin n) :=
+  (Dfin e x y).image (extE (e x))
+
+lemma mem_Dfin (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y a : Fin n) :
+    a ∈ Dfin e x y ↔ extE (e x) a ≠ extE (e y) a := by
+  simp [Dfin]
+
+lemma mem_Sfin (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y t : Fin n) :
+    t ∈ Sfin e x y ↔ (extE (e x)).symm t ∈ Dfin e x y := by
+  unfold Sfin
+  rw [Finset.mem_image]
+  constructor
+  · rintro ⟨a, ha, rfl⟩
+    simpa using ha
+  · intro h
+    exact ⟨_, h, by simp⟩
+
+lemma card_Sfin (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n) :
+    (Sfin e x y).card = (Dfin e x y).card :=
+  Finset.card_image_of_injective _ (extE (e x)).injective
+
+theorem support_card (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n) :
+    Finset.card (targetRel (e x) (e y)).support = (Dfin e x y).card := by
+  symm
+  apply Finset.card_bij (fun t _ => extE (e y) t)
+  · intro t ht
+    rw [mem_Dfin] at ht
+    simpa [targetRel, Equiv.Perm.mem_support] using ht
+  · intro a _ b _ h
+    exact (extE (e y)).injective h
+  · intro s hs
+    refine ⟨(extE (e y)).symm s, ?_, by simp⟩
+    rw [mem_Dfin]
+    simpa [targetRel, Equiv.Perm.mem_support] using hs
+
+/-- Local minimality: no two cards with holes in the support of the pair `x, y` have
+smaller relative support than `x, y`. Implied by minimality over all pairs of the family,
+and by minimality over all families. -/
+def MinPair (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n) : Prop :=
+  ∀ z z', z ∈ Dfin e x y → z' ∈ Dfin e x y → z ≠ z' →
+    Finset.card (targetRel (e x) (e y)).support ≤
+      Finset.card (targetRel (e z) (e z')).support
+
+lemma minPair_of_global (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n)
+    (h : ∀ z z', z ≠ z' → Finset.card (targetRel (e x) (e y)).support ≤
+      Finset.card (targetRel (e z) (e z')).support) : MinPair e x y :=
+  fun z z' _ _ hne => h z z' hne
+
+/-- The exterior (the agreement set of the two filled maps) has only one embedding into
+`H` as an induced subgraph, the common restriction of the two maps. -/
+def UniqueExterior (G H : SimpleGraph (Fin n)) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (x y : Fin n) : Prop :=
+  ∀ g : Fin n → Fin n,
+    (∀ a b, a ∉ Dfin e x y → b ∉ Dfin e x y → g a = g b → a = b) →
+    (∀ a b, a ∉ Dfin e x y → b ∉ Dfin e x y → (H.Adj (g a) (g b) ↔ G.Adj a b)) →
+    ∀ a, a ∉ Dfin e x y → g a = extE (e x) a
+
+/-- The weaker hypothesis actually used: every card whose hole lies in the support
+restricts on the exterior to the common map of the pair. -/
+def Coherent (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n) : Prop :=
+  ∀ z, z ∈ Dfin e x y → ∀ a, a ∉ Dfin e x y → extE (e z) a = extE (e x) a
+
+section steps
+
+variable {e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)} {x y : Fin n}
+
+/-- Step A: under the exterior hypothesis, every card with hole in the support agrees
+with the pair on the exterior. Only this consequence is used below. -/
+lemma coherent_of_unique (hU : UniqueExterior G H e x y) : Coherent e x y := by
+  intro z hz a ha
+  refine hU (extE (e z)) (fun a b _ _ h => (extE (e z)).injective h) ?_ a ha
+  intro a b ha hb
+  exact extE_adj (e z) a b (fun h => ha (h ▸ hz)) (fun h => hb (h ▸ hz))
+
+lemma agree (hA : Coherent e x y) {z : Fin n} (hz : z ∈ Dfin e x y) {a : Fin n}
+    (ha : a ∉ Dfin e x y) : extE (e z) a = extE (e x) a := hA z hz a ha
+
+/-- A card with hole in the support maps the support onto its image and nothing else. -/
+lemma maps_D (hA : Coherent e x y) {z : Fin n} (hz : z ∈ Dfin e x y) (a : Fin n) :
+    a ∈ Dfin e x y ↔ extE (e z) a ∈ Sfin e x y := by
+  rw [mem_Sfin]
+  constructor
+  · intro ha
+    by_contra hb
+    have h1 := agree hA hz hb
+    rw [Equiv.apply_symm_apply] at h1
+    have h2 := (extE (e z)).injective h1
+    rw [h2] at hb
+    exact hb ha
+  · intro h
+    by_contra ha
+    rw [agree hA hz ha, Equiv.symm_apply_apply] at h
+    exact ha h
+
+/-- Step B: by minimality, two cards with holes in the support disagree on all of it. -/
+lemma latin (hmin : MinPair e x y) (hA : Coherent e x y) {z z' : Fin n}
+    (hz : z ∈ Dfin e x y) (hz' : z' ∈ Dfin e x y) (hne : z ≠ z') {a : Fin n}
+    (ha : a ∈ Dfin e x y) : extE (e z) a ≠ extE (e z') a := by
+  have hsub : Dfin e z z' ⊆ Dfin e x y := by
+    intro b hb
+    rw [mem_Dfin] at hb
+    by_contra hE
+    exact hb ((agree hA hz hE).trans (agree hA hz' hE).symm)
+  have hcard : (Dfin e x y).card ≤ (Dfin e z z').card := by
+    have := hmin z z' hz hz' hne
+    rwa [support_card, support_card] at this
+  have heq := Finset.eq_of_subset_of_card_le hsub hcard
+  rw [← heq] at ha
+  exact (mem_Dfin e z z' a).mp ha
+
+/-- Step C: every column of the support is onto the image of the support. -/
+lemma column (hmin : MinPair e x y) (hA : Coherent e x y) {a : Fin n}
+    (ha : a ∈ Dfin e x y) {t : Fin n} (ht : t ∈ Sfin e x y) :
+    ∃ z, z ∈ Dfin e x y ∧ extE (e z) a = t := by
+  have hmaps : Set.MapsTo (fun z => extE (e z) a) (Dfin e x y) (Sfin e x y) := by
+    intro z hz
+    exact (maps_D hA hz a).mp ha
+  have hinj : Set.InjOn (fun z => extE (e z) a) (Dfin e x y) := by
+    intro z hz z' hz' h
+    by_contra hne
+    exact latin hmin hA hz hz' hne ha h
+  have hsurj := Finset.surjOn_of_injOn_of_card_le _ hmaps hinj (card_Sfin e x y).le
+  obtain ⟨z, hz, hzt⟩ := hsurj ht
+  exact ⟨z, hz, hzt⟩
+
+lemma hole_mem_S (hA : Coherent e x y) {z : Fin n} (hz : z ∈ Dfin e x y) :
+    σ z ∈ Sfin e x y := by
+  have := (maps_D hA hz z).mp hz
+  rwa [extE_a] at this
+
+/-- Step D: traces on the exterior, away from the hole of the source vertex. -/
+lemma trace_ne (hmin : MinPair e x y) (hA : Coherent e x y) {a b t : Fin n}
+    (ha : a ∈ Dfin e x y) (hb : b ∉ Dfin e x y) (ht : t ∈ Sfin e x y) (hta : t ≠ σ a) :
+    H.Adj t (extE (e x) b) ↔ G.Adj a b := by
+  obtain ⟨z, hz, hzt⟩ := column hmin hA ha ht
+  have hza : a ≠ z := by
+    rintro rfl
+    exact hta (hzt.symm.trans (extE_a (e a)))
+  have hzb : b ≠ z := fun h => hb (h ▸ hz)
+  have := extE_adj (e z) a b hza hzb
+  rwa [hzt, agree hA hz hb] at this
+
+/-- Step E: with support of size at least three, the support is a module: all its
+vertices have the same neighbours in the exterior, and so does all of its image. -/
+lemma trace (hmin : MinPair e x y) (hA : Coherent e x y)
+    (h3 : 3 ≤ (Dfin e x y).card) {a b t : Fin n}
+    (ha : a ∈ Dfin e x y) (hb : b ∉ Dfin e x y) (ht : t ∈ Sfin e x y) :
+    H.Adj t (extE (e x) b) ↔ G.Adj a b := by
+  have unif : ∀ a a', a ∈ Dfin e x y → a' ∈ Dfin e x y → (G.Adj a b ↔ G.Adj a' b) := by
+    intro a a' ha ha'
+    have hc : 0 < (((Sfin e x y).erase (σ a)).erase (σ a')).card := by
+      have h1 := Finset.pred_card_le_card_erase (s := Sfin e x y) (a := σ a)
+      have h2 := Finset.pred_card_le_card_erase (s := (Sfin e x y).erase (σ a)) (a := σ a')
+      have h3' := card_Sfin e x y
+      omega
+    obtain ⟨t', ht'⟩ := Finset.card_pos.mp hc
+    rw [Finset.mem_erase, Finset.mem_erase] at ht'
+    exact (trace_ne hmin hA ha hb ht'.2.2 ht'.2.1).symm.trans
+      (trace_ne hmin hA ha' hb ht'.2.2 ht'.1)
+  by_cases hta : t = σ a
+  · obtain ⟨a', ha', hne⟩ := Finset.exists_mem_ne (by omega : 1 < (Dfin e x y).card) a
+    have hta' : t ≠ σ a' := by
+      rw [hta]
+      exact fun h => hne (σ.injective h).symm
+    exact (trace_ne hmin hA ha' hb ht hta').trans (unif a' a ha' ha)
+  · exact trace_ne hmin hA ha hb ht hta
+
+end steps
+
+/- Copied verbatim from the round 30 fullcard builder draft (local, not checked). -/
+open Classical in
+/-- A source automorphism relating maps of cards with distinct aligned
+    roots forces the first map to preserve all adjacency. The deleted-card
+    degree identity recovers the pair not covered by the two restrictions. -/
+lemma extend_of_source_aut {n : ℕ} (hn : 3 ≤ n) {G H : SimpleGraph (Fin n)}
+    {σ : Fin n ≃ Fin n} (hσ : ∀ t, Nonempty (Recon.card G t ≃g Recon.card H (σ t)))
+    {x y : Fin n} (hxy : x ≠ y) (e : Recon.card G x ≃g Recon.card H (σ x))
+    (f : Recon.card G y ≃g Recon.card H (σ y)) (a : G ≃g G)
+    (heq : ∀ t, extE e t = extE f (a t)) :
+    ∀ u v, H.Adj (extE e u) (extE e v) ↔ G.Adj u v := by
+  let z := a.symm y
+  have haz : a z = y := by simp [z]
+  have hez : extE e z = σ y := by rw [heq, haz, extE_a]
+  have hxz : x ≠ z := by
+    intro h
+    apply hxy
+    exact σ.injective ((extE_a e).symm.trans (h ▸ hez))
+  have hoff : ∀ u v, u ≠ z → v ≠ z →
+      (H.Adj (extE e u) (extE e v) ↔ G.Adj u v) := by
+    intro u v hu hv
+    have hau : a u ≠ y := fun h => hu (a.injective (h.trans haz.symm))
+    have hav : a v ≠ y := fun h => hv (a.injective (h.trans haz.symm))
+    rw [heq u, heq v, extE_adj f _ _ hau hav, a.map_adj_iff]
+  have hdeg : (H.neighborSet (extE e z)).ncard = (G.neighborSet z).ncard := by
+    have ha : (G.neighborSet y).ncard = (G.neighborSet z).ncard := by
+      rw [← haz]
+      exact Nat.card_congr (a.mapNeighborSet z).symm
+    exact hez ▸ (deg_T0 hn ⟨σ, hσ⟩ f.symm).trans ha
+  have hlast : H.Adj (extE e x) (extE e z) ↔ G.Adj x z := by
+    have hd := deg_extE e z hxz.symm
+    rw [extE_a e]
+    rw [hdeg] at hd
+    by_cases h₁ : H.Adj (σ x) (extE e z) <;>
+      by_cases h₂ : G.Adj x z <;> simp [h₁, h₂] at hd ⊢
+  intro u v
+  by_cases hu : u = x
+  · subst u
+    by_cases hv : v = x
+    · subst v; simp
+    by_cases hv' : v = z
+    · subst v; exact hlast
+    · exact hoff x v hxz hv'
+  by_cases hv : v = x
+  · subst v
+    by_cases hu' : u = z
+    · subst u
+      rw [H.adj_comm, G.adj_comm]
+      exact hlast
+    · exact hoff u x hu' hxz
+  exact extE_adj e u v hu hv
+
+section descent
+
+variable {e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)} {x y : Fin n}
+
+/-- The support is a module of `G`. -/
+theorem support_is_module (hmin : MinPair e x y) (hA : Coherent e x y)
+    (h3 : 3 ≤ (Dfin e x y).card) {a a' b : Fin n} (ha : a ∈ Dfin e x y)
+    (ha' : a' ∈ Dfin e x y) (hb : b ∉ Dfin e x y) : G.Adj a b ↔ G.Adj a' b :=
+  (trace hmin hA h3 ha hb (hole_mem_S hA ha)).symm.trans
+    (trace hmin hA h3 ha' hb (hole_mem_S hA ha))
+
+open Classical in
+/-- Step F: an isomorphism of the two induced graphs on the support and its image glues
+with the common exterior map to an isomorphism of the whole graphs. -/
+theorem glue (hmin : MinPair e x y) (hA : Coherent e x y)
+    (h3 : 3 ≤ (Dfin e x y).card)
+    (ψ : G.induce (Dfin e x y : Set (Fin n)) ≃g H.induce (Sfin e x y : Set (Fin n))) :
+    Nonempty (G ≃g H) := by
+  let Φ : Fin n → Fin n := fun a =>
+    if h : a ∈ Dfin e x y then (ψ ⟨a, Finset.mem_coe.mpr h⟩ : Fin n) else extE (e x) a
+  have hΦD : ∀ a (h : a ∈ Dfin e x y), Φ a = (ψ ⟨a, Finset.mem_coe.mpr h⟩ : Fin n) := by
+    intro a h
+    simp only [Φ, h, ↓reduceDIte]
+  have hΦE : ∀ a, a ∉ Dfin e x y → Φ a = extE (e x) a := by
+    intro a h
+    simp only [Φ, h, ↓reduceDIte]
+  have hΦS : ∀ a, a ∈ Dfin e x y → Φ a ∈ Sfin e x y := by
+    intro a h
+    rw [hΦD a h]
+    exact Finset.mem_coe.mp (ψ ⟨a, Finset.mem_coe.mpr h⟩).2
+  have hΦnS : ∀ a, a ∉ Dfin e x y → Φ a ∉ Sfin e x y := by
+    intro a h
+    rw [hΦE a h, mem_Sfin, Equiv.symm_apply_apply]
+    exact h
+  have hinj : Function.Injective Φ := by
+    intro a b hab
+    by_cases ha : a ∈ Dfin e x y
+    · by_cases hb : b ∈ Dfin e x y
+      · rw [hΦD a ha, hΦD b hb] at hab
+        have := ψ.injective (Subtype.ext hab)
+        exact congrArg Subtype.val this
+      · exact absurd (hab ▸ hΦS a ha) (hΦnS b hb)
+    · by_cases hb : b ∈ Dfin e x y
+      · exact absurd (hab.symm ▸ hΦS b hb) (hΦnS a ha)
+      · rw [hΦE a ha, hΦE b hb] at hab
+        exact (extE (e x)).injective hab
+  obtain ⟨z, hz⟩ : ∃ z, z ∈ Dfin e x y := Finset.card_pos.mp (by omega)
+  refine ⟨⟨Equiv.ofBijective Φ (Finite.injective_iff_bijective.mp hinj), ?_⟩⟩
+  intro a b
+  show H.Adj (Φ a) (Φ b) ↔ G.Adj a b
+  by_cases ha : a ∈ Dfin e x y
+  · by_cases hb : b ∈ Dfin e x y
+    · rw [hΦD a ha, hΦD b hb]
+      exact ψ.map_rel_iff (a := ⟨a, Finset.mem_coe.mpr ha⟩) (b := ⟨b, Finset.mem_coe.mpr hb⟩)
+    · rw [hΦE b hb]
+      exact trace hmin hA h3 ha hb (hΦS a ha)
+  · by_cases hb : b ∈ Dfin e x y
+    · rw [hΦE a ha, H.adj_comm, G.adj_comm]
+      exact trace hmin hA h3 hb ha (hΦS b hb)
+    · rw [hΦE a ha, hΦE b hb, ← agree hA hz ha, ← agree hA hz hb]
+      exact extE_adj (e z) a b (fun h => ha (h ▸ hz)) (fun h => hb (h ▸ hz))
+
+open Classical in
+/-- Step G: the induced graphs on the support and on its image are hypomorphic. -/
+theorem small_hypomorphic (hA : Coherent e x y) :
+    Recon.Hypomorphic (G.induce (Dfin e x y : Set (Fin n)))
+      (H.induce (Sfin e x y : Set (Fin n))) := by
+  let f : ↥(Dfin e x y : Set (Fin n)) → ↥(Sfin e x y : Set (Fin n)) := fun z =>
+    ⟨σ z.1, Finset.mem_coe.mpr (hole_mem_S hA (Finset.mem_coe.mp z.2))⟩
+  have hf : Function.Injective f := fun a b h =>
+    Subtype.ext (σ.injective (congrArg Subtype.val h))
+  have hcard : Nat.card ↥(Sfin e x y : Set (Fin n)) ≤ Nat.card ↥(Dfin e x y : Set (Fin n)) := by
+    rw [Nat.card_coe_set_eq, Nat.card_coe_set_eq, Set.ncard_coe_finset, Set.ncard_coe_finset,
+      card_Sfin]
+  refine ⟨Equiv.ofBijective f (hf.bijective_of_nat_card_le hcard), ?_⟩
+  intro z
+  have hz : z.1 ∈ Dfin e x y := Finset.mem_coe.mp z.2
+  let E1 : ↥(Dfin e x y : Set (Fin n)) ≃ ↥(Sfin e x y : Set (Fin n)) :=
+    (extE (e z.1)).subtypeEquiv (fun a => by
+      simpa only [Finset.mem_coe] using maps_D hA hz a)
+  have hE1z : E1 z = f z := Subtype.ext (extE_a (e z.1))
+  refine ⟨⟨E1.subtypeEquiv (fun w => ?_), ?_⟩⟩
+  · simp only [Set.mem_compl_iff, Set.mem_singleton_iff, Equiv.ofBijective_apply]
+    rw [← hE1z]
+    exact E1.injective.eq_iff.symm.not
+  · intro a b
+    have ha : a.1.1 ≠ z.1 := fun h => a.2 (Subtype.ext h)
+    have hb : b.1.1 ≠ z.1 := fun h => b.2 (Subtype.ext h)
+    exact extE_adj (e z.1) a.1.1 b.1.1 ha hb
+
+/-- In a nonisomorphic pair the support at a minimal pair has at least three elements,
+under the exterior hypothesis (no appeal to the general support bound). -/
+theorem card_ge_three (hn : 3 ≤ n) (hxy : x ≠ y) (hmin : MinPair e x y)
+    (hA : Coherent e x y) (hnon : ¬ Nonempty (G ≃g H)) :
+    3 ≤ (Dfin e x y).card := by
+  by_contra hlt
+  have hne1 : (Dfin e x y).card ≠ 1 := by
+    rw [← support_card]
+    exact Equiv.Perm.card_support_ne_one _
+  have hne0 : (Dfin e x y).card ≠ 0 := by
+    intro h0
+    apply hnon
+    have hcol : ∀ t, extE (e x) t = extE (e y) t := by
+      intro t
+      by_contra ht
+      have hmem : t ∈ Dfin e x y := (mem_Dfin e x y t).mpr ht
+      rw [Finset.card_eq_zero] at h0
+      rw [h0] at hmem
+      exact absurd hmem (Finset.notMem_empty t)
+    exact ⟨⟨extE (e x), fun {a b} => extend_of_source_aut hn (fun t => ⟨e t⟩) hxy (e x) (e y)
+      SimpleGraph.Iso.refl (fun t => by rw [hcol]; rfl) a b⟩⟩
+  have h2 : (Dfin e x y).card = 2 := by omega
+  obtain ⟨a, a', haa', hD⟩ := Finset.card_eq_two.mp h2
+  have ha : a ∈ Dfin e x y := by rw [hD]; simp
+  have ha' : a' ∈ Dfin e x y := by rw [hD]; simp
+  have hS : Sfin e x y = {σ a, σ a'} := by
+    symm
+    apply Finset.eq_of_subset_of_card_le
+    · intro t ht
+      simp only [Finset.mem_insert, Finset.mem_singleton] at ht
+      rcases ht with rfl | rfl
+      · exact hole_mem_S hA ha
+      · exact hole_mem_S hA ha'
+    · rw [card_Sfin, h2, Finset.card_pair (fun h => haa' (σ.injective h))]
+  have h1 : extE (e a) a' ∈ Sfin e x y := (maps_D hA ha a').mp ha'
+  rw [hS] at h1
+  simp only [Finset.mem_insert, Finset.mem_singleton] at h1
+  rcases h1 with h1 | h1
+  · exact haa' ((extE (e a)).injective (h1.trans (extE_a (e a)).symm)).symm
+  · exact latin hmin hA ha ha' haa' ha' (h1.trans (extE_a (e a')).symm)
+
+/-- Descent in the order. In a nonisomorphic pair, a pair of cards of minimal relative
+support whose exterior embeds uniquely yields a nonisomorphic hypomorphic pair on the
+support, which has at least three vertices. -/
+theorem exterior_rigid_descent (hn : 3 ≤ n) (hxy : x ≠ y) (hmin : MinPair e x y)
+    (hA : Coherent e x y) (hnon : ¬ Nonempty (G ≃g H)) :
+    3 ≤ (Dfin e x y).card ∧
+    Recon.Hypomorphic (G.induce (Dfin e x y : Set (Fin n)))
+      (H.induce (Sfin e x y : Set (Fin n))) ∧
+    ¬ Nonempty (G.induce (Dfin e x y : Set (Fin n)) ≃g H.induce (Sfin e x y : Set (Fin n))) := by
+  have h3 := card_ge_three hn hxy hmin hA hnon
+  exact ⟨h3, small_hypomorphic hA, fun ⟨ψ⟩ => hnon (glue hmin hA h3 ψ)⟩
+
+/-- The same as an induction step: if the smaller pair is reconstructible, so is the
+pair itself. -/
+theorem exterior_rigid_step (hn : 3 ≤ n) (hxy : x ≠ y) (hmin : MinPair e x y)
+    (hA : Coherent e x y)
+    (hIH : Recon.Hypomorphic (G.induce (Dfin e x y : Set (Fin n)))
+        (H.induce (Sfin e x y : Set (Fin n))) →
+      Nonempty (G.induce (Dfin e x y : Set (Fin n)) ≃g H.induce (Sfin e x y : Set (Fin n)))) :
+    Nonempty (G ≃g H) := by
+  by_contra hnon
+  obtain ⟨-, hh, hni⟩ := exterior_rigid_descent hn hxy hmin hA hnon
+  exact hni (hIH hh)
+
+end descent
+
+/-- An isomorphism restricts to an isomorphism of cards. -/
+def cardIso {V W : Type*} {A : SimpleGraph V} {B : SimpleGraph W} (φ : A ≃g B) (a : V) :
+    Recon.card A a ≃g Recon.card B (φ a) where
+  toEquiv := φ.toEquiv.subtypeEquiv (fun v => by
+    simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+    exact φ.injective.eq_iff.symm.not)
+  map_rel_iff' := φ.map_rel_iff
+
+/-- Hypomorphism is invariant under isomorphism on both sides. -/
+lemma hypomorphic_transport {V V' W W' : Type*} {A : SimpleGraph V} {G' : SimpleGraph V'}
+    {H' : SimpleGraph W'} {B : SimpleGraph W} (φ : A ≃g G') (ψ : H' ≃g B)
+    (h : Recon.Hypomorphic G' H') : Recon.Hypomorphic A B := by
+  obtain ⟨s, hs⟩ := h
+  refine ⟨φ.toEquiv.trans (s.trans ψ.toEquiv), fun a => ?_⟩
+  obtain ⟨k⟩ := hs (φ a)
+  exact ⟨(cardIso φ a).trans (k.trans (cardIso ψ (s (φ a))))⟩
+
+section final
+
+variable {e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)} {x y : Fin n}
+
+/-- Final form, in the trusted vocabulary. If every graph whose order is the relative
+support of a minimal pair is reconstructible, and the exterior of that pair embeds
+uniquely, then the hypomorphic pair is isomorphic. -/
+theorem exterior_rigid_reconstruct (hn : 3 ≤ n) (hxy : x ≠ y) (hmin : MinPair e x y)
+    (hA : Coherent e x y)
+    (hRC : 3 ≤ (Dfin e x y).card →
+      ∀ A : SimpleGraph (Fin (Dfin e x y).card), Recon.Reconstructible A) :
+    Nonempty (G ≃g H) := by
+  by_contra hnon
+  obtain ⟨h3, hh, hni⟩ := exterior_rigid_descent hn hxy hmin hA hnon
+  apply hni
+  let eD : ↥(Dfin e x y : Set (Fin n)) ≃ Fin (Dfin e x y).card :=
+    Finset.equivFinOfCardEq rfl
+  let eS : ↥(Sfin e x y : Set (Fin n)) ≃ Fin (Dfin e x y).card :=
+    Finset.equivFinOfCardEq (card_Sfin e x y)
+  let isoA := SimpleGraph.Iso.comap eD.symm (G.induce (Dfin e x y : Set (Fin n)))
+  let isoB := SimpleGraph.Iso.comap eS.symm (H.induce (Sfin e x y : Set (Fin n)))
+  obtain ⟨k⟩ := hRC h3 _ _ (hypomorphic_transport isoA isoB.symm hh)
+  exact ⟨isoA.symm.trans (k.trans isoB)⟩
+
+end final
+
+section unique
+
+variable {e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)} {x y : Fin n}
+
+/-- The same with the hypothesis on the exterior alone: its only induced embedding into
+`H` is the common restriction of the two filled maps. -/
+theorem exterior_unique_reconstruct (hn : 3 ≤ n) (hxy : x ≠ y) (hmin : MinPair e x y)
+    (hU : UniqueExterior G H e x y)
+    (hRC : 3 ≤ (Dfin e x y).card →
+      ∀ A : SimpleGraph (Fin (Dfin e x y).card), Recon.Reconstructible A) :
+    Nonempty (G ≃g H) :=
+  exterior_rigid_reconstruct hn hxy hmin (coherent_of_unique hU) hRC
+
+end unique
+
+section legal
+
+variable {e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)} {x y : Fin n}
+
+/-- The pair has minimal relative support over all pairs of all families with the same
+alignment. -/
+def GlobalMin (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n) : Prop :=
+  ∀ (e' : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (z z' : Fin n), z ≠ z' →
+    Finset.card (targetRel (e x) (e y)).support ≤
+      Finset.card (targetRel (e' z) (e' z')).support
+
+/-- The common exterior map of the pair extends to a map of the card at every vertex of
+the support: a legal change of the family makes it coherent. -/
+def Extends (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n) : Prop :=
+  ∀ z, z ∈ Dfin e x y → ∃ f : Recon.card G z ≃g Recon.card H (σ z),
+    ∀ a, a ∉ Dfin e x y → extE f a = extE (e x) a
+
+open Classical in
+/-- Descent with a legal change. At a pair attaining the minimum over all families, if
+the exterior map extends to the cards of the support, then the family can be changed
+legally to a coherent one, and the descent in the order applies. -/
+theorem exterior_extend_reconstruct (hn : 3 ≤ n) (hxy : x ≠ y) (hG : GlobalMin e x y)
+    (hE : Extends e x y)
+    (hRC : 3 ≤ (Dfin e x y).card →
+      ∀ A : SimpleGraph (Fin (Dfin e x y).card), Recon.Reconstructible A) :
+    Nonempty (G ≃g H) := by
+  let e' : ∀ t, Recon.card G t ≃g Recon.card H (σ t) := fun t =>
+    if h : t ∈ Dfin e x y ∧ t ≠ x ∧ t ≠ y then (hE t h.1).choose else e t
+  have hx : e' x = e x := by
+    simp only [e', ne_eq, not_true_eq_false, false_and, and_false, ↓reduceDIte]
+  have hy : e' y = e y := by
+    simp only [e', ne_eq, not_true_eq_false, and_false, ↓reduceDIte]
+  have hD : Dfin e' x y = Dfin e x y := by
+    unfold Dfin
+    rw [hx, hy]
+  have hmin : MinPair e' x y := by
+    intro z z' _ _ hne
+    rw [hx, hy]
+    exact hG e' z z' hne
+  have hA : Coherent e' x y := by
+    intro z hz a ha
+    rw [hD] at hz ha
+    rw [hx]
+    by_cases h : z ≠ x ∧ z ≠ y
+    · have hc : z ∈ Dfin e x y ∧ z ≠ x ∧ z ≠ y := ⟨hz, h⟩
+      have he'z : e' z = (hE z hc.1).choose := by
+        simp only [e', hc, ne_eq, not_false_eq_true, and_self, ↓reduceDIte]
+      rw [he'z]
+      exact (hE z hz).choose_spec a ha
+    · have hzxy : z = x ∨ z = y := by
+        by_contra hno
+        exact h ⟨fun h1 => hno (Or.inl h1), fun h2 => hno (Or.inr h2)⟩
+      rcases hzxy with rfl | rfl
+      · rw [hx]
+      · rw [hy]
+        by_contra hne
+        exact ha ((mem_Dfin e x z a).mpr (fun h1 => hne h1.symm))
+  have hRC' : 3 ≤ (Dfin e' x y).card →
+      ∀ A : SimpleGraph (Fin (Dfin e' x y).card), Recon.Reconstructible A := by
+    rw [hD]
+    exact hRC
+  exact exterior_rigid_reconstruct hn hxy hmin hA hRC'
+
+/-- The induction step in the trusted vocabulary. If every graph on `m` vertices with
+`3 ≤ m < n` is reconstructible, then a hypomorphic pair on `n` vertices is isomorphic as
+soon as some pair of cards attains the minimum, has a nonempty exterior, and its exterior
+map extends to the cards of its support. -/
+theorem exterior_induction_step (hn : 3 ≤ n) (hxy : x ≠ y) (hG : GlobalMin e x y)
+    (hE : Extends e x y) (hlt : (Dfin e x y).card < n)
+    (hIH : ∀ m : ℕ, 3 ≤ m → m < n → ∀ A : SimpleGraph (Fin m), Recon.Reconstructible A) :
+    Nonempty (G ≃g H) :=
+  exterior_extend_reconstruct hn hxy hG hE (fun h3 => hIH _ h3 hlt)
+
+/-- A pair attaining the minimum over all families with the given alignment exists. -/
+theorem exists_globalMin (hn : 2 ≤ n) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) :
+    ∃ (e' : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n),
+      x ≠ y ∧ GlobalMin e' x y := by
+  classical
+  let P : ℕ → Prop := fun k => ∃ (e' : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (x y : Fin n), x ≠ y ∧ Finset.card (targetRel (e' x) (e' y)).support = k
+  have hP : ∃ k, P k := by
+    refine ⟨_, e, ⟨0, by omega⟩, ⟨1, by omega⟩, ?_, rfl⟩
+    intro h
+    simpa using congrArg Fin.val h
+  obtain ⟨e', x, y, hxy, hk⟩ := Nat.find_spec hP
+  refine ⟨e', x, y, hxy, ?_⟩
+  intro e'' z z' hz
+  rw [hk]
+  exact Nat.find_min' hP ⟨e'', z, z', hz, rfl⟩
+
+/-- The dichotomy at a minimum-order counterexample. If every graph on `m` vertices with
+`3 ≤ m < n` is reconstructible and `G`, `H` are hypomorphic and not isomorphic, then at
+every pair attaining the minimum either the exterior map does not extend to some card of
+the support, or every family is Latin: any two filled maps of any family disagree at
+every vertex. -/
+theorem min_counterexample_dichotomy (hn : 3 ≤ n) (hxy : x ≠ y) (hG : GlobalMin e x y)
+    (hIH : ∀ m : ℕ, 3 ≤ m → m < n → ∀ A : SimpleGraph (Fin m), Recon.Reconstructible A)
+    (hnon : ¬ Nonempty (G ≃g H)) :
+    ¬ Extends e x y ∨
+      ∀ (e' : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (z z' : Fin n), z ≠ z' →
+        ∀ a, extE (e' z) a ≠ extE (e' z') a := by
+  by_cases hlt : (Dfin e x y).card < n
+  · left
+    intro hE
+    exact hnon (exterior_induction_step hn hxy hG hE hlt hIH)
+  · right
+    intro e' z z' hz a
+    have h1 := hG e' z z' hz
+    rw [support_card, support_card] at h1
+    have h2 : (Dfin e' z z').card ≤ n := by
+      simpa using Finset.card_le_univ (Dfin e' z z')
+    have h3 : Dfin e' z z' = Finset.univ :=
+      Finset.eq_univ_of_card _ (by rw [Fintype.card_fin]; omega)
+    have h4 : a ∈ Dfin e' z z' := h3 ▸ Finset.mem_univ a
+    exact (mem_Dfin e' z z' a).mp h4
+
+/-- The extension hypothesis is a condition only on the cards of the support other than
+`x` and `y`: it is empty when the support is `{x, y}` and it concerns one card when the
+support has three elements. -/
+theorem extends_of_inner
+    (h : ∀ z, z ∈ Dfin e x y → z ≠ x → z ≠ y →
+      ∃ f : Recon.card G z ≃g Recon.card H (σ z),
+        ∀ a, a ∉ Dfin e x y → extE f a = extE (e x) a) : Extends e x y := by
+  intro z hz
+  by_cases hzx : z = x
+  · subst hzx
+    exact ⟨e z, fun _ _ => rfl⟩
+  by_cases hzy : z = y
+  · subst hzy
+    refine ⟨e z, fun a ha => ?_⟩
+    rw [mem_Dfin, not_not] at ha
+    exact ha.symm
+  · exact h z hz hzx hzy
+
+end legal
+
+end Recon.R30Exterior
+
+/-!
+## Latin closing inside the support: the order descent without an induction hypothesis
+
+New in the round 30 Latin sitting. At a coherent locally minimal pair the cards with hole
+in the support `D` form a Latin family for the pair `(G[D], H[S])`. `latin_closes`,
+transported to `Fin |D|`, gives `G[D] ≃g H[S]`, and `glue` gives `G ≃g H`. No hypothesis on
+smaller orders is used.
+-/
+
+namespace Recon.R30LatinDescent
+
+open SimpleGraph
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+open Recon.R30LatinClose Recon.R30Exterior
+
+section support
+
+variable {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+  {e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)} {x y : Fin n}
+
+/-- At a coherent locally minimal pair with support of size at least three, the induced
+graphs on the support and on its image are isomorphic. -/
+theorem support_iso (hmin : MinPair e x y) (hA : Coherent e x y)
+    (h3 : 3 ≤ (Dfin e x y).card) :
+    Nonempty (G.induce (Dfin e x y : Set (Fin n)) ≃g H.induce (Sfin e x y : Set (Fin n))) := by
+  let eD : ↥(Dfin e x y : Set (Fin n)) ≃ Fin (Dfin e x y).card :=
+    Finset.equivFinOfCardEq rfl
+  let eS : ↥(Sfin e x y : Set (Fin n)) ≃ Fin (Dfin e x y).card :=
+    Finset.equivFinOfCardEq (card_Sfin e x y)
+  let isoA := SimpleGraph.Iso.comap eD.symm (G.induce (Dfin e x y : Set (Fin n)))
+  let isoB := SimpleGraph.Iso.comap eS.symm (H.induce (Sfin e x y : Set (Fin n)))
+  have hmem : ∀ z : ↥(Dfin e x y : Set (Fin n)), z.1 ∈ Dfin e x y := fun z =>
+    Finset.mem_coe.mp z.2
+  let E1 : ↥(Dfin e x y : Set (Fin n)) →
+      (↥(Dfin e x y : Set (Fin n)) ≃ ↥(Sfin e x y : Set (Fin n))) := fun z =>
+    (extE (e z.1)).subtypeEquiv (fun a => by
+      simpa only [Finset.mem_coe] using maps_D hA (hmem z) a)
+  let p : Fin (Dfin e x y).card → Equiv.Perm (Fin (Dfin e x y).card) := fun t =>
+    eD.symm.trans ((E1 (eD.symm t)).trans eS)
+  have hpval : ∀ t a, ((eS.symm (p t a)) : Fin n) = extE (e (eD.symm t).1) (eD.symm a).1 := by
+    intro t a
+    simp [p, E1]
+  have hne : ∀ a b : Fin (Dfin e x y).card, a ≠ b → (eD.symm a).1 ≠ (eD.symm b).1 :=
+    fun a b hab h => hab (eD.symm.injective (Subtype.ext h))
+  have hk : Nonempty ((G.induce (Dfin e x y : Set (Fin n))).comap eD.symm ≃g
+      (H.induce (Sfin e x y : Set (Fin n))).comap eS.symm) := by
+    refine latin_closes_perm h3 p ?_ ?_ ?_
+    · intro t t' h
+      have h' : ((eS.symm (p t t)) : Fin n) = ((eS.symm (p t' t')) : Fin n) :=
+        congrArg (fun u => ((eS.symm u) : Fin n)) h
+      rw [hpval, hpval, extE_a, extE_a] at h'
+      exact eD.symm.injective (Subtype.ext (σ.injective h'))
+    · intro t a b ha hb
+      show H.Adj ((eS.symm (p t a)) : Fin n) ((eS.symm (p t b)) : Fin n) ↔
+        G.Adj (eD.symm a).1 (eD.symm b).1
+      rw [hpval, hpval]
+      exact extE_adj _ _ _ (hne a t ha) (hne b t hb)
+    · intro t t' htt a h
+      have h' : ((eS.symm (p t a)) : Fin n) = ((eS.symm (p t' a)) : Fin n) :=
+        congrArg (fun u => ((eS.symm u) : Fin n)) h
+      rw [hpval, hpval] at h'
+      exact latin hmin hA (hmem _) (hmem _) (hne t t' htt) (hmem (eD.symm a)) h'
+  obtain ⟨k⟩ := hk
+  exact ⟨isoA.symm.trans (k.trans isoB)⟩
+
+/-- A coherent locally minimal pair gives an isomorphism, with no hypothesis on smaller
+orders. -/
+theorem coherent_min_iso (hn : 3 ≤ n) (hxy : x ≠ y) (hmin : MinPair e x y)
+    (hA : Coherent e x y) : Nonempty (G ≃g H) := by
+  by_contra hnon
+  have h3 := card_ge_three hn hxy hmin hA hnon
+  obtain ⟨ψ⟩ := support_iso hmin hA h3
+  exact hnon (glue hmin hA h3 ψ)
+
+open Classical in
+/-- The legal change of `exterior_extend_reconstruct`, isolated: at a global minimum whose
+exterior map extends, some family is coherent and locally minimal at the same pair. -/
+theorem extends_coherent (hG : GlobalMin e x y) (hE : Extends e x y) :
+    ∃ e' : ∀ t, Recon.card G t ≃g Recon.card H (σ t), MinPair e' x y ∧ Coherent e' x y := by
+  let e' : ∀ t, Recon.card G t ≃g Recon.card H (σ t) := fun t =>
+    if h : t ∈ Dfin e x y ∧ t ≠ x ∧ t ≠ y then (hE t h.1).choose else e t
+  have hx : e' x = e x := by
+    simp only [e', ne_eq, not_true_eq_false, false_and, and_false, ↓reduceDIte]
+  have hy : e' y = e y := by
+    simp only [e', ne_eq, not_true_eq_false, and_false, ↓reduceDIte]
+  have hD : Dfin e' x y = Dfin e x y := by
+    unfold Dfin
+    rw [hx, hy]
+  have hmin : MinPair e' x y := by
+    intro z z' _ _ hne
+    rw [hx, hy]
+    exact hG e' z z' hne
+  have hA : Coherent e' x y := by
+    intro z hz a ha
+    rw [hD] at hz ha
+    rw [hx]
+    by_cases h : z ≠ x ∧ z ≠ y
+    · have hc : z ∈ Dfin e x y ∧ z ≠ x ∧ z ≠ y := ⟨hz, h⟩
+      have he'z : e' z = (hE z hc.1).choose := by
+        simp only [e', hc, ne_eq, not_false_eq_true, and_self, ↓reduceDIte]
+      rw [he'z]
+      exact (hE z hz).choose_spec a ha
+    · have hzxy : z = x ∨ z = y := by
+        by_contra hno
+        exact h ⟨fun h1 => hno (Or.inl h1), fun h2 => hno (Or.inr h2)⟩
+      rcases hzxy with rfl | rfl
+      · rw [hx]
+      · rw [hy]
+        by_contra hne
+        exact ha ((mem_Dfin e x z a).mpr (fun h1 => hne h1.symm))
+  exact ⟨e', hmin, hA⟩
+
+/-- At a pair attaining the minimum over all families, extension of the exterior map
+gives an isomorphism. No induction hypothesis. -/
+theorem globalMin_extends_iso (hn : 3 ≤ n) (hxy : x ≠ y) (hG : GlobalMin e x y)
+    (hE : Extends e x y) : Nonempty (G ≃g H) := by
+  obtain ⟨e', hmin, hA⟩ := extends_coherent hG hE
+  exact coherent_min_iso hn hxy hmin hA
+
+/-- The dichotomy of the descent sitting with its Latin branch closed and its induction
+hypothesis removed: in a nonisomorphic pair no global-minimum pair extends. -/
+theorem globalMin_not_extends (hn : 3 ≤ n) (hxy : x ≠ y) (hG : GlobalMin e x y)
+    (hnon : ¬ Nonempty (G ≃g H)) : ¬ Extends e x y :=
+  fun hE => hnon (globalMin_extends_iso hn hxy hG hE)
+
+/-- In a nonisomorphic pair the support of a global-minimum pair is proper: some vertex
+has the same image under the two filled maps. -/
+theorem globalMin_support_proper (hn : 3 ≤ n) (hxy : x ≠ y) (hG : GlobalMin e x y)
+    (hnon : ¬ Nonempty (G ≃g H)) : ∃ a, extE (e x) a = extE (e y) a := by
+  by_contra hno
+  apply globalMin_not_extends hn hxy hG hnon
+  intro z _
+  refine ⟨e z, fun a ha => ?_⟩
+  exfalso
+  apply hno
+  refine ⟨a, ?_⟩
+  by_contra hne
+  exact ha ((mem_Dfin e x y a).mpr hne)
+
+end support
+
+lemma extE_cardIso {m : ℕ} {A B : SimpleGraph (Fin m)} (φ : A ≃g B) (t a : Fin m) :
+    extE (cardIso φ t) a = φ a := by
+  by_cases h : a = t
+  · subst h
+    rw [extE_a]
+  · rw [extE_ne _ h]
+    rfl
+
+/-- An isomorphism exists exactly when some family has a coherent locally minimal pair. -/
+theorem iso_iff_coherent_min {n : ℕ} (hn : 3 ≤ n) (G H : SimpleGraph (Fin n)) :
+    Nonempty (G ≃g H) ↔
+      ∃ (σ : Equiv.Perm (Fin n)) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+        (x y : Fin n), x ≠ y ∧ MinPair e x y ∧ Coherent e x y := by
+  constructor
+  · rintro ⟨φ⟩
+    have h01 : (⟨0, by omega⟩ : Fin n) ≠ ⟨1, by omega⟩ := by
+      intro h
+      simpa using congrArg Fin.val h
+    have hD : ∀ a, a ∉ Dfin (σ := φ.toEquiv) (fun t => cardIso φ t) ⟨0, by omega⟩ ⟨1, by omega⟩ := by
+      intro a ha
+      rw [mem_Dfin, extE_cardIso, extE_cardIso] at ha
+      exact ha rfl
+    exact ⟨φ.toEquiv, fun t => cardIso φ t, ⟨0, by omega⟩, ⟨1, by omega⟩, h01,
+      fun z _ hz => absurd hz (hD z), fun z hz => absurd hz (hD z)⟩
+  · rintro ⟨σ, e, x, y, hxy, hmin, hA⟩
+    exact coherent_min_iso hn hxy hmin hA
+
+/-- The extension property at global minima, for a class: the one remaining blocker (B1). -/
+def ExtensionAtMin (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G H : SimpleGraph (Fin n), C n G → ¬ Nonempty (G ≃g H) →
+    ∀ (σ : Equiv.Perm (Fin n)) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n),
+      x ≠ y → GlobalMin e x y → Extends e x y
+
+/-- (B1) alone is equivalent to the class statement, for every class and with no
+induction on the order. -/
+theorem extensionAtMin_iff (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) :
+    ExtensionAtMin C ↔ Recon.ClassReconstructible C := by
+  constructor
+  · intro h n hn G hC H hGH
+    obtain ⟨σ, hσ⟩ := hGH
+    by_contra hnon
+    obtain ⟨e', x, y, hxy, hG⟩ :=
+      exists_globalMin (G := G) (H := H) (σ := σ) (by omega) (fun t => (hσ t).some)
+    exact hnon (globalMin_extends_iso hn hxy hG (h n hn G H hC hnon σ e' x y hxy hG))
+  · intro h n hn G H hC hnon σ e x y _ _
+    exact absurd (h n hn G hC H ⟨σ, fun t => ⟨e t⟩⟩) hnon
+
+section allAlignments
+
+variable {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+
+/-- The pair has minimal relative support over all pairs of all families of all
+alignments. -/
+def GlobalMinAll (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n) : Prop :=
+  ∀ (σ' : Equiv.Perm (Fin n)) (e' : ∀ t, Recon.card G t ≃g Recon.card H (σ' t))
+    (z z' : Fin n), z ≠ z' →
+    Finset.card (targetRel (e x) (e y)).support ≤
+      Finset.card (targetRel (e' z) (e' z')).support
+
+lemma GlobalMinAll.globalMin {e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)} {x y : Fin n}
+    (h : GlobalMinAll e x y) : GlobalMin e x y := fun e' z z' hz => h σ e' z z' hz
+
+/-- A pair attaining the minimum over all alignments and families exists in every
+hypomorphic pair. -/
+theorem exists_globalMinAll (hn : 2 ≤ n) (hGH : Recon.Hypomorphic G H) :
+    ∃ (σ : Equiv.Perm (Fin n)) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+      (x y : Fin n), x ≠ y ∧ GlobalMinAll e x y := by
+  classical
+  obtain ⟨σ₀, hσ₀⟩ := hGH
+  let P : ℕ → Prop := fun k => ∃ (σ : Equiv.Perm (Fin n))
+    (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n),
+      x ≠ y ∧ Finset.card (targetRel (e x) (e y)).support = k
+  have hP : ∃ k, P k := by
+    refine ⟨_, σ₀, fun t => (hσ₀ t).some, ⟨0, by omega⟩, ⟨1, by omega⟩, ?_, rfl⟩
+    intro h
+    simpa using congrArg Fin.val h
+  obtain ⟨σ, e, x, y, hxy, hk⟩ := Nat.find_spec hP
+  refine ⟨σ, e, x, y, hxy, ?_⟩
+  intro σ' e' z z' hz
+  rw [hk]
+  exact Nat.find_min' hP ⟨σ', e', z, z', hz, rfl⟩
+
+/-- In an isomorphic pair the minimum over all alignments is zero: the two filled maps
+of a minimum pair coincide. -/
+theorem globalMinAll_of_iso (hn : 2 ≤ n) (φ : G ≃g H)
+    {e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)} {x y : Fin n}
+    (h : GlobalMinAll e x y) : Dfin e x y = ∅ := by
+  have h01 : (⟨0, by omega⟩ : Fin n) ≠ ⟨1, by omega⟩ := by
+    intro h
+    simpa using congrArg Fin.val h
+  have h1 := h φ.toEquiv (fun t => cardIso φ t) ⟨0, by omega⟩ ⟨1, by omega⟩ h01
+  rw [support_card, support_card] at h1
+  have h0 : Dfin (σ := φ.toEquiv) (fun t => cardIso φ t) ⟨0, by omega⟩ ⟨1, by omega⟩ = ∅ := by
+    apply Finset.eq_empty_of_forall_notMem
+    intro a ha
+    rw [mem_Dfin, extE_cardIso, extE_cardIso] at ha
+    exact ha rfl
+  rw [h0, Finset.card_empty] at h1
+  exact Finset.card_eq_zero.mp (Nat.le_zero.mp h1)
+
+end allAlignments
+
+/-- (B1) with the minimum over all alignments: no nonisomorphism hypothesis is needed. -/
+def ExtensionAtMinAll (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G H : SimpleGraph (Fin n), C n G →
+    ∀ (σ : Equiv.Perm (Fin n)) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n),
+      x ≠ y → GlobalMinAll e x y → Extends e x y
+
+theorem extensionAtMinAll_iff (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) :
+    ExtensionAtMinAll C ↔ Recon.ClassReconstructible C := by
+  constructor
+  · intro h n hn G hC H hGH
+    obtain ⟨σ, e, x, y, hxy, hG⟩ := exists_globalMinAll (by omega) hGH
+    exact globalMin_extends_iso hn hxy hG.globalMin (h n hn G H hC σ e x y hxy hG)
+  · intro h n hn G H hC σ e x y _ hG z hz
+    obtain ⟨φ⟩ := h n hn G hC H ⟨σ, fun t => ⟨e t⟩⟩
+    rw [globalMinAll_of_iso (by omega) φ hG] at hz
+    exact absurd hz (Finset.notMem_empty z)
+
+/-- (B1) in its weakest compiled form: only nonisomorphic pairs, only pairs attaining the
+minimum over all alignments and families. -/
+def ExtensionAtMinNonIso (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G H : SimpleGraph (Fin n), C n G → ¬ Nonempty (G ≃g H) →
+    ∀ (σ : Equiv.Perm (Fin n)) (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n),
+      x ≠ y → GlobalMinAll e x y → Extends e x y
+
+theorem extensionAtMinNonIso_iff (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) :
+    ExtensionAtMinNonIso C ↔ Recon.ClassReconstructible C := by
+  constructor
+  · intro h n hn G hC H hGH
+    by_contra hnon
+    obtain ⟨σ, e, x, y, hxy, hG⟩ := exists_globalMinAll (by omega) hGH
+    exact hnon (globalMin_extends_iso hn hxy hG.globalMin (h n hn G H hC hnon σ e x y hxy hG))
+  · intro h n hn G H hC hnon σ e x y _ _
+    exact absurd (h n hn G hC H ⟨σ, fun t => ⟨e t⟩⟩) hnon
+
+/-- What a nonisomorphic pair looks like at a pair attaining the minimum over all
+alignments and families: the two filled maps agree somewhere, the common exterior map
+does not extend to every card of the support, and no family of any alignment has a
+coherent locally minimal pair. -/
+theorem nonIso_min_facts {n : ℕ} (hn : 3 ≤ n) {G H : SimpleGraph (Fin n)}
+    (hnon : ¬ Nonempty (G ≃g H)) {σ : Equiv.Perm (Fin n)}
+    {e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)} {x y : Fin n} (hxy : x ≠ y)
+    (hG : GlobalMinAll e x y) :
+    (∃ a, extE (e x) a = extE (e y) a) ∧ ¬ Extends e x y ∧
+      ∀ (σ' : Equiv.Perm (Fin n)) (e' : ∀ t, Recon.card G t ≃g Recon.card H (σ' t))
+        (z z' : Fin n), z ≠ z' → MinPair e' z z' → ¬ Coherent e' z z' :=
+  ⟨globalMin_support_proper hn hxy hG.globalMin hnon,
+    globalMin_not_extends hn hxy hG.globalMin hnon,
+    fun _ _ _ _ hz hmin hA => hnon (coherent_min_iso hn hz hmin hA)⟩
+
+end Recon.R30LatinDescent

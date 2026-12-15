@@ -1,0 +1,23 @@
+
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1 in
+theorem Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1 : Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1 := by
+  classical
+  intro n hn G hG H hGH
+  obtain ⟨σ, hσ⟩ := hGH
+  by_contra hnon
+  let e (t : Fin n) : Recon.card G t ≃g Recon.card H (σ t) := (hσ t).some
+  have hsep := simultaneous_separation hn hσ hnon e
+  exact?
+
+open SimpleGraph
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1 in
+example : ThreeCycleBothHoles := by
+  classical
+  intro n hn G H σ e x y hxy hc hu hv
+  by_contra hnon
+  have hσ : ∀ t, Nonempty (Recon.card G t ≃g Recon.card H (σ t)) := fun t => ⟨e t⟩
+  obtain ⟨z, huz, hvz, hru, hrv, hrz, htrace, hdiff⟩ :=
+    threecycle_noniso_exchange hn hσ hnon hxy (e x) (e y) hc hu hv
+  have hsep := simultaneous_separation hn hσ hnon e
+  trace_state
+  exact?

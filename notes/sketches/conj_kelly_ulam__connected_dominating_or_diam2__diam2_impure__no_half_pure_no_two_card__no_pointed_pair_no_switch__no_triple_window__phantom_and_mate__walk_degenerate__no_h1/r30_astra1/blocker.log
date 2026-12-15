@@ -1,0 +1,137 @@
+Command (in lean): lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra1_blocker.lean
+35d0354599e969c5f3afafc0823b4e3502c797520751bf6934d087eb4596a007  Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra1_blocker.lean
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra1_blocker.lean:612:33: error: unsolved goals
+n : ℕ
+hn : 3 ≤ n
+G H : SimpleGraph (Fin n)
+σ : Equiv.Perm (Fin n)
+e : (t : Fin n) → card G t ≃g card H (σ t)
+x y : Fin n
+hxy : x ≠ y
+hc : (targetRel (e x) (e y)).IsThreeCycle
+hu : σ x ∈ (targetRel (e x) (e y)).support
+hv : σ y ∈ (targetRel (e x) (e y)).support
+hnon : ¬Nonempty (G ≃g H)
+hσ : ∀ (t : Fin n), Nonempty (card G t ≃g card H (σ t))
+left✝⁴ : (targetRel (e x) (e y)) (σ x) = σ y
+left✝³ : σ x ≠ (targetRel (e x) (e y)) (σ y)
+left✝² : σ y ≠ (targetRel (e x) (e y)) (σ y)
+left✝¹ : (targetRel (e x) (e y)) ((targetRel (e x) (e y)) (σ y)) = σ x
+left✝ :
+  ∀ (t : Fin n),
+    t ≠ σ x →
+      t ≠ σ y →
+        t ≠ (targetRel (e x) (e y)) (σ y) →
+          ((lift (e x)).Adj (σ x) t ↔ (lift (e x)).Adj ((targetRel (e x) (e y)) (σ y)) t) ∧
+            (H.Adj (σ x) t ↔ (lift (e x)).Adj (σ y) t) ∧
+              (H.Adj (σ y) t ↔ (lift (e x)).Adj (σ y) t) ∧
+                (H.Adj ((targetRel (e x) (e y)) (σ y)) t ↔ (lift (e x)).Adj ((targetRel (e x) (e y)) (σ y)) t)
+A : SimpleGraph (Fin n) := lift (e x)
+u : Fin n := σ x
+v : Fin n := σ y
+z : Fin n := (targetRel (e x) (e y)) v
+W : Finset (Fin n) := exterior u v z
+π : Fin n ≃ Fin n := Equiv.trans (Equiv.swap v z) ((extE (e x)).symm.trans σ)
+w : Fin n
+hwu : w ≠ σ x
+hwv : w ≠ σ y
+hwz : w ≠ (targetRel (e x) (e y)) (σ y)
+hbad : ¬((lift (e x)).Adj (σ x) w ↔ (lift (e x)).Adj (σ y) w)
+hwW : w ∈ W
+bad : ¬(A.Adj u w ↔ A.Adj v w)
+hterm :
+  let i := accepts A u {w};
+  let j := accepts A v {w};
+  let b := bit A u z;
+  let d := bit H u v;
+  weight A 1 {w} * (i - j + (b * i - d * j) + bit A u v * bit A v z * (b - d) * i * j) ≠ 0
+hbudget :
+  have u := σ x;
+  have v := σ y;
+  have z := (targetRel (e x) (e y)) v;
+  have W := exterior u v z;
+  have π := Equiv.trans (Equiv.swap v z) ((extE (e x)).symm.trans σ);
+  π u = u ∧
+    π v = v ∧
+      ∀ (anti : Bool) (q : ℤ),
+        have A := mode anti (lift (e x));
+        have K := mode anti H;
+        have P := fun t => panel K q (Finset.univ.erase t);
+        (∀ w ∈ W, P (π w) - P w = exposed A K u v z q (W.erase w)) ∧
+          P (π z) - P z = doubled A K u v z q W ∧
+            ∀ J ⊆ insert z W,
+              Finset.map π.toEmbedding J = J →
+                (∑ w ∈ J.erase z, exposed A K u v z q (W.erase w) + if z ∈ J then doubled A K u v z q W else 0) = 0
+hzero : ∀ (anti : Bool) (q : ℤ), ∀ J ⊆ insert z W, Finset.map π.toEmbedding J = J → flux A H u v z anti q J = 0
+⊢ ∃ anti q, ∃ J ⊆ insert z W, Finset.map π.toEmbedding J = J ∧ flux A H u v z anti q J ≠ 0
+n : ℕ
+hn : 3 ≤ n
+G H : SimpleGraph (Fin n)
+σ : Equiv.Perm (Fin n)
+e : (t : Fin n) → card G t ≃g card H (σ t)
+x y : Fin n
+hxy : x ≠ y
+hc : (targetRel (e x) (e y)).IsThreeCycle
+hu : σ x ∈ (targetRel (e x) (e y)).support
+hv : σ y ∈ (targetRel (e x) (e y)).support
+hnon : ¬Nonempty (G ≃g H)
+hσ : ∀ (t : Fin n), Nonempty (card G t ≃g card H (σ t))
+left✝⁴ : (targetRel (e x) (e y)) (σ x) = σ y
+left✝³ : σ x ≠ (targetRel (e x) (e y)) (σ y)
+left✝² : σ y ≠ (targetRel (e x) (e y)) (σ y)
+left✝¹ : (targetRel (e x) (e y)) ((targetRel (e x) (e y)) (σ y)) = σ x
+left✝ :
+  ∀ (t : Fin n),
+    t ≠ σ x →
+      t ≠ σ y →
+        t ≠ (targetRel (e x) (e y)) (σ y) →
+          ((lift (e x)).Adj (σ x) t ↔ (lift (e x)).Adj ((targetRel (e x) (e y)) (σ y)) t) ∧
+            (H.Adj (σ x) t ↔ (lift (e x)).Adj (σ y) t) ∧
+              (H.Adj (σ y) t ↔ (lift (e x)).Adj (σ y) t) ∧
+                (H.Adj ((targetRel (e x) (e y)) (σ y)) t ↔ (lift (e x)).Adj ((targetRel (e x) (e y)) (σ y)) t)
+A : SimpleGraph (Fin n) := lift (e x)
+u : Fin n := σ x
+v : Fin n := σ y
+z : Fin n := (targetRel (e x) (e y)) v
+W : Finset (Fin n) := exterior u v z
+π : Fin n ≃ Fin n := Equiv.trans (Equiv.swap v z) ((extE (e x)).symm.trans σ)
+w : Fin n
+hwu : w ≠ σ x
+hwv : w ≠ σ y
+hwz : w ≠ (targetRel (e x) (e y)) (σ y)
+hbad : ¬((lift (e x)).Adj (σ x) w ↔ (lift (e x)).Adj (σ y) w)
+hwW : w ∈ W
+bad : ¬(A.Adj u w ↔ A.Adj v w)
+hterm :
+  let i := accepts A u {w};
+  let j := accepts A v {w};
+  let b := bit A u z;
+  let d := bit H u v;
+  weight A 1 {w} * (i - j + (b * i - d * j) + bit A u v * bit A v z * (b - d) * i * j) ≠ 0
+hbudget :
+  have u := σ x;
+  have v := σ y;
+  have z := (targetRel (e x) (e y)) v;
+  have W := exterior u v z;
+  have π := Equiv.trans (Equiv.swap v z) ((extE (e x)).symm.trans σ);
+  π u = u ∧
+    π v = v ∧
+      ∀ (anti : Bool) (q : ℤ),
+        have A := mode anti (lift (e x));
+        have K := mode anti H;
+        have P := fun t => panel K q (Finset.univ.erase t);
+        (∀ w ∈ W, P (π w) - P w = exposed A K u v z q (W.erase w)) ∧
+          P (π z) - P z = doubled A K u v z q W ∧
+            ∀ J ⊆ insert z W,
+              Finset.map π.toEmbedding J = J →
+                (∑ w ∈ J.erase z, exposed A K u v z q (W.erase w) + if z ∈ J then doubled A K u v z q W else 0) = 0
+hzero : ∀ (anti : Bool) (q : ℤ), ∀ J ⊆ insert z W, Finset.map π.toEmbedding J = J → flux A H u v z anti q J = 0
+⊢ ∃ anti q, ∃ J ⊆ insert z W, Finset.map π.toEmbedding J = J ∧ flux A H u v z anti q J ≠ 0
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_astra1_blocker.lean:635:54: warning: This simp argument is unused:
+  SimpleGraph.isClique_singleton
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [weight]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+exit: 1

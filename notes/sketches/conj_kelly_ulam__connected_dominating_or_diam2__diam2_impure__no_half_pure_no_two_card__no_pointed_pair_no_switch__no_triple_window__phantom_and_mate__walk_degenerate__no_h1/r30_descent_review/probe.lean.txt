@@ -1,0 +1,150 @@
+import Mathlib
+import Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+/-!
+Red-team probe of the r30 descent drafts (Scratch, local compilation only).
+Definitions `targetRel`, `Dfin`, `MinPair`, `Coherent`, `Extends` are copied verbatim from
+`r30_descent_exterior.lean`; `NearIso`, `ofNearIso`, `extE_ofNearIso` from `r30_descent.lean`.
+
+P1. In any Latin family every pair satisfies `MinPair` and `Coherent` with `Dfin = univ`:
+    `exterior_rigid_descent` then yields a "smaller" pair of order `n` (no descent).
+P2. A concrete family (n = 5, G = H = ⊥, σ = 1) with `MinPair e 0 1`, `Coherent e 0 1`,
+    `Dfin e 0 1 = {2,3,4}` and `0, 1 ∉ Dfin e 0 1`: the support need not contain the
+    pair's own holes, so `Extends` at `|D| = 3` can concern three cards, not one.
+-/
+
+namespace Recon.R30DescentReview
+
+open SimpleGraph
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+variable {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+
+def targetRel {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) :
+    Equiv.Perm (Fin n) := (extE f).symm.trans (extE e)
+
+def Dfin (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n) : Finset (Fin n) :=
+  Finset.univ.filter fun a => extE (e x) a ≠ extE (e y) a
+
+def MinPair (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n) : Prop :=
+  ∀ z z', z ∈ Dfin e x y → z' ∈ Dfin e x y → z ≠ z' →
+    Finset.card (targetRel (e x) (e y)).support ≤
+      Finset.card (targetRel (e z) (e z')).support
+
+def Coherent (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n) : Prop :=
+  ∀ z, z ∈ Dfin e x y → ∀ a, a ∉ Dfin e x y → extE (e z) a = extE (e x) a
+
+def Extends (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n) : Prop :=
+  ∀ z, z ∈ Dfin e x y → ∃ f : Recon.card G z ≃g Recon.card H (σ z),
+    ∀ a, a ∉ Dfin e x y → extE f a = extE (e x) a
+
+lemma mem_Dfin (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y a : Fin n) :
+    a ∈ Dfin e x y ↔ extE (e x) a ≠ extE (e y) a := by
+  simp [Dfin]
+
+theorem support_card (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t)) (x y : Fin n) :
+    Finset.card (targetRel (e x) (e y)).support = (Dfin e x y).card := by
+  symm
+  apply Finset.card_bij (fun t _ => extE (e y) t)
+  · intro t ht
+    rw [mem_Dfin] at ht
+    simpa [targetRel, Equiv.Perm.mem_support] using ht
+  · intro a _ b _ h
+    exact (extE (e y)).injective h
+  · intro s hs
+    refine ⟨(extE (e y)).symm s, ?_, by simp⟩
+    rw [mem_Dfin]
+    simpa [targetRel, Equiv.Perm.mem_support] using hs
+
+/-! ## P1: Latin families satisfy the descent hypotheses with `D = univ`. -/
+
+theorem latin_hyps (e : ∀ t, Recon.card G t ≃g Recon.card H (σ t))
+    (hL : ∀ x y, x ≠ y → ∀ a, extE (e x) a ≠ extE (e y) a) {x y : Fin n} (hxy : x ≠ y) :
+    Dfin e x y = Finset.univ ∧ MinPair e x y ∧ Coherent e x y ∧ Extends e x y := by
+  have hU : ∀ z z', z ≠ z' → Dfin e z z' = Finset.univ := by
+    intro z z' hzz
+    ext a
+    simp only [Finset.mem_univ, iff_true]
+    exact (mem_Dfin e z z' a).mpr (hL z z' hzz a)
+  refine ⟨hU x y hxy, ?_, ?_, ?_⟩
+  · intro z z' _ _ hzz
+    rw [support_card, support_card, hU x y hxy, hU z z' hzz]
+  · intro z _ a ha
+    exact absurd (hU x y hxy ▸ Finset.mem_univ a) ha
+  · intro z _
+    exact ⟨e z, fun a ha => absurd (hU x y hxy ▸ Finset.mem_univ a) ha⟩
+
+/-! ## P2: the support can miss both holes of the pair. -/
+
+def NearIso (G H : SimpleGraph (Fin n)) (x u : Fin n) (p : Equiv.Perm (Fin n)) : Prop :=
+  p x = u ∧ ∀ a b, a ≠ x → b ≠ x → (H.Adj (p a) (p b) ↔ G.Adj a b)
+
+lemma NearIso.ne_iff {x u : Fin n} {p : Equiv.Perm (Fin n)}
+    (h : NearIso G H x u p) (a : Fin n) : a ∈ ({x}ᶜ : Set (Fin n)) ↔ p a ∈ ({u}ᶜ : Set (Fin n)) := by
+  simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+  rw [← h.1]
+  exact p.injective.eq_iff.symm.not
+
+def ofNearIso {x u : Fin n} {p : Equiv.Perm (Fin n)}
+    (h : NearIso G H x u p) : Recon.card G x ≃g Recon.card H u :=
+  isoOn p _ _ h.ne_iff (fun a b ha hb => h.2 a b ha hb)
+
+lemma extE_ofNearIso {x u : Fin n} {p : Equiv.Perm (Fin n)}
+    (h : NearIso G H x u p) : extE (ofNearIso h) = p := by
+  ext a
+  by_cases ha : a = x
+  · subst ha
+    rw [extE_a, h.1]
+  · rw [extE_ne _ ha]
+    rfl
+
+/-- Filled maps: `p 0 = id`, `p 1` a 3-cycle on `{2,3,4}`, and a Latin square on `{2,3,4}`. -/
+def pp : Fin 5 → Equiv.Perm (Fin 5)
+  | 0 => 1
+  | 1 => Equiv.swap 2 3 * Equiv.swap 3 4
+  | 2 => Equiv.swap 3 4
+  | 3 => Equiv.swap 2 4
+  | 4 => Equiv.swap 2 3
+
+lemma pp_fix : ∀ t : Fin 5, pp t t = t := by decide
+
+lemma pp_near (t : Fin 5) : NearIso (⊥ : SimpleGraph (Fin 5)) ⊥ t ((1 : Equiv.Perm (Fin 5)) t) (pp t) :=
+  ⟨pp_fix t, fun _ _ _ _ => by simp⟩
+
+def ee : ∀ t : Fin 5, Recon.card (⊥ : SimpleGraph (Fin 5)) t ≃g
+    Recon.card (⊥ : SimpleGraph (Fin 5)) ((1 : Equiv.Perm (Fin 5)) t) :=
+  fun t => ofNearIso (pp_near t)
+
+lemma extE_ee (t : Fin 5) : extE (ee t) = pp t := extE_ofNearIso _
+
+lemma Dfin_ee (x y : Fin 5) : Dfin ee x y = Finset.univ.filter fun a => pp x a ≠ pp y a := by
+  unfold Dfin
+  simp only [extE_ee]
+
+theorem probe_D : Dfin ee 0 1 = {2, 3, 4} := by
+  rw [Dfin_ee]; decide
+
+theorem probe_holes_outside : (0 : Fin 5) ∉ Dfin ee 0 1 ∧ (1 : Fin 5) ∉ Dfin ee 0 1 := by
+  rw [probe_D]; decide
+
+theorem probe_minPair : MinPair ee 0 1 := by
+  intro z z' hz hz' hne
+  rw [support_card, support_card, Dfin_ee, Dfin_ee]
+  rw [probe_D] at hz hz'
+  revert z z'
+  decide
+
+theorem probe_coherent : Coherent ee 0 1 := by
+  intro z hz a ha
+  rw [extE_ee, extE_ee]
+  rw [probe_D] at hz ha
+  revert z a
+  decide
+
+/-- `Extends ee 0 1` concerns the three cards `2, 3, 4`, none of which is `0` or `1`. -/
+theorem probe_inner_cards :
+    ((Dfin ee 0 1).filter fun z => z ≠ 0 ∧ z ≠ 1).card = 3 := by
+  rw [probe_D]; decide
+
+end Recon.R30DescentReview

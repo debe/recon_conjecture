@@ -1,0 +1,94 @@
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r30_forcing.lean:582:2: error: failed
+n : ℕ
+hn : 3 ≤ n
+G H : SimpleGraph (Fin n)
+σ : Equiv.Perm (Fin n)
+e : (t : Fin n) → card G t ≃g card H (σ t)
+x y : Fin n
+hxy : x ≠ y
+h3 : (targetRel (e x) (e y)).IsThreeCycle
+hu : σ x ∈ (targetRel (e x) (e y)).support
+hv : σ y ∈ (targetRel (e x) (e y)).support
+hniso : ¬Nonempty (G ≃g H)
+run :
+  ∀ (w : Fin n),
+    w ≠ σ x →
+      w ≠ σ y →
+        w ≠ (targetRel (e x) (e y)) (σ y) →
+          (fill e x w).SameCycle w (σ x) ∨
+            (fill e x w).SameCycle w (σ y) ∨
+              (fill e x w).SameCycle w ((targetRel (e x) (e y)) (σ y)) ∨
+                ∃ j,
+                  ¬(fill e x w).SameCycle w j ∧
+                    ¬(H.Adj ((fill e x w) w)
+                            ((pullCol (fill e x w) (σ x) ((targetRel (e x) (e y)) (σ y)))^[stride (fill e x w) w] j) ↔
+                          H.Adj ((fill e x w) w) j) ∧
+                      ¬ColumnLink (fill e x w) w (σ x) (σ y) ((targetRel (e x) (e y)) (σ y))
+                          ((pullCol (fill e x w) (σ x) ((targetRel (e x) (e y)) (σ y)))^[stride (fill e x w) w] j) j
+boundary :
+  ∀ (w : Fin n),
+    ¬(fill e x w).SameCycle w (σ x) →
+      ¬(fill e x w).SameCycle w (σ y) →
+        ¬(fill e x w).SameCycle w ((targetRel (e x) (e y)) (σ y)) →
+          ∀ (j : Fin n),
+            ¬(fill e x w).SameCycle w j →
+              ¬(H.Adj ((fill e x w) w)
+                      ((pullCol (fill e x w) (σ x) ((targetRel (e x) (e y)) (σ y)))^[stride (fill e x w) w] j) ↔
+                    H.Adj ((fill e x w) w) j) →
+                ∃ h c,
+                  (h = j ∧ c = (pullCol (fill e x w) (σ x) ((targetRel (e x) (e y)) (σ y)))^[stride (fill e x w) w] j ∨
+                      h = (pullCol (fill e x w) (σ x) ((targetRel (e x) (e y)) (σ y)))^[stride (fill e x w) w] j ∧
+                        c = j) ∧
+                    h ≠ σ x ∧
+                      h ≠ σ y ∧
+                        ((Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                                        (e x)).symm.trans
+                                  σ).symm
+                              h ≠
+                            w ∧
+                          ((Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                                          (e x)).symm.trans
+                                    σ).symm
+                                h ≠
+                              σ x ∧
+                            ((Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                                            (e x)).symm.trans
+                                      σ).symm
+                                  h ≠
+                                (targetRel (e x) (e y)) (σ y) ∧
+                              ∀ i ≤ lastPos (fill e x w) w,
+                                ∀ (b : Fin n),
+                                  ¬(fill e x w).SameCycle w b →
+                                    ColumnLink (fill e x w) w (σ x) (σ y) ((targetRel (e x) (e y)) (σ y))
+                                        ((pullCol (fill e x w) (σ x) ((targetRel (e x) (e y)) (σ y)))^[i]
+                                          (if b = σ x then (targetRel (e x) (e y)) (σ y) else b))
+                                        h →
+                                      ¬((fill e x
+                                                  (((Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                                                              (e x)).symm.trans
+                                                        σ).symm
+                                                    h))
+                                                (pos (fill e x w) w i) =
+                                              (fill e x w) w ∧
+                                            (fill e x
+                                                  (((Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                                                              (e x)).symm.trans
+                                                        σ).symm
+                                                    h))
+                                                b =
+                                              c ∨
+                                          (fill e x
+                                                  (((Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                                                              (e x)).symm.trans
+                                                        σ).symm
+                                                    h))
+                                                (pos (fill e x w) w i) =
+                                              c ∧
+                                            (fill e x
+                                                  (((Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                                                              (e x)).symm.trans
+                                                        σ).symm
+                                                    h))
+                                                b =
+                                              (fill e x w) w)
+⊢ False
