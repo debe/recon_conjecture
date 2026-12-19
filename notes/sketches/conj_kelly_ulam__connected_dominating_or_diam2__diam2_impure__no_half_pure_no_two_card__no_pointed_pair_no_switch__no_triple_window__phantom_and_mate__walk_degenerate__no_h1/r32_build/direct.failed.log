@@ -1,0 +1,28 @@
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build_direct.lean:43:16: error: unsolved goals
+case neg
+n✝ : ℕ
+G✝ H✝ : SimpleGraph (Fin n✝)
+σ✝ : Equiv.Perm (Fin n✝)
+n : ℕ
+hn : 3 ≤ n
+G H : SimpleGraph (Fin n)
+hC : Residual n G
+hnon : ¬Nonempty (G ≃g H)
+σ : Equiv.Perm (Fin n)
+e : Family G H σ
+x y : Fin n
+hxy : x ≠ y
+hmin : GlobalMinAll e x y
+z : Fin n
+hz : z ∈ Dfin e x y
+hzx : ¬z = x
+hzy : ¬z = y
+halign : ∀ (t : Fin n), (H.neighborSet (σ t)).ncard = (G.neighborSet t).ncard
+a : Fin n
+ha : a ∉ Dfin e x y
+hza : (extE (e z)) a ≠ (extE (e x)) a
+hxyagree : (extE (e x)) a = (extE (e y)) a
+hz_move : a ∈ Dfin e x z ∧ a ∈ Dfin e y z
+hbound : (targetRel (e x) (e y)).support.card ≤ (targetRel (e x) (e z)).support.card
+⊢ ∃ f, ∀ a ∉ Dfin e x y, (extE f) a = (extE (e x)) a
+Lean exit: 1

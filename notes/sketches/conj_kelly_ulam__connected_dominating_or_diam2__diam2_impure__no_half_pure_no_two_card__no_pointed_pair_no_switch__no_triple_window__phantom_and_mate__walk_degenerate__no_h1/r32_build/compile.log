@@ -1,0 +1,94 @@
+Recorded start: 2026-12-15 16:25:27 UTC
+
+cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build.lean
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build.lean:77:8: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Decidable (G.Adj u v)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build.lean:120:82: warning: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build.lean:130:77: warning: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build.lean:143:17: error: Application type mismatch: The argument
+  adj_comm K
+has type
+  ∀ (u v : Fin n), K.Adj u v ↔ K.Adj v u
+but is expected to have type
+  K.Adj u v ↔ K.Adj v u
+in the application
+  if_congr (adj_comm K)
+Lean exit: 1
+
+cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build.lean
+Lean exit: 0
+
+cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build.lean
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build.lean:224:57: warning: This simp argument is unused:
+  Int.reduceNeg
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only [ite_true, ite_false, Int.reduceSub, Int.reduceEq, iff_true, iff_false, not_true_eq_false,
+    iff_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build.lean:225:8: warning: This simp argument is unused:
+  iff_true
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only [ite_true, ite_false, Int.reduceSub, Int.reduceNeg, Int.reduceEq, iff_false, not_true_eq_false,
+    iff_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build.lean:225:18: warning: This simp argument is unused:
+  iff_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only [ite_true, ite_false, Int.reduceSub, Int.reduceNeg, Int.reduceEq, iff_true, not_true_eq_false,
+    iff_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build.lean:225:29: warning: This simp argument is unused:
+  not_true_eq_false
+
+Hint: Omit it from the simp argument list.
+  [apply] simp_all only [ite_true, ite_false, Int.reduceSub, Int.reduceNeg, Int.reduceEq, iff_true, iff_false, iff_self]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Lean exit: 0
+
+cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build.lean
+Lean exit: 0
+
+Final runs:
+cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build.lean
+Lean exit: 0
+cat notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build/initial_statement.lean.txt | (cd lean && lake env lean --stdin)
+Lean exit: 0
+cat lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build.lean notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build/axioms_suffix.lean.txt | (cd lean && lake env lean --stdin)
+'Recon.R32Collision.frozen_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.sameMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.twoHoleCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.collisionCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.correctedCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.degreeDefect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.correction_iff_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.exterior_adj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.completion_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.forcing_iff_B1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.saturated_of_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.extension_avoids_pivots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.onePointControl' depends on axioms: [propext, Classical.choice, Quot.sound]
+Lean exit: 0
+
+959c462e24ec05a399a12f411a54103cd658922b
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+6efe71c7dbf7c4db71c107bbe33d70469df7c78d1ffccc705e8f60b76fbe3bb1  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build.lean
+6efe71c7dbf7c4db71c107bbe33d70469df7c78d1ffccc705e8f60b76fbe3bb1  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build/source.lean.txt
+c8e0f77fae4e881321bcb805f4b6ff312513b7301759c581809bb8916f574a37  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build/initial_statement.lean.txt
+c4edcbf9d556454e3a8abd0b6934d5718c98ff8bb8402e55e21c082585a01c1c  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build/direct.failed.lean.txt
+c8573d5936b931d0a2af028118c872fb784c560ff9fe8f4e33e6839ada620b18  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build/direct.failed.log
+a39bfa97f8280c7a9be05d00cfafb938d7f3cf6caa79e145f7044ff4fd7b0d8d  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build/axioms_suffix.lean.txt
