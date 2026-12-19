@@ -1,0 +1,308 @@
+Independent review start 2026-12-19 18:40:52 UTC; work cutoff 18:55:52 UTC
+$ date -u +%F\ %T\ UTC
+2026-12-19 18:43:10 UTC
+exit 0
+
+Git identity (HEAD, local main, tracking origin/main):
+$ git rev-parse HEAD main origin/main
+959c462e24ec05a399a12f411a54103cd658922b
+7f39f255ec7adb6f02cf30edc96a219b18558d50
+959c462e24ec05a399a12f411a54103cd658922b
+exit 0
+
+$ git ls-remote --refs origin refs/heads/main refs/leases/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1
+959c462e24ec05a399a12f411a54103cd658922b	refs/heads/main
+4c0baa83e01741edda9e7390505d2577e89b8cab	refs/leases/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1
+exit 0
+
+$ cat lean/lean-toolchain
+leanprover/lean4:v4.36.0
+exit 0
+
+$ sha256sum notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build/source.lean.txt notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build/axioms_suffix.lean.txt notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build/direct.failed.lean.txt notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue/source.lean.txt notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue/checks.lean.txt notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue/anchor.failed.lean.txt notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra/initial.lean.txt notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_resume/passage.type.lean.txt notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_parent/second-stop.lean.txt notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_parent/third-stop.lean.txt lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build.lean lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue.lean lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue_anchor.lean
+6efe71c7dbf7c4db71c107bbe33d70469df7c78d1ffccc705e8f60b76fbe3bb1  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build/source.lean.txt
+a39bfa97f8280c7a9be05d00cfafb938d7f3cf6caa79e145f7044ff4fd7b0d8d  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build/axioms_suffix.lean.txt
+c4edcbf9d556454e3a8abd0b6934d5718c98ff8bb8402e55e21c082585a01c1c  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build/direct.failed.lean.txt
+2a9c645912af94ff5c5b2b538e536dcbb5649fd6b6c39ba19670a5b7d84d4a3e  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue/source.lean.txt
+b41b12eb8506d960c8b8147aa1eeb8faeb925c39a2662e169036cee77ee1d358  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue/checks.lean.txt
+22635f45e1d93a57812a0a9d70c6b6b5d96bc2141fc774bde51cb822594ab66b  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue/anchor.failed.lean.txt
+c384ea01158169569a6eaa5d63c49aaf23bed6293523e50cb800e1a304261730  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra/initial.lean.txt
+9b9f59b50d02931f1210fecd0c0607a8dfd8998f98a7c87ff9c3bf5c06948e9c  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_resume/passage.type.lean.txt
+2e8d2227cbd2e2b09be3ff2fb879f723ab4292c761bb80bebb54ac0779a2da62  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_parent/second-stop.lean.txt
+2a9c645912af94ff5c5b2b538e536dcbb5649fd6b6c39ba19670a5b7d84d4a3e  notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_parent/third-stop.lean.txt
+6efe71c7dbf7c4db71c107bbe33d70469df7c78d1ffccc705e8f60b76fbe3bb1  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build.lean
+2a9c645912af94ff5c5b2b538e536dcbb5649fd6b6c39ba19670a5b7d84d4a3e  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue.lean
+22635f45e1d93a57812a0a9d70c6b6b5d96bc2141fc774bde51cb822594ab66b  lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue_anchor.lean
+exit 0
+
+$ cmp notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build/source.lean.txt lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build.lean
+exit 0
+
+$ cmp notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue/source.lean.txt lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue.lean
+exit 0
+
+$ cmp notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue/source.lean.txt notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_parent/third-stop.lean.txt
+exit 0
+
+$ cmp notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue/anchor.failed.lean.txt lean/Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue_anchor.lean
+exit 0
+
+$ cmp -n 27791 notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build/source.lean.txt notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue/source.lean.txt
+exit 0
+
+$ cmp -n 43641 notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue/source.lean.txt notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue/anchor.failed.lean.txt
+exit 0
+
+$ (cd lean && lake env lean --version)
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+exit 0
+
+$ (cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build.lean)
+exit 0
+
+$ (cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue.lean)
+exit 0
+
+$ cat notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build/source.lean.txt notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build/axioms_suffix.lean.txt | (cd lean && lake env lean --stdin)
+'Recon.R32Collision.frozen_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.sameMap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.twoHoleCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.collisionCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.correctedCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.degreeDefect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.correction_iff_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.exterior_adj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.completion_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.forcing_iff_B1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.saturated_of_agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.extension_avoids_pivots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.onePointControl' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+
+$ cat notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue/source.lean.txt notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue/checks.lean.txt | (cd lean && lake env lean --stdin)
+Recon.R32Collision.ForceCompletion : Prop
+Recon.R32Astra.AnchorAtMin : Prop
+Recon.R32Astra.exterior_mask_transparent {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+  (e : Recon.R32Collision.Family G H σ) {x y z a c v : Fin n} (hvx : v ≠ σ x) (hvy : v ≠ σ y)
+  (hout :
+    (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+            (e x)).symm
+        v ∉
+      Recon.R32Collision.Dfin e x y)
+  (hay : a ≠ y) (hcx : c ≠ x) :
+  Recon.R32Astra.Mixed e x y z v a c ↔
+    (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+            (e y))
+          a =
+        (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+            (e x))
+          c ∨
+      a ≠ z ∧
+        c ≠ z ∧
+          ¬(H.Adj
+                ((Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                    (e y))
+                  a)
+                ((Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                    (e x))
+                  c) ↔
+              G.Adj a c)
+Recon.R32Astra.exteriorPunctureReach {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+  (e : Recon.R32Collision.Family G H σ) {x y z : Fin n} (hmin : Recon.R32Collision.GlobalMinAll e x y)
+  (hz : z ∈ Recon.R32Collision.Dfin e x y) (hzx : z ≠ x) (hzy : z ≠ y) (v : Fin n) (hvx : v ≠ σ x) (hvy : v ≠ σ y)
+  (houtside :
+    (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+            (e x)).symm
+        v ∉
+      Recon.R32Collision.Dfin e x y) :
+  Relation.ReflTransGen (Recon.R32Astra.Mixed e x y z v) x y
+Recon.R32Astra.passage_at_matched_iff {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+  (e : Recon.R32Collision.Family G H σ) (x y z a c : Fin n) :
+  Recon.R32Astra.Passage e x y z a c ↔ Recon.R32Astra.Mixed e x y z (σ z) a c
+Recon.R32Astra.puncturedReachAtBadAnchor : Recon.R32Astra.PuncturedReachAtBadAnchor
+Recon.R32Astra.exteriorPunctureObstruction {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+  (e : Recon.R32Collision.Family G H σ) {x y z : Fin n} (hmin : Recon.R32Collision.GlobalMinAll e x y)
+  (hz : z ∈ Recon.R32Collision.Dfin e x y) (hzx : z ≠ x) (hzy : z ≠ y) (v : Fin n) (hvx : v ≠ σ x) (hvy : v ≠ σ y)
+  (hout :
+    (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+            (e x)).symm
+        v ∉
+      Recon.R32Collision.Dfin e x y) :
+  have L := fun a c =>
+    (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+          (e y))
+        a =
+      (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+          (e x))
+        c;
+  Relation.ReflTransGen L x y ∨
+    ∃ a c,
+      Relation.ReflTransGen L x a ∧
+        ¬Relation.ReflTransGen L x c ∧
+          a ≠ z ∧
+            c ≠ z ∧
+              (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                      (e y))
+                    a ≠
+                  v ∧
+                (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                        (e x))
+                      c ≠
+                    v ∧
+                  ¬(H.Adj
+                          ((Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                              (e y))
+                            a)
+                          ((Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                              (e x))
+                            c) ↔
+                        G.Adj a c) ∧
+                    ¬Relation.EqvGen (Recon.R32Astra.Carry e) (Sum.inl (a, c))
+                        (Sum.inr
+                          ((Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                                (e y))
+                              a,
+                            (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                                (e x))
+                              c))
+'Recon.R32Collision.frozen_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.forcing_iff_B1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Astra.supported_diagonal_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Astra.install_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Astra.blocks_realignment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Astra.exterior_mask_transparent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Astra.exteriorPunctureReach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Astra.passage_at_matched_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Astra.puncturedReachAtBadAnchor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Astra.exteriorPunctureObstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+
+$ (cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue_anchor.lean)
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue_anchor.lean:720:2: error: unsolved goals
+case inl
+n : ℕ
+hn : 3 ≤ n
+G H : SimpleGraph (Fin n)
+hC : Residual n G
+hnon : ¬Nonempty (G ≃g H)
+σ : Equiv.Perm (Fin n)
+e : Family G H σ
+x y : Fin n
+hxy : x ≠ y
+hmin : GlobalMinAll e x y
+z : Fin n
+hz : z ∈ Dfin e x y
+hzx : z ≠ x
+hzy : z ≠ y
+hb : (extE (e x)).symm (σ z) ∉ Dfin e x y
+P : Fin n ≃ Fin n := ⋯
+Q : Fin n ≃ Fin n := ⋯
+R : Fin n ≃ Fin n := ⋯
+t : Fin n := ⋯
+t_ext : t ∉ Dfin e x y
+hzt : z ≠ t
+hPt : P t = σ z
+hQt : Q t = σ z
+survivor : ∀ (j a c : Fin n), a ≠ j → c ≠ j → b G a c = b H ((extE (e j)) a) ((extE (e j)) c)
+hcount :
+  ↑(G.neighborSet t).ncard - ↑(G.neighborSet z).ncard + E e z t =
+    b G z t - b H (σ z) ((extE (e z)) t) + (b G ((extE (e t)).symm (σ z)) t - b H (σ z) (σ t))
+hexactE : E e z t = ↑(G.neighborSet ((extE (e t)).symm (σ z))).ncard - ↑(H.neighborSet ((extE (e z)) t)).ncard
+hpunc : Relation.ReflTransGen (Passage e x y z) x y
+hEq : Relation.ReflTransGen (fun a c => (extE (e y)) a = (extE (e x)) c) x y
+U : Fin n → Prop := ⋯
+ux : U x
+uy : ¬U y
+a c : Fin n
+ua : U a
+uc : ¬U c
+hcol : Q a = P c
+hac : a ≠ c
+noJoint : ¬∃ j, (extE (e j)) a = Q a ∧ (extE (e j)) c = P c
+leftHit : ∃ j, (extE (e j)) a = Q a
+rightHit : ∃ j, (extE (e j)) c = P c
+⊢ ∃ j, (extE (e j)) a = Q a ∧ (extE (e j)) c = P c
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue_anchor.lean:744:2: error: unsolved goals
+case inr
+n : ℕ
+hn : 3 ≤ n
+G H : SimpleGraph (Fin n)
+hC : Residual n G
+hnon : ¬Nonempty (G ≃g H)
+σ : Equiv.Perm (Fin n)
+e : Family G H σ
+x y : Fin n
+hxy : x ≠ y
+hmin : GlobalMinAll e x y
+z : Fin n
+hz : z ∈ Dfin e x y
+hzx : z ≠ x
+hzy : z ≠ y
+hb : (extE (e x)).symm (σ z) ∉ Dfin e x y
+P : Fin n ≃ Fin n := extE (e x)
+Q : Fin n ≃ Fin n := extE (e y)
+R : Fin n ≃ Fin n := extE (e z)
+t : Fin n := P.symm (σ z)
+t_ext : t ∉ Dfin e x y
+hzt : z ≠ t
+hPt : P t = σ z
+hQt : Q t = σ z
+survivor : ∀ (j a c : Fin n), a ≠ j → c ≠ j → b G a c = b H ((extE (e j)) a) ((extE (e j)) c)
+hcount :
+  ↑(G.neighborSet t).ncard - ↑(G.neighborSet z).ncard + E e z t =
+    b G z t - b H (σ z) ((extE (e z)) t) + (b G ((extE (e t)).symm (σ z)) t - b H (σ z) (σ t))
+hexactE : E e z t = ↑(G.neighborSet ((extE (e t)).symm (σ z))).ncard - ↑(H.neighborSet ((extE (e z)) t)).ncard
+hpunc : Relation.ReflTransGen (Passage e x y z) x y
+a c : Fin n
+ha : Relation.ReflTransGen (fun a c => (extE (e y)) a = (extE (e x)) c) x a
+hnc : ¬Relation.ReflTransGen (fun a c => (extE (e y)) a = (extE (e x)) c) x c
+haz : a ≠ z
+hcz : c ≠ z
+hQav : (extE (e y)) a ≠ σ z
+hPcv : (extE (e x)) c ≠ σ z
+hbit : ¬(H.Adj ((extE (e y)) a) ((extE (e x)) c) ↔ G.Adj a c)
+hnoChain : ¬Relation.EqvGen (Carry e) (Sum.inl (a, c)) (Sum.inr ((extE (e y)) a, (extE (e x)) c))
+leftHit : ∃ j, (extE (e j)) a = Q a
+rightHit : ∃ j, (extE (e j)) c = P c
+⊢ ∃ j, a ≠ j ∧ c ≠ j ∧ ((Q a, P c) = ((extE (e j)) a, (extE (e j)) c) ∨ (Q a, P c) = ((extE (e j)) c, (extE (e j)) a))
+exit 1
+
+$ (cd lean && lake env lean --stdin) < notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_build/direct.failed.lean.txt
+<stdin>:43:16: error: unsolved goals
+case neg
+n✝ : ℕ
+G✝ H✝ : SimpleGraph (Fin n✝)
+σ✝ : Equiv.Perm (Fin n✝)
+n : ℕ
+hn : 3 ≤ n
+G H : SimpleGraph (Fin n)
+hC : Residual n G
+hnon : ¬Nonempty (G ≃g H)
+σ : Equiv.Perm (Fin n)
+e : Family G H σ
+x y : Fin n
+hxy : x ≠ y
+hmin : GlobalMinAll e x y
+z : Fin n
+hz : z ∈ Dfin e x y
+hzx : ¬z = x
+hzy : ¬z = y
+halign : ∀ (t : Fin n), (H.neighborSet (σ t)).ncard = (G.neighborSet t).ncard
+a : Fin n
+ha : a ∉ Dfin e x y
+hza : (extE (e z)) a ≠ (extE (e x)) a
+hxyagree : (extE (e x)) a = (extE (e y)) a
+hz_move : a ∈ Dfin e x z ∧ a ∈ Dfin e y z
+hbound : (targetRel (e x) (e y)).support.card ≤ (targetRel (e x) (e z)).support.card
+⊢ ∃ f, ∀ a ∉ Dfin e x y, (extE f) a = (extE (e x)) a
+exit 1
+
+$ date -u +%F\ %T\ UTC
+2026-12-19 18:43:33 UTC
+exit 0
+
+$ git ls-remote --refs origin refs/leases/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1
+4c0baa83e01741edda9e7390505d2577e89b8cab	refs/leases/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1
+exit 0
+
+Review stop 2026-12-19 18:46:06 UTC. Assigned reproduction and review complete; lease ref unchanged at exit.

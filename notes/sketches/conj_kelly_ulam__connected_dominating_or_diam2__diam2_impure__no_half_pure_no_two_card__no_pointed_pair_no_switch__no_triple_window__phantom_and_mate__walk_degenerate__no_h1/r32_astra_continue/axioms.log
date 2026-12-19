@@ -1,0 +1,95 @@
+Recon.R32Collision.ForceCompletion : Prop
+Recon.R32Astra.AnchorAtMin : Prop
+Recon.R32Astra.exterior_mask_transparent {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+  (e : Recon.R32Collision.Family G H σ) {x y z a c v : Fin n} (hvx : v ≠ σ x) (hvy : v ≠ σ y)
+  (hout :
+    (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+            (e x)).symm
+        v ∉
+      Recon.R32Collision.Dfin e x y)
+  (hay : a ≠ y) (hcx : c ≠ x) :
+  Recon.R32Astra.Mixed e x y z v a c ↔
+    (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+            (e y))
+          a =
+        (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+            (e x))
+          c ∨
+      a ≠ z ∧
+        c ≠ z ∧
+          ¬(H.Adj
+                ((Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                    (e y))
+                  a)
+                ((Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                    (e x))
+                  c) ↔
+              G.Adj a c)
+Recon.R32Astra.exteriorPunctureReach {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+  (e : Recon.R32Collision.Family G H σ) {x y z : Fin n} (hmin : Recon.R32Collision.GlobalMinAll e x y)
+  (hz : z ∈ Recon.R32Collision.Dfin e x y) (hzx : z ≠ x) (hzy : z ≠ y) (v : Fin n) (hvx : v ≠ σ x) (hvy : v ≠ σ y)
+  (houtside :
+    (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+            (e x)).symm
+        v ∉
+      Recon.R32Collision.Dfin e x y) :
+  Relation.ReflTransGen (Recon.R32Astra.Mixed e x y z v) x y
+Recon.R32Astra.passage_at_matched_iff {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+  (e : Recon.R32Collision.Family G H σ) (x y z a c : Fin n) :
+  Recon.R32Astra.Passage e x y z a c ↔ Recon.R32Astra.Mixed e x y z (σ z) a c
+Recon.R32Astra.puncturedReachAtBadAnchor : Recon.R32Astra.PuncturedReachAtBadAnchor
+Recon.R32Astra.exteriorPunctureObstruction {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+  (e : Recon.R32Collision.Family G H σ) {x y z : Fin n} (hmin : Recon.R32Collision.GlobalMinAll e x y)
+  (hz : z ∈ Recon.R32Collision.Dfin e x y) (hzx : z ≠ x) (hzy : z ≠ y) (v : Fin n) (hvx : v ≠ σ x) (hvy : v ≠ σ y)
+  (hout :
+    (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+            (e x)).symm
+        v ∉
+      Recon.R32Collision.Dfin e x y) :
+  have L := fun a c =>
+    (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+          (e y))
+        a =
+      (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+          (e x))
+        c;
+  Relation.ReflTransGen L x y ∨
+    ∃ a c,
+      Relation.ReflTransGen L x a ∧
+        ¬Relation.ReflTransGen L x c ∧
+          a ≠ z ∧
+            c ≠ z ∧
+              (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                      (e y))
+                    a ≠
+                  v ∧
+                (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                        (e x))
+                      c ≠
+                    v ∧
+                  ¬(H.Adj
+                          ((Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                              (e y))
+                            a)
+                          ((Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                              (e x))
+                            c) ↔
+                        G.Adj a c) ∧
+                    ¬Relation.EqvGen (Recon.R32Astra.Carry e) (Sum.inl (a, c))
+                        (Sum.inr
+                          ((Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                                (e y))
+                              a,
+                            (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE
+                                (e x))
+                              c))
+'Recon.R32Collision.frozen_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Collision.forcing_iff_B1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Astra.supported_diagonal_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Astra.install_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Astra.blocks_realignment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Astra.exterior_mask_transparent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Astra.exteriorPunctureReach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Astra.passage_at_matched_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Astra.puncturedReachAtBadAnchor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Astra.exteriorPunctureObstruction' depends on axioms: [propext, Classical.choice, Quot.sound]

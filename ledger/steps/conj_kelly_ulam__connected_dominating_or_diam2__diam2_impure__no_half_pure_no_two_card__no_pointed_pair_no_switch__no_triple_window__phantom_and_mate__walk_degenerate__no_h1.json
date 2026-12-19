@@ -53,6 +53,12 @@
       "reason": "missing_lemma",
       "by": "debe/r31-b1-bridges",
       "at": "2026-12-15T13:12:08+00:00"
+    },
+    {
+      "approach": "r32 whole-family collision/cut attack: correction reduces to degree data; legal mixed-row argument forces reachability, not the fixed-hole extension. Failed marginal-to-joint steps ask witnesses excluded by injectivity or adjacency. Independently reproduced local artifacts; AnchorAtMin and B1 open. Quota-interrupted execution, no further deep retry. See notes/rounds/32.md and leaf/r32_review/review.md.",
+      "reason": "missing_lemma",
+      "by": "debe/r32-collision",
+      "at": "2026-12-19T18:47:47+00:00"
     }
   ],
   "sketches": [],

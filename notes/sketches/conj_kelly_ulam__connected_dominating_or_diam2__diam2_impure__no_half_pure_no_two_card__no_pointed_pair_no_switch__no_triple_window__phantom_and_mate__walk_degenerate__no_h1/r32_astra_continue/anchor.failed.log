@@ -1,0 +1,87 @@
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue_anchor.lean:720:2: error: unsolved goals
+case inl
+n : ℕ
+hn : 3 ≤ n
+G H : SimpleGraph (Fin n)
+hC : Residual n G
+hnon : ¬Nonempty (G ≃g H)
+σ : Equiv.Perm (Fin n)
+e : Family G H σ
+x y : Fin n
+hxy : x ≠ y
+hmin : GlobalMinAll e x y
+z : Fin n
+hz : z ∈ Dfin e x y
+hzx : z ≠ x
+hzy : z ≠ y
+hb : (extE (e x)).symm (σ z) ∉ Dfin e x y
+P : Fin n ≃ Fin n := ⋯
+Q : Fin n ≃ Fin n := ⋯
+R : Fin n ≃ Fin n := ⋯
+t : Fin n := ⋯
+t_ext : t ∉ Dfin e x y
+hzt : z ≠ t
+hPt : P t = σ z
+hQt : Q t = σ z
+survivor : ∀ (j a c : Fin n), a ≠ j → c ≠ j → b G a c = b H ((extE (e j)) a) ((extE (e j)) c)
+hcount :
+  ↑(G.neighborSet t).ncard - ↑(G.neighborSet z).ncard + E e z t =
+    b G z t - b H (σ z) ((extE (e z)) t) + (b G ((extE (e t)).symm (σ z)) t - b H (σ z) (σ t))
+hexactE : E e z t = ↑(G.neighborSet ((extE (e t)).symm (σ z))).ncard - ↑(H.neighborSet ((extE (e z)) t)).ncard
+hpunc : Relation.ReflTransGen (Passage e x y z) x y
+hEq : Relation.ReflTransGen (fun a c => (extE (e y)) a = (extE (e x)) c) x y
+U : Fin n → Prop := ⋯
+ux : U x
+uy : ¬U y
+a c : Fin n
+ua : U a
+uc : ¬U c
+hcol : Q a = P c
+hac : a ≠ c
+noJoint : ¬∃ j, (extE (e j)) a = Q a ∧ (extE (e j)) c = P c
+leftHit : ∃ j, (extE (e j)) a = Q a
+rightHit : ∃ j, (extE (e j)) c = P c
+⊢ ∃ j, (extE (e j)) a = Q a ∧ (extE (e j)) c = P c
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r32_astra_continue_anchor.lean:744:2: error: unsolved goals
+case inr
+n : ℕ
+hn : 3 ≤ n
+G H : SimpleGraph (Fin n)
+hC : Residual n G
+hnon : ¬Nonempty (G ≃g H)
+σ : Equiv.Perm (Fin n)
+e : Family G H σ
+x y : Fin n
+hxy : x ≠ y
+hmin : GlobalMinAll e x y
+z : Fin n
+hz : z ∈ Dfin e x y
+hzx : z ≠ x
+hzy : z ≠ y
+hb : (extE (e x)).symm (σ z) ∉ Dfin e x y
+P : Fin n ≃ Fin n := extE (e x)
+Q : Fin n ≃ Fin n := extE (e y)
+R : Fin n ≃ Fin n := extE (e z)
+t : Fin n := P.symm (σ z)
+t_ext : t ∉ Dfin e x y
+hzt : z ≠ t
+hPt : P t = σ z
+hQt : Q t = σ z
+survivor : ∀ (j a c : Fin n), a ≠ j → c ≠ j → b G a c = b H ((extE (e j)) a) ((extE (e j)) c)
+hcount :
+  ↑(G.neighborSet t).ncard - ↑(G.neighborSet z).ncard + E e z t =
+    b G z t - b H (σ z) ((extE (e z)) t) + (b G ((extE (e t)).symm (σ z)) t - b H (σ z) (σ t))
+hexactE : E e z t = ↑(G.neighborSet ((extE (e t)).symm (σ z))).ncard - ↑(H.neighborSet ((extE (e z)) t)).ncard
+hpunc : Relation.ReflTransGen (Passage e x y z) x y
+a c : Fin n
+ha : Relation.ReflTransGen (fun a c => (extE (e y)) a = (extE (e x)) c) x a
+hnc : ¬Relation.ReflTransGen (fun a c => (extE (e y)) a = (extE (e x)) c) x c
+haz : a ≠ z
+hcz : c ≠ z
+hQav : (extE (e y)) a ≠ σ z
+hPcv : (extE (e x)) c ≠ σ z
+hbit : ¬(H.Adj ((extE (e y)) a) ((extE (e x)) c) ↔ G.Adj a c)
+hnoChain : ¬Relation.EqvGen (Carry e) (Sum.inl (a, c)) (Sum.inr ((extE (e y)) a, (extE (e x)) c))
+leftHit : ∃ j, (extE (e j)) a = Q a
+rightHit : ∃ j, (extE (e j)) c = P c
+⊢ ∃ j, a ≠ j ∧ c ≠ j ∧ ((Q a, P c) = ((extE (e j)) a, (extE (e j)) c) ∨ (Q a, P c) = ((extE (e j)) c, (extE (e j)) a))

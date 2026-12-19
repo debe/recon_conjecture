@@ -1,0 +1,13 @@
+#print axioms Recon.R32Collision.frozen_class
+#print axioms Recon.R32Collision.sameMap
+#print axioms Recon.R32Collision.twoHoleCount
+#print axioms Recon.R32Collision.collisionCount
+#print axioms Recon.R32Collision.correctedCount
+#print axioms Recon.R32Collision.degreeDefect
+#print axioms Recon.R32Collision.correction_iff_degree
+#print axioms Recon.R32Collision.exterior_adj
+#print axioms Recon.R32Collision.completion_iff
+#print axioms Recon.R32Collision.forcing_iff_B1
+#print axioms Recon.R32Collision.saturated_of_agrees
+#print axioms Recon.R32Collision.extension_avoids_pivots
+#print axioms Recon.R32Collision.onePointControl

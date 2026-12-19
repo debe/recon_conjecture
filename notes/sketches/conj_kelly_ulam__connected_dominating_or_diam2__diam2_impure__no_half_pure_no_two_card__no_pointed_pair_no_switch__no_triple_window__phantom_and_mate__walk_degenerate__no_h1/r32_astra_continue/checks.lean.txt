@@ -1,0 +1,30 @@
+
+namespace Recon.R32Astra.Evidence
+open SimpleGraph
+open Recon.R32Collision
+open Recon.R32Astra
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+-- Sanity check of necessity only: no inhabitant of ForceCompletion is used.
+example : ForceCompletion → AnchorAtMin := by
+  intro h n hn G H hC hnon σ e x y hxy hmin z hz hzx hzy
+  obtain ⟨r,hfix,hdiag,_⟩ := h n hn G H hC hnon σ e x y hxy hmin z hz hzx hzy
+  exact (supported_diagonal_iff e hz).mp ⟨r,hfix,hdiag⟩
+end Recon.R32Astra.Evidence
+
+#check Recon.R32Collision.ForceCompletion
+#check Recon.R32Astra.AnchorAtMin
+#check Recon.R32Astra.exterior_mask_transparent
+#check Recon.R32Astra.exteriorPunctureReach
+#check Recon.R32Astra.passage_at_matched_iff
+#check Recon.R32Astra.puncturedReachAtBadAnchor
+#check Recon.R32Astra.exteriorPunctureObstruction
+#print axioms Recon.R32Collision.frozen_class
+#print axioms Recon.R32Collision.forcing_iff_B1
+#print axioms Recon.R32Astra.supported_diagonal_iff
+#print axioms Recon.R32Astra.install_row
+#print axioms Recon.R32Astra.blocks_realignment
+#print axioms Recon.R32Astra.exterior_mask_transparent
+#print axioms Recon.R32Astra.exteriorPunctureReach
+#print axioms Recon.R32Astra.passage_at_matched_iff
+#print axioms Recon.R32Astra.puncturedReachAtBadAnchor
+#print axioms Recon.R32Astra.exteriorPunctureObstruction

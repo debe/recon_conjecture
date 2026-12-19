@@ -1,0 +1,753 @@
+import Mathlib
+import Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1
+import Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+namespace Recon.R32Collision
+
+open SimpleGraph
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+open scoped BigOperators
+
+abbrev Family {n : ℕ} (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n)) :=
+  ∀ t, Recon.card G t ≃g Recon.card H (σ t)
+
+variable {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+
+def targetRel {x y u v : Fin n}
+    (e : Recon.card G x ≃g Recon.card H u) (f : Recon.card G y ≃g Recon.card H v) :
+    Equiv.Perm (Fin n) := (extE f).symm.trans (extE e)
+
+def Dfin (e : Family G H σ) (x y : Fin n) : Finset (Fin n) :=
+  Finset.univ.filter fun a => extE (e x) a ≠ extE (e y) a
+
+def GlobalMinAll (e : Family G H σ) (x y : Fin n) : Prop :=
+  ∀ (σ' : Equiv.Perm (Fin n)) (e' : Family G H σ') (z z' : Fin n), z ≠ z' →
+    (targetRel (e x) (e y)).support.card ≤ (targetRel (e' z) (e' z')).support.card
+
+def Extends (e : Family G H σ) (x y : Fin n) : Prop :=
+  ∀ z, z ∈ Dfin e x y → ∃ f : Recon.card G z ≃g Recon.card H (σ z),
+    ∀ a, a ∉ Dfin e x y → extE f a = extE (e x) a
+
+-- The exact frozen source predicate, copied verbatim; frozen_class verifies the match.
+def Residual : (n : ℕ) → SimpleGraph (Fin n) → Prop := (fun n G => (((((G.Connected ∧ Gᶜ.Connected ∧ (∀ u v : Fin n, G.edist u v ≤ 2 ∧ Gᶜ.edist u v ≤ 2) ∧ ¬ (∃ u : Fin n, ∀ x y x' y' : Fin n, (G.neighborSet x).ncard = (G.neighborSet u).ncard → (G.neighborSet x').ncard = (G.neighborSet u).ncard → x ≠ y → x' ≠ y' → Nonempty (G.induce ({x, y}ᶜ : Set (Fin n)) ≃g G.induce ({x', y'}ᶜ : Set (Fin n))) → (G.Adj x y ↔ G.Adj x' y')) ∧ ¬ (∃ u v : Fin n, u ≠ v ∧ (∀ T : Finset (Fin n), Nonempty (G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce (T : Set (Fin n))) → (T : Set (Fin n)) = {u, v}ᶜ) ∧ ∀ g : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), ∃ h : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), (∀ x : ({u, v}ᶜ : Set (Fin n)), G.Adj v (h x).1 ↔ G.Adj v x.1) ∧ (∀ x : ({u, v}ᶜ : Set (Fin n)), G.Adj u (g (h x)).1 ↔ G.Adj u x.1)) ∧ ¬ (∃ u : Fin n, ∀ j : ℕ, (∀ y : Fin n, G.Adj u y → (G.neighborSet y).ncard = j + 1 → ∀ x' y' : Fin n, (G.neighborSet x').ncard = (G.neighborSet u).ncard → x' ≠ y' → Nonempty (G.induce ({u, y}ᶜ : Set (Fin n)) ≃g G.induce ({x', y'}ᶜ : Set (Fin n))) → G.Adj x' y') ∨ (∀ y : Fin n, y ≠ u → ¬ G.Adj u y → (G.neighborSet y).ncard = j → ∀ x' y' : Fin n, (G.neighborSet x').ncard = (G.neighborSet u).ncard → x' ≠ y' → Nonempty (G.induce ({u, y}ᶜ : Set (Fin n)) ≃g G.induce ({x', y'}ᶜ : Set (Fin n))) → ¬ G.Adj x' y')) ∧ ¬ ((∃ d : ℕ, ∀ x : Fin n, (G.neighborSet x).ncard = d ∨ (G.neighborSet x).ncard = d + 1) ∧ (∀ x y : Fin n, (G.neighborSet x).ncard = (G.neighborSet y).ncard → Nonempty (G.induce ({x}ᶜ : Set (Fin n)) ≃g G.induce ({y}ᶜ : Set (Fin n)))) ∧ ∃ u u' : Fin n, ∃ α : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u'}ᶜ : Set (Fin n)), ∃ x : ({u}ᶜ : Set (Fin n)), G.Adj u x.1 ∧ ¬ G.Adj u' (α x).1)) ∧ ¬ (∃ u v : Fin n, u ≠ v ∧ (G.Adj u v → (G.neighborSet u).ncard + 1 ≠ (G.neighborSet v).ncard ∧ (G.neighborSet u).ncard ≠ (G.neighborSet v).ncard) ∧ (¬ G.Adj u v → (G.neighborSet u).ncard ≠ (G.neighborSet v).ncard ∧ (G.neighborSet u).ncard ≠ (G.neighborSet v).ncard + 1) ∧ {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (G.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) ∧ ¬ (p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v) ∧ ¬ (p.1 ≠ p.2 ∧ ∃ x' y' : Fin n, (x' ≠ y' ∧ ∃ e : G.induce ({x'}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({x'}ᶜ : Set (Fin n)), z.1 = y' → (e z).1 = v) ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({y'}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = x')}.ncard < {p : Fin n × Fin n | (p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v)}.ncard ∧ ∀ x y : Fin n, (x ≠ y ∧ ∃ e : G.induce ({x}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({x}ᶜ : Set (Fin n)), z.1 = y → (e z).1 = v) → ∀ g : G.induce ({x, y}ᶜ : Set (Fin n)) ≃g G.induce ({x, y}ᶜ : Set (Fin n)), ∀ z : ({x, y}ᶜ : Set (Fin n)), (G.neighborSet (g z).1).ncard = (G.neighborSet z.1).ncard) ∧ ¬ (∃ u v : Fin n, u ≠ v ∧ (∃ κ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)), ∀ z : ({u}ᶜ : Set (Fin n)), z.1 = v → (κ z).1 = u) ∧ {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (G.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) ∧ ¬ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v}.ncard < {p : Fin n × Fin n | p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v}.ncard ∧ ∀ g : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), ∀ x : ({u, v}ᶜ : Set (Fin n)), (G.neighborSet (g x).1).ncard = (G.neighborSet x.1).ncard) ∧ ¬ (∃ a b : ℤ, (∀ x : Fin n, ∑ y : Fin n, Set.indicator (G.neighborSet x) (fun y => ((G.neighborSet y).ncard : ℤ)) y = a * ((G.neighborSet x).ncard : ℤ) + b) ∧ ∃ u' : Fin n, (∀ f : Fin n → ℤ, (∀ x : Fin n, ∑ y : Fin n, Set.indicator (G.neighborSet x) f y = (a - ((G.neighborSet u').ncard : ℤ)) * f x) → f = 0) ∧ ∃ u : Fin n, ∃ α : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u'}ᶜ : Set (Fin n)), ∃ x : ({u}ᶜ : Set (Fin n)), G.Adj u x.1 ∧ ¬ G.Adj u' (α x).1)) ∧ ¬ (∃ u v w : Fin n, u ≠ v ∧ u ≠ w ∧ v ≠ w ∧ {p : Fin n × Fin n × Fin n | p.1 ≠ p.2.1 ∧ p.1 ≠ p.2.2 ∧ p.2.1 ≠ p.2.2 ∧ (∃ e : G.induce ({p.1, p.2.1}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), ∀ t : ({p.1, p.2.1}ᶜ : Set (Fin n)), t.1 = p.2.2 → (e t).1 = w) ∧ (G.Adj u v → ((G.neighborSet p.1).ncard + 1 = (G.neighborSet v).ncard ∨ (G.neighborSet p.1).ncard = (G.neighborSet v).ncard)) ∧ (¬ G.Adj u v → ((G.neighborSet p.1).ncard = (G.neighborSet v).ncard ∨ (G.neighborSet p.1).ncard = (G.neighborSet v).ncard + 1)) ∧ ¬ ∃ x' y' z' : Fin n, (x' ≠ y' ∧ x' ≠ z' ∧ y' ≠ z' ∧ ∃ e : G.induce ({x'}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ t : ({x'}ᶜ : Set (Fin n)), (t.1 = y' → (e t).1 = v) ∧ (t.1 = z' → (e t).1 = w)) ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({y'}ᶜ : Set (Fin n)), ∀ t : ({p.1}ᶜ : Set (Fin n)), (t.1 = p.2.1 → (e t).1 = x') ∧ (t.1 = p.2.2 → (e t).1 = z')}.ncard < {p : Fin n × Fin n × Fin n | p.1 ≠ p.2.1 ∧ p.1 ≠ p.2.2 ∧ p.2.1 ≠ p.2.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ t : ({p.1}ᶜ : Set (Fin n)), (t.1 = p.2.1 → (e t).1 = v) ∧ (t.1 = p.2.2 → (e t).1 = w)}.ncard ∧ ∀ x y z : Fin n, (x ≠ y ∧ x ≠ z ∧ y ≠ z ∧ ∃ e : G.induce ({x}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ t : ({x}ᶜ : Set (Fin n)), (t.1 = y → (e t).1 = v) ∧ (t.1 = z → (e t).1 = w)) → ∀ g : G.induce ({x, y}ᶜ : Set (Fin n)) ≃g G.induce ({x, y}ᶜ : Set (Fin n)), (∀ t : ({x, y}ᶜ : Set (Fin n)), t.1 = z → (g t).1 = z) → (∀ t : ({x, y}ᶜ : Set (Fin n)), G.Adj x (g t).1 ↔ G.Adj x t.1) ∨ (∀ t : ({x, y}ᶜ : Set (Fin n)), (G.neighborSet (g t).1).ncard = (G.neighborSet t.1).ncard))) ∧ ¬ (∃ u v : Fin n, u ≠ v ∧ ∀ K : SimpleGraph (Fin n), (∃ τ : Fin n ≃ Fin n, ∀ x : Fin n, (G.neighborSet x).ncard = (K.neighborSet (τ x)).ncard ∧ ∑ y : Fin n, Set.indicator (G.neighborSet x) (fun y => ((G.neighborSet y).ncard : ℤ)) y = ∑ y : Fin n, Set.indicator (K.neighborSet (τ x)) (fun y => ((K.neighborSet y).ncard : ℤ)) y) → (∀ r s : Fin n, r ≠ s → Nonempty (G.induce ({r, s}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) → {p : Fin n × Fin n | p.1 ≠ p.2 ∧ ∃ e : K.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = s}.ncard = {p : Fin n × Fin n | p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = s}.ncard) → {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (K.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)))}.ncard = {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (G.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)))}.ncard → Nonempty (G ≃g K)) ∧ ¬ (∀ D : SimpleGraph (Fin n), (∀ w y : Fin n, D.Adj w y → (∃ y₁ w₁ : Fin n, y₁ ≠ w ∧ y₁ ≠ y ∧ w₁ ≠ w ∧ w₁ ≠ y ∧ (G.Adj w y → (G.Adj w y₁ → (G.neighborSet y₁).ncard = (G.neighborSet y).ncard + 1) ∧ (¬ G.Adj w y₁ → (G.neighborSet y₁).ncard = (G.neighborSet y).ncard) ∧ (G.Adj y w₁ → (G.neighborSet w₁).ncard = (G.neighborSet w).ncard + 1) ∧ (¬ G.Adj y w₁ → (G.neighborSet w₁).ncard = (G.neighborSet w).ncard)) ∧ (¬ G.Adj w y → (G.Adj w y₁ → (G.neighborSet y₁).ncard = (G.neighborSet y).ncard) ∧ (¬ G.Adj w y₁ → (G.neighborSet y₁).ncard + 1 = (G.neighborSet y).ncard) ∧ (G.Adj y w₁ → (G.neighborSet w₁).ncard = (G.neighborSet w).ncard) ∧ (¬ G.Adj y w₁ → (G.neighborSet w₁).ncard + 1 = (G.neighborSet w).ncard)) ∧ Nonempty (G.induce ({w, y₁}ᶜ : Set (Fin n)) ≃g G.induce ({y, w₁}ᶜ : Set (Fin n))))) → (∀ v : Fin n, ∀ k : ℕ, {y : Fin n | D.Adj v y ∧ G.Adj v y ∧ (G.neighborSet y).ncard = k}.ncard = {y : Fin n | D.Adj v y ∧ ¬ G.Adj v y ∧ (G.neighborSet y).ncard = k}.ncard) → (∀ k : ℕ, k ≤ 4 → k < n → ∀ F : SimpleGraph (Fin k), {S : Finset (Fin n) | Nonempty ((symmDiff G D).induce (S : Set (Fin n)) ≃g F)}.ncard = {S : Finset (Fin n) | Nonempty (G.induce (S : Set (Fin n)) ≃g F)}.ncard) → Nonempty (G ≃g symmDiff G D))) ∧ ¬ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ k : ℕ, ∀ x : Fin n, w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f g : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {x : Fin n | (G.neighborSet x).ncard = j} f x = 0) → (∀ k : ℕ, ∑ x : Fin n, g x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {x : Fin n | (G.neighborSet x).ncard = j} g x = 0) → ∃ a b : ℤ, (a ≠ 0 ∨ b ≠ 0) ∧ ∀ x : Fin n, a * f x + b * g x = 0) ∧ ¬ (∃ x : Fin n, ∀ w : ℕ → Fin n → ℤ, (∀ y : Fin n, w 0 y = 1) → (∀ k : ℕ, ∀ y : Fin n, w (k + 1) y = ∑ z : Fin n, Set.indicator {z : Fin n | G.Adj y z ∧ y ≠ x ∧ z ≠ x} (w k) z) → ∀ δ : Fin n → ℤ, δ x = 0 → (∀ y : Fin n, G.Adj x y → δ y = 0 ∨ δ y = -1) → (∀ y : Fin n, ¬ G.Adj x y → δ y = 0 ∨ δ y = 1) → (∀ j : ℕ, ∑ y : Fin n, Set.indicator {y : Fin n | {z : Fin n | G.Adj y z ∧ z ≠ x}.ncard = j} δ y = 0) → (∀ k : ℕ, ∑ y : Fin n, δ y * w k y = 0) → δ = 0)) ∧ ¬ ∃ τ : Fin n ≃ Fin n, (∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x))
+
+theorem frozen_class : Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1 =
+    Recon.ClassReconstructible Residual := rfl
+
+def B1 : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ G H : SimpleGraph (Fin n), Residual n G → ¬ Nonempty (G ≃g H) →
+    ∀ (σ : Equiv.Perm (Fin n)) (e : Family G H σ) (x y : Fin n),
+      x ≠ y → GlobalMinAll e x y → Extends e x y
+
+noncomputable def b {n : ℕ} (K : SimpleGraph (Fin n)) (a c : Fin n) : ℤ :=
+  @ite ℤ (K.Adj a c) (Classical.propDecidable _) 1 0
+
+def M (e : Family G H σ) (a c : Fin n) : ℤ :=
+  ∑ z, if extE (e z) a = c then 1 else 0
+
+noncomputable def E (e : Family G H σ) (y a : Fin n) : ℤ :=
+  (∑ t, (M e t (σ y) - 1) * b G t a) - (∑ c, (M e a c - 1) * b H (σ y) c)
+
+-- Fully quantified build obligations. The right sides keep the exceptional maps.
+def TwoHoleCount : Prop :=
+  ∀ (n : ℕ) (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n))
+    (e : Family G H σ) (y a : Fin n), y ≠ a →
+    (∑ z, (b G ((extE (e z)).symm (σ y)) a)) - (∑ z, b H (σ y) (extE (e z) a)) =
+      b G y a - b H (σ y) (extE (e y) a) +
+        (b G ((extE (e a)).symm (σ y)) a - b H (σ y) (σ a))
+
+def CollisionCount : Prop :=
+  ∀ (n : ℕ) (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n))
+    (e : Family G H σ) (y a : Fin n), y ≠ a →
+    (∑ t, M e t (σ y) * b G t a) - (∑ c, M e a c * b H (σ y) c) =
+      b G y a - b H (σ y) (extE (e y) a) +
+        (b G ((extE (e a)).symm (σ y)) a - b H (σ y) (σ a))
+
+def CorrectedCount : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n))
+    (e : Family G H σ) (y a : Fin n), y ≠ a →
+    ((G.neighborSet a).ncard : ℤ) - ((G.neighborSet y).ncard : ℤ) + E e y a =
+      b G y a - b H (σ y) (extE (e y) a) +
+        (b G ((extE (e a)).symm (σ y)) a - b H (σ y) (σ a))
+
+/-- Both target endpoints in this equality come from the same filled card map. -/
+theorem sameMap (e : Family G H σ) {z u v : Fin n} (hu : u ≠ z) (hv : v ≠ z) :
+    b G u v = b H (extE (e z) u) (extE (e z) v) := by
+  classical
+  unfold b
+  exact if_congr (extE_adj (e z) u v hu hv).symm rfl rfl
+
+lemma inverse_hole (e : Family G H σ) (z : Fin n) :
+    (extE (e z)).symm (σ z) = z :=
+  (Equiv.symm_apply_eq _).mpr (extE_a (e z)).symm
+
+/-- The diagonal alignment and bijectivity locate the second surviving source endpoint. -/
+lemma inverse_ne_hole (e : Family G H σ) {y z : Fin n} (hyz : y ≠ z) :
+    (extE (e z)).symm (σ y) ≠ z := by
+  intro h
+  apply hyz
+  exact σ.injective ((Equiv.symm_apply_eq _).mp h |>.trans (extE_a (e z)))
+
+/-- Two-exceptional-hole identity; no degree, order or minimality hypotheses. -/
+theorem twoHoleCount : TwoHoleCount := by
+  intro n G H σ e y a hya
+  let f : Fin n → ℤ := fun z => b G ((extE (e z)).symm (σ y)) a
+  let g : Fin n → ℤ := fun z => b H (σ y) (extE (e z) a)
+  change (∑ z, f z) - (∑ z, g z) = _
+  rw [← Finset.sum_sub_distrib]
+  have hzero : ∀ z, z ≠ y ∧ z ≠ a → f z - g z = 0 := by
+    rintro z ⟨hzy, hza⟩
+    apply sub_eq_zero.mpr
+    dsimp only [f, g]
+    simpa only [Equiv.apply_symm_apply] using
+      sameMap e (inverse_ne_hole e hzy.symm) hza.symm
+  rw [Fintype.sum_eq_add y a hya hzero]
+  simp only [f, g, inverse_hole e y, extE_a (e a)]
+
+/-- The reindexing lemma counts the preimages in each actual family member. -/
+lemma M_sum_column (e : Family G H σ) (c : Fin n) (w : Fin n → ℤ) :
+    (∑ t, M e t c * w t) = ∑ z, w ((extE (e z)).symm c) := by
+  classical
+  simp only [M, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro z _
+  have hp (t : Fin n) : extE (e z) t = c ↔ t = (extE (e z)).symm c := by
+    constructor
+    · intro h
+      rw [← h, Equiv.symm_apply_apply]
+    · rintro rfl
+      exact Equiv.apply_symm_apply _ _
+  simp only [hp, ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+
+/-- The reindexing lemma counts the images in each actual family member. -/
+lemma M_sum_row (e : Family G H σ) (a : Fin n) (w : Fin n → ℤ) :
+    (∑ c, M e a c * w c) = ∑ z, w (extE (e z) a) := by
+  classical
+  simp only [M, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl
+  intro z _
+  simp only [ite_mul, one_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+
+/-- Exact rewrite of the same count in the one-point census. Scaffolding, not forcing. -/
+theorem collisionCount : CollisionCount := by
+  intro n G H σ e y a hya
+  change (∑ t, M e t (σ y) * (fun t => b G t a) t) -
+    (∑ c, M e a c * (fun c => b H (σ y) c) c) = _
+  rw [M_sum_column, M_sum_row]
+  exact twoHoleCount n G H σ e y a hya
+
+open Classical in
+lemma b_comm (K : SimpleGraph (Fin n)) (u v : Fin n) : b K u v = b K v u := by
+  unfold b
+  exact if_congr (K.adj_comm u v) rfl rfl
+
+open Classical in
+lemma degree_sum (K : SimpleGraph (Fin n)) (u : Fin n) :
+    (∑ v, b K u v) = ((K.neighborSet u).ncard : ℤ) := by
+  simpa only [b] using (ncard_sum K u).symm
+
+lemma aligned_degree (hn : 3 ≤ n) (e : Family G H σ) (y : Fin n) :
+    (H.neighborSet (σ y)).ncard = (G.neighborSet y).ncard :=
+  deg_T0 hn ⟨σ, fun z => ⟨e z⟩⟩ (e y).symm
+
+/-- The exact correction, with the exceptional adjacencies still visible. -/
+theorem correctedCount : CorrectedCount := by
+  intro n hn G H σ e y a hya
+  have h := collisionCount n G H σ e y a hya
+  have hs : (∑ t, b G t a) = ((G.neighborSet a).ncard : ℤ) := by
+    simp only [b_comm G _ a, degree_sum]
+  have ht := degree_sum H (σ y)
+  rw [aligned_degree hn e y] at ht
+  unfold E
+  simp only [sub_mul, one_mul, Finset.sum_sub_distrib, hs, ht]
+  linarith only [h]
+
+/-- The sign convention matches source adjacency minus target adjacency. -/
+theorem degreeDefect {u v : Fin n} (f : Recon.card G u ≃g Recon.card H v) (a : Fin n)
+    (ha : a ≠ u) :
+    b G u a - b H v (extE f a) =
+      ((G.neighborSet a).ncard : ℤ) - ((H.neighborSet (extE f a)).ncard : ℤ) := by
+  classical
+  have h := deg_extE f a ha
+  unfold b
+  linarith only [h]
+
+/-- The degree-only version is equivalent to the boundary version for actual families.
+    Keep `correctedCount` when the individual boundary adjacencies matter. -/
+theorem correction_iff_degree (hn : 3 ≤ n) (e : Family G H σ) {y a : Fin n} (hya : y ≠ a) :
+    (((G.neighborSet a).ncard : ℤ) - ((G.neighborSet y).ncard : ℤ) + E e y a =
+      b G y a - b H (σ y) (extE (e y) a) +
+        (b G ((extE (e a)).symm (σ y)) a - b H (σ y) (σ a))) ↔
+    E e y a = ((G.neighborSet ((extE (e a)).symm (σ y))).ncard : ℤ) -
+      ((H.neighborSet (extE (e y) a)).ncard : ℤ) := by
+  have hy := degreeDefect (e y) a hya.symm
+  have ha := degreeDefect (e a) _ (inverse_ne_hole e hya)
+  rw [b_comm G a, Equiv.apply_symm_apply, b_comm H (σ a), aligned_degree hn e y] at ha
+  rw [hy, ha]
+  constructor <;> intro h <;> linarith only [h]
+
+/-- The unknown map is `r.trans (extE (e x))` on all of `Fin n`. Only pairs
+    meeting the disagreement set require a new adjacency constraint. -/
+def Completion (e : Family G H σ) (x y z : Fin n) (r : Equiv.Perm (Fin n)) : Prop :=
+  (∀ a, a ∉ Dfin e x y → r a = a) ∧
+  extE (e x) (r z) = σ z ∧
+  ∀ a c, a ≠ z → c ≠ z → a ∈ Dfin e x y ∨ c ∈ Dfin e x y →
+    (H.Adj (extE (e x) (r a)) (extE (e x) (r c)) ↔ G.Adj a c)
+
+/-- Single remaining forcing obligation, specialized to the unchanged B1 hypotheses.
+    It uses one simultaneous completion per hole, not one candidate per pair. -/
+def ForceCompletion : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ G H : SimpleGraph (Fin n), Residual n G → ¬ Nonempty (G ≃g H) →
+    ∀ (σ : Equiv.Perm (Fin n)) (e : Family G H σ) (x y : Fin n),
+      x ≠ y → GlobalMinAll e x y → ∀ z, z ∈ Dfin e x y → z ≠ x → z ≠ y →
+        ∃ r : Equiv.Perm (Fin n), Completion e x y z r
+
+lemma agrees {e : Family G H σ} {x y a : Fin n} (h : a ∉ Dfin e x y) :
+    extE (e x) a = extE (e y) a := by
+  simpa [Dfin] using h
+
+/-- The common exterior already preserves every pair, including the pair of
+    pivot holes if both are exterior. The latter uses matched full degrees. -/
+theorem exterior_adj (hn : 3 ≤ n) (e : Family G H σ) {x y a c : Fin n}
+    (hxy : x ≠ y) (ha : a ∉ Dfin e x y) (hc : c ∉ Dfin e x y) :
+    H.Adj (extE (e x) a) (extE (e x) c) ↔ G.Adj a c := by
+  have hpiv (hy : y ∉ Dfin e x y) :
+      H.Adj (extE (e x) x) (extE (e x) y) ↔ G.Adj x y := by
+    have hσy : extE (e x) y = σ y := (agrees hy).trans (extE_a (e y))
+    have hd := degreeDefect (e x) y hxy.symm
+    rw [hσy, aligned_degree hn e y, sub_self] at hd
+    rw [extE_a, hσy]
+    unfold b at hd
+    by_cases hG : G.Adj x y <;> by_cases hH : H.Adj (σ x) (σ y) <;>
+      simp_all only [ite_true, ite_false, Int.reduceSub, Int.reduceEq,
+        iff_self]
+  by_cases hax : a = x
+  · subst a
+    by_cases hcy : c = y
+    · subst c
+      exact hpiv hc
+    · rw [agrees ha, agrees hc]
+      exact extE_adj (e y) x c hxy hcy
+  · by_cases hcx : c = x
+    · subst c
+      by_cases hay : a = y
+      · subst a
+        rw [G.adj_comm y x, H.adj_comm (extE (e x) y) (extE (e x) x)]
+        exact hpiv ha
+      · rw [agrees ha, agrees hc]
+        exact extE_adj (e y) a x hay hxy
+    · exact extE_adj (e x) a c hax hcx
+
+/-- Exact, two-way translation of an extension to one supported permutation.
+    No existence of an allowed replacement is inferred from minimality. -/
+theorem completion_iff (hn : 3 ≤ n) (e : Family G H σ) {x y z : Fin n} (hxy : x ≠ y) :
+    (∃ r, Completion e x y z r) ↔
+      ∃ f : Recon.card G z ≃g Recon.card H (σ z),
+        ∀ a, a ∉ Dfin e x y → extE f a = extE (e x) a := by
+  constructor
+  · rintro ⟨r, hr, hz, hpair⟩
+    let p : Equiv.Perm (Fin n) := r.trans (extE (e x))
+    have hp : ∀ a c, a ≠ z → c ≠ z → (H.Adj (p a) (p c) ↔ G.Adj a c) := by
+      intro a c ha hc
+      by_cases h : a ∈ Dfin e x y ∨ c ∈ Dfin e x y
+      · exact hpair a c ha hc h
+      · have ha' : a ∉ Dfin e x y := fun h' => h (Or.inl h')
+        have hc' : c ∉ Dfin e x y := fun h' => h (Or.inr h')
+        change H.Adj (extE (e x) (r a)) (extE (e x) (r c)) ↔ G.Adj a c
+        rw [hr a ha', hr c hc']
+        exact exterior_adj hn e hxy ha' hc'
+    have hpz : p z = σ z := hz
+    let f : Recon.card G z ≃g Recon.card H (σ z) :=
+      isoOn p {z}ᶜ {σ z}ᶜ (fun a => by
+        simp only [Set.mem_compl_iff, Set.mem_singleton_iff, ← hpz, p.injective.eq_iff]) hp
+    refine ⟨f, fun a ha => ?_⟩
+    have hfa : extE f a = p a := by
+      by_cases h : a = z
+      · subst a
+        rw [extE_a, hpz]
+      · rw [extE_ne _ h]
+        rfl
+    rw [hfa]
+    change extE (e x) (r a) = _
+    rw [hr a ha]
+  · rintro ⟨f, hf⟩
+    let r : Equiv.Perm (Fin n) := (extE f).trans (extE (e x)).symm
+    have hr (a : Fin n) : extE (e x) (r a) = extE f a := by simp [r]
+    refine ⟨r, fun a ha => (extE (e x)).injective ((hr a).trans (hf a ha)), ?_, ?_⟩
+    · rw [hr, extE_a]
+    · intro a c ha hc _
+      rw [hr, hr]
+      exact extE_adj f a c ha hc
+
+theorem forcing_iff_B1 : ForceCompletion ↔ B1 := by
+  constructor
+  · intro h n hn G H hC hnon σ e x y hxy hmin z hz
+    by_cases hzx : z = x
+    · subst z
+      exact ⟨e x, fun _ _ => rfl⟩
+    by_cases hzy : z = y
+    · subst z
+      exact ⟨e y, fun _ ha => (agrees ha).symm⟩
+    exact (completion_iff hn e hxy).mp (h n hn G H hC hnon σ e x y hxy hmin z hz hzx hzy)
+  · intro h n hn G H hC hnon σ e x y hxy hmin z hz _ _
+    exact (completion_iff hn e hxy).mpr (h n hn G H hC hnon σ e x y hxy hmin z hz)
+
+lemma mem_Dfin (e : Family G H σ) (x y a : Fin n) :
+    a ∈ Dfin e x y ↔ extE (e x) a ≠ extE (e y) a := by
+  simp [Dfin]
+
+-- Adapted from the local R30 exterior draft, recompiled here.
+lemma support_card (e : Family G H σ) (x y : Fin n) :
+    (targetRel (e x) (e y)).support.card = (Dfin e x y).card := by
+  symm
+  apply Finset.card_bij (fun a _ => extE (e y) a)
+  · intro a ha
+    rw [mem_Dfin] at ha
+    simpa [targetRel, Equiv.Perm.mem_support] using ha
+  · intro a _ c _ h
+    exact (extE (e y)).injective h
+  · intro c hc
+    refine ⟨(extE (e y)).symm c, ?_, by simp⟩
+    rw [mem_Dfin]
+    simpa [targetRel, Equiv.Perm.mem_support] using hc
+
+/-- At the global minimum, a distinct-hole pair of any actual family that agrees
+    on the whole exterior can have no additional collision in the interior. -/
+theorem saturated_of_agrees (e : Family G H σ) {x y : Fin n} (hmin : GlobalMinAll e x y)
+    {σ' : Equiv.Perm (Fin n)} (e' : Family G H σ') {u v : Fin n} (huv : u ≠ v)
+    (hExt : ∀ a, a ∉ Dfin e x y → extE (e' u) a = extE (e' v) a) :
+    Dfin e' u v = Dfin e x y := by
+  have hcard := hmin σ' e' u v huv
+  rw [support_card, support_card] at hcard
+  apply Finset.eq_of_subset_of_card_le _ hcard
+  intro a ha
+  by_contra hb
+  exact (mem_Dfin e' u v a).mp ha (hExt a hb)
+
+/-- If an actual replacement exists, it must avoid both pivots on the interior.
+    This is a necessary constraint, not an existence assertion. -/
+theorem extension_avoids_pivots (e : Family G H σ) {x y z : Fin n} (hmin : GlobalMinAll e x y)
+    (hzx : z ≠ x) (hzy : z ≠ y) (f : Recon.card G z ≃g Recon.card H (σ z))
+    (hf : ∀ a, a ∉ Dfin e x y → extE f a = extE (e x) a) :
+    ∀ a, a ∈ Dfin e x y → extE f a ≠ extE (e x) a ∧ extE f a ≠ extE (e y) a := by
+  let e' : Family G H σ := Function.update e z f
+  have hEz : e' z = f := Function.update_self z f e
+  have hEx : e' x = e x := Function.update_of_ne hzx.symm f e
+  have hEy : e' y = e y := Function.update_of_ne hzy.symm f e
+  have hx : Dfin e' z x = Dfin e x y :=
+    saturated_of_agrees e hmin e' hzx (fun a ha => by rw [hEz, hEx, hf a ha])
+  have hy : Dfin e' z y = Dfin e x y :=
+    saturated_of_agrees e hmin e' hzy (fun a ha => by rw [hEz, hEy, hf a ha, agrees ha])
+  intro a ha
+  have hxa := (mem_Dfin e' z x a).mp (hx ▸ ha)
+  have hya := (mem_Dfin e' z y a).mp (hy ▸ ha)
+  simpa only [hEz, hEx, hEy] using And.intro hxa hya
+
+-- A single explicit control for the one-point projection, not a reconstruction test.
+private def controlP (z : Fin 5) : Equiv.Perm (Fin 5) := Equiv.swap (z + 1) (z - 1)
+private def controlB (u v : Fin 5) : ℤ := if u + 1 = v ∨ v + 1 = u then 1 else 0
+private def controlM (u v : Fin 5) : ℤ := ∑ z, if controlP z u = v then 1 else 0
+
+/-- On the pentagon, swap the two neighbors of each hole and fix its other vertices.
+    These permutations obey the anchor, degree and collision-count tests, but they
+    need not preserve pairs of survivors. They are NOT an actual card family. -/
+theorem onePointControl :
+    (∀ z, controlP z z = z) ∧
+    (∀ z a, controlB z a = controlB z (controlP z a)) ∧
+    (∀ a, (∑ v, controlB a v) = 2) ∧
+    (∀ y a, y ≠ a →
+      (∑ t, controlM t y * controlB t a) - (∑ c, controlM a c * controlB y c) =
+        controlB y a - controlB y (controlP y a) +
+          (controlB ((controlP a).symm y) a - controlB y a)) ∧
+    controlB 1 2 ≠ controlB (controlP 0 1) (controlP 0 2) ∧
+    (controlB ((controlP 0).symm 4) 2 - controlB 4 (controlP 0 2) = 1) ∧
+    (controlB ((controlP 1).symm 4) 2 - controlB 4 (controlP 1 2) = -1) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide
+
+end Recon.R32Collision
+
+namespace Recon.R32Astra
+open SimpleGraph
+open Recon.R32Collision
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+/-- The diagonal subgoal, retaining the hypotheses and quantifier order of the fixed target. -/
+def AnchorAtMin : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ G H : SimpleGraph (Fin n), Residual n G → ¬ Nonempty (G ≃g H) →
+    ∀ (σ : Equiv.Perm (Fin n)) (e : Family G H σ) (x y : Fin n),
+      x ≠ y → GlobalMinAll e x y → ∀ z, z ∈ Dfin e x y → z ≠ x → z ≠ y →
+        (extE (e x)).symm (σ z) ∈ Dfin e x y
+
+end Recon.R32Astra
+
+namespace Recon.R32Astra
+open SimpleGraph
+open Recon.R32Collision
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+variable {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+
+-- The exact support-and-hole part of Completion, not its adjacency part.
+theorem supported_diagonal_iff (e : Family G H σ) {x y z : Fin n} (hz : z ∈ Dfin e x y) :
+    (∃ r : Equiv.Perm (Fin n), (∀ a, a ∉ Dfin e x y → r a = a) ∧
+      extE (e x) (r z) = σ z) ↔ (extE (e x)).symm (σ z) ∈ Dfin e x y := by
+  constructor
+  · rintro ⟨r, hr, hdiag⟩
+    have he := (Equiv.symm_apply_eq _).mpr hdiag.symm
+    rw [he]
+    by_contra h
+    have h' := r.injective (hr (r z) h)
+    exact h (h'.symm ▸ hz)
+  · intro ht
+    refine ⟨Equiv.swap z ((extE (e x)).symm (σ z)), ?_, ?_⟩
+    · intro a ha
+      exact Equiv.swap_apply_of_ne_of_ne (fun h => ha (h ▸ hz)) (fun h => ha (h ▸ ht))
+    · simp
+
+-- A directed implication for a cut between two *actual* rows. Equality conflicts
+-- concern the full permutations. Pair conflicts are tested entirely in G - z:
+-- all four vertices of its displayed adjacency comparison survive that card.
+def Passage (e : Family G H σ) (x y z a c : Fin n) : Prop :=
+  extE (e y) a = extE (e x) c ∨
+    (a ≠ z ∧ c ≠ z ∧ extE (e y) a ≠ σ z ∧ extE (e x) c ≠ σ z ∧
+      ¬ (G.Adj ((extE (e z)).symm (extE (e y) a))
+              ((extE (e z)).symm (extE (e x) c)) ↔ G.Adj a c))
+
+-- The bad anchor would have to survive this puncture at the *specified* z.
+def PuncturedReachAtBadAnchor : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ G H : SimpleGraph (Fin n), Residual n G → ¬ Nonempty (G ≃g H) →
+    ∀ (σ : Equiv.Perm (Fin n)) (e : Family G H σ) (x y : Fin n),
+      x ≠ y → GlobalMinAll e x y → ∀ z, z ∈ Dfin e x y → z ≠ x → z ≠ y →
+        (extE (e x)).symm (σ z) ∉ Dfin e x y →
+        Relation.ReflTransGen (Passage e x y z) x y
+
+end Recon.R32Astra
+
+namespace Recon.R32Astra
+open SimpleGraph
+open Recon.R32Collision
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+variable {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+
+-- Change only the dependent target index; this does not change any filled image.
+private def reindex {u v w : Fin n} (f : Recon.card G u ≃g Recon.card H v) (h : v = w) :
+    Recon.card G u ≃g Recon.card H w := h ▸ f
+
+private theorem filled_reindex {u v w : Fin n} (f : Recon.card G u ≃g Recon.card H v)
+    (h : v = w) : extE (reindex f h) = extE f := by cases h; rfl
+
+-- A genuine row from z to σ j lets us swap the two matched cards. The displaced
+-- row at j is obtained by composing actual card isomorphisms, not guessed.
+lemma install_row (e : Family G H σ) {z j k : Fin n} (hkz : k ≠ z) (hkj : k ≠ j)
+    (f : Recon.card G z ≃g Recon.card H (σ j)) :
+    ∃ (σ' : Equiv.Perm (Fin n)) (e' : Family G H σ'),
+      extE (e' z) = extE f ∧ extE (e' k) = extE (e k) := by
+  let σ' := (Equiv.swap z j).trans σ
+  have hz : σ j = σ' z := by simp [σ']
+  have hj : σ z = σ' j := by simp [σ']
+  have hother (u) (huz : u ≠ z) (huj : u ≠ j) : σ u = σ' u := by
+    simp [σ', Equiv.swap_apply_of_ne_of_ne huz huj]
+  let fj := ((e j).trans f.symm).trans (e z)
+  let e' : Family G H σ' := fun u =>
+    if huz : u = z then huz ▸ reindex f hz
+    else if huj : u = j then huj ▸ reindex fj hj
+    else reindex (e u) (hother u huz huj)
+  refine ⟨σ', e', ?_, ?_⟩
+  · simp [e', filled_reindex]
+  · simp [e', hkz, hkj, filled_reindex]
+
+lemma blocks_realignment (e : Family G H σ) {x y z k a v : Fin n}
+    (hmin : GlobalMinAll e x y) (hkz : k ≠ z) (hvk : v ≠ σ k)
+    (f : Recon.card G z ≃g Recon.card H v)
+    (hW : ∀ b, b ∉ Dfin e x y → extE f b = extE (e k) b)
+    (ha : a ∈ Dfin e x y) (heq : extE f a = extE (e k) a) : False := by
+  let j := σ.symm v
+  have hv : v = σ j := (Equiv.apply_symm_apply _ _).symm
+  have hkj : k ≠ j := by intro h; exact hvk (h ▸ hv)
+  obtain ⟨σ', e', hz, hk⟩ := install_row e hkz hkj (reindex f hv)
+  rw [filled_reindex] at hz
+  have hsat := saturated_of_agrees e hmin e' (Ne.symm hkz)
+    (fun b hb => by rw [hz, hk]; exact hW b hb)
+  have hne := (mem_Dfin e' z k a).mp (hsat ▸ ha)
+  exact hne (by rw [hz, hk]; exact heq)
+
+-- Actual card carried by a filled permutation legal on every surviving pair.
+private def rowOfPerm (p : Equiv.Perm (Fin n)) (z : Fin n)
+    (h : ∀ a c, a ≠ z → c ≠ z → (H.Adj (p a) (p c) ↔ G.Adj a c)) :
+    Recon.card G z ≃g Recon.card H (p z) :=
+  isoOn p {z}ᶜ {p z}ᶜ (fun a => by simp [p.injective.eq_iff]) h
+
+private lemma filled_rowOfPerm (p : Equiv.Perm (Fin n)) (z : Fin n)
+    (h : ∀ a c, a ≠ z → c ≠ z → (H.Adj (p a) (p c) ↔ G.Adj a c)) :
+    extE (rowOfPerm p z h) = p := by
+  apply Equiv.ext
+  intro a
+  by_cases haz : a = z
+  · subst a; exact extE_a (rowOfPerm p z h)
+  · rw [extE_ne _ haz]; rfl
+
+end Recon.R32Astra
+
+namespace Recon.R32Astra
+open SimpleGraph
+open Recon.R32Collision
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+variable {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+
+-- A physical target puncture, not assumed to be the mate of this source hole.
+-- The pair test always keeps the two specified pivot images on the same pair.
+def Mixed (e : Family G H σ) (x y z v a c : Fin n) : Prop :=
+  extE (e y) a = extE (e x) c ∨
+    (a ≠ z ∧ c ≠ z ∧ extE (e y) a ≠ v ∧ extE (e x) c ≠ v ∧
+      ¬ (H.Adj (extE (e y) a) (extE (e x) c) ↔ G.Adj a c))
+
+-- On EVERY pair directed across a separating cut, an exterior target puncture
+-- erases no conflict. This is independent of minimality and needs no row at z.
+theorem exterior_mask_transparent (e : Family G H σ) {x y z a c v : Fin n}
+    (hvx : v ≠ σ x) (hvy : v ≠ σ y) (hout : (extE (e x)).symm v ∉ Dfin e x y)
+    (hay : a ≠ y) (hcx : c ≠ x) :
+    Mixed e x y z v a c ↔ (extE (e y) a = extE (e x) c ∨
+      (a ≠ z ∧ c ≠ z ∧ ¬ (H.Adj (extE (e y) a) (extE (e x) c) ↔ G.Adj a c))) := by
+  let P := extE (e x)
+  let Q := extE (e y)
+  let t := P.symm v
+  have hPt : P t = v := P.apply_symm_apply _
+  have hQt : Q t = v := (agrees hout).symm.trans hPt
+  have htx : t ≠ x := fun h => hvx (hPt.symm.trans ((congrArg P h).trans (extE_a (e x))))
+  have hty : t ≠ y := fun h => hvy (hQt.symm.trans ((congrArg Q h).trans (extE_a (e y))))
+  apply or_congr_right
+  constructor
+  · rintro ⟨haz,hcz,_,_,hm⟩; exact ⟨haz,hcz,hm⟩
+  · rintro ⟨haz,hcz,hm⟩
+    refine ⟨haz,hcz,?_,?_,hm⟩
+    · intro hA
+      have ha : a = t := Q.injective (hA.trans hQt.symm)
+      apply hm
+      change H.Adj (Q a) (P c) ↔ G.Adj a c
+      rw [ha, hQt, ← hPt]
+      exact extE_adj (e x) t c htx hcx
+    · intro hC
+      have hc : c = t := P.injective (hC.trans hPt.symm)
+      apply hm
+      change H.Adj (Q a) (P c) ↔ G.Adj a c
+      rw [hc, hPt, ← hQt]
+      exact extE_adj (e y) a t hay hty
+
+-- If a cut survives puncturing at an exterior image, the mixed row is legal
+-- even on pairs whose image meets that puncture. No matching z-card at v is used.
+theorem exteriorPunctureReach (e : Family G H σ) {x y z : Fin n}
+    (hmin : GlobalMinAll e x y) (hz : z ∈ Dfin e x y) (hzx : z ≠ x) (hzy : z ≠ y)
+    (v : Fin n) (hvx : v ≠ σ x) (hvy : v ≠ σ y) (houtside : (extE (e x)).symm v ∉ Dfin e x y) :
+    Relation.ReflTransGen (Mixed e x y z v) x y := by
+  classical
+  by_contra hno
+  let S := Relation.ReflTransGen (Mixed e x y z v) x
+  have sx : S x := .refl
+  have sy : ¬ S y := hno
+  have closed {a c : Fin n} (sa : S a) (h : Mixed e x y z v a c) : S c := sa.tail h
+  let P := extE (e x)
+  let Q := extE (e y)
+  let m := fun a => if S a then Q a else P a
+  have hm : Function.Injective m := by
+    intro a c h
+    by_cases sa : S a <;> by_cases sc : S c
+    · exact Q.injective (by simpa only [m, ite_eq_left sa, ite_eq_left sc] using h)
+    · exact False.elim (sc (closed sa (Or.inl (by simpa only [m, ite_eq_left sa, ite_eq_right sc] using h))))
+    · exact False.elim (sa (closed sc (Or.inl (by simpa only [m, ite_eq_right sa, ite_eq_left sc] using h.symm))))
+    · exact P.injective (by simpa only [m, ite_eq_right sa, ite_eq_right sc] using h)
+  let p := Equiv.ofBijective m (Finite.injective_iff_bijective.mp hm)
+  have mixed (a c : Fin n) (sa : S a) (sc : ¬ S c) (haz : a ≠ z) (hcz : c ≠ z) :
+      H.Adj (Q a) (P c) ↔ G.Adj a c := by
+    have hay : a ≠ y := fun h => sy (h ▸ sa)
+    have hcx : c ≠ x := fun h => sc (h ▸ sx)
+    by_contra hmixed
+    exact sc (closed sa ((exterior_mask_transparent e hvx hvy houtside hay hcx).mpr
+      (Or.inr ⟨haz,hcz,hmixed⟩)))
+  have hp (a c : Fin n) (haz : a ≠ z) (hcz : c ≠ z) :
+      H.Adj (p a) (p c) ↔ G.Adj a c := by
+    change H.Adj (if S a then Q a else P a) (if S c then Q c else P c) ↔ _
+    by_cases sa : S a <;> by_cases sc : S c
+    · rw [ite_eq_left sa, ite_eq_left sc]
+      exact extE_adj (e y) _ _ (fun h => sy (h ▸ sa)) (fun h => sy (h ▸ sc))
+    · rw [ite_eq_left sa, ite_eq_right sc]; exact mixed a c sa sc haz hcz
+    · rw [ite_eq_right sa, ite_eq_left sc, H.adj_comm, G.adj_comm]; exact mixed c a sc sa hcz haz
+    · rw [ite_eq_right sa, ite_eq_right sc]
+      exact extE_adj (e x) _ _ (fun h => sa (h ▸ sx)) (fun h => sc (h ▸ sx))
+  let f := rowOfPerm p z hp
+  have hf : extE f = p := filled_rowOfPerm p z hp
+  have hout (a : Fin n) (ha : a ∉ Dfin e x y) : p a = P a := by
+    change (if S a then Q a else P a) = _
+    split
+    · exact (agrees ha).symm
+    · rfl
+  by_cases sz : S z
+  · have hpz : p z = Q z := ite_eq_left sz
+    have hne : p z ≠ σ y := fun h => hzy (Q.injective (hpz.symm.trans (h.trans (extE_a (e y)).symm)))
+    apply blocks_realignment e hmin hzy.symm hne f _ hz
+    · rw [hf]; exact hpz
+    · intro a ha; rw [hf]; exact (hout a ha).trans (agrees ha)
+  · have hpz : p z = P z := ite_eq_right sz
+    have hne : p z ≠ σ x := fun h => hzx (P.injective (hpz.symm.trans (h.trans (extE_a (e x)).symm)))
+    apply blocks_realignment e hmin hzx.symm hne f _ hz
+    · rw [hf]; exact hpz
+    · intro a ha; rw [hf]; exact hout a ha
+
+-- For the actual hole, pull both endpoints of exactly this mixed pair back in
+-- the same z-row. This is reversible, not a way to delete a conflict.
+theorem passage_at_matched_iff (e : Family G H σ) (x y z a c : Fin n) :
+    Passage e x y z a c ↔ Mixed e x y z (σ z) a c := by
+  have pairs (ha : extE (e y) a ≠ σ z) (hc : extE (e x) c ≠ σ z) :
+      H.Adj (extE (e y) a) (extE (e x) c) ↔
+        G.Adj ((extE (e z)).symm (extE (e y) a)) ((extE (e z)).symm (extE (e x) c)) := by
+    have h1 : (extE (e z)).symm (extE (e y) a) ≠ z :=
+      fun h => ha (((Equiv.symm_apply_eq _).mp h).trans (extE_a (e z)))
+    have h2 : (extE (e z)).symm (extE (e x) c) ≠ z :=
+      fun h => hc (((Equiv.symm_apply_eq _).mp h).trans (extE_a (e z)))
+    simpa only [Equiv.apply_symm_apply] using extE_adj (e z) _ _ h1 h2
+  apply or_congr_right
+  constructor <;> rintro ⟨haz, hcz, ha, hc, h⟩
+  · exact ⟨haz, hcz, ha, hc, fun h' => h ((pairs ha hc).symm.trans h')⟩
+  · exact ⟨haz, hcz, ha, hc, fun h' => h ((pairs ha hc).trans h')⟩
+
+theorem puncturedReachAtBadAnchor : PuncturedReachAtBadAnchor := by
+  intro n _ G H _ _ σ e x y _ hmin z hz hzx hzy hbad
+  exact Relation.ReflTransGen.mono (fun a c => (passage_at_matched_iff e x y z a c).mpr) x y
+    (exteriorPunctureReach e hmin hz hzx hzy (σ z) (σ.injective.ne hzx) (σ.injective.ne hzy) hbad)
+
+end Recon.R32Astra
+
+namespace Recon.R32Astra
+open SimpleGraph
+open Recon.R32Collision
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+variable {n : ℕ} {G H : SimpleGraph (Fin n)} {σ : Equiv.Perm (Fin n)}
+
+-- Left = a source pair; right = a target pair. Each step transports BOTH
+-- vertices in ONE actual row avoiding its hole, in either endpoint order.
+abbrev PairState (n : ℕ) := (Fin n × Fin n) ⊕ (Fin n × Fin n)
+
+def Carry (e : Family G H σ) : PairState n → PairState n → Prop
+  | .inl (a,c), .inr q => ∃ j, a ≠ j ∧ c ≠ j ∧
+      (q = (extE (e j) a, extE (e j) c) ∨ q = (extE (e j) c, extE (e j) a))
+  | _, _ => False
+
+private def pairBit (G H : SimpleGraph (Fin n)) : PairState n → Prop
+  | .inl (a,c) => G.Adj a c
+  | .inr (b,d) => H.Adj b d
+
+private lemma carry_bit (e : Family G H σ) {p q : PairState n} (h : Carry e p q) :
+    pairBit G H p ↔ pairBit G H q := by
+  cases p with
+  | inr _ => exact False.elim h
+  | inl p =>
+    cases q with
+    | inl _ => exact False.elim h
+    | inr q =>
+      rcases p with ⟨a,c⟩
+      rcases h with ⟨j, ha, hc, hq | hq⟩ <;> subst q
+      · exact (extE_adj (e j) _ _ ha hc).symm
+      · exact ((extE_adj (e j) _ _ ha hc).symm).trans (H.adj_comm _ _)
+
+private lemma chain_bit (e : Family G H σ) {p q : PairState n}
+    (h : Relation.EqvGen (Carry e) p q) : pairBit G H p ↔ pairBit G H q := by
+  induction h with
+  | rel _ _ h => exact carry_bit e h
+  | refl _ => rfl
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ih1 ih2 => exact ih1.trans ih2
+
+-- Use the equality arcs as the initial closed set. Either these arcs alone
+-- reach y, or an actual mixed disagreement leaves this set. Even compositions
+-- through all surviving card rows (forwards or backwards) cannot supply the
+-- required mixed pair. This conclusion needs NO row from z to v.
+theorem exteriorPunctureObstruction (e : Family G H σ) {x y z : Fin n}
+    (hmin : GlobalMinAll e x y) (hz : z ∈ Dfin e x y) (hzx : z ≠ x) (hzy : z ≠ y)
+    (v : Fin n) (hvx : v ≠ σ x) (hvy : v ≠ σ y) (hout : (extE (e x)).symm v ∉ Dfin e x y) :
+    let L := fun a c => extE (e y) a = extE (e x) c
+    Relation.ReflTransGen L x y ∨
+      ∃ a c : Fin n, Relation.ReflTransGen L x a ∧ ¬ Relation.ReflTransGen L x c ∧
+        a ≠ z ∧ c ≠ z ∧ extE (e y) a ≠ v ∧ extE (e x) c ≠ v ∧
+        ¬ (H.Adj (extE (e y) a) (extE (e x) c) ↔ G.Adj a c) ∧
+        ¬ Relation.EqvGen (Carry e) (.inl (a,c)) (.inr (extE (e y) a, extE (e x) c)) := by
+  let L := fun a c => extE (e y) a = extE (e x) c
+  let S := Relation.ReflTransGen L x
+  change S y ∨ _
+  by_cases sy : S y
+  · exact Or.inl sy
+  right
+  have hreach := exteriorPunctureReach e hmin hz hzx hzy v hvx hvy hout
+  have hex : ∃ a c : Fin n, S a ∧ ¬ S c ∧ Mixed e x y z v a c := by
+    by_contra hnone
+    have closed {a c : Fin n} (sa : S a) (h : Mixed e x y z v a c) : S c := by
+      by_contra sc; exact hnone ⟨a,c,sa,sc,h⟩
+    have transfer (d : Fin n) (hd : Relation.ReflTransGen (Mixed e x y z v) x d) : S d := by
+      induction hd with
+      | refl => exact .refl
+      | tail _ h ih => exact closed ih h
+    exact sy (transfer y hreach)
+  rcases hex with ⟨a,c,sa,sc,h | ⟨haz,hcz,hav,hcv,hm⟩⟩
+  · exact False.elim (sc (sa.tail h))
+  · exact ⟨a,c,sa,sc,haz,hcz,hav,hcv,hm,fun chain => hm (chain_bit e chain).symm⟩
+
+end Recon.R32Astra
+
+namespace Recon.R32Astra
+open SimpleGraph
+open Recon.R32Collision
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+-- The diagonal of the fixed target; attempt to separate using actual rows.
+example : AnchorAtMin := by
+  intro n hn G H hC hnon σ e x y hxy hmin z hz hzx hzy
+  classical
+  by_contra hb
+  let P := extE (e x)
+  let Q := extE (e y)
+  let R := extE (e z)
+  let t := P.symm (σ z)
+  have t_ext : t ∉ Dfin e x y := hb
+  have hzt : z ≠ t := fun h => t_ext (h ▸ hz)
+  have hPt : P t = σ z := P.apply_symm_apply _
+  have hQt : Q t = σ z := (agrees t_ext).symm.trans hPt
+  have survivor := fun (j a c : Fin n) (ha : a ≠ j) (hc : c ≠ j) => sameMap e ha hc
+  have hcount := correctedCount n hn G H σ e z t hzt
+  have hexactE := (correction_iff_degree hn e hzt).mp hcount
+  have hpunc := puncturedReachAtBadAnchor n hn G H hC hnon σ e x y hxy hmin z hz hzx hzy hb
+  obtain hEq | ⟨a,c,ha,hnc,haz,hcz,hQav,hPcv,hbit,hnoChain⟩ :=
+    exteriorPunctureObstruction e hmin hz hzx hzy (σ z) (σ.injective.ne hzx) (σ.injective.ne hzy) hb
+  · -- Try reading a separating side from the ACTUAL z-row, with the forced
+    -- start and end. An equality arc across it would collide if this row
+    -- made the two indicated selections (injectivity uses one common row).
+    let U := fun a => a ≠ y ∧ (a = x ∨ R a = Q a)
+    have ux : U x := ⟨hxy, Or.inl rfl⟩
+    have uy : ¬ U y := fun hu => hu.1 rfl
+    have cut : ∃ a c : Fin n, U a ∧ ¬ U c ∧ Q a = P c := by
+      by_contra hnone
+      have hold {a c : Fin n} (ua : U a) (hc : Q a = P c) : U c := by
+        by_contra uc; exact hnone ⟨a,c,ua,uc,hc⟩
+      have propagate (b : Fin n) (hh : Relation.ReflTransGen (fun i j => Q i = P j) x b) : U b := by
+        induction hh with
+        | refl => exact ux
+        | tail _ h ih => exact hold ih h
+      exact uy (propagate y hEq)
+    obtain ⟨a,c,ua,uc,hcol⟩ := cut
+    have hac : a ≠ c := fun h => uc (h ▸ ua)
+    have noJoint : ¬ ∃ j, extE (e j) a = Q a ∧ extE (e j) c = P c := by
+      rintro ⟨j,h1,h2⟩; exact hac ((extE (e j)).injective (h1.trans (hcol.trans h2.symm)))
+    -- Both individual occurrences exist. Can distinct row constraints pin
+    -- the two choices to one actual assignment on this cut?
+    have leftHit : ∃ j, extE (e j) a = Q a := ⟨y,rfl⟩
+    have rightHit : ∃ j, extE (e j) c = P c := ⟨x,rfl⟩
+    apply noJoint
+  · -- The second alternative is stronger: even a chain of joint survivor
+    -- transports cannot make the cross pair. Try an actual one-step lift.
+    have leftHit : ∃ j, extE (e j) a = Q a := ⟨y,rfl⟩
+    have rightHit : ∃ j, extE (e j) c = P c := ⟨x,rfl⟩
+    apply hnoChain
+    apply Relation.EqvGen.rel
+    change ∃ j, a ≠ j ∧ c ≠ j ∧
+      ((Q a, P c) = (extE (e j) a, extE (e j) c) ∨ (Q a, P c) = (extE (e j) c, extE (e j) a))
+
+end Recon.R32Astra
