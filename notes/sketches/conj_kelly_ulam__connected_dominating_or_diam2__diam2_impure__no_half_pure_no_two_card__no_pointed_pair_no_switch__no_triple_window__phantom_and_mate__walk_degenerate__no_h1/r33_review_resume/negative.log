@@ -1,0 +1,4 @@
+cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r33_review_resume_negative.lean
+'Recon.R33ReviewResume.no_forward_row_at_pivot_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R33ReviewResume.no_requested_inverse_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0

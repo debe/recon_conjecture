@@ -1,0 +1,15 @@
+cat notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r33_build/{source.lean.txt,axioms_suffix.lean.txt} | (cd lean && lake env lean --stdin)
+'Recon.R33Build.castSource' depends on axioms: [propext, Quot.sound]
+'Recon.R33Build.extE_castSource' depends on axioms: [propext, Quot.sound]
+'Recon.R33Build.extE_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R33Build.inverseFamily' depends on axioms: [propext, Quot.sound]
+'Recon.R33Build.filled_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R33Build.filled_inverse_pivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R33Build.inverse_mem_Dfin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R33Build.inverse_pair_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R33Build.inverse_globalMin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R33Build.inverse_globalMin_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R33Build.inverse_exterior_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Astra.blocks_realignment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Astra.supported_diagonal_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0

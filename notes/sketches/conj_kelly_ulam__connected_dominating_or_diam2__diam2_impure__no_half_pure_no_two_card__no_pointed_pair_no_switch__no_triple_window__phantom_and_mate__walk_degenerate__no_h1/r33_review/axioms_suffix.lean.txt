@@ -1,0 +1,14 @@
+
+#print axioms Recon.R33Build.castSource
+#print axioms Recon.R33Build.extE_castSource
+#print axioms Recon.R33Build.extE_symm
+#print axioms Recon.R33Build.inverseFamily
+#print axioms Recon.R33Build.filled_inverse
+#print axioms Recon.R33Build.filled_inverse_pivot
+#print axioms Recon.R33Build.inverse_mem_Dfin
+#print axioms Recon.R33Build.inverse_pair_card
+#print axioms Recon.R33Build.inverse_globalMin
+#print axioms Recon.R33Build.inverse_globalMin_iff
+#print axioms Recon.R33Build.inverse_exterior_iff
+#print axioms Recon.R32Astra.blocks_realignment
+#print axioms Recon.R32Astra.supported_diagonal_iff

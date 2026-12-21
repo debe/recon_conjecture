@@ -1,0 +1,33 @@
+cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r33_review_resume_negative.lean
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r33_review_resume_negative.lean:812:8: error: Tactic `rewrite` failed: motive is not type correct:
+  fun _a => (extE (e x)) z ≠ _a
+Error: Application type mismatch: The argument
+  e x
+has type
+  card G x ≃g card H (σ x)
+but is expected to have type
+  card G x ≃g card H _a
+in the application
+  extE (e x)
+
+Explanation: The rewrite tactic rewrites an expression 'e' using an equality 'a = b' by the following process. First, it looks for all 'a' in 'e'. Second, it tries to abstract these occurrences of 'a' to create a function 'm := fun _a => ...', called the *motive*, with the property that 'm a' is definitionally equal to 'e'. Third, we observe that 'congrArg' implies that 'm a = m b', which can be used with lemmas such as 'Eq.mpr' to change the goal. However, if 'e' depends on specific properties of 'a', then the motive 'm' might not typecheck.
+
+Possible solutions: use rewrite's 'occs' configuration option to limit which occurrences are rewritten, or use 'simp' or 'conv' mode, which have strategies for certain kinds of dependencies (these tactics can handle proofs and 'Decidable' instances whose types depend on the rewritten term, and 'simp' can apply user-defined '@[congr]' theorems as well).
+
+n : ℕ
+G H : SimpleGraph (Fin n)
+σ : Equiv.Perm (Fin n)
+e : Family G H σ
+x y z : Fin n
+hmin : GlobalMinAll e x y
+hz : z ∈ Dfin e x y
+hzx : z ≠ x
+f : card G z ≃g card H ((extE (e x)) z)
+hf : ∀ a ∉ Dfin e x y, (extE f) a = (extE (e x)) a
+⊢ (extE (e x)) z ≠ σ x
+'Recon.R33ReviewResume.no_forward_row_at_pivot_image' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'Recon.R33ReviewResume.no_requested_inverse_row' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+exit=1
