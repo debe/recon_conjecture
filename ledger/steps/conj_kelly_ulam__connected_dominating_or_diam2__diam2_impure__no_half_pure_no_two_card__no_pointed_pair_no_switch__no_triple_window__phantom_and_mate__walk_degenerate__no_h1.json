@@ -59,6 +59,12 @@
       "reason": "missing_lemma",
       "by": "debe/r32-collision",
       "at": "2026-12-19T18:47:47+00:00"
+    },
+    {
+      "approach": "r33 direct B1 inverse-family attempt: actual inverse families transport all-alignment minimality and exterior agreement, but force no anchor. Independent compiled probe excludes the requested replacement row even without a bad anchor; deriving it from a bad anchor is not a smaller existence problem. AnchorAtMin/B1 remain open; no residual-specific constraint or gate submission. See notes/rounds/33.md and leaf/r33_review_resume/review.md. Stop this transfer, not all inverse-family methods.",
+      "reason": "missing_lemma",
+      "by": "debe/r33-b1-anchor",
+      "at": "2026-12-21T20:22:33+00:00"
     }
   ],
   "sketches": [],

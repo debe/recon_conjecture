@@ -1,0 +1,47 @@
+Parent reproduction on 2026-12-21 20:18:02 UTC
+
+Auxiliary source:
+source_exit=0
+
+Unchanged failed target:
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r33_parent_attempt.lean:802:52: error: unsolved goals
+n : ℕ
+hn : 3 ≤ n
+G H : SimpleGraph (Fin n)
+hResidual : Residual n G
+hNonIso : ¬Nonempty (G ≃g H)
+σ : Equiv.Perm (Fin n)
+e : Family G H σ
+x y : Fin n
+hxy : x ≠ y
+hmin : GlobalMinAll e x y
+z : Fin n
+hz : z ∈ Dfin e x y
+hzx : z ≠ x
+hzy : z ≠ y
+ht : (extE (e x)).symm (σ z) ∉ Dfin e x y
+w : Fin n := (extE (e x)) z
+hw : w ∈ Dfin (inverseFamily e) (σ x) (σ y)
+hv : σ z ∉ Dfin (inverseFamily e) (σ x) (σ y)
+hActualBad : (extE (inverseFamily e (σ z))) (σ z) ≠ (extE (inverseFamily e (σ x))) (σ z)
+hσxw : σ x ≠ w
+hzx' : z ≠ (Equiv.symm σ) (σ x)
+hmin' : GlobalMinAll (inverseFamily e) (σ x) (σ y)
+⊢ ∃ f, ∀ b ∉ Dfin (inverseFamily e) (σ x) (σ y), (extE f) b = (extE (inverseFamily e (σ x))) b
+attempt_exit=1
+
+Axiom suffix:
+'Recon.R33Build.castSource' depends on axioms: [propext, Quot.sound]
+'Recon.R33Build.extE_castSource' depends on axioms: [propext, Quot.sound]
+'Recon.R33Build.extE_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R33Build.inverseFamily' depends on axioms: [propext, Quot.sound]
+'Recon.R33Build.filled_inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R33Build.filled_inverse_pivot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R33Build.inverse_mem_Dfin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R33Build.inverse_pair_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R33Build.inverse_globalMin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R33Build.inverse_globalMin_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R33Build.inverse_exterior_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Astra.blocks_realignment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R32Astra.supported_diagonal_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+axioms_exit=0

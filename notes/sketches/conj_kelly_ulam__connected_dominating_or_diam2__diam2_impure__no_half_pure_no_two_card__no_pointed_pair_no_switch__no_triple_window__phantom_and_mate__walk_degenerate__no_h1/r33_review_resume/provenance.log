@@ -1,0 +1,18 @@
+2026-12-21T20:18:12+00:00
+0281819acc6d96e4950ca65bc671b58625e963e1
+0281819acc6d96e4950ca65bc671b58625e963e1
+164129ab73c8e17fa643bd8019f8ae7a7d13ba02	refs/leases/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1
+conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1	live	debe/r33-b1-anchor	until 2026-12-21T20:47:20+00:00	Resume quota-interrupted independent B1 inverse-family review only; at most 9 minutes, then archive and release
+r32 is exact r33 source byte prefix: True
+r33 source is exact attempt byte prefix: True
+source archive equals resume copy: True
+attempt archive equals resume copy: True
+suffix archive equals resume suffix: True
+original review suffix equals resume suffix: True
+axiom source is exact concatenation: True
+byte counts: r32=43641 r33=47884 attempt=49472 suffix=603
+
+End observation:
+2026-12-21T20:21:07+00:00
+164129ab73c8e17fa643bd8019f8ae7a7d13ba02	refs/leases/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1
+conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1	live	debe/r33-b1-anchor	until 2026-12-21T20:47:20+00:00	Resume quota-interrupted independent B1 inverse-family review only; at most 9 minutes, then archive and release

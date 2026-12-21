@@ -1,0 +1,26 @@
+cd lean && lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r33_build_attempt.lean
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r33_build_attempt.lean:802:52: error: unsolved goals
+n : ℕ
+hn : 3 ≤ n
+G H : SimpleGraph (Fin n)
+hResidual : Residual n G
+hNonIso : ¬Nonempty (G ≃g H)
+σ : Equiv.Perm (Fin n)
+e : Family G H σ
+x y : Fin n
+hxy : x ≠ y
+hmin : GlobalMinAll e x y
+z : Fin n
+hz : z ∈ Dfin e x y
+hzx : z ≠ x
+hzy : z ≠ y
+ht : (extE (e x)).symm (σ z) ∉ Dfin e x y
+w : Fin n := (extE (e x)) z
+hw : w ∈ Dfin (inverseFamily e) (σ x) (σ y)
+hv : σ z ∉ Dfin (inverseFamily e) (σ x) (σ y)
+hActualBad : (extE (inverseFamily e (σ z))) (σ z) ≠ (extE (inverseFamily e (σ x))) (σ z)
+hσxw : σ x ≠ w
+hzx' : z ≠ (Equiv.symm σ) (σ x)
+hmin' : GlobalMinAll (inverseFamily e) (σ x) (σ y)
+⊢ ∃ f, ∀ b ∉ Dfin (inverseFamily e) (σ x) (σ y), (extE f) b = (extE (inverseFamily e (σ x))) b
+exit=1
