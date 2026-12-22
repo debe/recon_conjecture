@@ -1,0 +1,372 @@
+import Mathlib
+import Recon.Checked.L_kelly_hom_count
+import Recon.Checked.L_found_matching_twist_normal_form
+
+namespace Recon.R34
+open SimpleGraph
+open scoped BigOperators
+
+noncomputable def closed {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) (v : Fin n) : ℤ := by
+  classical
+  exact (G.adjMatrix ℤ ^ k) v v
+
+noncomputable def walk {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) (v : Fin n) : ℤ := by
+  classical
+  exact ∑ y, (G.adjMatrix ℤ ^ k) v y
+
+noncomputable def defect {n : ℕ} (G K : SimpleGraph (Fin n)) (x y : Fin n) : ℤ := by
+  classical
+  exact K.adjMatrix ℤ x y - G.adjMatrix ℤ x y
+
+def Separates {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
+  ∀ f : Fin n → ℤ,
+    (∀ k : ℕ, ∑ x, f x * walk G k x = 0) →
+    (∀ j : ℕ, ∑ x, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) →
+    (∑ x, f x * closed G 3 x = 0) →
+    (∑ x, f x * closed G 4 x = 0) → f = 0
+
+def JoinedConstraints : Prop :=
+  ∀ n : ℕ, 9 ≤ n → ∀ G K : SimpleGraph (Fin n),
+    (∀ v, Recon.card G v ≃g Recon.card K v) →
+    ∀ i j : ℕ, (i = 3 ∨ i = 4) → (j = 3 ∨ j = 4) →
+      ∑ x, ∑ y, closed G i x * defect G K x y * closed G j y = 0
+
+def CertificateSound : Prop :=
+  Recon.ClassReconstructible (fun n G => 9 ≤ n ∧ Separates G)
+
+
+abbrev Rooted {U V : Type*} (F : SimpleGraph U) (a : U) (G : SimpleGraph V) (x : V) :=
+  {f : F →g G // f a = x}
+
+lemma cycle_forward_vert (k : ℕ) (i : Fin (k + 3)) :
+    (cycleGraph.cycle k).reverse.getVert i = i := by
+  apply Fin.ext
+  rw [Walk.getVert_reverse, cycleGraph.length_cycle,
+    cycleGraph.getVert_cycle (Nat.sub_le _ _)]
+  exact (congrArg (· % (k + 3)) (Nat.sub_sub_self i.isLt.le)).trans (Nat.mod_eq_of_lt i.isLt)
+
+lemma walk_cycle_adj {V : Type*} {G : SimpleGraph V} {x : V} {k : ℕ}
+    (p : G.Walk x x) (hp : p.length = k) {i j : Fin k}
+    (h : (cycleGraph k).Adj i j) : G.Adj (p.getVert i) (p.getVert j) := by
+  have step (i j : Fin k) (h : (j - i).val = 1) : G.Adj (p.getVert i) (p.getVert j) := by
+    have hi := i.isLt
+    have hj := j.isLt
+    have hs := p.adj_getVert_succ (i := i.val) (by omega)
+    rcases Nat.lt_or_ge j.val i.val with hji | hij
+    · rw [Fin.coe_sub_iff_lt.mpr (Fin.lt_def.mpr hji)] at h
+      have hj' : j.val = 0 := by omega
+      have hi' : i.val + 1 = p.length := by omega
+      simpa only [hj', hi', Walk.getVert_zero, Walk.getVert_length] using hs
+    · rw [Fin.sub_val_of_le (Fin.le_def.mpr hij)] at h
+      simpa only [show j.val = i.val + 1 by omega] using hs
+  rcases cycleGraph_adj'.mp h with h | h
+  · exact (step j i h).symm
+  · exact step i j h
+
+def walkOfRootedCycle {V : Type*} {G : SimpleGraph V} {k : ℕ} {x : V}
+    (f : Rooted (cycleGraph (k + 3)) 0 G x) : G.Walk x x :=
+  (((cycleGraph.cycle k).reverse).map f.1).copy f.2 f.2
+
+lemma walkOfRootedCycle_length {V : Type*} {G : SimpleGraph V} {k : ℕ} {x : V}
+    (f : Rooted (cycleGraph (k + 3)) 0 G x) : (walkOfRootedCycle f).length = k + 3 := by
+  simp only [walkOfRootedCycle, Walk.length_copy, Walk.length_map, Walk.length_reverse,
+    cycleGraph.length_cycle]
+
+lemma walkOfRootedCycle_vert {V : Type*} {G : SimpleGraph V} {k : ℕ} {x : V}
+    (f : Rooted (cycleGraph (k + 3)) 0 G x) (i : Fin (k + 3)) :
+    (walkOfRootedCycle f).getVert i = f.1 i := by
+  rw [walkOfRootedCycle, Walk.getVert_copy, Walk.getVert_map, cycle_forward_vert]
+
+def rootedCycleOfWalk {V : Type*} {G : SimpleGraph V} {k : ℕ} {x : V}
+    (p : {p : G.Walk x x // p.length = k + 3}) : Rooted (cycleGraph (k + 3)) 0 G x :=
+  ⟨⟨fun i => p.1.getVert i, fun h => walk_cycle_adj p.1 p.2 h⟩, by simp⟩
+
+/-- Rooted homomorphisms from an oriented cycle correspond to closed walks;
+    their intermediate vertices are not required to be distinct. -/
+def rootedCycleWalk {V : Type*} (G : SimpleGraph V) (k : ℕ) (x : V) :
+    Rooted (cycleGraph (k + 3)) 0 G x ≃ {p : G.Walk x x // p.length = k + 3} where
+  toFun f := ⟨walkOfRootedCycle f, walkOfRootedCycle_length f⟩
+  invFun := rootedCycleOfWalk
+  left_inv f := by
+    apply Subtype.ext
+    apply DFunLike.ext
+    intro i
+    exact walkOfRootedCycle_vert f i
+  right_inv p := by
+    apply Subtype.ext
+    change walkOfRootedCycle (rootedCycleOfWalk p) = p.1
+    apply Walk.ext_getVert_le_length ((walkOfRootedCycle_length _).trans p.2.symm)
+    intro t ht
+    by_cases h : t < k + 3
+    · exact walkOfRootedCycle_vert (rootedCycleOfWalk p) ⟨t, h⟩
+    · rw [Walk.getVert_of_length_le _ (by rw [walkOfRootedCycle_length]; omega),
+        Walk.getVert_of_length_le _ (by rw [p.2]; omega)]
+
+lemma closed_eq_rooted_count {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) (x : Fin n) :
+    closed G (k + 3) x = (Nat.card (Rooted (cycleGraph (k + 3)) 0 G x) : ℤ) := by
+  classical
+  rw [closed, G.adjMatrix_pow_apply_eq_card_walk,
+    Nat.card_congr (rootedCycleWalk G k x), Nat.card_eq_fintype_card]
+
+  exact congrArg (fun m : ℕ => (m : ℤ)) (Fintype.card_congr (Equiv.refl _))
+
+/-- Put one edge between the designated vertices of a disjoint sum. -/
+def link {U W : Type*} (F : SimpleGraph U) (a : U) (J : SimpleGraph W) (b : W) :
+    SimpleGraph (U ⊕ W) where
+  Adj
+    | .inl u, .inl v => F.Adj u v
+    | .inr u, .inr v => J.Adj u v
+    | .inl u, .inr v => u = a ∧ v = b
+    | .inr u, .inl v => v = a ∧ u = b
+  symm := by
+    constructor
+    rintro (u | u) (v | v) h
+    · exact (show F.Adj u v from h).symm
+    · exact h
+    · exact h
+    · exact (show J.Adj u v from h).symm
+  loopless := by
+    constructor
+    rintro (u | u) h
+    · exact F.loopless.irrefl u h
+    · exact J.loopless.irrefl u h
+
+abbrev LinkFiber {U W V : Type*} (F : SimpleGraph U) (a : U)
+    (J : SimpleGraph W) (b : W) (G : SimpleGraph V) (q : V × V) :=
+  {_fg : Rooted F a G q.1 × Rooted J b G q.2 // G.Adj q.1 q.2}
+
+def linkHomFiber {U W V : Type*} (F : SimpleGraph U) (a : U)
+    (J : SimpleGraph W) (b : W) (G : SimpleGraph V) (q : V × V) :
+    {f : link F a J b →g G // (f (Sum.inl a), f (Sum.inr b)) = q} ≃ LinkFiber F a J b G q where
+  toFun f :=
+    ⟨⟨⟨⟨fun u => f.1 (Sum.inl u), fun h => f.1.map_rel h⟩, congrArg Prod.fst f.2⟩,
+      ⟨⟨fun u => f.1 (Sum.inr u), fun h => f.1.map_rel h⟩, congrArg Prod.snd f.2⟩⟩,
+      by
+        rw [← f.2]
+        exact f.1.map_rel (show (link F a J b).Adj (Sum.inl a) (Sum.inr b) from ⟨rfl, rfl⟩)⟩
+  invFun fg := ⟨⟨Sum.elim fg.1.1.1 fg.1.2.1, by
+    rintro (u | u) (v | v) h
+    · exact fg.1.1.1.map_rel (show F.Adj u v from h)
+    · change u = a ∧ v = b at h
+      obtain ⟨hu, hv⟩ := h
+      change G.Adj (fg.1.1.1 u) (fg.1.2.1 v)
+      rw [hu, hv, fg.1.1.2, fg.1.2.2]
+      exact fg.2
+    · change v = a ∧ u = b at h
+      obtain ⟨hv, hu⟩ := h
+      change G.Adj (fg.1.2.1 u) (fg.1.1.1 v)
+      rw [hu, hv, fg.1.1.2, fg.1.2.2]
+      exact fg.2.symm
+    · exact fg.1.2.1.map_rel (show J.Adj u v from h)⟩,
+    Prod.ext fg.1.1.2 fg.1.2.2⟩
+  left_inv f := by
+    apply Subtype.ext
+    apply DFunLike.ext
+    intro u
+    cases u <;> rfl
+  right_inv fg := by
+    apply Subtype.ext
+    apply Prod.ext <;> apply Subtype.ext <;> apply DFunLike.ext <;> intro u <;> rfl
+
+def linkHomDecomp {U W V : Type*} (F : SimpleGraph U) (a : U)
+    (J : SimpleGraph W) (b : W) (G : SimpleGraph V) :
+    (link F a J b →g G) ≃ (Σ q : V × V, LinkFiber F a J b G q) :=
+  (Equiv.sigmaFiberEquiv (fun f : link F a J b →g G => (f (Sum.inl a), f (Sum.inr b)))).symm.trans
+    (Equiv.sigmaCongrRight (linkHomFiber F a J b G))
+
+lemma card_linkFiber {U W V : Type*} (F : SimpleGraph U) (a : U)
+    (J : SimpleGraph W) (b : W) (G : SimpleGraph V) [DecidableRel G.Adj] (q : V × V) :
+    Nat.card (LinkFiber F a J b G q) = if G.Adj q.1 q.2 then
+      Nat.card (Rooted F a G q.1) * Nat.card (Rooted J b G q.2) else 0 := by
+  classical
+  by_cases h : G.Adj q.1 q.2
+  · rw [ite_eq_left h, ← Nat.card_prod]
+    exact Nat.card_congr (Equiv.subtypeUnivEquiv (fun _ => h))
+  · rw [ite_eq_right h]
+    let : IsEmpty (LinkFiber F a J b G q) := ⟨fun t => h t.2⟩
+    exact Nat.card_of_isEmpty
+
+abbrev JoinedCycles (a b : ℕ) : SimpleGraph (Fin (a + 3) ⊕ Fin (b + 3)) :=
+  link (cycleGraph (a + 3)) 0 (cycleGraph (b + 3)) 0
+
+noncomputable def joinedSum {n : ℕ} (G : SimpleGraph (Fin n)) (i j : ℕ) : ℤ := by
+  classical
+  exact ∑ x, ∑ y, closed G i x * G.adjMatrix ℤ x y * closed G j y
+
+lemma joinedSum_eq_hom_count {n : ℕ} (G : SimpleGraph (Fin n)) (a b : ℕ) :
+    joinedSum G (a + 3) (b + 3) = (Nat.card (JoinedCycles a b →g G) : ℤ) := by
+  classical
+  rw [joinedSum, Nat.card_congr (linkHomDecomp _ _ _ _ G), Nat.card_sigma, Fintype.sum_prod_type]
+  push_cast
+  refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
+  rw [closed_eq_rooted_count, closed_eq_rooted_count, card_linkFiber, SimpleGraph.adjMatrix_apply]
+  by_cases h : G.Adj x y <;> simp [h]
+
+def homFromIso {U W V : Type*} {F : SimpleGraph U} {J : SimpleGraph W}
+    (e : F ≃g J) (G : SimpleGraph V) : (F →g G) ≃ (J →g G) where
+  toFun f := f.comp e.symm.toHom
+  invFun f := f.comp e.toHom
+  left_inv f := by
+    apply DFunLike.ext
+    intro x
+    exact congrArg f (e.toEquiv.symm_apply_apply x)
+  right_inv f := by
+    apply DFunLike.ext
+    intro x
+    exact congrArg f (e.toEquiv.apply_symm_apply x)
+
+lemma joinedSum_eq_of_hypomorphic {n : ℕ} (G K : SimpleGraph (Fin n))
+    (hyp : Recon.Hypomorphic G K) (a b : ℕ) (hsize : (a + 3) + (b + 3) < n) :
+    joinedSum G (a + 3) (b + 3) = joinedSum K (a + 3) (b + 3) := by
+  let P := JoinedCycles a b
+  let e : P ≃g P.map finSumFinEquiv := SimpleGraph.Iso.map _ _
+  have h := Recon.Checked.L_kelly_hom_count n _ G K (P.map finSumFinEquiv) hsize hyp
+  rw [joinedSum_eq_hom_count, joinedSum_eq_hom_count,
+    Nat.card_congr (homFromIso e G), Nat.card_congr (homFromIso e K)]
+  exact congrArg (fun m : ℕ => (m : ℤ)) h
+
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degree_corank_one
+
+lemma aligned_walks {n : ℕ} (hn : 3 ≤ n) (G K : SimpleGraph (Fin n))
+    (cards : ∀ v, Recon.card G v ≃g Recon.card K v) :
+    (∀ k v, closed G k v = closed K k v) ∧ (∀ k v, walk G k v = walk K k v) := by
+  classical
+  let AG := G.adjMatrix ℤ
+  let AK := K.adjMatrix ℤ
+  have hgG := good AG (G.isSymm_adjMatrix)
+  have hgK := good AK (K.isSymm_adjMatrix)
+  have e1 : (fun k v => tr (del AK v) k) = (fun k v => tr (del AG v) k) :=
+    funext fun k => funext fun v => (card_tr G K v (cards v) k).1
+  have e2 : (fun k v => WW (del AK v) k) = (fun k v => WW (del AG v) k) :=
+    funext fun k => funext fun v => (card_tr G K v (cards v) k).2
+  rw [e1, e2] at hgK
+  have hn' : 3 ≤ Fintype.card (Fin n) := by simpa using hn
+  have hH := hagos_induction hn' _ _ _ _ _ _ _ _ _ _ hgG hgK
+  exact ⟨fun k => (hH k).2.2.1, fun k => (hH k).2.2.2⟩
+
+theorem joinedConstraints : JoinedConstraints := by
+  intro n hn G K cards i j hi hj
+  classical
+  have hcc := (aligned_walks (by omega) G K cards).1
+  obtain ⟨a, ha⟩ : ∃ a : ℕ, i = a + 3 := ⟨i - 3, by omega⟩
+  obtain ⟨b, hb⟩ : ∃ b : ℕ, j = b + 3 := ⟨j - 3, by omega⟩
+  have hsize : (a + 3) + (b + 3) < n := by omega
+  subst i
+  subst j
+  have heq := joinedSum_eq_of_hypomorphic G K ⟨Equiv.refl _, fun x => ⟨cards x⟩⟩ a b hsize
+  simp only [joinedSum, ← hcc] at heq
+  simp only [defect, mul_sub, sub_mul, Finset.sum_sub_distrib]
+  exact sub_eq_zero.mpr heq.symm
+
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric (deg_T0)
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__aligned_switch_kelly4 (nbr_bal ncard_eq_filter)
+
+/-- The orthogonality part of the checked matching-twist proof's `pm_rows`;
+    it does not use the subsequent antisymmetry assumption. -/
+lemma aligned_rows {n : ℕ} (hn : 3 ≤ n) (G K : SimpleGraph (Fin n))
+    (cards : ∀ v, Recon.card G v ≃g Recon.card K v) :
+    (∀ u k, ∑ x, defect G K u x * walk G k x = 0) ∧
+    (∀ u j, ∑ x, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j}
+      (defect G K u) x = 0) := by
+  classical
+  have hyp : Recon.Hypomorphic G K := ⟨Equiv.refl _, fun x => ⟨cards x⟩⟩
+  have hdeg : ∀ x, (K.neighborSet x).ncard = (G.neighborSet x).ncard :=
+    fun x => deg_T0 hn hyp (cards x).symm
+  let AG := G.adjMatrix ℤ
+  let AK := K.adjMatrix ℤ
+  have hww : ∀ k v, ww AG k v = ww AK k v := (aligned_walks hn G K cards).2
+  constructor
+  · intro u k
+    change ∑ x, (AK u x - AG u x) * ww AG k x = 0
+    simp only [sub_mul, Finset.sum_sub_distrib]
+    have q : ∑ x, AK u x * ww AG k x = ∑ x, AK u x * ww AK k x :=
+      Finset.sum_congr rfl fun x _ => by rw [hww]
+    rw [q, ← ww_succ, ← ww_succ, hww, sub_self]
+  · intro u j
+    have hb := nbr_bal hdeg u (cards u) j
+    rw [ncard_eq_filter, ncard_eq_filter] at hb
+    have q : ∑ x : Fin n, Set.indicator {x : Fin n | (G.neighborSet x).ncard = j} (defect G K u) x =
+        ∑ x : Fin n, ((if K.Adj u x ∧ (G.neighborSet x).ncard = j then (1 : ℤ) else 0) -
+          (if G.Adj u x ∧ (G.neighborSet x).ncard = j then (1 : ℤ) else 0)) := by
+      refine Finset.sum_congr rfl fun x _ => ?_
+      rw [Set.indicator_apply]
+      simp only [defect, SimpleGraph.adjMatrix_apply, Set.mem_ofPred_eq]
+      by_cases h1 : (G.neighborSet x).ncard = j <;> by_cases h2 : K.Adj u x <;>
+        by_cases h3 : G.Adj u x <;>
+        simp only [h1, h2, h3, ite_true, ite_false, and_true, and_false] <;>
+        norm_num
+    rw [q, Finset.sum_sub_distrib, Finset.sum_boole, Finset.sum_boole, hb, sub_self]
+
+lemma defect_symm {n : ℕ} (G K : SimpleGraph (Fin n)) (x y : Fin n) :
+    defect G K x y = defect G K y x := by
+  classical
+  unfold defect
+  rw [G.isSymm_adjMatrix.apply x y, K.isSymm_adjMatrix.apply x y]
+
+lemma defect_dot_swap {n : ℕ} (G K : SimpleGraph (Fin n)) (f w : Fin n → ℤ) :
+    ∑ x, (∑ y, defect G K x y * f y) * w x =
+      ∑ y, f y * ∑ x, defect G K y x * w x := by
+  simp only [Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun y _ => Finset.sum_congr rfl fun x _ => ?_
+  rw [defect_symm G K x y]
+  ring
+
+noncomputable def degreeFeature {n : ℕ} (G : SimpleGraph (Fin n)) (j : ℕ) (x : Fin n) : ℤ :=
+  if (G.neighborSet x).ncard = j then 1 else 0
+
+lemma degree_dot {n : ℕ} (G : SimpleGraph (Fin n)) (j : ℕ) (f : Fin n → ℤ) :
+    ∑ x, f x * degreeFeature G j x =
+      ∑ x, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x := by
+  refine Finset.sum_congr rfl fun x _ => ?_
+  rw [Set.indicator_apply]
+  by_cases h : (G.neighborSet x).ncard = j <;> simp [degreeFeature, h]
+
+lemma closed_dot {n : ℕ} (G K : SimpleGraph (Fin n)) (i j : ℕ) :
+    ∑ x, (∑ y, defect G K x y * closed G j y) * closed G i x =
+      ∑ x, ∑ y, closed G i x * defect G K x y * closed G j y := by
+  simp only [Finset.sum_mul]
+  refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
+  ring
+
+lemma aligned_eq_of_separates {n : ℕ} (hn : 9 ≤ n) (G K : SimpleGraph (Fin n))
+    (cards : ∀ v, Recon.card G v ≃g Recon.card K v) (hSep : Separates G) : G = K := by
+  have ⟨hw, hd⟩ := aligned_rows (by omega) G K cards
+  have feature (j : ℕ) (hj : j = 3 ∨ j = 4) :
+      (fun x => ∑ y, defect G K x y * closed G j y) = 0 := by
+    apply hSep
+    · intro k
+      rw [defect_dot_swap]
+      simp only [hw, mul_zero, Finset.sum_const_zero]
+    · intro d
+      have hd' (u : Fin n) : ∑ x, defect G K u x * degreeFeature G d x = 0 :=
+        (degree_dot G d (defect G K u)).trans (hd u d)
+      rw [← degree_dot, defect_dot_swap]
+      simp only [hd', mul_zero, Finset.sum_const_zero]
+    · rw [closed_dot]
+      exact joinedConstraints n hn G K cards 3 j (Or.inl rfl) hj
+    · rw [closed_dot]
+      exact joinedConstraints n hn G K cards 4 j (Or.inr rfl) hj
+  have rows (u : Fin n) : defect G K u = 0 :=
+    hSep (defect G K u) (hw u) (hd u)
+      (congrFun (feature 3 (Or.inl rfl)) u) (congrFun (feature 4 (Or.inr rfl)) u)
+  classical
+  ext x y
+  have hz : defect G K x y = 0 := congrFun (rows x) y
+  by_cases hx : G.Adj x y <;> by_cases hy : K.Adj x y <;>
+    simp [hx, hy, defect, SimpleGraph.adjMatrix_apply] at hz ⊢
+
+theorem certificateSound : CertificateSound := by
+  intro n _ G hG H hH
+  classical
+  obtain ⟨σ, hc⟩ := hH
+  let K := H.comap σ
+  have cards (v : Fin n) : Recon.card G v ≃g Recon.card K v := by
+    let e := Equiv.subtypeEquiv σ (p := fun x => x ∈ ({v}ᶜ : Set (Fin n)))
+      (q := fun y => y ∈ ({σ v}ᶜ : Set (Fin n))) (fun x => by simp)
+    let iso : Recon.card K v ≃g Recon.card H (σ v) := ⟨e, Iff.rfl⟩
+    exact (hc v).some.trans iso.symm
+  have h : G = K := aligned_eq_of_separates hG.1 G K cards hG.2
+  exact ⟨h.symm ▸ SimpleGraph.Iso.comap σ H⟩
+
+end Recon.R34

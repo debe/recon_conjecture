@@ -1,0 +1,52 @@
+lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r34_build.lean
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r34_build.lean:122:11: error: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+U : Type u_1
+W : Type u_2
+F : SimpleGraph U
+a : U
+J : SimpleGraph W
+b : W
+⊢ Std.Symm fun x x_1 =>
+    match x, x_1 with
+    | Sum.inl u, Sum.inl v => F.Adj u v
+    | Sum.inr u, Sum.inr v => J.Adj u v
+    | Sum.inl u, Sum.inr v => u = a ∧ v = b
+    | Sum.inr u, Sum.inl v => v = a ∧ u = b
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r34_build.lean:128:11: error: Tactic `introN` failed: There are no additional binders or `let` bindings in the goal to introduce
+
+U : Type u_1
+W : Type u_2
+F : SimpleGraph U
+a : U
+J : SimpleGraph W
+b : W
+⊢ Std.Irrefl fun x x_1 =>
+    match x, x_1 with
+    | Sum.inl u, Sum.inl v => F.Adj u v
+    | Sum.inr u, Sum.inr v => J.Adj u v
+    | Sum.inl u, Sum.inr v => u = a ∧ v = b
+    | Sum.inr u, Sum.inl v => v = a ∧ u = b
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r34_build.lean:134:3: warning: Variable name `fg` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _fg
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r34_build.lean:150:29: error(lean.unknownIdentifier): Unknown identifier `a`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r34_build.lean:150:42: error(lean.unknownIdentifier): Unknown identifier `b`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r34_build.lean:155:29: error(lean.unknownIdentifier): Unknown identifier `b`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r34_build.lean:155:42: error(lean.unknownIdentifier): Unknown identifier `a`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r34_build.lean:177:39: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Decidable (G.Adj q.1 q.2)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r34_build.lean:181:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r34_build.lean:183:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+CLI exit: 1

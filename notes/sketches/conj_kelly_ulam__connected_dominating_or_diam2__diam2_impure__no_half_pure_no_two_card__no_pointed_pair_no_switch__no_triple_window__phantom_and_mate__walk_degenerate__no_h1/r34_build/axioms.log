@@ -1,0 +1,10 @@
+lake env lean /tmp/r34_axioms_oalhEd.lean
+'Recon.R34.rootedCycleWalk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R34.joinedSum_eq_hom_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R34.joinedSum_eq_of_hypomorphic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R34.aligned_walks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R34.joinedConstraints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R34.aligned_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R34.aligned_eq_of_separates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.R34.certificateSound' depends on axioms: [propext, Classical.choice, Quot.sound]
+CLI exit: 0

@@ -1,0 +1,34 @@
+lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r34_build.lean
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r34_build.lean:44:2: error: Failed: `fail` tactic was invoked
+n : ℕ
+hn : 9 ≤ n
+G K : SimpleGraph (Fin n)
+cards : (v : Fin n) → card G v ≃g card K v
+i j : ℕ
+hi : i = 3 ∨ i = 4
+hj : j = 3 ∨ j = 4
+⊢ ∑ x, ∑ y, closed G i x * defect G K x y * closed G j y = 0
+n : ℕ
+hn : 9 ≤ n
+G K : SimpleGraph (Fin n)
+cards : (v : Fin n) → card G v ≃g card K v
+i j : ℕ
+hi : i = 3 ∨ i = 4
+hj : j = 3 ∨ j = 4
+⊢ ∑ x, ∑ y, closed G i x * defect G K x y * closed G j y = 0
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r34_build.lean:49:2: error: Failed: `fail` tactic was invoked
+n : ℕ
+hn : 3 ≤ n
+G : SimpleGraph (Fin n)
+hG : 9 ≤ n ∧ Separates G
+H : SimpleGraph (Fin n)
+hH : Hypomorphic G H
+⊢ Nonempty (G ≃g H)
+n : ℕ
+hn : 3 ≤ n
+G : SimpleGraph (Fin n)
+hG : 9 ≤ n ∧ Separates G
+H : SimpleGraph (Fin n)
+hH : Hypomorphic G H
+⊢ Nonempty (G ≃g H)
+CLi exit: 1
