@@ -1,0 +1,186 @@
+import Mathlib
+
+/-!
+Round 36, line relevance, Proposition 8 (development artifact, not a checked result).
+
+If every two vertices are at distance at most 2 in `G` and in its complement, and `S` is one
+side of a separation of `G - {x, y}`, then `x` and `y` are not adjacent, every other vertex is
+adjacent to `x` or `y`, and one of the two sides lies inside the common neighbourhood of `x`
+and `y`. So at most one component of `G - {x, y}` meets the symmetric difference of the two
+neighbourhoods, and a half-swap between two components is trivial.
+-/
+
+namespace Recon.Scratch.R36Relevance
+
+open SimpleGraph
+
+variable {V : Type*}
+
+lemma le_two_cases (G : SimpleGraph V) {u v : V} (h : G.edist u v ≤ 2) :
+    u = v ∨ G.Adj u v ∨ ∃ w, G.Adj u w ∧ G.Adj v w := by
+  by_contra hc
+  push Not at hc
+  obtain ⟨hne, hadj, hcn⟩ := hc
+  have h2 : 2 < G.edist u v := by
+    rw [two_lt_edist_iff]
+    refine ⟨hne, hadj, ?_⟩
+    ext w
+    simp only [mem_commonNeighbors, Set.mem_empty_iff_false, iff_false, not_and]
+    intro h1 h2
+    exact hcn w h1 h2
+  exact absurd h (not_le.mpr h2)
+
+lemma dominated_false (G : SimpleGraph V) (x y a : V)
+    (hd : ∀ u v : V, G.edist u v ≤ 2 ∧ Gᶜ.edist u v ≤ 2)
+    (hax : a ≠ x) (hay : a ≠ y)
+    (hall : ∀ w : V, w ≠ x → w ≠ y → G.Adj x w) : False := by
+  have key : ∀ w : V, w ≠ x → w ≠ y → ¬ G.Adj x y ∧ ¬ G.Adj w y := by
+    intro w hwx hwy
+    rcases le_two_cases Gᶜ (hd x w).2 with h | h | ⟨z, hz1, hz2⟩
+    · exact absurd h.symm hwx
+    · rw [compl_adj] at h
+      exact absurd (hall w hwx hwy) h.2
+    · rw [compl_adj] at hz1 hz2
+      have hzy : z = y := by
+        by_contra hzy
+        exact hz1.2 (hall z (Ne.symm hz1.1) hzy)
+      subst hzy
+      exact ⟨hz1.2, hz2.2⟩
+  have hxy : ¬ G.Adj x y := (key a hax hay).1
+  rcases le_two_cases G (hd y a).1 with h | h | ⟨z, hz1, hz2⟩
+  · exact hay h.symm
+  · exact (key a hax hay).2 h.symm
+  · by_cases hzx : z = x
+    · subst hzx
+      exact hxy hz1.symm
+    · have hzy : z ≠ y := (G.ne_of_adj hz1).symm
+      exact (key z hzx hzy).2 hz1.symm
+
+theorem separation_side_in_common (G : SimpleGraph V) (x y : V) (S : Set V)
+    (hd : ∀ u v : V, G.edist u v ≤ 2 ∧ Gᶜ.edist u v ≤ 2)
+    (hxS : x ∉ S) (hyS : y ∉ S)
+    (hsep : ∀ a b : V, a ∈ S → b ∉ S → b ≠ x → b ≠ y → ¬ G.Adj a b)
+    (w₁ w₂ : V) (h₁ : w₁ ∈ S) (h₂ : w₂ ∉ S) (h₂x : w₂ ≠ x) (h₂y : w₂ ≠ y) :
+    ¬ G.Adj x y ∧
+    (∀ w : V, w ≠ x → w ≠ y → G.Adj x w ∨ G.Adj y w) ∧
+    ((∀ a : V, a ∈ S → G.Adj x a ∧ G.Adj y a) ∨
+      (∀ b : V, b ∉ S → b ≠ x → b ≠ y → G.Adj x b ∧ G.Adj y b)) := by
+  have cross : ∀ s t : V, s ∈ S → t ∉ S → t ≠ x → t ≠ y →
+      (G.Adj x s ∧ G.Adj x t) ∨ (G.Adj y s ∧ G.Adj y t) := by
+    intro s t hs ht htx hty
+    rcases le_two_cases G (hd s t).1 with h | h | ⟨z, hz1, hz2⟩
+    · exact absurd (h ▸ hs) ht
+    · exact absurd h (hsep s t hs ht htx hty)
+    · by_cases hzx : z = x
+      · subst hzx
+        exact Or.inl ⟨hz1.symm, hz2.symm⟩
+      · by_cases hzy : z = y
+        · subst hzy
+          exact Or.inr ⟨hz1.symm, hz2.symm⟩
+        · by_cases hzS : z ∈ S
+          · exact absurd hz2.symm (hsep z t hzS ht htx hty)
+          · exact absurd hz1 (hsep s z hs hzS hzx hzy)
+  have h₁x : w₁ ≠ x := fun h => hxS (h ▸ h₁)
+  have h₁y : w₁ ≠ y := fun h => hyS (h ▸ h₁)
+  have cover : ∀ w : V, w ≠ x → w ≠ y → G.Adj x w ∨ G.Adj y w := by
+    intro w hwx hwy
+    by_cases hwS : w ∈ S
+    · rcases cross w w₂ hwS h₂ h₂x h₂y with h | h
+      · exact Or.inl h.1
+      · exact Or.inr h.1
+    · rcases cross w₁ w h₁ hwS hwx hwy with h | h
+      · exact Or.inl h.2
+      · exact Or.inr h.2
+  have hxy : ¬ G.Adj x y := by
+    intro hadj
+    rcases le_two_cases Gᶜ (hd x y).2 with h | h | ⟨z, hz1, hz2⟩
+    · exact (G.ne_of_adj hadj) h
+    · rw [compl_adj] at h
+      exact h.2 hadj
+    · rw [compl_adj] at hz1 hz2
+      rcases cover z (Ne.symm hz1.1) (Ne.symm hz2.1) with h | h
+      · exact hz1.2 h
+      · exact hz2.2 h
+  refine ⟨hxy, cover, ?_⟩
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨⟨a, haS, ha⟩, ⟨b, hbS, hbx, hby, hb⟩⟩ := hcon
+  have hax : a ≠ x := fun h => hxS (h ▸ haS)
+  have hay : a ≠ y := fun h => hyS (h ▸ haS)
+  rcases cross a b haS hbS hbx hby with h | h
+  · have hay' : ¬ G.Adj y a := ha h.1
+    have hby' : ¬ G.Adj y b := hb h.2
+    apply dominated_false G x y a hd hax hay
+    intro w hwx hwy
+    by_cases hwS : w ∈ S
+    · rcases cross w b hwS hbS hbx hby with h' | h'
+      · exact h'.1
+      · exact absurd h'.2 hby'
+    · rcases cross a w haS hwS hwx hwy with h' | h'
+      · exact h'.2
+      · exact absurd h'.1 hay'
+  · have hax' : ¬ G.Adj x a := fun hx => ha hx h.1
+    have hbx' : ¬ G.Adj x b := fun hx => hb hx h.2
+    apply dominated_false G y x a hd hay hax
+    intro w hwy hwx
+    by_cases hwS : w ∈ S
+    · rcases cross w b hwS hbS hbx hby with h' | h'
+      · exact absurd h'.2 hbx'
+      · exact h'.1
+    · rcases cross a w haS hwS hwx hwy with h' | h'
+      · exact absurd h'.1 hax'
+      · exact h'.2
+
+/-- Proposition 9, distance part: a vertex of `S` not adjacent to `y` and a vertex of the other
+side not adjacent to `x` are at distance more than 2. This is the situation of two chiral
+components with `|A_i| = |C_i|`. -/
+theorem two_lt_edist_of_private (G : SimpleGraph V) (x y : V) (S : Set V)
+    (hsep : ∀ a b : V, a ∈ S → b ∉ S → b ≠ x → b ≠ y → ¬ G.Adj a b)
+    (a b : V) (ha : a ∈ S) (hb : b ∉ S) (hbx : b ≠ x) (hby : b ≠ y)
+    (hya : ¬ G.Adj y a) (hxb : ¬ G.Adj x b) : 2 < G.edist a b := by
+  rw [two_lt_edist_iff]
+  refine ⟨fun h => hb (h ▸ ha), hsep a b ha hb hbx hby, ?_⟩
+  ext z
+  simp only [mem_commonNeighbors, Set.mem_empty_iff_false, iff_false, not_and]
+  intro h1 h2
+  by_cases hzx : z = x
+  · subst hzx
+    exact hxb h2.symm
+  · by_cases hzy : z = y
+    · subst hzy
+      exact hya h1.symm
+    · by_cases hzS : z ∈ S
+      · exact hsep z b hzS hb hbx hby h2.symm
+      · exact hsep a z ha hzS hzx hzy h1
+
+/-- Proposition 9: in that situation `a b` is a dominating edge of the complement. -/
+theorem compl_dominating_of_private (G : SimpleGraph V) (x y : V) (S : Set V)
+    (hsep : ∀ a b : V, a ∈ S → b ∉ S → b ≠ x → b ≠ y → ¬ G.Adj a b)
+    (a b : V) (ha : a ∈ S) (hb : b ∉ S) (hbx : b ≠ x) (hby : b ≠ y)
+    (hya : ¬ G.Adj y a) (hxb : ¬ G.Adj x b) :
+    Gᶜ.Adj a b ∧ ∀ v : V, v = a ∨ v = b ∨ Gᶜ.Adj v a ∨ Gᶜ.Adj v b := by
+  have h := two_lt_edist_of_private G x y S hsep a b ha hb hbx hby hya hxb
+  obtain ⟨hne, hadj, hcn⟩ := two_lt_edist_iff.mp h
+  refine ⟨by rw [compl_adj]; exact ⟨hne, hadj⟩, fun v => ?_⟩
+  by_cases hva : v = a
+  · exact Or.inl hva
+  by_cases hvb : v = b
+  · exact Or.inr (Or.inl hvb)
+  by_cases h1 : G.Adj v a
+  · right; right; right
+    rw [compl_adj]
+    refine ⟨hvb, fun h2 => ?_⟩
+    have hmem : v ∈ G.commonNeighbors a b := by
+      rw [mem_commonNeighbors]
+      exact ⟨h1.symm, h2.symm⟩
+    rw [hcn] at hmem
+    exact (Set.mem_empty_iff_false v).mp hmem
+  · right; right; left
+    rw [compl_adj]
+    exact ⟨hva, h1⟩
+
+end Recon.Scratch.R36Relevance
+
+#print axioms Recon.Scratch.R36Relevance.separation_side_in_common
+#print axioms Recon.Scratch.R36Relevance.two_lt_edist_of_private
+#print axioms Recon.Scratch.R36Relevance.compl_dominating_of_private
