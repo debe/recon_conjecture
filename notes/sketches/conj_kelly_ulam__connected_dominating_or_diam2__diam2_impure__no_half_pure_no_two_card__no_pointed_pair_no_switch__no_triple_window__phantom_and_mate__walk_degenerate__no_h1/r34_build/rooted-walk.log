@@ -1,0 +1,8 @@
+lake env lean Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r34_build.lean
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r34_build.lean:106:79: error: unsolved goals
+n : ℕ
+G : SimpleGraph (Fin n)
+k : ℕ
+x : Fin n
+⊢ ↑(Fintype.card ↑{p | p.length = k + 3}) = ↑(Fintype.card { p // p.length = k + 3 })
+CLI exit: 1

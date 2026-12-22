@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/home/db/repositories/recon_conjecture/notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r34_parent/fixed_control.py", line 5, in <module>
+    import networkx as nx
+ModuleNotFoundError: No module named 'networkx'

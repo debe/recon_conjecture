@@ -1,0 +1,37 @@
+import Mathlib
+import Recon.Checked.L_kelly_hom_count
+import Recon.Checked.L_found_matching_twist_normal_form
+
+namespace Recon.R34
+open SimpleGraph
+open scoped BigOperators
+
+noncomputable def closed {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) (v : Fin n) : ℤ := by
+  classical
+  exact (G.adjMatrix ℤ ^ k) v v
+
+noncomputable def walk {n : ℕ} (G : SimpleGraph (Fin n)) (k : ℕ) (v : Fin n) : ℤ := by
+  classical
+  exact ∑ y, (G.adjMatrix ℤ ^ k) v y
+
+noncomputable def defect {n : ℕ} (G K : SimpleGraph (Fin n)) (x y : Fin n) : ℤ := by
+  classical
+  exact K.adjMatrix ℤ x y - G.adjMatrix ℤ x y
+
+def Separates {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
+  ∀ f : Fin n → ℤ,
+    (∀ k : ℕ, ∑ x, f x * walk G k x = 0) →
+    (∀ j : ℕ, ∑ x, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) →
+    (∑ x, f x * closed G 3 x = 0) →
+    (∑ x, f x * closed G 4 x = 0) → f = 0
+
+def JoinedConstraints : Prop :=
+  ∀ n : ℕ, 9 ≤ n → ∀ G K : SimpleGraph (Fin n),
+    (∀ v, Recon.card G v ≃g Recon.card K v) →
+    ∀ i j : ℕ, (i = 3 ∨ i = 4) → (j = 3 ∨ j = 4) →
+      ∑ x, ∑ y, closed G i x * defect G K x y * closed G j y = 0
+
+def CertificateSound : Prop :=
+  Recon.ClassReconstructible (fun n G => 9 ≤ n ∧ Separates G)
+
+end Recon.R34

@@ -65,6 +65,18 @@
       "reason": "missing_lemma",
       "by": "debe/r33-b1-anchor",
       "at": "2026-12-21T20:22:33+00:00"
+    },
+    {
+      "approach": "Tooling pause, not a mathematical dead end: r34 exact JoinedConstraints and CertificateSound both compile locally; parent reproduced source and standard axiom checks. Fixed graph does not establish residual applicability. Protection hook blocked parent applicability-note write; no retry or workaround. Independent review, gate and shipping paused for human review. See local r34_build/handoff.md and r34_parent/fixed_control.json; nothing submitted or checked.",
+      "reason": "other",
+      "by": "debe/r34-cycle-certificate",
+      "at": "2026-12-22T07:15:23+00:00"
+    },
+    {
+      "approach": "r34 complete: joined-cycle constraints and the Separates certificate compile locally; independent review found no flaw. Separates forces corank <= 2, distinct cards and trivial Aut; no witness or contradiction inside the residual, so relevance is undecided. No gate submission, no case closed. See notes/rounds/34.md.",
+      "reason": "hypothesis_too_weak",
+      "by": "debe/r34-cycle-certificate",
+      "at": "2026-12-22T18:54:10+00:00"
     }
   ],
   "sketches": [],
