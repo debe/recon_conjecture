@@ -83,6 +83,12 @@
       "reason": "missing_lemma",
       "by": "debe/r35-repeated-cards",
       "at": "2026-12-22T21:39:27+00:00"
+    },
+    {
+      "approach": "r36: coloured-deck chirality statement does not bear on this leaf (diameter clause makes the half-swap trivial; refereed, Prop 8 compiles locally). It bears on the dominating-edge twin leaf and is implied by the reconstruction conjecture (local Lean draft r36_cs_of_rc). Remaining here: R1 no degree gap, R2 gap with J connected. See notes/rounds/36.md.",
+      "reason": "other",
+      "by": "debe/r36-chirality",
+      "at": "2026-12-22T23:13:39+00:00"
     }
   ],
   "sketches": [],
