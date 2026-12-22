@@ -77,6 +77,12 @@
       "reason": "hypothesis_too_weak",
       "by": "debe/r34-cycle-certificate",
       "at": "2026-12-22T18:54:10+00:00"
+    },
+    {
+      "approach": "r35 paper research on the repeated-card part: no part closed. Refereed sketches: Theorem 10 (pair-profile deck invariance under the leaf's diameter-2 clauses, n>=8), Lemma T (twin-free transfer), Theorem 14 (degree gap, J = kK, k>=3; repeated card idle), a half-swap control showing spanning counts cannot decide. Open: the coloured-deck chirality statement in r35_research/double_coset. See notes/rounds/35.md.",
+      "reason": "missing_lemma",
+      "by": "debe/r35-repeated-cards",
+      "at": "2026-12-22T21:39:27+00:00"
     }
   ],
   "sketches": [],

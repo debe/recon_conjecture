@@ -1,0 +1,244 @@
+import Mathlib
+
+/-! Scratch probe (round 35, i4). Unapproved definitions: JAut, CSet, ASet. -/
+namespace R35I4
+open SimpleGraph
+
+variable {V : Type*}
+
+/-- σ fixes x, y and preserves G on pairs avoiding both: an automorphism of G - {x,y}. -/
+def JAut (G : SimpleGraph V) (x y : V) (σ : Equiv.Perm V) : Prop :=
+  σ x = x ∧ σ y = y ∧ ∀ u v, u ≠ x → u ≠ y → v ≠ x → v ≠ y →
+    (G.Adj (σ u) (σ v) ↔ G.Adj u v)
+
+/-- The trace of `a` on V - {a,b}. -/
+def Tr (G : SimpleGraph V) (a b : V) : Set V := {v | v ≠ b ∧ G.Adj a v}
+
+/-- Orbit at most three: the repeated card forces an isomorphism G → K. -/
+def SmallOrbitGluing : Prop :=
+  ∀ (n : ℕ) (G K : SimpleGraph (Fin n)) (x y : Fin n), x ≠ y →
+    (∀ u v, u ≠ x → v ≠ x → (K.Adj u v ↔ G.Adj u v)) →
+    (K.Adj x y ↔ G.Adj x y) →
+    Tr G x y ≠ Tr G y x → Tr K x y ≠ Tr K y x →
+    ∀ α β : Equiv.Perm (Fin n), JAut G x y α → JAut G x y β →
+    α '' Tr G y x = Tr G x y → β '' Tr G y x = Tr K x y →
+    {X : Set (Fin n) | ∃ σ, JAut G x y σ ∧ X = σ '' Tr G y x}.ncard ≤ 3 →
+    Nonempty (G ≃g K)
+
+lemma JAut.mul {G : SimpleGraph V} {x y : V} {σ τ : Equiv.Perm V}
+    (hσ : JAut G x y σ) (hτ : JAut G x y τ) : JAut G x y (σ * τ) := by
+  obtain ⟨a, b, c⟩ := hσ
+  obtain ⟨a', b', c'⟩ := hτ
+  refine ⟨by simp [a, a'], by simp [b, b'], fun u v h1 h2 h3 h4 => ?_⟩
+  have e1 : τ u ≠ x := fun h => h1 (τ.injective (h.trans a'.symm))
+  have e2 : τ u ≠ y := fun h => h2 (τ.injective (h.trans b'.symm))
+  have e3 : τ v ≠ x := fun h => h3 (τ.injective (h.trans a'.symm))
+  have e4 : τ v ≠ y := fun h => h4 (τ.injective (h.trans b'.symm))
+  exact (c _ _ e1 e2 e3 e4).trans (c' u v h1 h2 h3 h4)
+
+lemma JAut.inv {G : SimpleGraph V} {x y : V} {σ : Equiv.Perm V}
+    (hσ : JAut G x y σ) : JAut G x y σ⁻¹ := by
+  obtain ⟨a, b, c⟩ := hσ
+  have a' : σ⁻¹ x = x := by rw [Equiv.Perm.inv_eq_iff_eq]; exact a.symm
+  have b' : σ⁻¹ y = y := by rw [Equiv.Perm.inv_eq_iff_eq]; exact b.symm
+  refine ⟨a', b', fun u v h1 h2 h3 h4 => ?_⟩
+  have := c (σ⁻¹ u) (σ⁻¹ v) (fun h => h1 (σ⁻¹.injective (h.trans a'.symm)))
+    (fun h => h2 (σ⁻¹.injective (h.trans b'.symm)))
+    (fun h => h3 (σ⁻¹.injective (h.trans a'.symm)))
+    (fun h => h4 (σ⁻¹.injective (h.trans b'.symm)))
+  simpa using this.symm
+
+/-- Build an isomorphism from its behaviour on J, on the two traces and on the pair xy. -/
+lemma glue {G K : SimpleGraph V} {x y p q : V} (f : Equiv.Perm V)
+    (hx : f x = p) (hy : f y = q)
+    (hJ : ∀ u v, u ≠ x → u ≠ y → v ≠ x → v ≠ y → (K.Adj (f u) (f v) ↔ G.Adj u v))
+    (h1 : ∀ v, v ≠ x → v ≠ y → (K.Adj p (f v) ↔ G.Adj x v))
+    (h2 : ∀ v, v ≠ x → v ≠ y → (K.Adj q (f v) ↔ G.Adj y v))
+    (h3 : K.Adj p q ↔ G.Adj x y) : Nonempty (G ≃g K) := by
+  refine ⟨⟨f, ?_⟩⟩
+  intro u v
+  by_cases ux : u = x
+  · subst ux
+    by_cases vx : v = u
+    · subst vx; simp
+    by_cases vy : v = y
+    · subst vy; simpa [hx, hy] using h3
+    simpa [hx] using h1 v vx vy
+  by_cases uy : u = y
+  · subst uy
+    by_cases vx : v = x
+    · subst vx; simpa [hx, hy, SimpleGraph.adj_comm] using h3
+    by_cases vy : v = u
+    · subst vy; simp
+    simpa [hy] using h2 v vx vy
+  by_cases vx : v = x
+  · subst vx; simpa [hx, SimpleGraph.adj_comm] using h1 u ux uy
+  by_cases vy : v = y
+  · subst vy; simpa [hy, SimpleGraph.adj_comm] using h2 u ux uy
+  exact hJ u v ux uy vx vy
+
+lemma img {σ : Equiv.Perm V} {X Y : Set V} (h : σ '' X = Y) (v : V) : σ v ∈ Y ↔ v ∈ X := by
+  rw [← h]; simp
+
+lemma iso_fix {G K : SimpleGraph V} {x y : V} (hxy : x ≠ y)
+    (hoff : ∀ u v, u ≠ x → v ≠ x → (K.Adj u v ↔ G.Adj u v))
+    (he : K.Adj x y ↔ G.Adj x y) {σ : Equiv.Perm V} (hσ : JAut G x y σ)
+    (hC : σ '' Tr G y x = Tr G y x) (hA : σ '' Tr G x y = Tr K x y) : Nonempty (G ≃g K) := by
+  obtain ⟨a, b, c⟩ := hσ
+  have nx : ∀ v, v ≠ x → σ v ≠ x := fun v h h' => h (σ.injective (h'.trans a.symm))
+  have ny : ∀ v, v ≠ y → σ v ≠ y := fun v h h' => h (σ.injective (h'.trans b.symm))
+  refine glue σ a b (fun u v h1 h2 h3 h4 => ?_) (fun v h1 h2 => ?_) (fun v h1 h2 => ?_) he
+  · rw [hoff _ _ (nx u h1) (nx v h3)]; exact c u v h1 h2 h3 h4
+  · have := img hA v
+    simpa [Tr, h2, ny v h2] using this
+  · rw [hoff _ _ hxy.symm (nx v h1)]
+    have := img hC v
+    simpa [Tr, h1, nx v h1] using this
+
+/-- The graph-specific step: exchange x and y. It uses symmetry of the pair xy. -/
+lemma iso_flip [DecidableEq V] {G K : SimpleGraph V} {x y : V} (hxy : x ≠ y)
+    (hoff : ∀ u v, u ≠ x → v ≠ x → (K.Adj u v ↔ G.Adj u v))
+    (he : K.Adj x y ↔ G.Adj x y) {σ : Equiv.Perm V} (hσ : JAut G x y σ)
+    (hC : σ '' Tr G y x = Tr K x y) (hA : σ '' Tr G x y = Tr G y x) : Nonempty (G ≃g K) := by
+  obtain ⟨a, b, c⟩ := hσ
+  have nx : ∀ v, v ≠ x → σ v ≠ x := fun v h h' => h (σ.injective (h'.trans a.symm))
+  have ny : ∀ v, v ≠ y → σ v ≠ y := fun v h h' => h (σ.injective (h'.trans b.symm))
+  have s : ∀ v, v ≠ x → v ≠ y → (σ * Equiv.swap x y) v = σ v := fun v h1 h2 => by
+    simp [Equiv.swap_apply_of_ne_of_ne h1 h2]
+  refine glue (p := y) (q := x) (σ * Equiv.swap x y) (by simp [b]) (by simp [a])
+    (fun u v h1 h2 h3 h4 => ?_) (fun v h1 h2 => ?_) (fun v h1 h2 => ?_)
+    ((K.adj_comm y x).trans he)
+  · rw [s u h1 h2, s v h3 h4, hoff _ _ (nx u h1) (nx v h3)]; exact c u v h1 h2 h3 h4
+  · rw [s v h1 h2, hoff _ _ hxy.symm (nx v h1)]
+    have := img hA v
+    simpa [Tr, h1, h2, nx v h1] using this
+  · rw [s v h1 h2]
+    have := img hC v
+    simpa [Tr, h1, h2, ny v h2] using this
+
+lemma inv_img {σ : Equiv.Perm V} {X Y : Set V} (h : σ '' X = Y) : (σ⁻¹ : Equiv.Perm V) '' Y = X := by
+  rw [← h, ← Set.image_comp]; simp
+
+theorem smallOrbitGluing : SmallOrbitGluing := by
+  intro n G K x y hxy hoff he tG tK α β hα hβ eα eβ hcard
+  have tC : Tr K y x = Tr G y x := by
+    ext v; simp only [Tr, Set.mem_ofPred_eq]
+    exact and_congr_right fun h => hoff _ _ hxy.symm h
+  rw [tC] at tK
+  set C := Tr G y x with hCdef
+  set A := Tr G x y with hAdef
+  set B := Tr K x y with hBdef
+  set O := {X : Set (Fin n) | ∃ σ, JAut G x y σ ∧ X = σ '' C} with hO
+  have one : JAut G x y 1 := ⟨rfl, rfl, fun _ _ _ _ _ _ => Iff.rfl⟩
+  have mC : C ∈ O := ⟨1, one, by simp⟩
+  have act : ∀ σ, JAut G x y σ → ∀ X ∈ O, σ '' X ∈ O := by
+    rintro σ hσ X ⟨τ, hτ, rfl⟩
+    exact ⟨σ * τ, hσ.mul hτ, by rw [← Set.image_comp]; rfl⟩
+  have mA : A ∈ O := ⟨α, hα, eα.symm⟩
+  have mB : B ∈ O := ⟨β, hβ, eβ.symm⟩
+  by_cases hAB : A = B
+  · exact iso_fix hxy hoff he one (by simp) (by simpa using hAB)
+  have key : ∀ X ∈ O, X = C ∨ X = A ∨ X = B := by
+    have h3 : ({C, A, B} : Set (Set (Fin n))).ncard = 3 := by
+      rw [Set.ncard_eq_three]; exact ⟨C, A, B, tG.symm, tK.symm, hAB, rfl⟩
+    have hs : ({C, A, B} : Set (Set (Fin n))) ⊆ O := by
+      rintro X (rfl | rfl | rfl) <;> assumption
+    have := Set.eq_of_subset_of_ncard_le hs (by rw [h3]; exact hcard) (Set.toFinite _)
+    intro X hX; rw [← this] at hX; simpa using hX
+  have inj : ∀ σ : Equiv.Perm (Fin n), Function.Injective (fun X : Set (Fin n) => σ '' X) :=
+    fun σ => Set.image_injective.mpr σ.injective
+  rcases key _ (act α hα A mA) with h | h | h
+  · -- α exchanges C and A
+    have aB : α '' B = B := by
+      rcases key _ (act α hα B mB) with h' | h' | h'
+      · exact absurd (inj α (h.trans h'.symm)) hAB
+      · exact absurd (inj α (eα.trans h'.symm)) tK.symm
+      · exact h'
+    rcases key _ (act β hβ B mB) with g | g | g
+    · have bA : β '' A = A := by
+        rcases key _ (act β hβ A mA) with h' | h' | h'
+        · exact absurd (inj β (h'.trans g.symm)) hAB
+        · exact h'
+        · exact absurd (inj β (eβ.trans h'.symm)) tG.symm
+      refine iso_fix hxy hoff he ((hα.mul hβ).mul hα) ?_ ?_
+      · change (α * β * α) '' C = C
+        rw [Equiv.Perm.coe_mul, Set.image_comp, eα, Equiv.Perm.coe_mul, Set.image_comp, bA, h]
+      · change (α * β * α) '' A = B
+        rw [Equiv.Perm.coe_mul, Set.image_comp, h, Equiv.Perm.coe_mul, Set.image_comp, eβ, aB]
+    · have bA : β '' A = C := by
+        rcases key _ (act β hβ A mA) with h' | h' | h'
+        · exact h'
+        · exact absurd (inj β (h'.trans g.symm)) hAB
+        · exact absurd (inj β (eβ.trans h'.symm)) tG.symm
+      exact iso_flip hxy hoff he hβ eβ bA
+    · exact absurd (inj β (eβ.trans g.symm)) tK.symm
+  · exact absurd (inj α (eα.trans h.symm)) tG.symm
+  · have aB : α '' B = C := by
+      rcases key _ (act α hα B mB) with h' | h' | h'
+      · exact h'
+      · exact absurd (inj α (eα.trans h'.symm)) tK.symm
+      · exact absurd (inj α (h.trans h'.symm)) hAB
+    exact iso_flip hxy hoff he hα.inv (inv_img aB) (inv_img eα)
+
+/-! Single hand control: C4 plus two pendants, at distance 1 or 2 (pendants 4, 5). -/
+def pend (d : Fin 6) : SimpleGraph (Fin 6) :=
+  SimpleGraph.fromRel fun a b =>
+    (a.val < 4 ∧ b.val < 4 ∧ (a.val + 1) % 4 = b.val) ∨ (a = 4 ∧ b = 0) ∨ (a = 5 ∧ b = d)
+instance (d : Fin 6) : DecidableRel (pend d).Adj := fun a b => by
+  unfold pend; simp only [SimpleGraph.fromRel_adj]; infer_instance
+
+/-- Two repeated cards, all matched between G and K, plus equal edge count and degrees of
+corresponding card vertices, do not determine G. -/
+def TwoRepeatedCardsInsufficient : Prop :=
+  ∃ (n : ℕ) (G K : SimpleGraph (Fin n)) (x y : Fin n), x ≠ y ∧
+    Tr G x y ≠ Tr G y x ∧ Tr K x y ≠ Tr K y x ∧
+    Nonempty (G.induce {v | v ≠ x} ≃g G.induce {v | v ≠ y}) ∧
+    Nonempty (G.induce {v | v ≠ x} ≃g K.induce {v | v ≠ x}) ∧
+    Nonempty (G.induce {v | v ≠ y} ≃g K.induce {v | v ≠ y}) ∧
+    (∃ π : Equiv.Perm (Fin n), ∀ v, (G.neighborSet v).ncard = (K.neighborSet (π v)).ncard) ∧
+    ¬ Nonempty (G ≃g K)
+
+lemma pend_not_iso : ¬ Nonempty (pend 1 ≃g pend 2) := by
+  rintro ⟨f⟩
+  have inv : ∀ a b c d : Fin 6, (pend 2).Adj a b → (pend 2).Adj b c → (pend 2).Adj c d →
+      a ≠ c → b ≠ d → (∀ e, (pend 2).Adj a e → e = b) → (∀ e, (pend 2).Adj d e → e = c) → False := by
+    decide
+  have h := fun a b => (f.map_rel_iff (a := a) (b := b))
+  have w : ∀ a b, (∀ e, (pend 1).Adj a e → e = b) → ∀ e, (pend 2).Adj (f a) e → e = f b := by
+    intro a b hab e he
+    obtain ⟨e, rfl⟩ := f.surjective e
+    rw [hab e ((h a e).1 he)]
+  exact inv (f 4) (f 0) (f 1) (f 5) ((h _ _).2 (by decide)) ((h _ _).2 (by decide))
+    ((h _ _).2 (by decide)) (f.injective.ne (by decide)) (f.injective.ne (by decide))
+    (w 4 0 (by decide)) (w 5 1 (by decide))
+
+lemma cardIso {G K : SimpleGraph (Fin 6)} {x y : Fin 6} (f : Equiv.Perm (Fin 6)) (h : f x = y)
+    (hf : ∀ u v, u ≠ x → v ≠ x → (K.Adj (f u) (f v) ↔ G.Adj u v)) :
+    Nonempty (G.induce {v | v ≠ x} ≃g K.induce {v | v ≠ y}) :=
+  ⟨⟨f.subtypeEquiv fun a => by
+      change a ≠ x ↔ f a ≠ y
+      rw [← h]; exact f.injective.ne_iff.symm, fun {a b} => hf a.1 b.1 a.2 b.2⟩⟩
+
+def rot : Equiv.Perm (Fin 6) :=
+  ⟨![1, 2, 3, 0, 4, 5], ![3, 0, 1, 2, 4, 5], by decide, by decide⟩
+
+theorem twoRepeatedCardsInsufficient : TwoRepeatedCardsInsufficient := by
+  refine ⟨6, pend 1, pend 2, 4, 5, by decide, ?_, ?_, ?_, ?_, ?_, ⟨Equiv.swap 1 2, ?_⟩,
+    pend_not_iso⟩
+  · intro h
+    have : (0 : Fin 6) ∈ Tr (pend 1) 5 4 := h ▸ (show (0 : Fin 6) ≠ 5 ∧ (pend 1).Adj 4 0 by decide)
+    exact absurd this.2 (by decide)
+  · intro h
+    have : (0 : Fin 6) ∈ Tr (pend 2) 5 4 := h ▸ (show (0 : Fin 6) ≠ 5 ∧ (pend 2).Adj 4 0 by decide)
+    exact absurd this.2 (by decide)
+  · exact cardIso (rot⁻¹ * Equiv.swap 4 5) (by decide) (by decide)
+  · exact cardIso rot (by decide) (by decide)
+  · exact cardIso 1 (by decide) (by decide)
+  · intro v
+    rw [Set.ncard_eq_toFinset_card', Set.ncard_eq_toFinset_card']
+    revert v; decide
+
+#print axioms twoRepeatedCardsInsufficient
+#print axioms smallOrbitGluing
+#print axioms pend_not_iso
+end R35I4

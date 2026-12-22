@@ -1,0 +1,145 @@
+import Mathlib
+import Recon.Basic
+
+namespace Recon.Scratch.IdeasR353
+open SimpleGraph
+
+/-- A repeated card, filled in: `p x = y` and `p` preserves adjacency off the hole `x`. -/
+def CardPerm {n : ℕ} (G : SimpleGraph (Fin n)) (x y : Fin n) (p : Equiv.Perm (Fin n)) : Prop :=
+  p x = y ∧ ∀ u v, u ≠ x → v ≠ x → (G.Adj (p u) (p v) ↔ G.Adj u v)
+
+/-- The only isomorphisms between one-vertex deletions of `G - x` are identities, the map
+induced by `p`, and its inverse. -/
+def OnePartialMap {n : ℕ} (G : SimpleGraph (Fin n)) (x y : Fin n)
+    (p : Equiv.Perm (Fin n)) : Prop :=
+  ∀ (b c : Fin n) (r : Equiv.Perm (Fin n)), b ≠ x → c ≠ x → r x = x → r b = c →
+    (∀ u v, u ≠ x → u ≠ b → v ≠ x → v ≠ b → (G.Adj (r u) (r v) ↔ G.Adj u v)) →
+    (b = c ∧ ∀ u, r u = u) ∨
+    (b = p.symm x ∧ c = y ∧ ∀ u, u ≠ x → u ≠ b → r u = p u) ∨
+    (b = y ∧ c = p.symm x ∧ ∀ u, u ≠ x → u ≠ b → p (r u) = u)
+
+/-- Obligation 1. -/
+def RepeatedCardGlue : Prop :=
+  ∀ (n : ℕ) (G K : SimpleGraph (Fin n)) (x y y' : Fin n) (p q : Equiv.Perm (Fin n)),
+    y ≠ x → y' ≠ x →
+    (∀ u v, u ≠ x → v ≠ x → (K.Adj u v ↔ G.Adj u v)) →
+    CardPerm G x y p → CardPerm K x y' q →
+    G.edgeSet.ncard = K.edgeSet.ncard →
+    (∃ w, w ≠ x ∧ w ≠ y' ∧ ¬ (K.Adj x w ↔ K.Adj y' w)) →
+    OnePartialMap G x y p → Nonempty (G ≃g K)
+
+/-- Edge count fixes the one undetermined bit. This is the step false for arc reversal. -/
+lemma eq_of_agree_off_pair {n : ℕ} (G K : SimpleGraph (Fin n)) (x y : Fin n)
+    (h : ∀ u v, ¬ (u = x ∧ v = y) → ¬ (u = y ∧ v = x) → (G.Adj u v ↔ K.Adj u v))
+    (hc : G.edgeSet.ncard = K.edgeSet.ncard) : G = K := by
+  have key : ∀ A B : SimpleGraph (Fin n),
+      (∀ u v, ¬ (u = x ∧ v = y) → ¬ (u = y ∧ v = x) → (A.Adj u v ↔ B.Adj u v)) →
+      A.edgeSet.ncard = B.edgeSet.ncard → (A.Adj x y → B.Adj x y) → A = B := by
+    intro A B h hc hb
+    have hle : A ≤ B := by
+      intro u v huv
+      by_cases h1 : u = x ∧ v = y
+      · obtain ⟨rfl, rfl⟩ := h1; exact hb huv
+      by_cases h2 : u = y ∧ v = x
+      · obtain ⟨rfl, rfl⟩ := h2; exact (hb huv.symm).symm
+      exact (h u v h1 h2).1 huv
+    exact edgeSet_injective
+      (Set.eq_of_subset_of_ncard_le (edgeSet_mono hle) hc.ge (Set.toFinite _))
+  by_cases hb : G.Adj x y → K.Adj x y
+  · exact key G K h hc hb
+  · push Not at hb
+    exact (key K G (fun u v a b => (h u v a b).symm) hc.symm (fun k => (hb.2 k).elim)).symm
+
+theorem repeatedCardGlue : RepeatedCardGlue := by
+  intro n G K x y y' p q hy hy' hF hp hq hE hnt hR
+  obtain ⟨hpx, hp⟩ := hp
+  obtain ⟨hqx, hq⟩ := hq
+  obtain ⟨a, ha⟩ := p.surjective x
+  obtain ⟨b, hb⟩ := q.surjective x
+  have hax : a ≠ x := by rintro rfl; exact hy (hpx.symm.trans ha)
+  have hbx : b ≠ x := by rintro rfl; exact hy' (hqx.symm.trans hb)
+  have hsa : p.symm x = a := by rw [← ha]; simp
+  have hqne : ∀ u, u ≠ b → q u ≠ x := fun u hu h => hu (q.injective (h.trans hb.symm))
+  have hr : ∀ u, u ≠ x → u ≠ b → (q * Equiv.swap x b) u = q u := by
+    intro u h1 h2; simp [Equiv.swap_apply_of_ne_of_ne h1 h2]
+  have hK : ∀ z, z ≠ x → z ≠ b → (K.Adj x (q z) ↔ G.Adj b z) := by
+    intro z h1 h2
+    rw [← hF b z hbx h1, ← hq b z hbx h1, hb]
+  rcases hR b y' (q * Equiv.swap x b) hbx hy' (by simp [hb]) (by simp [hqx]) (by
+      intro u v h1 h2 h3 h4
+      rw [hr u h1 h2, hr v h3 h4, ← hF _ _ (hqne u h2) (hqne v h4), hq u v h1 h3, hF u v h1 h3])
+    with ⟨hbc, hid⟩ | ⟨hba, hcy, hrp⟩ | ⟨hby, hca, hrp⟩
+  · obtain ⟨w, hwx, hwy, hw⟩ := hnt
+    have hwb : w ≠ b := by rw [hbc]; exact hwy
+    have h1 : q w = w := (hr w hwx hwb).symm.trans (hid w)
+    have h2 := hK w hwx hwb
+    rw [h1, ← hF b w hbx hwx, hbc] at h2
+    exact (hw h2).elim
+  · -- same partial map: `K = G`
+    rw [hsa] at hba
+    have hrow : ∀ w, w ≠ x → w ≠ y → (G.Adj x w ↔ K.Adj x w) := by
+      intro w h1 h2
+      obtain ⟨z, rfl⟩ := q.surjective w
+      have hzx : z ≠ x := by rintro rfl; exact h2 (hqx.trans hcy)
+      have hzb : z ≠ b := by rintro rfl; exact h1 hb
+      rw [hK z hzx hzb, ← hr z hzx hzb, hrp z hzx hzb, hba, ← hp a z hax hzx, ha]
+    have : G = K := by
+      refine eq_of_agree_off_pair G K x y ?_ hE
+      intro u v h1 h2
+      by_cases hu : u = x
+      · subst hu
+        by_cases hv : v = u
+        · subst hv; simp
+        · exact hrow v hv (fun h => h1 ⟨rfl, h⟩)
+      · by_cases hv : v = x
+        · subst hv
+          rw [G.adj_comm, K.adj_comm]
+          exact hrow u hu (fun h => h2 ⟨h, rfl⟩)
+        · exact (hF u v hu hv).symm
+    exact ⟨this ▸ Iso.refl⟩
+  · -- inverse partial map: `K = G.comap p`
+    rw [hsa] at hca
+    have hrow : ∀ w, w ≠ x → w ≠ a → ((G.comap p).Adj x w ↔ K.Adj x w) := by
+      intro w h1 h2
+      obtain ⟨z, rfl⟩ := q.surjective w
+      have hzx : z ≠ x := by rintro rfl; exact h2 (hqx.trans hca)
+      have hzb : z ≠ b := by rintro rfl; exact h1 hb
+      have h3 := hrp z hzx hzb
+      rw [hr z hzx hzb] at h3
+      rw [hK z hzx hzb, comap_adj, hpx, h3, hby]
+    have hc : (G.comap p).edgeSet.ncard = K.edgeSet.ncard := by
+      rw [← hE, ← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq]
+      exact Nat.card_congr (Iso.comap p G).mapEdgeSet
+    have : G.comap p = K := by
+      refine eq_of_agree_off_pair _ K x a ?_ hc
+      intro u v h1 h2
+      by_cases hu : u = x
+      · subst hu
+        by_cases hv : v = u
+        · subst hv; simp
+        · exact hrow v hv (fun h => h1 ⟨rfl, h⟩)
+      · by_cases hv : v = x
+        · subst hv
+          rw [SimpleGraph.adj_comm, K.adj_comm]
+          exact hrow u hu (fun h => h2 ⟨h, rfl⟩)
+        · rw [hF u v hu hv]; exact hp u v hu hv
+    exact ⟨this ▸ (Iso.comap p G).symm⟩
+
+/-- Obligation 2 (statement only): remove the uniqueness hypothesis up to double cosets.
+Two repeated extensions of the same card are isomorphic when their partial maps are related by
+automorphisms `s`, `t` of the common card. -/
+def RepeatedCardDoubleCoset : Prop :=
+  ∀ (n : ℕ) (G K : SimpleGraph (Fin n)) (x y y' : Fin n) (p q s t : Equiv.Perm (Fin n)),
+    y ≠ x → y' ≠ x →
+    (∀ u v, u ≠ x → v ≠ x → (K.Adj u v ↔ G.Adj u v)) →
+    CardPerm G x y p → CardPerm K x y' q →
+    G.edgeSet.ncard = K.edgeSet.ncard →
+    CardPerm G x x s → CardPerm G x x t →
+    ((s (p.symm x) = q.symm x ∧ t y = y' ∧
+        ∀ u, u ≠ x → u ≠ p.symm x → q (s u) = t (p u)) ∨
+     (s (p.symm x) = y' ∧ t y = q.symm x ∧
+        ∀ u, u ≠ x → u ≠ p.symm x → s u = q (t (p u)))) →
+    Nonempty (G ≃g K)
+
+end Recon.Scratch.IdeasR353
+#print axioms Recon.Scratch.IdeasR353.repeatedCardGlue

@@ -1,0 +1,253 @@
+import Mathlib
+import Recon.Basic
+
+namespace IdeasR35One
+open SimpleGraph
+
+/-- Candidate 1: repeated-card data on the common card determine the extension. -/
+def RepeatedCardGluing : Prop :=
+  ∀ (n : ℕ) (G K : SimpleGraph (Fin n)) (x y y' : Fin n), y ≠ x → y' ≠ x →
+  ∀ (θ : Recon.card G x ≃g Recon.card G y) (θ' : Recon.card K x ≃g Recon.card K y')
+    (ρ : Recon.card G x ≃g Recon.card K x),
+  (∀ z : ({x}ᶜ : Set (Fin n)), z.1 = y → (ρ z).1 = y') →
+  (∀ z w : ({x}ᶜ : Set (Fin n)), (θ z).1 = w.1 → (θ' (ρ z)).1 = (ρ w).1) →
+  (G.neighborSet x).ncard = (K.neighborSet x).ncard →
+  ∃ e : G ≃g K, e x = x ∧ ∀ z : ({x}ᶜ : Set (Fin n)), e z.1 = (ρ z).1
+
+/-- Candidate 2: reversal of the open orbit. -/
+def OpenOrbitReversal : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (x y : Fin n)
+    (θ : Recon.card G x ≃g Recon.card G y) (p : Equiv.Perm (Fin n)),
+  p x = y → (∀ z : ({x}ᶜ : Set (Fin n)), p z.1 = (θ z).1) →
+  (∀ z : Fin n, ¬ p.SameCycle x z → p (p z) = z) →
+  ∃ e : G ≃g G, (∀ z, e (e z) = z) ∧ e x = y
+
+theorem repeatedCardGluing : RepeatedCardGluing := by
+  classical
+  intro n G K x y y' hy hy' θ θ' ρ hρ hc hd
+  let q : Fin n → Fin n := fun z => if h : z = x then x else (ρ ⟨z, h⟩).1
+  have qx : q x = x := by simp [q]
+  have qz : ∀ z : ({x}ᶜ : Set (Fin n)), q z.1 = (ρ z).1 := by
+    intro z; have : z.1 ≠ x := z.2
+    simp [q, this]
+  have qi : Function.Injective q := by
+    intro a b h
+    by_cases ha : a = x <;> by_cases hb : b = x
+    · rw [ha, hb]
+    · have h2 := qz ⟨b, hb⟩
+      exact absurd (h2.symm.trans (h.symm.trans (by rw [ha, qx]))) (ρ ⟨b, hb⟩).2
+    · have h2 := qz ⟨a, ha⟩
+      exact absurd (h2.symm.trans (h.trans (by rw [hb, qx]))) (ρ ⟨a, ha⟩).2
+    · have := (qz ⟨a, ha⟩).symm.trans (h.trans (qz ⟨b, hb⟩))
+      exact congrArg Subtype.val (ρ.injective (Subtype.ext this))
+  -- the vertex a sent to x
+  obtain ⟨a, ha⟩ := θ.surjective ⟨x, fun h => hy h.symm⟩
+  obtain ⟨a', ha'⟩ := θ'.surjective ⟨x, fun h => hy' h.symm⟩
+  have ρa : ρ a = a' := by
+    obtain ⟨b, hb⟩ := ρ.surjective a'
+    by_cases hbx : (θ b).1 = x
+    · have : b = a := θ.injective (Subtype.ext (by rw [hbx, ha]))
+      rw [← this, hb]
+    · have h1 := hc b ⟨(θ b).1, hbx⟩ rfl
+      rw [hb, ha'] at h1
+      exact absurd h1.symm (ρ ⟨(θ b).1, hbx⟩).2
+  have key : ∀ w, w ≠ x → w ≠ y → (G.Adj x w ↔ K.Adj x (q w)) := by
+    intro w hwx hwy
+    obtain ⟨z, hz⟩ := θ.surjective ⟨w, hwy⟩
+    have h1 := hc z ⟨w, hwx⟩ (by rw [hz])
+    have e1 := θ.map_rel_iff (a := a) (b := z)
+    have e2 := θ'.map_rel_iff (a := ρ a) (b := ρ z)
+    have e3 := ρ.map_rel_iff (a := a) (b := z)
+    simp only [comap_adj, Function.Embedding.subtype_apply] at e1 e2 e3
+    rw [ha, hz] at e1
+    rw [h1, ρa, ha', ← qz ⟨w, hwx⟩, ← ρa] at e2
+    exact e1.trans (e3.symm.trans e2.symm)
+  have hxy : G.Adj x y ↔ K.Adj x (q y) := by
+    have qs : Function.Surjective q := Finite.surjective_of_injective qi
+    have hn : (q ⁻¹' K.neighborSet x).ncard = (K.neighborSet x).ncard :=
+      Set.ncard_preimage_of_injective_subset_range qi (fun z _ => qs z)
+    have hEq := hd.trans hn.symm
+    constructor
+    · intro h
+      by_contra hk
+      have : q ⁻¹' K.neighborSet x ⊂ G.neighborSet x := by
+        refine ⟨fun w hw => ?_, fun hs => hk (hs h)⟩
+        have hw' : K.Adj x (q w) := hw
+        refine (key w ?_ ?_).2 hw'
+        · rintro rfl; rw [qx] at hw'; exact hw'.ne rfl
+        · rintro rfl; exact hk hw'
+      exact (Set.ncard_lt_ncard this).ne hEq.symm
+    · intro h
+      by_contra hk
+      have : G.neighborSet x ⊂ q ⁻¹' K.neighborSet x := by
+        refine ⟨fun w hw => ?_, fun hs => hk (hs h)⟩
+        have hw' : G.Adj x w := hw
+        refine (key w ?_ ?_).1 hw'
+        · rintro rfl; exact hw'.ne rfl
+        · rintro rfl; exact hk hw'
+      exact (Set.ncard_lt_ncard this).ne hEq
+  have row : ∀ w, G.Adj x w ↔ K.Adj x (q w) := by
+    intro w
+    by_cases h : w = x
+    · subst h; rw [qx]; simp
+    · by_cases h' : w = y
+      · rw [h']; exact hxy
+      · exact key w h h'
+  refine ⟨⟨Equiv.ofBijective q (Finite.injective_iff_bijective.1 qi), ?_⟩, qx, qz⟩
+  intro u v
+  change K.Adj (q u) (q v) ↔ G.Adj u v
+  by_cases hu : u = x
+  · subst hu; rw [qx]; exact (row v).symm
+  · by_cases hv : v = x
+    · subst hv; rw [qx, K.adj_comm, G.adj_comm]; exact (row u).symm
+    · rw [qz ⟨u, hu⟩, qz ⟨v, hv⟩]
+      exact ρ.map_rel_iff (a := ⟨u, hu⟩) (b := ⟨v, hv⟩)
+
+theorem openOrbitReversal : OpenOrbitReversal := by
+  classical
+  intro n G x y θ p hxy hp hoff
+  have hs : ∀ a b, a ≠ x → b ≠ x → (G.Adj (p a) (p b) ↔ G.Adj a b) := by
+    intro a b ha hb
+    rw [hp ⟨a, ha⟩, hp ⟨b, hb⟩]
+    exact θ.map_rel_iff (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)
+  let u : ℕ → Fin n := fun i => (p ^ i) x
+  have us : ∀ i, u (i + 1) = p (u i) := fun i => by
+    simp only [u, pow_succ', Equiv.Perm.mul_apply]
+  let m := Function.minimalPeriod p x
+  have um : u m = x := by
+    have h := Function.iterate_minimalPeriod (f := p) (x := x)
+    simpa only [u, m, Equiv.Perm.iterate_eq_pow] using h
+  have hm : 0 < m := by
+    apply Function.minimalPeriod_pos_of_mem_periodicPts
+    exact Function.mem_periodicPts.2 ⟨orderOf p, orderOf_pos p, by
+      rw [Function.IsPeriodicPt, Function.IsFixedPt, Equiv.Perm.iterate_eq_pow,
+        pow_orderOf_eq_one]; rfl⟩
+  have une : ∀ i, 1 ≤ i → i < m → u i ≠ x := by
+    intro i h1 h2 h
+    have : Function.IsPeriodicPt p i x := by
+      rw [Function.IsPeriodicPt, Function.IsFixedPt, Equiv.Perm.iterate_eq_pow]; exact h
+    have := this.minimalPeriod_le h1
+    omega
+  have uadd : ∀ i j, u (i + j) = (p ^ i) (u j) := fun i j => by
+    simp only [u, pow_add, Equiv.Perm.mul_apply]
+  have uinj : ∀ i j, 1 ≤ i → i ≤ j → j ≤ m → u i = u j → i = j := by
+    intro i j h1 h2 h3 h
+    by_contra hne
+    have h4 : u (m - j + i) = u (m - j + j) := by rw [uadd, uadd, h]
+    rw [Nat.sub_add_cancel h3, um] at h4
+    exact une _ (by omega) (by omega) h4
+  have uc : ∀ i, p.SameCycle x (u i) := fun i => ⟨i, by simp [u]⟩
+  have uper : ∀ q i, u (i + q * m) = u i := by
+    intro q; induction q with
+    | zero => simp
+    | succ q ih => intro i; rw [Nat.succ_mul, ← add_assoc, uadd, um]; exact ih i
+  have uex : ∀ z, p.SameCycle x z → ∃ i, 1 ≤ i ∧ i ≤ m ∧ u i = z := by
+    intro z hz
+    obtain ⟨i, hi⟩ := hz.exists_nat_pow_eq
+    have hi' : u i = z := hi
+    have h1 : u (i % m) = z := by
+      rw [← hi', ← uper (i / m) (i % m), mul_comm, Nat.mod_add_div]
+    by_cases h0 : i % m = 0
+    · refine ⟨m, hm, le_rfl, ?_⟩
+      rw [h0] at h1; rw [um, ← h1]; simp [u]
+    · exact ⟨i % m, by omega, (Nat.mod_lt _ hm).le, h1⟩
+  have offne : ∀ w, ¬ p.SameCycle x w → w ≠ x := by
+    rintro w hw rfl; exact hw (Equiv.Perm.SameCycle.refl _ _)
+  have offp : ∀ k w, ¬ p.SameCycle x w → ¬ p.SameCycle x ((p ^ k) w) := by
+    intro k w hw h; exact hw (Equiv.Perm.sameCycle_pow_right.1 h)
+  have par : ∀ r w, ¬ p.SameCycle x w → (p ^ (2 * r)) w = w := by
+    intro r w hw; induction r with
+    | zero => simp
+    | succ r ih =>
+      have : 2 * (r + 1) = 2 * r + 1 + 1 := by omega
+      rw [this, pow_succ, pow_succ, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hoff w hw, ih]
+  have S1 : ∀ k i w, 1 ≤ i → i + k ≤ m → ¬ p.SameCycle x w →
+      (G.Adj (u (i + k)) ((p ^ k) w) ↔ G.Adj (u i) w) := by
+    intro k i w h1 h2 hw; induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [← add_assoc, us, pow_succ', Equiv.Perm.mul_apply,
+        hs _ _ (une _ (by omega) (by omega)) (offne _ (offp k w hw))]
+      exact ih (by omega)
+  have S2 : ∀ k i j, 1 ≤ i → 1 ≤ j → i + k ≤ m → j + k ≤ m →
+      (G.Adj (u (i + k)) (u (j + k)) ↔ G.Adj (u i) (u j)) := by
+    intro k i j h1 h2 h3 h4; induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [← add_assoc, ← add_assoc, us, us,
+        hs _ _ (une _ (by omega) (by omega)) (une _ (by omega) (by omega))]
+      exact ih (by omega) (by omega)
+  have S3 : ∀ k v w, ¬ p.SameCycle x v → ¬ p.SameCycle x w →
+      (G.Adj ((p ^ k) v) ((p ^ k) w) ↔ G.Adj v w) := by
+    intro k v w hv hw; induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [pow_succ', Equiv.Perm.mul_apply, Equiv.Perm.mul_apply,
+        hs _ _ (offne _ (offp k v hv)) (offne _ (offp k w hw)), ih]
+  have CC : ∀ i j, 1 ≤ i → i ≤ j → j ≤ m →
+      (G.Adj (u (m + 1 - i)) (u (m + 1 - j)) ↔ G.Adj (u i) (u j)) := by
+    intro i j h1 h2 h3
+    have a := S2 (m - j) (1 + (j - i)) 1 (by omega) le_rfl (by omega) (by omega)
+    have b := S2 (i - 1) 1 (1 + (j - i)) le_rfl (by omega) (by omega) (by omega)
+    rw [show 1 + (j - i) + (m - j) = m + 1 - i by omega,
+      show 1 + (m - j) = m + 1 - j by omega] at a
+    rw [show 1 + (i - 1) = i by omega, show 1 + (j - i) + (i - 1) = j by omega] at b
+    rw [a, b, G.adj_comm]
+  have CB : ∀ i w, 1 ≤ i → i ≤ m → ¬ p.SameCycle x w →
+      (G.Adj (u (m + 1 - i)) ((p ^ (m + 1)) w) ↔ G.Adj (u i) w) := by
+    intro i w h1 h2 hw
+    by_cases h : i ≤ m + 1 - i
+    · have a := S1 (m + 1 - i - i) i w h1 (by omega) hw
+      rw [show i + (m + 1 - i - i) = m + 1 - i by omega] at a
+      rw [← a, show m + 1 = (m + 1 - i - i) + 2 * i by omega, pow_add,
+        Equiv.Perm.mul_apply, par i w hw]
+      rw [show m + 1 - i - i + 2 * i - i = m + 1 - i by omega]
+    · have a := S1 (i - (m + 1 - i)) (m + 1 - i) ((p ^ (m + 1)) w) (by omega) (by omega)
+        (offp _ _ hw)
+      rw [show m + 1 - i + (i - (m + 1 - i)) = i by omega, ← Equiv.Perm.mul_apply, ← pow_add,
+        show i - (m + 1 - i) + (m + 1) = 2 * i by omega, par i w hw] at a
+      exact a.symm
+  choose! idx h1 h2 h3 using uex
+  let e : Fin n → Fin n := fun z =>
+    if p.SameCycle x z then u (m + 1 - idx z) else (p ^ (m + 1)) z
+  have eu : ∀ i, 1 ≤ i → i ≤ m → e (u i) = u (m + 1 - i) := by
+    intro i hi hi'
+    have : idx (u i) = i := by
+      rcases le_total i (idx (u i)) with h | h
+      · exact (uinj _ _ hi h (h2 _ (uc i)) (h3 _ (uc i)).symm).symm
+      · exact uinj _ _ (h1 _ (uc i)) h hi' (h3 _ (uc i))
+    simp only [e, ite_eq_left (uc i), this]
+  have ew : ∀ w, ¬ p.SameCycle x w → e w = (p ^ (m + 1)) w := fun w hw => by
+    simp only [e, ite_eq_right hw]
+  have ee : ∀ z, e (e z) = z := by
+    intro z
+    by_cases hz : p.SameCycle x z
+    · have a := h1 z hz
+      have b := h2 z hz
+      rw [← h3 z hz, eu _ a b, eu _ (by omega) (by omega)]
+      congr 1; omega
+    · rw [ew z hz, ew _ (offp _ _ hz), ← Equiv.Perm.mul_apply, ← pow_add,
+        ← two_mul, par _ z hz]
+  refine ⟨⟨⟨e, e, ee, ee⟩, ?_⟩, ee, ?_⟩
+  · intro v w
+    change G.Adj (e v) (e w) ↔ G.Adj v w
+    by_cases hv : p.SameCycle x v <;> by_cases hw : p.SameCycle x w
+    · rw [← h3 v hv, ← h3 w hw, eu _ (h1 v hv) (h2 v hv), eu _ (h1 w hw) (h2 w hw)]
+      rcases le_total (idx v) (idx w) with h | h
+      · exact CC _ _ (h1 v hv) h (h2 w hw)
+      · rw [G.adj_comm, CC _ _ (h1 w hw) h (h2 v hv), G.adj_comm]
+    · rw [← h3 v hv, eu _ (h1 v hv) (h2 v hv), ew w hw]
+      exact CB _ w (h1 v hv) (h2 v hv) hw
+    · rw [← h3 w hw, eu _ (h1 w hw) (h2 w hw), ew v hv, G.adj_comm,
+        CB _ v (h1 w hw) (h2 w hw) hv, G.adj_comm]
+    · rw [ew v hv, ew w hw]; exact S3 _ _ _ hv hw
+  · change e x = y
+    have h := eu m hm le_rfl
+    rw [um, show m + 1 - m = 0 + 1 by omega, us] at h
+    rw [h, ← hxy]; simp [u]
+
+#check @repeatedCardGluing
+#check (OpenOrbitReversal : Prop)
+#print axioms repeatedCardGluing
+#print axioms openOrbitReversal
+end IdeasR35One

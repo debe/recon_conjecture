@@ -1,0 +1,176 @@
+import Mathlib
+import Recon.Basic
+
+open SimpleGraph
+
+namespace Recon.Scratch.IdeasR35_5
+
+/-- `p` fills a card isomorphism `card G x ≃g card G (p x)` by sending `x` to `p x`. -/
+def Fills {n : ℕ} (G : SimpleGraph (Fin n)) (x : Fin n) (p : Equiv.Perm (Fin n)) : Prop :=
+  ∀ a b, a ≠ x → b ≠ x → (G.Adj (p a) (p b) ↔ G.Adj a b)
+
+/-- Bridge: every card isomorphism is a filled permutation. -/
+theorem exists_fill {n : ℕ} (G : SimpleGraph (Fin n)) (x y : Fin n)
+    (θ : card G x ≃g card G y) :
+    ∃ p : Equiv.Perm (Fin n), p x = y ∧ (∀ z : ({x}ᶜ : Set (Fin n)), p z = (θ z).1) ∧
+      Fills G x p := by
+  classical
+  let f : Fin n → Fin n := fun a => if h : a = x then y else (θ ⟨a, h⟩).1
+  have hfx : f x = y := by simp [f]
+  have hf : ∀ a (h : a ≠ x), f a = (θ ⟨a, h⟩).1 := fun a h => by simp [f, h]
+  have hinj : Function.Injective f := by
+    intro a b hab
+    by_cases ha : a = x <;> by_cases hb : b = x
+    · rw [ha, hb]
+    · subst ha; rw [hfx, hf b hb] at hab; exact absurd hab.symm (θ ⟨b, hb⟩).2
+    · subst hb; rw [hfx, hf a ha] at hab; exact absurd hab (θ ⟨a, ha⟩).2
+    · rw [hf a ha, hf b hb] at hab
+      exact congrArg Subtype.val (θ.injective (Subtype.ext hab))
+  refine ⟨Equiv.ofBijective f (Finite.injective_iff_bijective.mp hinj), hfx,
+    fun z => hf z.1 z.2, fun a b ha hb => ?_⟩
+  change G.Adj (f a) (f b) ↔ _
+  rw [hf a ha, hf b hb]
+  exact θ.map_rel_iff (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)
+
+theorem shift {n : ℕ} {G : SimpleGraph (Fin n)} {x : Fin n} {p : Equiv.Perm (Fin n)}
+    (hp : Fills G x p) (a b : Fin n) (k : ℕ)
+    (h : ∀ t < k, (p ^ t) a ≠ x ∧ (p ^ t) b ≠ x) :
+    G.Adj ((p ^ k) a) ((p ^ k) b) ↔ G.Adj a b := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [pow_succ', Equiv.Perm.mul_apply, Equiv.Perm.mul_apply,
+      hp _ _ (h k (by omega)).1 (h k (by omega)).2]
+    exact ih fun t ht => h t (by omega)
+
+theorem pow_ne {n : ℕ} (x : Fin n) (p : Equiv.Perm (Fin n)) (i : ℕ) (h0 : 0 < i)
+    (hi : i < Function.minimalPeriod p x) : (p ^ i) x ≠ x := by
+  intro h
+  refine Function.not_isPeriodicPt_of_pos_of_lt_minimalPeriod h0.ne' hi ?_
+  rw [Function.IsPeriodicPt, Function.IsFixedPt, Equiv.Perm.iterate_eq_pow]; exact h
+
+/-- Reversal of the open orbit, for `i < j`. The last step uses symmetry of adjacency. -/
+theorem reversal_lt {n : ℕ} {G : SimpleGraph (Fin n)} {x : Fin n} {p : Equiv.Perm (Fin n)}
+    (hp : Fills G x p) (i j : ℕ) (hi : 1 ≤ i) (hij : i < j)
+    (hj : j ≤ Function.minimalPeriod p x) :
+    G.Adj ((p ^ (Function.minimalPeriod p x + 1 - i)) x)
+      ((p ^ (Function.minimalPeriod p x + 1 - j)) x) ↔ G.Adj ((p ^ i) x) ((p ^ j) x) := by
+  set c := Function.minimalPeriod p x
+  have h1 := shift hp ((p ^ i) x) ((p ^ j) x) (c - j) (fun t ht => by
+    simp only [← Equiv.Perm.mul_apply, ← pow_add]
+    exact ⟨pow_ne x p _ (by omega) (by omega), pow_ne x p _ (by omega) (by omega)⟩)
+  have h2 := shift hp ((p ^ (c + 1 - j)) x) ((p ^ (c + 1 - i)) x) (i - 1) (fun t ht => by
+    simp only [← Equiv.Perm.mul_apply, ← pow_add]
+    exact ⟨pow_ne x p _ (by omega) (by omega), pow_ne x p _ (by omega) (by omega)⟩)
+  simp only [← Equiv.Perm.mul_apply, ← pow_add] at h1 h2
+  rw [show c - j + i = i - 1 + (c + 1 - j) by omega, show c - j + j = i - 1 + (c + 1 - i) by omega]
+    at h1
+  rw [G.adj_comm, ← h2, h1]
+
+theorem orbit_rep {n : ℕ} (x a : Fin n) (p : Equiv.Perm (Fin n)) (h : p.SameCycle x a) :
+    ∃ i, 1 ≤ i ∧ i ≤ Function.minimalPeriod p x ∧ (p ^ i) x = a := by
+  have hc : 0 < Function.minimalPeriod p x :=
+    Function.minimalPeriod_pos_of_mem_periodicPts
+      (Function.Injective.mem_periodicPts p.injective x)
+  obtain ⟨m, hm⟩ := h.exists_nat_pow_eq
+  have hmod := Function.iterate_mod_minimalPeriod_eq (f := p) (x := x) (n := m)
+  rw [Equiv.Perm.iterate_eq_pow, Equiv.Perm.iterate_eq_pow, hm] at hmod
+  by_cases h0 : m % Function.minimalPeriod p x = 0
+  · refine ⟨_, hc, le_rfl, ?_⟩
+    rw [h0] at hmod
+    have := Function.iterate_minimalPeriod (f := p) (x := x)
+    rw [Equiv.Perm.iterate_eq_pow] at this
+    rw [this]; simpa using hmod
+  · exact ⟨_, by omega, (Nat.mod_lt _ hc).le, hmod⟩
+
+/-- Candidate 1. A reflection `r` of the filled permutation that is good on the closed part
+is an automorphism of all of `G`; nothing is assumed inside the open orbit. -/
+def ReflectionExtends : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (x : Fin n) (p r : Equiv.Perm (Fin n)),
+    (∀ a b, a ≠ x → b ≠ x → (G.Adj (p a) (p b) ↔ G.Adj a b)) →
+    r x = p x → (∀ a, r (p a) = p.symm (r a)) →
+    (∀ a b, ¬ p.SameCycle x a → ¬ p.SameCycle x b → (G.Adj (r a) (r b) ↔ G.Adj a b)) →
+    (∀ z, ¬ p.SameCycle x z → (G.Adj (p x) (r z) ↔ G.Adj x z)) →
+    ∀ a b, G.Adj (r a) (r b) ↔ G.Adj a b
+
+theorem reflectionExtends : ReflectionExtends := by
+  intro n G x p r hp hrx hrp hC hS
+  set c := Function.minimalPeriod p x with hcdef
+  have hpc : (p ^ c) x = x := by
+    have := Function.iterate_minimalPeriod (f := p) (x := x)
+    rwa [Equiv.Perm.iterate_eq_pow] at this
+  have hpr : ∀ k a, (p ^ k) (r ((p ^ k) a)) = r a := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      intro a
+      rw [pow_succ' p k, Equiv.Perm.mul_apply p (p ^ k) a, hrp, ← pow_succ', pow_succ,
+        Equiv.Perm.mul_apply, Equiv.apply_symm_apply, ih]
+  have hrO : ∀ i, 1 ≤ i → i ≤ c → r ((p ^ i) x) = (p ^ (c + 1 - i)) x := by
+    intro i _ hi
+    apply (p ^ i).injective
+    rw [hpr, hrx, ← Equiv.Perm.mul_apply, ← pow_add, show i + (c + 1 - i) = 1 + c by omega,
+      pow_add, Equiv.Perm.mul_apply, hpc, pow_one]
+  have hcross : ∀ a z, p.SameCycle x a → ¬ p.SameCycle x z →
+      (G.Adj (r a) (r z) ↔ G.Adj a z) := by
+    intro a z ha hz
+    obtain ⟨i, hi1, hic, rfl⟩ := orbit_rep x a p ha
+    have hz' : ∀ k : ℕ, ¬ p.SameCycle x ((p ^ k) z) := fun k h =>
+      hz (Equiv.Perm.sameCycle_pow_right.mp h)
+    have hne : ∀ k : ℕ, (p ^ k) z ≠ x := fun k h => hz' k (h ▸ Equiv.Perm.SameCycle.refl p x)
+    have hrz : ∀ w, ¬ p.SameCycle x w → ∀ t : ℕ, t ≤ c - i →
+        (p ^ t) (r ((p ^ (c - i)) z)) ≠ x := by
+      intro w _ t ht h
+      have h3 : r ((p ^ (c - i - t)) z) = x := by
+        rw [← h, show c - i = t + (c - i - t) by omega, pow_add, Equiv.Perm.mul_apply, hpr]
+        congr 3; omega
+      have h4 : r ((p ^ c) x) = (p ^ (c + 1 - c)) x := hrO c (by omega) le_rfl
+      have h5 : r (p x) = x := by rw [hrp, hrx, Equiv.symm_apply_apply]
+      have := r.injective (h3.trans h5.symm)
+      exact hz' _ (this ▸ (Equiv.Perm.sameCycle_apply_right.mpr (.refl p x)))
+    have h1 := shift hp ((p ^ i) x) z (c - i) (fun t ht => by
+      rw [← Equiv.Perm.mul_apply, ← pow_add]
+      exact ⟨pow_ne x p _ (by omega) (by omega), hne t⟩)
+    rw [← Equiv.Perm.mul_apply, ← pow_add, show c - i + i = c by omega, hpc] at h1
+    have h2 := shift hp (p x) (r ((p ^ (c - i)) z)) (c - i) (fun t ht => by
+      refine ⟨?_, hrz z hz t ht.le⟩
+      rw [← Equiv.Perm.mul_apply, ← pow_succ]
+      exact pow_ne x p _ (by omega) (by omega))
+    rw [hpr, ← Equiv.Perm.mul_apply, ← pow_succ] at h2
+    rw [hrO i hi1 hic, show c + 1 - i = c - i + 1 by omega, h2, hS _ (hz' _), h1]
+  intro a b
+  by_cases ha : p.SameCycle x a <;> by_cases hb : p.SameCycle x b
+  · obtain ⟨i, hi1, hic, rfl⟩ := orbit_rep x a p ha
+    obtain ⟨j, hj1, hjc, rfl⟩ := orbit_rep x b p hb
+    rw [hrO i hi1 hic, hrO j hj1 hjc]
+    rcases lt_trichotomy i j with h | h | h
+    · exact reversal_lt hp i j hi1 h hjc
+    · subst h; simp
+    · rw [G.adj_comm, G.adj_comm ((p ^ i) x)]; exact reversal_lt hp j i hj1 h hic
+  · exact hcross a b ha hb
+  · rw [G.adj_comm, G.adj_comm a]; exact hcross b a hb ha
+  · exact hC a b ha hb
+
+/-- Hand control: for the transitive tournament on three vertices the same hypotheses hold
+(the filled shift is one cycle, so the closed part is empty) and the reflection fails. -/
+theorem tournament_control :
+    ∃ (T : Fin 3 → Fin 3 → Prop) (x : Fin 3) (p r : Equiv.Perm (Fin 3)),
+      (∀ a b, a ≠ b → (T a b ↔ ¬ T b a)) ∧
+      (∀ a b, a ≠ x → b ≠ x → (T (p a) (p b) ↔ T a b)) ∧
+      r x = p x ∧ (∀ a, r (p a) = p.symm (r a)) ∧ (∀ a, ∃ i : Fin 3, (p ^ i.val) x = a) ∧
+      ¬ ∀ a b, T (r a) (r b) ↔ T a b :=
+  ⟨fun a b => a < b, 2, finRotate 3, Fin.revPerm, by decide, by decide, by decide, by decide,
+    by decide, by decide⟩
+
+/-- Candidate 2, statement only: reconstruct when one filled card map is a single cycle. -/
+def SingleOrbitReconstructible : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ (G : SimpleGraph (Fin n)) (x : Fin n) (p : Equiv.Perm (Fin n)),
+    (∀ a b, a ≠ x → b ≠ x → (G.Adj (p a) (p b) ↔ G.Adj a b)) →
+    (∀ a, p.SameCycle x a) → Recon.Reconstructible G
+
+end Recon.Scratch.IdeasR35_5
+
+#print axioms Recon.Scratch.IdeasR35_5.exists_fill
+#print axioms Recon.Scratch.IdeasR35_5.reflectionExtends
+#print axioms Recon.Scratch.IdeasR35_5.tournament_control
