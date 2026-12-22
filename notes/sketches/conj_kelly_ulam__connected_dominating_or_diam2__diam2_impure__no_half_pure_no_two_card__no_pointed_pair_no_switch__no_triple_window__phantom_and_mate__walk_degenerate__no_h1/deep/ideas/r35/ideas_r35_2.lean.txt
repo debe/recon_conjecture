@@ -1,0 +1,150 @@
+import Mathlib
+import Recon.Basic
+
+namespace Recon.Scratch.R35I2
+open SimpleGraph
+
+/-- p is the filled card map: hole x goes to hole y, off x it is a card isomorphism. -/
+def FilledCardMap {n : ℕ} (G : SimpleGraph (Fin n)) (x y : Fin n)
+    (p : Equiv.Perm (Fin n)) : Prop :=
+  p x = y ∧ ∃ f : Recon.card G x ≃g Recon.card G y, ∀ z (h : z ≠ x), p z = (f ⟨z, h⟩).val
+
+/-- Obligation 1. -/
+def OneCycleReversal : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (x y : Fin n) (p : Equiv.Perm (Fin n)),
+    FilledCardMap G x y p → (∀ z, p z = z ∨ p.SameCycle x z) →
+    ∃ τ : G ≃g G, Function.Involutive τ ∧ τ x = y ∧ ∀ z, ¬ p.SameCycle x z → τ z = z
+
+/-- Obligation 2 (candidate Prop only, no proof claimed). -/
+def ToeplitzReconstructible : Prop :=
+  Recon.ClassReconstructible (fun n G => ∃ w : ℕ → Prop, ∃ e : Fin n ≃ Fin n,
+    ∀ i j : Fin n, i < j → (G.Adj (e i) (e j) ↔ w (j.val - i.val)))
+
+lemma step {n : ℕ} {G : SimpleGraph (Fin n)} {x y : Fin n} {p : Equiv.Perm (Fin n)}
+    (h : FilledCardMap G x y p) {a b : Fin n} (ha : a ≠ x) (hb : b ≠ x) :
+    G.Adj (p a) (p b) ↔ G.Adj a b := by
+  obtain ⟨-, f, hf⟩ := h
+  rw [hf a ha, hf b hb]
+  exact f.map_rel_iff (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)
+
+/-- Toeplitz law along the orbit of the hole, before it returns to the hole. -/
+lemma shift {n : ℕ} {G : SimpleGraph (Fin n)} {x y : Fin n} {p : Equiv.Perm (Fin n)}
+    (h : FilledCardMap G x y p) (l : ℕ) (hl : ∀ k, 0 < k → k < l → (p ^ k) x ≠ x)
+    (m k : ℕ) (hm : 0 < m) (hk : 1 + k + m ≤ l) :
+    G.Adj ((p ^ (1 + k)) x) ((p ^ (1 + k + m)) x) ↔ G.Adj ((p ^ 1) x) ((p ^ (1 + m)) x) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [← ih (by omega), ← step h (hl (1 + k) (by omega) (by omega))
+      (hl (1 + k + m) (by omega) (by omega)), ← Equiv.Perm.mul_apply, ← Equiv.Perm.mul_apply,
+      ← pow_succ', ← pow_succ']
+    rw [show 1 + (k + 1) + m = 1 + k + m + 1 by omega, show 1 + (k + 1) = 1 + k + 1 by omega]
+
+/-- A vertex fixed by p sees the whole orbit of the hole uniformly. -/
+lemma fixed {n : ℕ} {G : SimpleGraph (Fin n)} {x y : Fin n} {p : Equiv.Perm (Fin n)}
+    (h : FilledCardMap G x y p) (l : ℕ) (hl : ∀ k, 0 < k → k < l → (p ^ k) x ≠ x)
+    (z : Fin n) (hz : p z = z) (hzx : z ≠ x) (k : ℕ) (hk : 1 + k ≤ l) :
+    G.Adj ((p ^ (1 + k)) x) z ↔ G.Adj ((p ^ 1) x) z := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [← ih (by omega), ← step h (hl (1 + k) (by omega) (by omega)) hzx, hz,
+      ← Equiv.Perm.mul_apply, ← pow_succ', show 1 + (k + 1) = 1 + k + 1 by omega]
+
+theorem oneCycleReversal : OneCycleReversal := by
+  classical
+  intro n G x y p h hp
+  obtain ⟨l, hl0, hlx, hl⟩ : ∃ l, 0 < l ∧ (p ^ l) x = x ∧
+      ∀ k, 0 < k → k < l → (p ^ k) x ≠ x := by
+    have hex : ∃ l, 0 < l ∧ (p ^ l) x = x :=
+      ⟨orderOf p, orderOf_pos p, by rw [pow_orderOf_eq_one]; rfl⟩
+    exact ⟨Nat.find hex, (Nat.find_spec hex).1, (Nat.find_spec hex).2,
+      fun k hk hkl e => Nat.find_min hex hkl ⟨hk, e⟩⟩
+  have hper : ∀ q r, (p ^ (l * q + r)) x = (p ^ r) x := by
+    intro q r
+    induction q with
+    | zero => simp
+    | succ q ih =>
+      rw [show l * (q + 1) + r = (l * q + r) + l by ring, pow_add, Equiv.Perm.mul_apply, hlx, ih]
+  -- every orbit point is p^i x with 1 ≤ i ≤ l
+  have hrep : ∀ z, p.SameCycle x z → ∃ i, 1 ≤ i ∧ i ≤ l ∧ (p ^ i) x = z := by
+    intro z hz
+    obtain ⟨i, -, -, hi⟩ := hz.exists_pow_eq''
+    have hd := Nat.div_add_mod i l
+    have hlt := Nat.mod_lt i hl0
+    have e : (p ^ (i % l)) x = z := by rw [← hper (i / l), hd, hi]
+    rcases Nat.eq_zero_or_pos (i % l) with h0 | h0
+    · exact ⟨l, hl0, le_refl _, by rw [hlx, ← e, h0]; simp⟩
+    · exact ⟨i % l, h0, hlt.le, e⟩
+  have hinj : ∀ i j, 1 ≤ i → i ≤ l → 1 ≤ j → j ≤ l → (p ^ i) x = (p ^ j) x → i = j := by
+    have key : ∀ i j, 1 ≤ i → j ≤ l → i < j → (p ^ i) x ≠ (p ^ j) x := by
+      intro i j hi hj hij e
+      apply hl (j - i) (by omega) (by omega)
+      apply (p ^ i).injective
+      rw [← Equiv.Perm.mul_apply, ← pow_add, show i + (j - i) = j by omega, e]
+    intro i j hi hi' hj hj' e
+    rcases lt_trichotomy i j with c | c | c
+    · exact (key i j hi hj' c e).elim
+    · exact c
+    · exact (key j i hj hi' c e.symm).elim
+  have hsame : ∀ i, p.SameCycle x ((p ^ i) x) := fun i => ⟨i, by simp⟩
+  let t : Fin n → Fin n := fun z =>
+    if hz : p.SameCycle x z then (p ^ (l + 1 - (hrep z hz).choose)) x else z
+  have t1 : ∀ i, 1 ≤ i → i ≤ l → t ((p ^ i) x) = (p ^ (l + 1 - i)) x := by
+    intro i hi hi'
+    have hs := (hrep _ (hsame i)).choose_spec
+    have := hinj _ i hs.1 hs.2.1 hi hi' hs.2.2
+    simp only [t, dif_pos (hsame i)]
+    rw [this]
+  have t2 : ∀ z, ¬ p.SameCycle x z → t z = z := fun z hz => dif_neg hz
+  have tinv : Function.Involutive t := by
+    intro z
+    by_cases hz : p.SameCycle x z
+    · obtain ⟨i, hi, hi', rfl⟩ := hrep z hz
+      rw [t1 i hi hi', t1 _ (by omega) (by omega), show l + 1 - (l + 1 - i) = i by omega]
+    · rw [t2 z hz, t2 z hz]
+  have orb : ∀ i j, 1 ≤ i → i < j → j ≤ l →
+      (G.Adj (t ((p ^ i) x)) (t ((p ^ j) x)) ↔ G.Adj ((p ^ i) x) ((p ^ j) x)) := by
+    intro i j hi hij hj
+    rw [t1 i hi (by omega), t1 j (by omega) hj, G.adj_comm]
+    have a := shift h l hl (j - i) (i - 1) (by omega) (by omega)
+    have b := shift h l hl (j - i) (l - j) (by omega) (by omega)
+    rw [show 1 + (i - 1) + (j - i) = j by omega, show 1 + (i - 1) = i by omega] at a
+    rw [show 1 + (l - j) + (j - i) = l + 1 - i by omega,
+      show 1 + (l - j) = l + 1 - j by omega] at b
+    exact b.trans a.symm
+  have mix : ∀ i z, 1 ≤ i → i ≤ l → ¬ p.SameCycle x z →
+      (G.Adj (t ((p ^ i) x)) (t z) ↔ G.Adj ((p ^ i) x) z) := by
+    intro i z hi hi' hz
+    have hzx : z ≠ x := by rintro rfl; exact hz (Equiv.Perm.SameCycle.refl _ _)
+    have hpz := (hp z).resolve_right hz
+    rw [t1 i hi hi', t2 z hz]
+    have a := fixed h l hl z hpz hzx (i - 1) (by omega)
+    have b := fixed h l hl z hpz hzx (l - i) (by omega)
+    rw [show 1 + (i - 1) = i by omega] at a
+    rw [show 1 + (l - i) = l + 1 - i by omega] at b
+    exact b.trans a.symm
+  have hadj : ∀ a b, G.Adj (t a) (t b) ↔ G.Adj a b := by
+    intro a b
+    by_cases ha : p.SameCycle x a <;> by_cases hb : p.SameCycle x b
+    · obtain ⟨i, hi, hi', rfl⟩ := hrep a ha
+      obtain ⟨j, hj, hj', rfl⟩ := hrep b hb
+      rcases lt_trichotomy i j with c | c | c
+      · exact orb i j hi c hj'
+      · subst c; simp
+      · rw [G.adj_comm, orb j i hj c hi', G.adj_comm]
+    · obtain ⟨i, hi, hi', rfl⟩ := hrep a ha
+      exact mix i b hi hi' hb
+    · obtain ⟨j, hj, hj', rfl⟩ := hrep b hb
+      rw [G.adj_comm, mix j a hj hj' ha, G.adj_comm]
+    · rw [t2 a ha, t2 b hb]
+  refine ⟨⟨tinv.toPerm t, fun {a b} => hadj a b⟩, tinv, ?_, t2⟩
+  change t x = y
+  have := t1 l hl0 le_rfl
+  rw [hlx] at this
+  rw [this, show l + 1 - l = 1 by omega, pow_one, h.1]
+
+#print axioms oneCycleReversal
+#check @ToeplitzReconstructible
+
+end Recon.Scratch.R35I2

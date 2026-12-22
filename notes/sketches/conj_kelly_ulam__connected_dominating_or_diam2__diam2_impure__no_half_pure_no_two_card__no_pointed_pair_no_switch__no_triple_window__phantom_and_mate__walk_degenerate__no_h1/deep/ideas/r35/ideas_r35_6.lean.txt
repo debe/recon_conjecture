@@ -1,0 +1,207 @@
+import Mathlib
+import Recon.Basic
+import Recon.Checked.L_kelly_card_edges_add_degree
+import Recon.Checked.L_kelly_edge_count
+
+/-! Round 35, i6. Local probe only: not a gate submission, no root proposed. -/
+namespace Recon.Scratch.IdeasR35_6
+open SimpleGraph
+
+/-- One clean step between tagged ordered pairs (false = G, true = K): reverse the pair, or
+move it by any card map whose hole avoids it. Card maps G -> G are included. -/
+def Step {n : ℕ} (G K : SimpleGraph (Fin n)) (s t : Bool × Fin n × Fin n) : Prop :=
+  (t = (s.1, s.2.2, s.2.1)) ∨
+  ∃ (u v : Fin n) (e : card (if s.1 then K else G) u ≃g card (if t.1 then K else G) v)
+    (ha : s.2.1 ≠ u) (hb : s.2.2 ≠ u), (e ⟨s.2.1, ha⟩).1 = t.2.1 ∧ (e ⟨s.2.2, hb⟩).1 = t.2.2
+
+/-- Idea 1: a card map all but one of whose hole pairs have clean transport is a full iso. -/
+def CleanTransport : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G K : SimpleGraph (Fin n), Hypomorphic G K →
+  ∀ (x x' b₀ : Fin n) (f : card G x ≃g card K x'),
+  (∀ (b : Fin n) (hb : b ≠ x), b ≠ b₀ →
+    Relation.EqvGen (Step G K) (false, x, b) (true, x', (f ⟨b, hb⟩).1)) →
+  ∃ e : G ≃g K, e x = x' ∧ ∀ (b : Fin n) (hb : b ≠ x), e b = (f ⟨b, hb⟩).1
+
+/-- Idea 2: the first-return permutation of p at its hole, uniform in G. -/
+def FirstReturn : Prop :=
+  ∀ (n : ℕ) (p : Equiv.Perm (Fin n)) (x : Fin n), ∃ r : Equiv.Perm (Fin n), r x = x ∧
+    (∀ b, b ≠ x → (∀ k : ℕ, (p ^ k) x = x ∨ (p ^ k) b = x →
+      s((p ^ k) x, (p ^ k) b) = s(x, b)) → r b = b) ∧
+    ∀ G : SimpleGraph (Fin n),
+      (∀ a b, a ≠ x → b ≠ x → (G.Adj (p a) (p b) ↔ G.Adj a b)) →
+      ∀ b, b ≠ x → (G.Adj (p x) (p b) ↔ G.Adj x (r b))
+
+lemma step_adj {n : ℕ} {G K : SimpleGraph (Fin n)} {s t : Bool × Fin n × Fin n}
+    (h : Step G K s t) : (if s.1 then K else G).Adj s.2.1 s.2.2 ↔
+      (if t.1 then K else G).Adj t.2.1 t.2.2 := by
+  rcases h with h | ⟨u, v, e, ha, hb, h1, h2⟩
+  · subst h; exact ⟨fun h => h.symm, fun h => h.symm⟩
+  · rw [← h1, ← h2]
+    exact (e.map_rel_iff (a := ⟨s.2.1, ha⟩) (b := ⟨s.2.2, hb⟩)).symm
+
+lemma clean_adj {n : ℕ} {G K : SimpleGraph (Fin n)} {s t : Bool × Fin n × Fin n}
+    (h : Relation.EqvGen (Step G K) s t) : (if s.1 then K else G).Adj s.2.1 s.2.2 ↔
+      (if t.1 then K else G).Adj t.2.1 t.2.2 := by
+  induction h with
+  | rel _ _ h => exact step_adj h
+  | refl _ => exact Iff.rfl
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ih1 ih2 => exact ih1.trans ih2
+
+lemma ncard_forces {α : Type*} [Finite α] {A B : Set α} (c : α)
+    (h : ∀ z, z ≠ c → (z ∈ A ↔ z ∈ B)) (hc : A.ncard = B.ncard) : A = B := by
+  by_cases ha : c ∈ A <;> by_cases hb : c ∈ B
+  · ext z; by_cases hz : z = c
+    · subst hz; tauto
+    · exact h z hz
+  · have : B ⊂ A := ⟨fun z hz => (h z (fun e => hb (e ▸ hz))).2 hz, fun q => hb (q ha)⟩
+    have := Set.ncard_lt_ncard this (Set.toFinite _); omega
+  · have : A ⊂ B := ⟨fun z hz => (h z (fun e => ha (e ▸ hz))).1 hz, fun q => ha (q hb)⟩
+    have := Set.ncard_lt_ncard this (Set.toFinite _); omega
+  · ext z; by_cases hz : z = c
+    · subst hz; tauto
+    · exact h z hz
+
+theorem cleanTransport : CleanTransport := by
+  classical
+  intro n hn G K hGK x x' b₀ f hclean
+  let p : Fin n → Fin n := fun y => if h : y = x then x' else (f ⟨y, h⟩).1
+  have px : p x = x' := by simp [p]
+  have pb : ∀ (b : Fin n) (hb : b ≠ x), p b = (f ⟨b, hb⟩).1 := fun b hb => by simp [p, hb]
+  have pne : ∀ (b : Fin n), b ≠ x → p b ≠ x' := fun b hb => by
+    rw [pb b hb]; exact (f ⟨b, hb⟩).2
+  have pinj : Function.Injective p := by
+    intro a b hab
+    by_cases ha : a = x <;> by_cases hb : b = x
+    · rw [ha, hb]
+    · subst ha; exact absurd (hab.symm.trans px) (pne b hb)
+    · subst hb; exact absurd (hab.trans px) (pne a ha)
+    · rw [pb a ha, pb b hb] at hab
+      exact congrArg Subtype.val (f.injective (Subtype.ext hab))
+  have hdeg : (G.neighborSet x).ncard = (K.neighborSet x').ncard := by
+    have h1 := Recon.Checked.L_kelly_card_edges_add_degree n G x
+    have h2 := Recon.Checked.L_kelly_card_edges_add_degree n K x'
+    have h3 := Recon.Checked.L_kelly_edge_count n hn G K hGK
+    have h4 : (card G x).edgeSet.ncard = (card K x').edgeSet.ncard := by
+      rw [← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq]
+      exact Nat.card_congr f.mapEdgeSet
+    omega
+  have hset : p '' G.neighborSet x = K.neighborSet x' := by
+    apply ncard_forces (p b₀)
+    · intro z hz
+      obtain ⟨b, rfl⟩ := (Finite.injective_iff_surjective.mp pinj) z
+      rw [pinj.mem_set_image]
+      by_cases hb : b = x
+      · subst hb; rw [px]; simp
+      · have := clean_adj (hclean b hb (fun e => hz (by rw [e])))
+        rw [← pb b hb] at this
+        simpa using this
+    · rw [Set.ncard_image_of_injective _ pinj, hdeg]
+  have hx : ∀ b, G.Adj x b ↔ K.Adj x' (p b) := fun b => by
+    rw [← mem_neighborSet, ← mem_neighborSet, ← hset, pinj.mem_set_image]
+  refine ⟨⟨Equiv.ofBijective p (Finite.injective_iff_bijective.mp pinj), ?_⟩, px, pb⟩
+  intro a b
+  change K.Adj (p a) (p b) ↔ G.Adj a b
+  by_cases ha : a = x
+  · subst ha; rw [px]; exact (hx b).symm
+  · by_cases hb : b = x
+    · subst hb; rw [px, K.adj_comm, G.adj_comm]; exact (hx a).symm
+    · rw [pb a ha, pb b hb]; exact f.map_rel_iff (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)
+
+theorem firstReturn : FirstReturn := by
+  classical
+  intro n p x
+  let hit : Fin n → ℕ → Prop := fun b k => 0 < k ∧ ((p ^ k) x = x ∨ (p ^ k) b = x)
+  have hex : ∀ b, ∃ k, hit b k := fun b =>
+    ⟨orderOf p, orderOf_pos p, Or.inl (by rw [pow_orderOf_eq_one]; rfl)⟩
+  let k : Fin n → ℕ := fun b => Nat.find (hex b)
+  have hk : ∀ b, hit b (k b) := fun b => Nat.find_spec (hex b)
+  have hmin : ∀ b j, j < k b → ¬ hit b j := fun b j h => Nat.find_min (hex b) h
+  let r : Fin n → Fin n := fun b =>
+    if b = x then x else if (p ^ k b) x = x then (p ^ k b) b else (p ^ k b) x
+  have rx : r x = x := by simp [r]
+  have hr : ∀ b, b ≠ x → s((p ^ k b) x, (p ^ k b) b) = s(x, r b) := by
+    intro b hb
+    by_cases h : (p ^ k b) x = x
+    · simp only [r, hb, h, ite_true, ite_false]
+    · have h' := (hk b).2.resolve_left h
+      simp only [r, hb, h, ite_false]
+      rw [h', Sym2.eq_swap]
+  have rne : ∀ b, b ≠ x → r b ≠ x := by
+    intro b hb e
+    have h := hr b hb
+    rw [e] at h
+    have h2 : (p ^ k b) x = (p ^ k b) b := by
+      rcases Sym2.eq_iff.mp h with h | h <;> rw [h.1, h.2]
+    exact hb ((p ^ k b).injective h2).symm
+  have key : ∀ b c, b ≠ x → c ≠ x → k b ≤ k c → r b = r c → b = c := by
+    intro b c hb hc hle he
+    have h := (hr c hc).trans ((congrArg (fun z => s(x, z)) he.symm).trans (hr b hb).symm)
+    obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_le hle
+    have h' : s((p ^ d) x, (p ^ d) c) = s(x, b) := by
+      apply Sym2.map.injective (p ^ k b).injective
+      simpa [hd, pow_add] using h
+    rcases Nat.eq_zero_or_pos d with h0 | h0
+    · subst h0
+      have h2 : s(x, c) = s(x, b) := by simpa using h'
+      exact (Sym2.congr_right.mp h2).symm
+    · refine absurd ⟨h0, ?_⟩ (hmin c d (by have := (hk b).1; omega))
+      rcases Sym2.eq_iff.mp h' with h2 | h2
+      · exact Or.inl h2.1
+      · exact Or.inr h2.2
+  have rinj : Function.Injective r := by
+    intro b c he
+    by_cases hb : b = x <;> by_cases hc : c = x
+    · rw [hb, hc]
+    · subst hb; exact absurd (he.symm.trans rx) (rne c hc)
+    · subst hc; exact absurd (he.trans rx) (rne b hb)
+    · rcases le_total (k b) (k c) with h | h
+      · exact key b c hb hc h he
+      · exact (key c b hc hb h he.symm).symm
+  refine ⟨Equiv.ofBijective r (Finite.injective_iff_bijective.mp rinj), rx, ?_, ?_⟩
+  · intro b hb h
+    exact Sym2.congr_right.mp ((hr b hb).symm.trans (h (k b) (hk b).2))
+  · intro G hp b hb
+    change G.Adj (p x) (p b) ↔ G.Adj x (r b)
+    have hc : ∀ j, j + 1 ≤ k b →
+        (G.Adj (p x) (p b) ↔ G.Adj ((p ^ (j + 1)) x) ((p ^ (j + 1)) b)) := by
+      intro j
+      induction j with
+      | zero => intro _; simp
+      | succ j ih =>
+        intro hj
+        have hn := hmin b (j + 1) (by omega)
+        have h1 : (p ^ (j + 1)) x ≠ x := fun e => hn ⟨by omega, Or.inl e⟩
+        have h2 : (p ^ (j + 1)) b ≠ x := fun e => hn ⟨by omega, Or.inr e⟩
+        rw [ih (by omega), pow_succ' p (j + 1), Equiv.Perm.mul_apply, Equiv.Perm.mul_apply]
+        exact (hp _ _ h1 h2).symm
+    have hpos := (hk b).1
+    have h := hc (k b - 1) (by omega)
+    rw [Nat.sub_add_cancel hpos] at h
+    rw [h, ← mem_edgeSet, hr b hb, mem_edgeSet]
+
+#print axioms firstReturn
+#print axioms cleanTransport
+/-- Barrier: supplying clean transport is EQUIVALENT to the desired isomorphism. -/
+theorem supply_iff_iso {n : ℕ} (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (h : Hypomorphic G K) :
+    (∃ (x x' b₀ : Fin n) (f : card G x ≃g card K x'), ∀ (b : Fin n) (hb : b ≠ x), b ≠ b₀ →
+      Relation.EqvGen (Step G K) (false, x, b) (true, x', (f ⟨b, hb⟩).1)) ↔
+    Nonempty (G ≃g K) := by
+  constructor
+  · rintro ⟨x, x', b₀, f, hf⟩
+    obtain ⟨e, _⟩ := cleanTransport n hn G K h x x' b₀ f hf
+    exact ⟨e⟩
+  · rintro ⟨e⟩
+    let c : ∀ z : Fin n, card G z ≃g card K (e z) := fun z =>
+      { toEquiv := e.toEquiv.subtypeEquiv (fun a => by simp)
+        map_rel_iff' := by intro a b; exact e.map_rel_iff }
+    let x : Fin n := ⟨0, by omega⟩
+    refine ⟨x, e x, x, c x, fun b hb _ => Relation.EqvGen.rel _ _ (Or.inr ?_)⟩
+    obtain ⟨z, hz⟩ := Finset.exists_mem_notMem_of_card_lt_card
+      (s := ({x, b} : Finset (Fin n))) (t := Finset.univ)
+      (lt_of_le_of_lt Finset.card_le_two (by simp; omega))
+    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hz
+    exact ⟨z, e z, c z, Ne.symm hz.2.1, Ne.symm hz.2.2, rfl, rfl⟩
+
+#print axioms supply_iff_iso
+end Recon.Scratch.IdeasR35_6
