@@ -96,6 +96,13 @@ checked W3 class. Near misses: GRRs of Z7⋊Z3 minus a vertex (D-noH1 side) and 
 18 further C_n^k − v (in D2H1, pass the H1 layer, excluded by T+, T, W3, PC+). See
 `notes/rounds/44.md`.
 
+## Round 45: symmetry-explained coincidences (local Lean)
+
+Compiled (Scratch): for non-regular G, automorphism-induced 2-card isomorphisms put G in T+
+and W3; D-noH1 members are non-regular, and an asymmetric member has no `Induced2` pair. The
+leaf is the pseudo-similar case: 2-card coincidences not induced by automorphisms. No
+reduction. See `notes/rounds/45.md`.
+
 ## Next target
 
 D-cyc, Lean-first (`docs/lean-first.md`): build directly against the open sub-cases of

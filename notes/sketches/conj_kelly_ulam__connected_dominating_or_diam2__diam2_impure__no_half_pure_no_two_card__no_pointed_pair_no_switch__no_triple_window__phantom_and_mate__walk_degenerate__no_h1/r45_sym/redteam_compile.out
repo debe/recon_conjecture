@@ -1,0 +1,3 @@
+'Recon.Scratch.r45_sym.cand_refine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.r45_sym.leaf_induced2_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.r45_sym.leaf_induced2_moved' depends on axioms: [propext, Classical.choice, Quot.sound]
