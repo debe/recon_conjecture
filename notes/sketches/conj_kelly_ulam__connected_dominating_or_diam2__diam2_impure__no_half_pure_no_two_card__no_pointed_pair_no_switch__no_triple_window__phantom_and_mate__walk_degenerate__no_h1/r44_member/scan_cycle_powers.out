@@ -1,0 +1,55 @@
+C12^3 − v C0 True H1 0 rank U = 4 < n/2: no involution can have Sym(τ) ⊆ U
+C15^4 − v C0 True H1 0 rank U = 6 < n/2: no involution can have Sym(τ) ⊆ U
+C16^4 − v C0 True H1 0 rank U = 6 < n/2: no involution can have Sym(τ) ⊆ U
+C18^5 − v C0 True H1 0 rank U = 7 < n/2: no involution can have Sym(τ) ⊆ U
+C19^5 − v C0 True H1 1 rank U = 9, |Aut| = 2, H1 involutions: 1
+C20^5 − v C0 True H1 0 rank U = 6 < n/2: no involution can have Sym(τ) ⊆ U
+C21^6 − v C0 True H1 0 rank U = 8 < n/2: no involution can have Sym(τ) ⊆ U
+C22^6 − v C0 True H1 1 rank U = 11, |Aut| = 2, H1 involutions: 1
+C23^6 − v C0 True H1 1 rank U = 11, |Aut| = 2, H1 involutions: 1
+C24^6 − v C0 True H1 0 rank U = 8 < n/2: no involution can have Sym(τ) ⊆ U
+C24^7 − v C0 True H1 0 rank U = 9 < n/2: no involution can have Sym(τ) ⊆ U
+C25^7 − v C0 True H1 0 rank U = 11 < n/2: no involution can have Sym(τ) ⊆ U
+C26^7 − v C0 True H1 1 rank U = 13, |Aut| = 2, H1 involutions: 1
+C27^7 − v C0 True H1 1 rank U = 13, |Aut| = 2, H1 involutions: 1
+C27^8 − v C0 True H1 0 rank U = 10 < n/2: no involution can have Sym(τ) ⊆ U
+C28^7 − v C0 True H1 0 rank U = 8 < n/2: no involution can have Sym(τ) ⊆ U
+C28^8 − v C0 True H1 0 rank U = 13 < n/2: no involution can have Sym(τ) ⊆ U
+C29^8 − v C0 True H1 1 rank U = 14, |Aut| = 2, H1 involutions: 1
+C30^8 − v C0 True H1 0 rank U = 14 < n/2: no involution can have Sym(τ) ⊆ U
+C30^9 − v C0 True H1 0 rank U = 10 < n/2: no involution can have Sym(τ) ⊆ U
+C31^8 − v C0 True H1 1 rank U = 15, |Aut| = 2, H1 involutions: 1
+C31^9 − v C0 True H1 1 rank U = 15, |Aut| = 2, H1 involutions: 1
+C32^8 − v C0 True H1 0 rank U = 10 < n/2: no involution can have Sym(τ) ⊆ U
+C32^9 − v C0 True H1 1 rank U = 16, |Aut| = 2, H1 involutions: 1
+C33^9 − v C0 True H1 1 rank U = 16, |Aut| = 2, H1 involutions: 1
+C33^10 − v C0 True H1 0 rank U = 12 < n/2: no involution can have Sym(τ) ⊆ U
+C34^9 − v C0 True H1 1 rank U = 17, |Aut| = 2, H1 involutions: 1
+C34^10 − v C0 True H1 1 rank U = 17, |Aut| = 2, H1 involutions: 1
+C35^9 − v C0 True H1 0 rank U = 16 < n/2: no involution can have Sym(τ) ⊆ U
+C35^10 − v C0 True H1 0 rank U = 14 < n/2: no involution can have Sym(τ) ⊆ U
+C36^9 − v C0 True H1 0 rank U = 10 < n/2: no involution can have Sym(τ) ⊆ U
+C36^10 − v C0 True H1 1 rank U = 18, |Aut| = 2, H1 involutions: 1
+C36^11 − v C0 True H1 0 rank U = 13 < n/2: no involution can have Sym(τ) ⊆ U
+C37^10 − v C0 True H1 1 rank U = 18, |Aut| = 2, H1 involutions: 1
+C37^11 − v C0 True H1 1 rank U = 18, |Aut| = 2, H1 involutions: 1
+C38^10 − v C0 True H1 1 rank U = 19, |Aut| = 2, H1 involutions: 1
+C38^11 − v C0 True H1 1 rank U = 19, |Aut| = 2, H1 involutions: 1
+C39^10 − v C0 True H1 1 rank U = 19, |Aut| = 2, H1 involutions: 1
+C39^11 − v C0 True H1 1 rank U = 19, |Aut| = 2, H1 involutions: 1
+C39^12 − v C0 True H1 0 rank U = 14 < n/2: no involution can have Sym(τ) ⊆ U
+C40^10 − v C0 True H1 0 rank U = 12 < n/2: no involution can have Sym(τ) ⊆ U
+C40^11 − v C0 True H1 0 rank U = 18 < n/2: no involution can have Sym(τ) ⊆ U
+C40^12 − v C0 True H1 0 rank U = 17 < n/2: no involution can have Sym(τ) ⊆ U
+Andrasfai(3) − v C0 (False, 'diam=3 codiam=2')
+Andrasfai(4) − v C0 (False, 'diam=3 codiam=2')
+Andrasfai(5) − v C0 (False, 'diam=3 codiam=2')
+Andrasfai(6) − v C0 (False, 'diam=3 codiam=2')
+Andrasfai(7) − v C0 (False, 'diam=3 codiam=2')
+Andrasfai(8) − v C0 (False, 'diam=3 codiam=2')
+Andrasfai(9) − v C0 (False, 'diam=3 codiam=2')
+Andrasfai(10) − v C0 (False, 'diam=3 codiam=2')
+Andrasfai(11) − v C0 (False, 'diam=3 codiam=2')
+Andrasfai(12) − v C0 (False, 'diam=3 codiam=2')
+Andrasfai(13) − v C0 (False, 'diam=3 codiam=2')
+family members examined 306 C0 and H1: [('C19^5 − v', 'rank U = 9, |Aut| = 2, H1 involutions: 1'), ('C22^6 − v', 'rank U = 11, |Aut| = 2, H1 involutions: 1'), ('C23^6 − v', 'rank U = 11, |Aut| = 2, H1 involutions: 1'), ('C26^7 − v', 'rank U = 13, |Aut| = 2, H1 involutions: 1'), ('C27^7 − v', 'rank U = 13, |Aut| = 2, H1 involutions: 1'), ('C29^8 − v', 'rank U = 14, |Aut| = 2, H1 involutions: 1'), ('C31^8 − v', 'rank U = 15, |Aut| = 2, H1 involutions: 1'), ('C31^9 − v', 'rank U = 15, |Aut| = 2, H1 involutions: 1'), ('C32^9 − v', 'rank U = 16, |Aut| = 2, H1 involutions: 1'), ('C33^9 − v', 'rank U = 16, |Aut| = 2, H1 involutions: 1'), ('C34^9 − v', 'rank U = 17, |Aut| = 2, H1 involutions: 1'), ('C34^10 − v', 'rank U = 17, |Aut| = 2, H1 involutions: 1'), ('C36^10 − v', 'rank U = 18, |Aut| = 2, H1 involutions: 1'), ('C37^10 − v', 'rank U = 18, |Aut| = 2, H1 involutions: 1'), ('C37^11 − v', 'rank U = 18, |Aut| = 2, H1 involutions: 1'), ('C38^10 − v', 'rank U = 19, |Aut| = 2, H1 involutions: 1'), ('C38^11 − v', 'rank U = 19, |Aut| = 2, H1 involutions: 1'), ('C39^10 − v', 'rank U = 19, |Aut| = 2, H1 involutions: 1'), ('C39^11 − v', 'rank U = 19, |Aut| = 2, H1 involutions: 1')]

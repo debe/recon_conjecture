@@ -89,6 +89,13 @@ Never attacked directly. r36 (relevance line, refereed): a non-exceptional count
 to the chirality statement would falsify an E-leaf, and CS closes the two-component gap
 class that lives there. Whatever closes D-cyc should be tried on E-cyc by token diff.
 
+## Round 44: membership search (evidence only)
+
+No named graph evaluated (153 with both diameters 2) lies in D-noH1 or D-cyc; all lie in the
+checked W3 class. Near misses: GRRs of Z7⋊Z3 minus a vertex (D-noH1 side) and C19^5 − v and
+18 further C_n^k − v (in D2H1, pass the H1 layer, excluded by T+, T, W3, PC+). See
+`notes/rounds/44.md`.
+
 ## Next target
 
 D-cyc, Lean-first (`docs/lean-first.md`): build directly against the open sub-cases of
