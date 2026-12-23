@@ -1,0 +1,21 @@
+$ cd lean && lake env lean Recon/Scratch/<R>/r41_free.lean
+exit code 0
+86d195646426cf3df2c2ba6ac049ab366229f284b9240bf9cc8381ef750af61e  r41_free.lean
+
+$ cd lean && lake env lean Recon/Scratch/<R>/r41_cardmap.lean
+exit code 0
+5d694d38549b6966504f3d2900aede4ff353ea157be19a952574fae6874ac547  r41_cardmap.lean
+
+$ cd lean && lake env lean Recon/Scratch/<R>/r41_all_axioms.lean
+'Recon.Scratch.R41.rbody_of_not_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R41.statement_iff_d2h1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R41.cut_of_orbitwise_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R41.cut_iff_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R41.recon_of_cardOrbitwiseOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R41.cardOrbitwiseOn_of_recon' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R41.statement_iff_cardOrbitwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R41.statement_iff_cardOrbitwise_plain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R41.neg_statement_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit code 0
+e2cbb4eabaa6774a74a0d0b81fcf5025c889e4e53d6f4e99a92874199ebd9388  r41_all_axioms.lean
+

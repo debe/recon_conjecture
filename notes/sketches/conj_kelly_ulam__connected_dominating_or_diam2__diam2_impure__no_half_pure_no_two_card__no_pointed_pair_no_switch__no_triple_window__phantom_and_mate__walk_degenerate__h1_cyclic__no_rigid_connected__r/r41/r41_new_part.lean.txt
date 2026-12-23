@@ -1,0 +1,361 @@
+/-! ## Round 41, part A: the class clauses are free.
+
+Every conjunct of `RBody` beyond the metric ones and `∃ τ, H1 G τ` is the negation of a class
+whose reconstructibility is a checked theorem.  Hence a non-reconstructible graph with an
+integral-H1 involution and both diameters at most 2 lies in `RBody` automatically, and `S_<R>`
+is equivalent to reconstructibility of that plain class.  Compiler artifact only. -/
+
+/-- Integral H1 plus the metric conjuncts only. -/
+abbrev D2H1 : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => G.Connected ∧ Gᶜ.Connected ∧ (∀ u v : Fin n, G.edist u v ≤ 2 ∧ Gᶜ.edist u v ≤ 2) ∧
+    ∃ τ : Fin n ≃ Fin n, H1 G τ
+
+theorem rbody_of_not_reconstructible (n : ℕ) (hn : 3 ≤ n) (G : SimpleGraph (Fin n))
+    (h : D2H1 n G) (hnr : ¬ Recon.Reconstructible G) : RBody n G := by
+  obtain ⟨hc, hcc, hd, h1⟩ := h
+  refine ⟨⟨⟨⟨⟨⟨⟨⟨hc, hcc, hd, ?_, ?_, ?_, ?_⟩, ?_, ?_, ?_⟩, ?_⟩, ?_, ?_⟩, ?_, ?_⟩, h1, ?_⟩, ?_⟩, ?_, ?_, ?_⟩
+  · exact fun h => hnr («L_HalfPure» n hn G h)
+  · exact fun h => hnr («L_TwoCard» n hn G h)
+  · exact fun h => hnr («L_PointedPair» n hn G h)
+  · exact fun h => hnr («L_Switch» n hn G h)
+  · exact fun h => hnr («L_Window1» n hn G h)
+  · exact fun h => hnr («L_Window2» n hn G h)
+  · exact fun h => hnr («L_Walk2Rigid» n hn G h)
+  · exact fun h => hnr («L_TripleWindow» n hn G h)
+  · exact fun h => hnr («L_Phantom» n hn G h)
+  · exact fun h => hnr («L_Mate» n hn G h)
+  · exact fun h => hnr («L_DWC1» n hn G h)
+  · exact fun h => hnr («L_WalkRigidApex» n hn G h)
+  · exact fun τ hτ hac => hnr («L_Forest» n hn G ⟨τ, hτ, hac⟩)
+  · exact fun h => hnr («L_Sib» n hn G h)
+  · exact fun h => hnr («L_G» n hn G h)
+  · exact fun h => hnr («L_Q» n hn G h)
+  · exact fun h => hnr («L_Pp» n hn G h)
+
+/-- `S_<R>` is reconstructibility of the plain class `D2H1`. -/
+theorem statement_iff_d2h1 : «S_R» ↔ Recon.ClassReconstructible D2H1 := by
+  constructor
+  · intro hS n hn G hG
+    have hS' : Recon.ClassReconstructible RBody := hS
+    by_contra hnr
+    exact hnr (hS' n hn G (rbody_of_not_reconstructible n hn G hG hnr))
+  · intro h
+    show Recon.ClassReconstructible RBody
+    intro n hn G hG
+    obtain ⟨hc, hcc, hd, -, -, -, -, -, -, -, -, -, -, -, -, hex, -⟩ := unfold_rbody G hG
+    exact h n hn G ⟨hc, hcc, hd, hex⟩
+
+/-! ## Round 41, part C: the blocker in card-map form (ML at full support).
+
+`cut_of_orbitwise_card`: if ONE card map `K - x → G - x` of a matching twist `K = G^Q` preserves
+every `τ`-orbit, then `Q` is a cut.  No H1, no rigidity, any `x` (fixed or moved).  This is
+Lemma T of round 16 (t4 §4.2) at full support, and the consumer of any future statement
+"some card map is orbitwise". -/
+
+theorem tw_aux (p q K D N : Prop) (hK : K ↔ ((p ∧ ¬ (D ∧ N)) ∨ ((D ∧ N) ∧ ¬ p))) (hN : D → N)
+    (hpq : ¬ (p ↔ q)) : ((p ↔ K) → ¬ D) ∧ ((q ↔ K) → D) := by
+  tauto
+
+theorem xor_aux (A B : Prop) : ¬ (A ↔ B) ↔ ((A ∧ ¬ B) ∨ (B ∧ ¬ A)) := by
+  tauto
+
+theorem cut_of_orbitwise_card (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hinv : ∀ x, τ (τ x) = x) (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) :
+    let rep := fun x : Fin n => min x (τ x)
+    let M := SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))
+    let twist := fun Q : Finset (Sym2 (Fin n)) =>
+      let D := (SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).comap rep
+      (G \ D) ⊔ (D \ G)
+    let cut := fun S : Finset (Fin n) =>
+      (M ⊓ SimpleGraph.fromRel (fun i j : Fin n => i ∈ S ∧ j ∉ S)).edgeSet.toFinite.toFinset
+    ∀ Q : Finset (Sym2 (Fin n)), (Q : Set (Sym2 (Fin n))) ⊆ M.edgeSet →
+      ∀ x : Fin n, ∀ f : Recon.card (twist Q) x ≃g Recon.card G x,
+        (∀ v, (f v).1 = v.1 ∨ (f v).1 = τ v.1) → ∃ S : Finset (Fin n), Q = cut S := by
+  intro rep M twist cut Q hQM x f horb
+  classical
+  have hKadj : ∀ a b, (twist Q).Adj a b ↔
+      ((G.Adj a b ∧ ¬ (s(rep a, rep b) ∈ Q ∧ rep a ≠ rep b)) ∨
+        ((s(rep a, rep b) ∈ Q ∧ rep a ≠ rep b) ∧ ¬ G.Adj a b)) := by
+    intro a b
+    simp only [twist, sup_adj, sdiff_adj, comap_adj, fromEdgeSet_adj, Finset.mem_coe]
+  have hcore : ∀ a b (ha : a ≠ x) (hb : b ≠ x), ¬ (G.Adj a b ↔ G.Adj a (τ b)) →
+      (s(rep a, rep b) ∈ Q ↔ ¬ ((f ⟨a, ha⟩).1 ≠ a ↔ (f ⟨b, hb⟩).1 ≠ b)) := by
+    intro a b ha hb hne
+    have hta : τ a ≠ a := by
+      intro h
+      apply hne
+      have h3 := haut a b
+      rw [h] at h3
+      exact h3.symm
+    have htb : τ b ≠ b := by
+      intro h
+      apply hne
+      rw [h]
+    have e : G.Adj (f ⟨a, ha⟩).1 (f ⟨b, hb⟩).1 ↔ (twist Q).Adj a b :=
+      f.map_rel_iff (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)
+    have hK := hKadj a b
+    have hne' : s(rep a, rep b) ∈ Q → rep a ≠ rep b := fun hq =>
+      M.ne_of_adj (hQM (Finset.mem_coe.mpr hq))
+    have h1 : G.Adj (τ a) b ↔ G.Adj a (τ b) := by
+      have h3 := haut a (τ b)
+      rw [hinv] at h3
+      exact h3
+    have h2 : G.Adj (τ a) (τ b) ↔ G.Adj a b := haut a b
+    rcases horb ⟨a, ha⟩ with ea | ea <;> rcases horb ⟨b, hb⟩ with eb | eb
+    · have ea' : (f ⟨a, ha⟩).1 = a := ea
+      have eb' : (f ⟨b, hb⟩).1 = b := eb
+      rw [ea', eb'] at e
+      have fa : ¬ ((f ⟨a, ha⟩).1 ≠ a) := fun h => h ea'
+      have fb : ¬ ((f ⟨b, hb⟩).1 ≠ b) := fun h => h eb'
+      have nd := (tw_aux _ _ _ _ _ hK hne' hne).1 e
+      exact ⟨fun h => absurd h nd, fun h => absurd (iff_of_false fa fb) h⟩
+    · have ea' : (f ⟨a, ha⟩).1 = a := ea
+      have eb' : (f ⟨b, hb⟩).1 = τ b := eb
+      rw [ea', eb'] at e
+      have fa : ¬ ((f ⟨a, ha⟩).1 ≠ a) := fun h => h ea'
+      have fb : (f ⟨b, hb⟩).1 ≠ b := by rw [eb']; exact htb
+      have hd := (tw_aux _ _ _ _ _ hK hne' hne).2 e
+      exact ⟨fun _ h => fa (h.mpr fb), fun _ => hd⟩
+    · have ea' : (f ⟨a, ha⟩).1 = τ a := ea
+      have eb' : (f ⟨b, hb⟩).1 = b := eb
+      rw [ea', eb', h1] at e
+      have fa : (f ⟨a, ha⟩).1 ≠ a := by rw [ea']; exact hta
+      have fb : ¬ ((f ⟨b, hb⟩).1 ≠ b) := fun h => h eb'
+      have hd := (tw_aux _ _ _ _ _ hK hne' hne).2 e
+      exact ⟨fun _ h => fb (h.mp fa), fun _ => hd⟩
+    · have ea' : (f ⟨a, ha⟩).1 = τ a := ea
+      have eb' : (f ⟨b, hb⟩).1 = τ b := eb
+      rw [ea', eb', h2] at e
+      have fa : (f ⟨a, ha⟩).1 ≠ a := by rw [ea']; exact hta
+      have fb : (f ⟨b, hb⟩).1 ≠ b := by rw [eb']; exact htb
+      have nd := (tw_aux _ _ _ _ _ hK hne' hne).1 e
+      exact ⟨fun h => absurd h nd, fun h => absurd (iff_of_true fa fb) h⟩
+  let sw : Fin n → Prop := fun v => ∃ h : v ≠ x, (f ⟨v, h⟩).1 ≠ v
+  let S : Finset (Fin n) := Finset.univ.filter (fun i => sw i ∨ sw (τ i))
+  have hmem : ∀ v, v ∈ S ↔ (sw v ∨ sw (τ v)) := fun v => by simp [S]
+  have hS : ∀ a (ha : a ≠ x), τ a ≠ a → (rep a ∈ S ↔ (f ⟨a, ha⟩).1 ≠ a) := by
+    intro a ha hta
+    have hsw : sw a ↔ (f ⟨a, ha⟩).1 ≠ a := ⟨fun ⟨_, h⟩ => h, fun h => ⟨ha, h⟩⟩
+    have hsw' : sw (τ a) → (f ⟨a, ha⟩).1 ≠ a := by
+      rintro ⟨h', hne⟩ heq
+      rcases horb ⟨τ a, h'⟩ with e | e
+      · exact hne e
+      · have e' : (f ⟨τ a, h'⟩).1 = a := e.trans (hinv a)
+        have h4 : f ⟨τ a, h'⟩ = f ⟨a, ha⟩ := Subtype.ext (e'.trans heq.symm)
+        have h5 := f.injective h4
+        exact hta (congrArg Subtype.val h5)
+    rw [hmem]
+    show sw (min a (τ a)) ∨ sw (τ (min a (τ a))) ↔ _
+    rcases min_choice a (τ a) with h | h
+    · rw [h]
+      exact ⟨fun h => h.elim hsw.mp hsw', fun h => Or.inl (hsw.mpr h)⟩
+    · rw [h, hinv]
+      exact ⟨fun h => h.elim hsw' hsw.mp, fun h => Or.inr (hsw.mpr h)⟩
+  have hkey : ∀ i j, M.Adj i j → (s(i, j) ∈ Q ↔ ¬ (i ∈ S ↔ j ∈ S)) := by
+    intro i j hM
+    have hM' := hM
+    simp only [M, SimpleGraph.fromRel_adj] at hM'
+    obtain ⟨hij, hrel⟩ := hM'
+    have hi : i < τ i := by
+      rcases hrel with h | h
+      · exact h.1
+      · exact h.2.1
+    have hj : j < τ j := by
+      rcases hrel with h | h
+      · exact h.2.1
+      · exact h.1
+    have hmat : ¬ (G.Adj i j ↔ G.Adj i (τ j)) := by
+      rcases hrel with ⟨_, _, h⟩ | ⟨_, _, h⟩
+      · exact h
+      · intro h'
+        apply h
+        rw [G.adj_comm, G.adj_comm j]
+        have h3 := haut (τ i) j
+        rw [hinv] at h3
+        exact h'.trans h3
+    have pick : ∀ k : Fin n, k < τ k → ∃ a, a ≠ x ∧ (a = k ∨ a = τ k) ∧ rep a = k ∧ τ a ≠ a := by
+      intro k hk
+      by_cases h : k = x
+      · refine ⟨τ k, ?_, Or.inr rfl, ?_, ?_⟩
+        · rw [← h]
+          exact ne_of_gt hk
+        · show min (τ k) (τ (τ k)) = k
+          rw [hinv, min_comm]
+          exact min_eq_left (le_of_lt hk)
+        · rw [hinv]
+          exact ne_of_lt hk
+      · exact ⟨k, h, Or.inl rfl, min_eq_left (le_of_lt hk), ne_of_gt hk⟩
+    obtain ⟨a, ha, hai, hra, hta⟩ := pick i hi
+    obtain ⟨b, hb, hbj, hrb, htb⟩ := pick j hj
+    have hm := Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__q.matching_orbit G τ hinv haut i j hmat a b hai hbj
+    have h1 := hcore a b ha hb hm
+    have h2 := hS a ha hta
+    have h3 := hS b hb htb
+    rw [hra, hrb] at h1
+    rw [hra] at h2
+    rw [hrb] at h3
+    rw [h1, h2, h3]
+  refine ⟨S, ?_⟩
+  ext e
+  induction e using Sym2.ind with
+  | _ i j =>
+    have hcut : s(i, j) ∈ cut S ↔
+        (M.Adj i j ∧ (i ≠ j ∧ ((i ∈ S ∧ j ∉ S) ∨ (j ∈ S ∧ i ∉ S)))) := by
+      simp only [cut, Set.Finite.mem_toFinset, SimpleGraph.mem_edgeSet, inf_adj, fromRel_adj]
+    rw [hcut]
+    by_cases hM : M.Adj i j
+    · have h1 := hkey i j hM
+      have hne := M.ne_of_adj hM
+      rw [h1, xor_aux]
+      exact ⟨fun h => ⟨hM, hne, h⟩, fun h => h.2.2⟩
+    · constructor
+      · intro h
+        exact absurd (hQM (Finset.mem_coe.mpr h)) hM
+      · intro h
+        exact absurd h.1 hM
+
+/-! ## Round 41, part B: the round-40 facts live on the isomorphism side.
+
+`cut_iff_iso`: under integral H1, for a matching twist `K = G^Q`, "`Q` is a cut" and "`K ≅ G`"
+are the same statement (both directions are checked library theorems).  Uniqueness of `τ`,
+orbitwise automorphisms and H1 of the twist are consequences or ingredients of the direction
+`K ≅ G → Q cut`; none of them has a card isomorphism in its hypotheses. -/
+
+theorem cut_iff_iso (n : ℕ) (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) :
+    let rep := fun x : Fin n => min x (τ x)
+    let M := SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))
+    let twist := fun Q : Finset (Sym2 (Fin n)) =>
+      let D := (SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).comap rep
+      (G \ D) ⊔ (D \ G)
+    let cut := fun S : Finset (Fin n) =>
+      (M ⊓ SimpleGraph.fromRel (fun i j : Fin n => i ∈ S ∧ j ∉ S)).edgeSet.toFinite.toFinset
+    ∀ Q : Finset (Sym2 (Fin n)), (Q : Set (Sym2 (Fin n))) ⊆ M.edgeSet →
+      ((∃ S : Finset (Fin n), Q = cut S) ↔ Nonempty (twist Q ≃g G)) := by
+  intro rep M twist cut Q hQM
+  classical
+  have NF := Recon.Checked.L_found_matching_twist_normal_form n hn G τ h1.1 h1.2.1 h1.2.2
+  constructor
+  · rintro ⟨S, hS⟩
+    obtain ⟨e⟩ := (NF.2.1 S).2
+    rw [hS]
+    exact ⟨e.symm⟩
+  · rintro ⟨e⟩
+    have hreal := Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__p.real_of_integral G τ h1.1 h1.2.2
+    obtain ⟨S, hQ, -⟩ := Recon.Checked.L_found_matching_twist_iso_cut n G τ (fun x => h1.1 x)
+      h1.2.1 hreal Q hQM e
+    exact ⟨S, hQ⟩
+
+/-! ## Round 41, part D: the remaining blocker as a statement about ONE card map. -/
+
+/-- Restriction of an isomorphism fixing `x` to the cards at `x`. -/
+def cardRestrict {K G : SimpleGraph (Fin n)} (ψ : K ≃g G) (x : Fin n) (hx : ψ x = x) :
+    Recon.card K x ≃g Recon.card G x where
+  toEquiv := ψ.toEquiv.subtypeEquiv (fun a => by
+    show a ∈ ({x}ᶜ : Set (Fin n)) ↔ ψ a ∈ ({x}ᶜ : Set (Fin n))
+    simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+    constructor
+    · intro h h'
+      exact h (ψ.injective (h'.trans hx.symm))
+    · intro h h'
+      exact h (by rw [h', hx]))
+  map_rel_iff' := by
+    intro a b
+    exact ψ.map_rel_iff
+
+/-- In the class `C`, under integral H1: some card map of every identically card-aligned
+matching twist preserves every `τ`-orbit.  (Statement only; open for `C = RBody`.) -/
+def CardOrbitwiseOn (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G : SimpleGraph (Fin n), C n G → ∀ τ : Fin n ≃ Fin n, H1 G τ →
+    let rep := fun x : Fin n => min x (τ x)
+    let M := SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))
+    let twist := fun Q : Finset (Sym2 (Fin n)) =>
+      let D := (SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).comap rep
+      (G \ D) ⊔ (D \ G)
+    ∀ Q : Finset (Sym2 (Fin n)), (Q : Set (Sym2 (Fin n))) ⊆ M.edgeSet →
+      (∀ v, Nonempty (Recon.card G v ≃g Recon.card (twist Q) v)) →
+      ∃ x : Fin n, ∃ f : Recon.card (twist Q) x ≃g Recon.card G x,
+        ∀ v, (f v).1 = v.1 ∨ (f v).1 = τ v.1
+
+/-- Consumer: one orbitwise card map per aligned twist gives reconstructibility of the class. -/
+theorem recon_of_cardOrbitwiseOn (C : (n : ℕ) → SimpleGraph (Fin n) → Prop)
+    (hC : ∀ n (G : SimpleGraph (Fin n)), C n G → ∃ τ : Fin n ≃ Fin n, H1 G τ)
+    (hB : CardOrbitwiseOn C) : Recon.ClassReconstructible C := by
+  intro n hn G hG H hhyp
+  obtain ⟨σ, hσ⟩ := hhyp
+  obtain ⟨τ, h1⟩ := hC n G hG
+  have NF := Recon.Checked.L_found_matching_twist_normal_form n hn G τ h1.1 h1.2.1 h1.2.2
+  have hcK : ∀ x, Nonempty (Recon.card G x ≃g Recon.card (H.comap σ) x) := fun x =>
+    ⟨(hσ x).some.trans (cardTransport H σ x).symm⟩
+  obtain ⟨Q, hQM, hKQ⟩ := NF.1 (H.comap σ) hcK
+  obtain ⟨x, f, hf⟩ := hB n hn G hG τ h1 Q hQM (by rw [← hKQ]; exact hcK)
+  obtain ⟨S, hS⟩ := cut_of_orbitwise_card G τ h1.1 h1.2.1 Q hQM x f hf
+  obtain ⟨e⟩ := (NF.2.1 S).2
+  rw [← hS, ← hKQ] at e
+  exact ⟨e.trans (comapIso H σ)⟩
+
+/-- Converse: reconstructibility of the class gives the orbitwise card map (the restriction of
+a global isomorphism, which the checked `found_matching_twist_iso_cut` makes a partial swap). -/
+theorem cardOrbitwiseOn_of_recon (C : (n : ℕ) → SimpleGraph (Fin n) → Prop)
+    (hR : Recon.ClassReconstructible C) : CardOrbitwiseOn C := by
+  intro n hn G hG τ h1 rep M twist Q hQM hcards
+  classical
+  obtain ⟨e⟩ := hR n hn G hG (twist Q) ⟨Equiv.refl _, fun x => hcards x⟩
+  have hreal := Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__p.real_of_integral G τ h1.1 h1.2.2
+  obtain ⟨S, -, hform⟩ := Recon.Checked.L_found_matching_twist_iso_cut n G τ (fun x => h1.1 x)
+    h1.2.1 hreal Q hQM e.symm
+  have horb : ∀ v, e.symm v = v ∨ e.symm v = τ v := by
+    intro v
+    rw [hform v]
+    split_ifs
+    · exact Or.inr rfl
+    · exact Or.inl rfl
+  let x : Fin n := ⟨0, by omega⟩
+  let τiso : G ≃g G := { toEquiv := τ, map_rel_iff' := fun {a b} => h1.2.1 a b }
+  have hψ : ∃ ψ : twist Q ≃g G, ψ x = x ∧ ∀ v, ψ v = v ∨ ψ v = τ v := by
+    rcases horb x with hx | hx
+    · exact ⟨e.symm, hx, horb⟩
+    · refine ⟨e.symm.trans τiso, ?_, ?_⟩
+      · show τ (e.symm x) = x
+        rw [hx]
+        exact h1.1 x
+      · intro v
+        show τ (e.symm v) = v ∨ τ (e.symm v) = τ v
+        rcases horb v with hv | hv
+        · exact Or.inr (by rw [hv])
+        · exact Or.inl (by rw [hv]; exact h1.1 v)
+  obtain ⟨ψ, hψx, hψo⟩ := hψ
+  exact ⟨x, cardRestrict ψ x hψx, fun v => hψo v.1⟩
+
+/-- The step, the cut form and the card-map form are one statement, on `RBody` and on the plain
+class `D2H1` alike. -/
+theorem statement_iff_cardOrbitwise : «S_R» ↔ CardOrbitwiseOn RBody := by
+  constructor
+  · intro hS
+    exact cardOrbitwiseOn_of_recon RBody hS
+  · intro hB
+    show Recon.ClassReconstructible RBody
+    exact recon_of_cardOrbitwiseOn RBody
+      (fun n G hG => by obtain ⟨τ, h1, -⟩ := rbody_single G hG; exact ⟨τ, h1⟩) hB
+
+theorem statement_iff_cardOrbitwise_plain : «S_R» ↔ CardOrbitwiseOn D2H1 := by
+  rw [statement_iff_d2h1]
+  exact ⟨cardOrbitwiseOn_of_recon D2H1,
+    recon_of_cardOrbitwiseOn D2H1 (fun n G hG => hG.2.2.2)⟩
+
+/-! ## Round 41, part E: what the negated twin asks for. -/
+
+/-- The negated twin of `<R>` is exactly: some graph with an integral-H1 involution, connected
+with connected complement and both diameters at most 2, is not reconstructible. -/
+theorem neg_statement_iff : ¬ «S_R» ↔
+    ∃ n : ℕ, 3 ≤ n ∧ ∃ G : SimpleGraph (Fin n), D2H1 n G ∧ ¬ Recon.Reconstructible G := by
+  rw [statement_iff_d2h1]
+  constructor
+  · intro h
+    by_contra h'
+    apply h
+    intro n hn G hG
+    by_contra hnr
+    exact h' ⟨n, hn, G, hG, hnr⟩
+  · rintro ⟨n, hn, G, hG, hnr⟩ h
+    exact hnr (h n hn G hG)
