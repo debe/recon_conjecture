@@ -1,0 +1,15 @@
+import sys, os
+from parse import REPO, R
+d = f'{REPO}/lean/Recon/Scratch/{R}'
+pre = open(f'{d}/r40_unfold.lean').read()
+end = "\nend Recon.Scratch.R40\n"
+assert pre.endswith(end)
+pre = pre[:-len(end)]
+name = sys.argv[1]
+bodies = sys.argv[2:]
+extra_imports = ""
+out = pre + "".join(open(b).read() for b in bodies) + end
+if os.path.exists('imports_' + name + '.txt'):
+    out = out.replace("import Mathlib\n", "import Mathlib\n" + open('imports_' + name + '.txt').read(), 1)
+open(f'{d}/{name}.lean', 'w').write(out)
+print('wrote', f'{d}/{name}.lean', len(out))

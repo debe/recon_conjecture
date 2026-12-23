@@ -1,0 +1,39 @@
+$ cd lean && lake env lean Recon/Scratch/<R>/r40_unfold.lean
+exit code 0
+3c8f891492d3de5a207a04a63e6f87ca91ec129b80eed81c37e4af2586f041dd  r40_unfold.lean
+
+$ cd lean && lake env lean Recon/Scratch/<R>/r40_lemmas.lean
+exit code 0
+2cee6e49c1c3cbc5b6d68dd8335a81fa3b1113a3fd92f8d1876efee8b7df6838  r40_lemmas.lean
+
+$ cd lean && lake env lean Recon/Scratch/<R>/r40_blocker.lean
+exit code 0
+41b3c4bc19d012b454b5907fe646fbbf2b4736cf44b6c29d9e207f7f2039a190  r40_blocker.lean
+
+$ cd lean && lake env lean Recon/Scratch/<R>/r40_witness.lean
+exit code 0
+4b1ef3c19fd9333e56e39098a42a4fef85f2617e6fbe6460e1197af18302fbc6  r40_witness.lean
+
+$ cd lean && lake env lean Recon/Scratch/<R>/r40_all_axioms.lean
+'Recon.Scratch.R40.rbody_faithful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R40.unfold_rbody' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R40.orbitwise_of_walk_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R40.aut_orbitwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R40.h1_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R40.typePres_orbitwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R40.not_qr_moves_nbhd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R40.exotic_moves_nbhd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R40.not_rig_breaks_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R40.rig_of_fpf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R40.rbody_single' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R40.rbody_exotic_refined' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R40.rbody_q_refined' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R40.closes_of_cutBlocker' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R40.cutBlocker_of_statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R40.candidate_iii_unrestricted_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R40.h1_of_twist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R40.iso_twist_orbitwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R40.candidate_i_unrestricted_false' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit code 0
+e46a0a3e209356db50cabe8a4a946a8ebadf54b0860bb8f6f5970a618a140ee1  r40_all_axioms.lean
+
