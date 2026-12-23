@@ -1,0 +1,26 @@
+BS4 lemma path C5 (True, 'paper lemma: no SRG(5, 2, 0, 1) mate has the 4-counts of G except G itself; |allowed|=10 of 10') | literal exhaustive: True AGREE
+BS4 lemma path C5 − v (True, 'paper lemma: no SRG(5, 2, 0, 1) mate has the 4-counts of G except G itself; |allowed|=4 of 6') | literal exhaustive: True AGREE
+BS4 lemma path K3,3 (True, 'paper lemma: no SRG(6, 3, 0, 3) mate has the 4-counts of G except G itself; |allowed|=15 of 15') | literal exhaustive: True AGREE
+BS4 lemma path K3,3 − v (True, '|allowed|=0 of 10; exhaustive over all D') | literal exhaustive: True AGREE
+BS4 lemma path octahedron (True, 'paper lemma: no SRG(6, 4, 2, 4) mate has the 4-counts of G except G itself; |allowed|=15 of 15') | literal exhaustive: True AGREE
+BS4 lemma path octahedron − v (True, 'paper lemma: no SRG(6, 4, 2, 4) mate has the 4-counts of G except G itself; |allowed|=6 of 10') | literal exhaustive: True AGREE
+   literal P: False (0.0s)
+   literal GLUE: False (0.0s)
+   literal D: False (0.0s)
+   literal N: False (0.0s)
+   literal PP: False (0.1s)
+   literal SW: True (0.0s)
+   literal AB: False (0.0s)
+   literal TW: True (0.0s)
+   literal BS4: True (4.6s)
+   literal CR1: False (0.0s)
+   literal WR: False (0.0s)
+Andrasfai(3) − v fast {'C0': False, 'P': False, 'GLUE': False, 'D': False, 'N': False, 'PP': False, 'SW': True, 'AB': False, 'TW': True, 'BS4': True, 'CR1': False, 'WR': False}
+Andrasfai(3) − v lit  {'C0': False, 'P': False, 'GLUE': False, 'D': False, 'N': False, 'PP': False, 'SW': True, 'AB': False, 'TW': True, 'BS4': True, 'CR1': False, 'WR': False}
+Andrasfai(3) − v AGREE {}
+Andrasfai(3) − v H1 involutions fast [(6, 5, 4, 3, 2, 1, 0)] literal [(6, 5, 4, 3, 2, 1, 0)] AGREE
+Andrasfai(3) − v tau (6, 5, 4, 3, 2, 1, 0) fast {'acyclic': False, 'rigid': False, 'cut': True, 'RC': False, 'exotic': False, 'g': False, 'q': False, 'p': False} lit {'acyclic': False, 'RC': False, 'g': False, 'q': False, 'p': False, 'rigid': False, 'cut': True, 'exotic': False} AGREE
+
+real	0m6,861s
+user	0m6,833s
+sys	0m0,028s

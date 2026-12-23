@@ -1,0 +1,8 @@
+|Aut| = 1  doubly pointed card classes: 1320 of 1320 triples; max class size 1
+C0 (False, 'diam=4 codiam=2')
+P in_class = (True, 'degree 3')
+GLUE in_class = (True, '(u,v)=(0,1) |A|=1')
+PP in_class = (False, '')
+SW in_class = (False, '')
+TW in_class = (False, '')
+PH in_class = (True, '2-type of (0, 1) (class size 1): no K among 0 H1-candidates')

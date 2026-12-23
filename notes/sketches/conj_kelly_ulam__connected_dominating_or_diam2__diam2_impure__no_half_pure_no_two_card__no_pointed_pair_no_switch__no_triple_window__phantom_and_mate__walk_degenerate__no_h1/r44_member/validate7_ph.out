@@ -1,0 +1,9 @@
+Andrasfai(3) − v: literal in_class=True (non-isomorphic K passing H1: 3780); fast=(True, '2-type of (0, 1) (class size 3): no K among 1 H1-candidates'); AGREE (496s)
+C7: literal in_class=True (non-isomorphic K passing H1: 105); fast=(True, '2-type of (0, 1) (class size 7): no K among 0 H1-candidates'); AGREE (25s)
+co-C7: literal in_class=True (non-isomorphic K passing H1: 105); fast=(True, '2-type of (0, 1) (class size 7): no K among 0 H1-candidates'); AGREE (25s)
+P7: literal in_class=True (non-isomorphic K passing H1: 420); fast=(True, '2-type of (0, 1) (class size 3): no K among 0 H1-candidates'); AGREE (79s)
+Moser spindle: literal in_class=True (non-isomorphic K passing H1: 5040); fast=(True, '2-type of (0, 1) (class size 8): no K among 0 H1-candidates'); AGREE (699s)
+
+real	22m4,834s
+user	268m35,213s
+sys	0m10,561s
