@@ -1,0 +1,372 @@
+"""Round 42 generator: clause-freeness files for the frozen leaves.
+
+Reads the frozen statements (read only), matches every negated clause against the class
+bodies of steps whose ledger status is checked, and writes Scratch Lean drafts.
+Usage: python3 gen42.py            (writes the three r42_free.lean and r42_relate.lean)
+"""
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from parse import REPO, P, C, LEAVES, body, strip_parens, split_and, tree, checked_classes
+
+SCR = REPO + '/lean/Recon/Scratch'
+TAU = 'τ : Fin n ≃ Fin n, '
+CHK = checked_classes()
+DISC = 'conj_kelly_ulam__disconnected'
+assert DISC in [k for k in __import__('json').load(open(REPO + '/' + 'ledger' + '/steps/' + DISC + '.json')).values() if isinstance(k, str)]
+ROOT_R = 'Recon.Checked.R_conj_kelly_ulam_r1'
+
+
+def tree2(s):
+    """like parse.tree, but an atom starting with a negated binder swallows the rest"""
+    parts = []
+    d = 0; start = 0; i = 0
+    def isb(t):
+        t = t.lstrip()
+        return t.startswith(('∃', '∀', 'fun ', 'let ', 'by ', 'λ', '¬ ∃', '¬ ∀'))
+    cur = isb(s)
+    while i < len(s):
+        ch = s[i]
+        if ch in '([{⟨': d += 1
+        elif ch in ')]}⟩': d -= 1
+        elif ch == '∧' and d == 0 and not cur:
+            parts.append(s[start:i].strip()); start = i + 1
+            cur = isb(s[start:])
+        i += 1
+    parts.append(s[start:].strip())
+    out = []
+    for p in parts:
+        q = strip_parens(p)
+        if p.startswith('(') and q != p:
+            sub = tree2(q)
+            out.append(sub if len(sub) > 1 else q)
+        else:
+            out.append(p)
+    return out
+
+
+def classify(leaf_id, atom):
+    """returns (kind, payload)"""
+    branch = '__diam2_impure' if '__diam2_impure' in leaf_id else '__dominating_edge_impure'
+    if atom in ('G.Connected', 'Gᶜ.Connected'):
+        return ('conn', atom)
+    if atom.startswith('¬ ∃ ' + TAU):
+        return ('noh1', atom[len('¬ ∃ ' + TAU):])
+    if atom.startswith('∃ ' + TAU):
+        return ('h1', atom[len('∃ ' + TAU):])
+    if atom.startswith('∀ ' + TAU):
+        hits = [k for k in CHK if k.endswith('__h1_forest') and branch in k]
+        assert len(hits) == 1, hits
+        return ('forest', hits[0])
+    if atom.startswith('¬'):
+        inner = strip_parens(atom[1:].strip())
+        hits = [k for k, v in CHK.items() if v == inner]
+        if not hits:
+            return ('NOTFREE', atom)
+        pref = [k for k in hits if branch in k] or hits
+        assert len(pref) == 1, pref
+        return ('free', pref[0])
+    return ('metric', atom)
+
+
+class Leaf:
+    def __init__(self, short, leaf_id):
+        self.short = short; self.id = leaf_id
+        self.body = body(leaf_id)
+        self.tree = tree2(self.body)
+        self.atoms = []           # (kind, payload) in DFS order
+        self.pat_fwd = self._pat(self.tree, True)
+        self.atoms_fwd = list(self.atoms)
+        self.atoms = []
+        self.pat_bwd = self._pat(self.tree, False)
+        kinds = [k for k, _ in self.atoms_fwd]
+        assert kinds.count('conn') == 2 and kinds.count('metric') == 1, kinds
+        assert kinds.count('h1') + kinds.count('noh1') == 1, kinds
+        assert 'NOTFREE' not in kinds, [p[:80] for k, p in self.atoms_fwd if k == 'NOTFREE']
+        self.metric = [p for k, p in self.atoms_fwd if k == 'metric'][0]
+        self.h1kind = 'h1' if 'h1' in kinds else 'noh1'
+        self.h1body = [p for k, p in self.atoms_fwd if k in ('h1', 'noh1')][0]
+        self.sibs = [p for k, p in self.atoms_fwd if k in ('free', 'forest')]
+
+    def _pat(self, t, fwd):
+        items = []
+        for x in t:
+            if isinstance(x, list):
+                items.append(self._pat(x, fwd))
+            else:
+                kind, payload = classify(self.id, x)
+                self.atoms.append((kind, payload))
+                if kind == 'conn':
+                    items.append('hc' if payload == 'G.Connected' else 'hcc')
+                elif kind == 'metric':
+                    items.append('hm')
+                elif kind in ('h1', 'noh1'):
+                    items.append('hh')
+                else:
+                    items.append('?_' if fwd else '-')
+        return '⟨' + ', '.join(items) + '⟩'
+
+    def h1prop(self):
+        return ('∃ τ : Fin n ≃ Fin n, H1 G τ' if self.h1kind == 'h1'
+                else '¬ ∃ τ : Fin n ≃ Fin n, H1 G τ')
+
+    def section(self):
+        S = 'Recon.Statements.S_' + self.id
+        L = []
+        a = L.append
+        a(f'/-! ## Leaf {self.short}: `{self.id}` -/')
+        a('')
+        a(f'namespace {self.short}')
+        a('')
+        a('/-- The class predicate of the frozen leaf, verbatim. -/')
+        a('abbrev LBody : (n : ℕ) → SimpleGraph (Fin n) → Prop :=')
+        a('  fun n G => ' + self.body)
+        a('')
+        a('/-- `LBody` is the frozen statement, by `rfl`. -/')
+        a(f'theorem lbody_faithful :\n    {S}\n      = Recon.ClassReconstructible LBody := rfl')
+        a('')
+        a('/-- The plain class: the positive conjuncts of the leaf and its H1 condition. -/')
+        a('abbrev Plain : (n : ℕ) → SimpleGraph (Fin n) → Prop :=')
+        a(f'  fun n G => G.Connected ∧ Gᶜ.Connected ∧ ({self.metric}) ∧ {self.h1prop()}')
+        a('')
+        a('/-- The plain class without the two connectivity conjuncts. -/')
+        a('abbrev PMin : (n : ℕ) → SimpleGraph (Fin n) → Prop :=')
+        a(f'  fun n G => ({self.metric}) ∧ {self.h1prop()}')
+        a('')
+        a('/-- Every clause is free: a non-reconstructible member of the plain class satisfies')
+        a('every conjunct of the leaf, each negated conjunct through its checked sibling class. -/')
+        a('theorem lbody_of_not_reconstructible (n : ℕ) (hn : 3 ≤ n) (G : SimpleGraph (Fin n))')
+        a('    (h : Plain n G) (hnr : ¬ Recon.Reconstructible G) : LBody n G := by')
+        a('  obtain ⟨hc, hcc, hm, hh⟩ := h')
+        a(f'  refine {self.pat_fwd}')
+        for kind, payload in self.atoms_fwd:
+            if kind == 'free':
+                a(f'  · exact fun h => hnr (Recon.Checked.L_{payload} n hn G h)')
+            elif kind == 'forest':
+                a(f'  · exact fun τ hτ hac => hnr (Recon.Checked.L_{payload} n hn G ⟨τ, hτ, hac⟩)')
+        a('')
+        a('/-- The leaf class is contained in the plain class. -/')
+        a('theorem plain_of_lbody (n : ℕ) (G : SimpleGraph (Fin n)) (h : LBody n G) : Plain n G := by')
+        a(f'  obtain {self.pat_bwd} := h')
+        a('  exact ⟨hc, hcc, hm, hh⟩')
+        a('')
+        a('/-- The frozen leaf is reconstructibility of its plain class. -/')
+        a(f'theorem statement_iff_plain :\n    {S}\n      ↔ Recon.ClassReconstructible Plain := by')
+        a('  constructor')
+        a('  · intro hS n hn G hG')
+        a('    have hS\' : Recon.ClassReconstructible LBody := hS')
+        a('    by_contra hnr')
+        a('    exact hnr (hS\' n hn G (lbody_of_not_reconstructible n hn G hG hnr))')
+        a('  · intro h')
+        a('    show Recon.ClassReconstructible LBody')
+        a('    intro n hn G hG')
+        a('    exact h n hn G (plain_of_lbody n G hG)')
+        a('')
+        a('/-- The two connectivity conjuncts are free as well (checked `disconnected` and the')
+        a('complement transfer of the checked root reduction). -/')
+        a(f'theorem statement_iff_min :\n    {S}\n      ↔ Recon.ClassReconstructible PMin := by')
+        a('  rw [statement_iff_plain]')
+        a('  constructor')
+        a('  · intro h n hn G hG')
+        a('    by_contra hnr')
+        a('    obtain ⟨hc, hcc⟩ := conn_of_not_reconstructible n hn G hnr')
+        a('    exact hnr (h n hn G ⟨hc, hcc, hG.1, hG.2⟩)')
+        a('  · intro h n hn G hG')
+        a('    exact h n hn G ⟨hG.2.2.1, hG.2.2.2⟩')
+        a('')
+        a('/-- The negated twin: a non-reconstructible graph in the minimal plain class. -/')
+        a(f'theorem neg_statement_iff :\n    ¬ {S}\n      ↔ ∃ n : ℕ, 3 ≤ n ∧ ∃ G : SimpleGraph (Fin n), PMin n G ∧ ¬ Recon.Reconstructible G := by')
+        a('  rw [statement_iff_min]')
+        a('  unfold Recon.ClassReconstructible')
+        a('  push Not')
+        a('  rfl')
+        a('')
+        a(f'end {self.short}')
+        a('')
+        return '\n'.join(L)
+
+
+HEADER = '''/-! Round 42 thinker probe (generated by `gen42.py`; compiler artifact only, nothing here is
+a gate verdict).  For each frozen leaf: the class predicate copied verbatim (`LBody`, pinned by
+`rfl`), the plain class `Plain` (connectivity, the metric conjunct, the H1 condition), and the
+compiled equivalence `S_leaf ↔ ClassReconstructible Plain`.  Every negated conjunct of the
+leaf is discharged by the checked theorem for its sibling class. -/
+
+namespace Recon.Scratch.R42
+
+open SimpleGraph
+
+/-- Integral H1 for the involution `τ` (the text of the H1 conjunct of the leaves). -/
+abbrev H1 {n : ℕ} (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) : Prop :=
+  %(H1)s
+
+/-- A non-reconstructible graph is connected with connected complement. -/
+theorem conn_of_not_reconstructible (n : ℕ) (hn : 3 ≤ n) (G : SimpleGraph (Fin n))
+    (hnr : ¬ Recon.Reconstructible G) : G.Connected ∧ Gᶜ.Connected := by
+  constructor
+  · by_contra hc
+    exact hnr (Recon.Checked.L_conj_kelly_ulam__disconnected n hn G hc)
+  · by_contra hcc
+    exact hnr (Recon.Checked.R_conj_kelly_ulam_r1.recon_of_compl G
+      (Recon.Checked.L_conj_kelly_ulam__disconnected n hn Gᶜ hcc))
+
+'''
+
+RELATE = '''/-! ## How the four plain classes relate -/
+
+/-- Both diameters at most 2. -/
+abbrev Diam2 : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => %(DM)s
+
+/-- A dominating edge. -/
+abbrev DomEdge : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => %(EM)s
+
+/-- The two diameter-2 leaves together: reconstruction of all graphs with both diameters at most 2. -/
+theorem diam2_branch_iff :
+    (%(SDN)s
+      ∧ %(SDC)s)
+      ↔ Recon.ClassReconstructible Diam2 := by
+  rw [DnoH1.statement_iff_min, Dcyc.statement_iff_min]
+  constructor
+  · rintro ⟨hno, hcyc⟩ n hn G hG
+    by_cases hh : ∃ τ : Fin n ≃ Fin n, H1 G τ
+    · exact hcyc n hn G ⟨hG, hh⟩
+    · exact hno n hn G ⟨hG, hh⟩
+  · intro h
+    exact ⟨fun n hn G hG => h n hn G hG.1, fun n hn G hG => h n hn G hG.1⟩
+
+/-- The two dominating-edge leaves together: reconstruction of all graphs with a dominating edge. -/
+theorem domedge_branch_iff :
+    (%(SEN)s
+      ∧ %(SEC)s)
+      ↔ Recon.ClassReconstructible DomEdge := by
+  rw [EnoH1.statement_iff_min, Ecyc.statement_iff_min]
+  constructor
+  · rintro ⟨hno, hcyc⟩ n hn G hG
+    by_cases hh : ∃ τ : Fin n ≃ Fin n, H1 G τ
+    · exact hcyc n hn G ⟨hG, hh⟩
+    · exact hno n hn G ⟨hG, hh⟩
+  · intro h
+    exact ⟨fun n hn G hG => h n hn G hG.1, fun n hn G hG => h n hn G hG.1⟩
+
+/-- The four frozen leaves together are the step `connected_dominating_or_diam2`. -/
+theorem four_iff_parent :
+    ((%(SDN)s
+      ∧ %(SDC)s)
+      ∧ (%(SEN)s
+      ∧ %(SEC)s))
+      ↔ Recon.Statements.S_%(PP)s := by
+  rw [diam2_branch_iff, domedge_branch_iff]
+  constructor
+  · rintro ⟨hd, he⟩ n hn G ⟨-, -, hG⟩
+    rcases hG with hG | hG
+    · exact he n hn G hG
+    · exact hd n hn G hG
+  · intro h
+    have h' : Recon.ClassReconstructible (fun n G => G.Connected ∧ Gᶜ.Connected ∧
+        ((%(EM)s) ∨
+          %(DM)s)) := h
+    constructor
+    · intro n hn G hG
+      by_contra hnr
+      obtain ⟨hc, hcc⟩ := conn_of_not_reconstructible n hn G hnr
+      exact hnr (h' n hn G ⟨hc, hcc, Or.inr hG⟩)
+    · intro n hn G hG
+      by_contra hnr
+      obtain ⟨hc, hcc⟩ := conn_of_not_reconstructible n hn G hnr
+      exact hnr (h' n hn G ⟨hc, hcc, Or.inl hG⟩)
+
+/-- The four frozen leaves together are the reconstruction conjecture. -/
+theorem four_iff_conjecture :
+    ((%(SDN)s
+      ∧ %(SDC)s)
+      ∧ (%(SEN)s
+      ∧ %(SEC)s))
+      ↔ Recon.ReconstructionConjecture := by
+  constructor
+  · intro h
+    exact Recon.Checked.R_conj_kelly_ulam_r1 Recon.Checked.L_conj_kelly_ulam__disconnected
+      (four_iff_parent.mp h)
+  · intro h
+    exact ⟨⟨fun n hn G _ => h n hn G, fun n hn G _ => h n hn G⟩,
+      ⟨fun n hn G _ => h n hn G, fun n hn G _ => h n hn G⟩⟩
+
+
+/-- The two no-H1 leaves together: reconstruction of all graphs with no integral-H1 involution. -/
+theorem noh1_pair_iff :
+    (%(SDN)s
+      ∧ %(SEN)s)
+      ↔ Recon.ClassReconstructible (fun n G => ¬ ∃ τ : Fin n ≃ Fin n, H1 G τ) := by
+  rw [DnoH1.statement_iff_min, EnoH1.statement_iff_min]
+  constructor
+  · rintro ⟨hd, he⟩
+    exact branch_merge (fun n G => ¬ ∃ τ : Fin n ≃ Fin n, H1 G τ)
+      (fun n G h h' => h ((h1_compl_iff G).mp h')) hd he
+  · intro h
+    exact ⟨fun n hn G hG => h n hn G hG.2, fun n hn G hG => h n hn G hG.2⟩
+
+/-- The two H1 leaves together: reconstruction of all graphs with an integral-H1 involution. -/
+theorem h1_pair_iff :
+    (%(SDC)s
+      ∧ %(SEC)s)
+      ↔ Recon.ClassReconstructible (fun n G => ∃ τ : Fin n ≃ Fin n, H1 G τ) := by
+  rw [Dcyc.statement_iff_min, Ecyc.statement_iff_min]
+  constructor
+  · rintro ⟨hd, he⟩
+    exact branch_merge (fun n G => ∃ τ : Fin n ≃ Fin n, H1 G τ)
+      (fun n G h => (h1_compl_iff G).mpr h) hd he
+  · intro h
+    exact ⟨fun n hn G hG => h n hn G hG.2, fun n hn G hG => h n hn G hG.2⟩
+
+'''
+
+
+def build(shorts, relate=False, axioms=True):
+    leaves = [Leaf(s, LEAVES[s]) for s in shorts]
+    h1 = leaves[0].h1body
+    for lf in leaves:
+        assert lf.h1body == h1, lf.short
+    imps = ['import Mathlib', 'import Recon.Checked.L_' + DISC, 'import ' + ROOT_R]
+    for lf in leaves:
+        imps.append('import Recon.Statements.S_' + lf.id)
+        for s in lf.sibs:
+            l = 'import Recon.Checked.L_' + s
+            if l not in imps: imps.append(l)
+    if relate:
+        imps.append('import Recon.Statements.S_' + P)
+        imps.append('import Recon.Statements.S_conj_kelly_ulam')
+    out = '\n'.join(imps) + '\n\n' + HEADER % dict(H1=h1)
+    for lf in leaves:
+        out += lf.section() + '\n'
+    names = []
+    for lf in leaves:
+        for t in ('lbody_of_not_reconstructible', 'statement_iff_plain', 'statement_iff_min', 'neg_statement_iff'):
+            names.append(f'Recon.Scratch.R42.{lf.short}.{t}')
+    if relate:
+        d = {lf.short: lf for lf in leaves}
+        assert d['DnoH1'].metric == d['Dcyc'].metric and d['EnoH1'].metric == d['Ecyc'].metric
+        out += open(os.path.dirname(os.path.abspath(__file__)) + '/tail_compl.lean').read()
+        out += RELATE % dict(DM=d['DnoH1'].metric, EM=d['EnoH1'].metric, PP=P,
+                             SDN='Recon.Statements.S_' + d['DnoH1'].id, SDC='Recon.Statements.S_' + d['Dcyc'].id,
+                             SEN='Recon.Statements.S_' + d['EnoH1'].id, SEC='Recon.Statements.S_' + d['Ecyc'].id)
+        names += ['Recon.Scratch.R42.' + t for t in ('diam2_branch_iff', 'domedge_branch_iff', 'four_iff_parent', 'four_iff_conjecture', 'h1_compl', 'h1_compl_iff', 'branch_merge', 'noh1_pair_iff', 'h1_pair_iff')]
+    out += 'end Recon.Scratch.R42\n'
+    if axioms:
+        out += '\n' + '\n'.join('#print axioms ' + x for x in names) + '\n'
+    return out, leaves
+
+
+if __name__ == '__main__':
+    for s in ('DnoH1', 'EnoH1', 'Ecyc'):
+        txt, leaves = build([s])
+        d = f'{SCR}/{LEAVES[s]}'
+        os.makedirs(d, exist_ok=True)
+        open(d + '/r42_free.lean', 'w').write(txt)
+        lf = leaves[0]
+        print('wrote', s, d[-60:] + '/r42_free.lean', len(txt.split('\n')), 'lines;',
+              'metric:', lf.metric[:50], '| h1:', lf.h1kind, '| free clauses:', len(lf.sibs))
+        for sb in lf.sibs: print('    ', sb.replace(P, '<P>').replace(C, '<C>'))
+    txt, leaves = build(['DnoH1', 'Dcyc', 'EnoH1', 'Ecyc'], relate=True)
+    d = f'{SCR}/{LEAVES["DnoH1"]}'
+    open(d + '/r42_relate.lean', 'w').write(txt)
+    print('wrote relate', len(txt.split('\n')), 'lines')

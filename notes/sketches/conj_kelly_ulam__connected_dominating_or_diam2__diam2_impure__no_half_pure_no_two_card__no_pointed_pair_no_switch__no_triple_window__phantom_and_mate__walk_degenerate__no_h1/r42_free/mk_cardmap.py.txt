@@ -1,0 +1,58 @@
+"""Assemble r42_cardmap.lean: round-41 card-map file (verbatim) + round-42 relate file + port."""
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from parse import REPO, LEAVES
+import gen42
+
+R41 = (REPO + '/notes/sketches/' + LEAVES['Dcyc'] + '/r41/r41_cardmap.lean.txt')
+src41 = open(R41).read().split('\n')
+imp41 = [l for l in src41 if l.startswith('import ')]
+body41 = '\n'.join(l for l in src41 if not l.startswith('import ')).strip() + '\n'
+assert body41.rstrip().endswith('end Recon.Scratch.R41')
+
+txt42, leaves = gen42.build(['DnoH1', 'Dcyc', 'EnoH1', 'Ecyc'], relate=True, axioms=False)
+src42 = txt42.split('\n')
+imp42 = [l for l in src42 if l.startswith('import ')]
+body42 = '\n'.join(l for l in src42 if not l.startswith('import ')).strip()
+END = 'end Recon.Scratch.R42'
+assert body42.endswith(END)
+body42 = body42[:-len(END)]
+d = {lf.short: lf for lf in leaves}
+SDC = 'Recon.Statements.S_' + d['Dcyc'].id
+SEC = 'Recon.Statements.S_' + d['Ecyc'].id
+
+PORT = '''/-! ## Port of the round-41 card-map blocker (its two theorems are generic in the class) -/
+
+/-- For a class whose members have an integral-H1 involution, reconstructibility is the
+card-map statement of round 41. -/
+theorem class_iff_cardOrbitwise (C : (n : ℕ) → SimpleGraph (Fin n) → Prop)
+    (hC : ∀ n (G : SimpleGraph (Fin n)), C n G → ∃ τ : Fin n ≃ Fin n, H1 G τ) :
+    Recon.ClassReconstructible C ↔ Recon.Scratch.R41.CardOrbitwiseOn C :=
+  ⟨Recon.Scratch.R41.cardOrbitwiseOn_of_recon C, Recon.Scratch.R41.recon_of_cardOrbitwiseOn C hC⟩
+
+/-- The dominating-edge H1 leaf in card-map form. -/
+theorem ecyc_iff_cardOrbitwise :
+    %(SEC)s
+      ↔ Recon.Scratch.R41.CardOrbitwiseOn Ecyc.PMin := by
+  rw [Ecyc.statement_iff_min]
+  exact class_iff_cardOrbitwise _ (fun n G h => h.2)
+
+/-- The two H1 leaves together in card-map form, on all graphs with an integral-H1 involution. -/
+theorem h1_pair_iff_cardOrbitwise :
+    (%(SDC)s
+      ∧ %(SEC)s)
+      ↔ Recon.Scratch.R41.CardOrbitwiseOn (fun n G => ∃ τ : Fin n ≃ Fin n, H1 G τ) := by
+  rw [h1_pair_iff]
+  exact class_iff_cardOrbitwise _ (fun n G h => h)
+
+''' % dict(SDC=SDC, SEC=SEC)
+
+imps = list(imp41)
+for l in imp42:
+    if l not in imps: imps.append(l)
+names = ['class_iff_cardOrbitwise', 'ecyc_iff_cardOrbitwise', 'h1_pair_iff_cardOrbitwise']
+out = ('\n'.join(imps) + '\n\n' + body41 + '\n' + body42 + PORT + END + '\n\n'
+       + '\n'.join('#print axioms Recon.Scratch.R42.' + x for x in names) + '\n')
+p = f'{gen42.SCR}/{LEAVES["Ecyc"]}/r42_cardmap.lean'
+open(p, 'w').write(out)
+print('wrote', p, len(out.split('\n')), 'lines')

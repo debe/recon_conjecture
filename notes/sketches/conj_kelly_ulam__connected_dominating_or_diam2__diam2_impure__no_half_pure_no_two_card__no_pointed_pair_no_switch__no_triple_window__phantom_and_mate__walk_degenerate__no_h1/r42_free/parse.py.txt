@@ -1,0 +1,93 @@
+import re, json, glob, os, sys
+REPO = '/home/db/repositories/recon_conjecture'
+ST = REPO + '/lean/Recon/' + 'Statements'
+LEDGER = REPO + '/' + 'ledger'
+P = 'conj_kelly_ulam__connected_dominating_or_diam2'
+C = 'no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate'
+LEAVES = dict(
+  DnoH1 = f'{P}__diam2_impure__{C}__no_h1',
+  EnoH1 = f'{P}__dominating_edge_impure__{C}__no_h1',
+  Ecyc  = f'{P}__dominating_edge_impure__{C}__h1_cyclic__no_rgd_conn',
+  Dcyc  = f'{P}__diam2_impure__{C}__h1_cyclic__no_rigid_connected__r',
+)
+PRE = 'Recon.ClassReconstructible (fun n G => '
+def body(step):
+    src = open(f'{ST}/S_{step}.lean').read()
+    m = re.search(r'^def S_' + re.escape(step) + r' : Prop :=\n  (.*)$', src, re.M)
+    s = m.group(1)
+    if not s.startswith(PRE): return None
+    assert s.endswith(')')
+    return s[len(PRE):-1]
+OPEN = '([{⟨'; CLOSE = ')]}⟩'
+def strip_parens(s):
+    s = s.strip()
+    while s.startswith('('):
+        d = 0
+        for i, ch in enumerate(s):
+            if ch in OPEN: d += 1
+            elif ch in CLOSE:
+                d -= 1
+                if d == 0: break
+        if i == len(s) - 1: s = s[1:-1].strip()
+        else: break
+    return s
+BINDERS = ('∃', '∀', 'fun ', 'let ', 'by ', 'λ')
+def split_and(s):
+    """split s at top-level ∧, right-assoc, binders swallow the rest"""
+    parts = []; d = 0; start = 0; i = 0
+    cur_is_binder = s.lstrip().startswith(BINDERS)
+    while i < len(s):
+        ch = s[i]
+        if ch in OPEN: d += 1
+        elif ch in CLOSE: d -= 1
+        elif ch == '∧' and d == 0 and not cur_is_binder:
+            parts.append(s[start:i].strip()); start = i + 1
+            cur_is_binder = s[start:].lstrip().startswith(BINDERS)
+        i += 1
+    parts.append(s[start:].strip())
+    return parts
+def tree(s):
+    """returns nested list / str atoms"""
+    parts = split_and(s)
+    out = []
+    for p in parts:
+        q = strip_parens(p)
+        if p.startswith('(') and q != p and len(split_and(q)) > 1:
+            out.append(tree(q))
+        elif p.startswith('(') and q != p:
+            out.append(q)
+        else:
+            out.append(p)
+    return out
+def atoms(t):
+    for x in t:
+        if isinstance(x, list): yield from atoms(x)
+        else: yield x
+def checked_classes():
+    checked = {}
+    for f in glob.glob(LEDGER + '/steps/*.json'):
+        j = json.load(open(f))
+        if j.get('status') == 'checked':
+            b = None
+            try: b = body(j['id'])
+            except Exception as e: pass
+            if b: checked[j['id']] = strip_parens(b)
+    return checked
+short = lambda s: s.replace(P, '<P>').replace(C, '<C>')
+if __name__ == '__main__':
+    checked = checked_classes()
+    print(len(checked), 'checked class statements')
+    for name, L in LEAVES.items():
+        t = tree(body(L))
+        print('=====', name, short(L))
+        def show(t, ind=0):
+            for x in t:
+                if isinstance(x, list): print(' ' * ind + '['); show(x, ind + 2); print(' ' * ind + ']')
+                else:
+                    tag = ''
+                    if x.startswith('¬'):
+                        inner = strip_parens(x[1:].strip())
+                        hits = [short(k) for k, v in checked.items() if v == inner]
+                        tag = ' NEG-OF: ' + (', '.join(hits) if hits else 'NO MATCH')
+                    print(' ' * ind + x[:90].replace('\n', ' ') + ' ...' + tag)
+        show(t)

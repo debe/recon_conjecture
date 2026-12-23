@@ -19,6 +19,14 @@ The E-leaves are the dominating-edge twins of the D-leaves: same chain of negate
 the first conjunct differs (dominating edge instead of diameter 2). Proofs that do not use
 that conjunct port across.
 
+## 0. Round 42: what the four leaves are
+
+Compiled locally (`r42_free`, `r42_relate`): each leaf is reconstruction on a plain class
+(diameter ≤ 2 both ways, or a dominating edge; with or without an integral-H1 involution);
+the four together are equivalent to the conjecture. The negated clauses are automatic for a
+minimal counterexample and remain usable hypotheses; the checked classes are the progress.
+The common blocker of both H1 leaves is `CardOrbitwiseOn` (round 41).
+
 ## 1. D-noH1: no integral-H1 involution
 
 **State.** Rounds 29–34 (Lean-first): certificate and alignment routes, all dead with

@@ -1,0 +1,157 @@
+/-! ## Integral H1 is invariant under complementation -/
+
+section Compl
+
+variable {n : ℕ}
+
+/-- The adjacency operator, in the form the statements use. -/
+noncomputable abbrev Aop (G : SimpleGraph (Fin n)) (v : Fin n → ℤ) (x : Fin n) : ℤ :=
+  ∑ y : Fin n, Set.indicator (G.neighborSet x) v y
+
+lemma aop_compl (G : SimpleGraph (Fin n)) (v : Fin n → ℤ) (x : Fin n) :
+    Aop G v x = (∑ y : Fin n, v y) - v x - Aop Gᶜ v x := by
+  classical
+  have h : ∀ y : Fin n, v y = Set.indicator (G.neighborSet x) v y + (if y = x then v y else 0)
+      + Set.indicator (Gᶜ.neighborSet x) v y := by
+    intro y
+    by_cases hyx : y = x
+    · subst hyx; simp
+    · have hxy : x ≠ y := fun h => hyx h.symm
+      by_cases ha : G.Adj x y
+      · simp [ha, hyx]
+      · simp [ha, hyx, hxy]
+  have hs : ∑ y : Fin n, v y = Aop G v x + v x + Aop Gᶜ v x := by
+    have e := Finset.sum_congr (rfl : (Finset.univ : Finset (Fin n)) = Finset.univ)
+      (fun y _ => h y)
+    rw [e]
+    simp only [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  rw [hs]; ring
+
+lemma aop_symm (G : SimpleGraph (Fin n)) (g v : Fin n → ℤ) :
+    ∑ x : Fin n, g x * Aop G v x = ∑ y : Fin n, Aop G g y * v y := by
+  classical
+  simp only [Finset.mul_sum, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun y _ => Finset.sum_congr rfl fun x _ => ?_
+  by_cases h : G.Adj x y
+  · simp [h, h.symm]
+  · have h' : ¬ G.Adj y x := fun h' => h h'.symm
+    simp [h, h']
+
+/-- An integer vector orthogonal to every walk vector of `Gᶜ` is orthogonal to every walk
+vector of `G`. -/
+lemma walk_perp_compl (G : SimpleGraph (Fin n)) (w w' : ℕ → Fin n → ℤ)
+    (hw0 : ∀ x : Fin n, w 0 x = 1)
+    (hw : ∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y)
+    (hw0' : ∀ x : Fin n, w' 0 x = 1)
+    (hw' : ∀ (k : ℕ) (x : Fin n),
+      w' (k + 1) x = ∑ y : Fin n, Set.indicator (Gᶜ.neighborSet x) (w' k) y) :
+    ∀ (k : ℕ) (g : Fin n → ℤ), (∀ j : ℕ, ∑ x : Fin n, g x * w' j x = 0) →
+      ∑ x : Fin n, g x * w k x = 0 := by
+  intro k
+  induction k with
+  | zero =>
+    intro g hg
+    have h0 := hg 0
+    simp only [hw0'] at h0
+    simpa only [hw0] using h0
+  | succ k ih =>
+    intro g hg
+    have e : ∑ x : Fin n, g x * w (k + 1) x = ∑ y : Fin n, Aop G g y * w k y := by
+      rw [← aop_symm]
+      exact Finset.sum_congr rfl fun x _ => by rw [hw]
+    rw [e]
+    refine ih (fun y => Aop G g y) fun j => ?_
+    rw [← aop_symm]
+    have e2 : ∀ x : Fin n, g x * Aop G (w' j) x =
+        (∑ y : Fin n, w' j y) * (g x * w' 0 x) - g x * w' j x - g x * w' (j + 1) x := by
+      intro x
+      rw [aop_compl, hw' j x, hw0' x]
+      ring
+    rw [Finset.sum_congr rfl fun x _ => e2 x, Finset.sum_sub_distrib, Finset.sum_sub_distrib,
+      ← Finset.mul_sum, hg 0, hg j, hg (j + 1)]
+    ring
+
+lemma ncard_compl (G : SimpleGraph (Fin n)) (y : Fin n) :
+    (G.neighborSet y).ncard + (Gᶜ.neighborSet y).ncard + 1 = n := by
+  have hy : y ∈ (G.neighborSet y)ᶜ := by simp
+  rw [SimpleGraph.neighborSet_compl]
+  have h1 := Set.ncard_sdiff_singleton_add_one hy (Set.toFinite _)
+  have h2 := Set.ncard_add_ncard_compl (G.neighborSet y)
+  rw [Nat.card_eq_fintype_card, Fintype.card_fin] at h2
+  omega
+
+/-- The canonical walk-count sequence of `G`. -/
+noncomputable def wk (G : SimpleGraph (Fin n)) : ℕ → Fin n → ℤ := fun k =>
+  Nat.rec (fun _ => 1) (fun _ w x => ∑ y : Fin n, Set.indicator (G.neighborSet x) w y) k
+
+lemma wk_zero (G : SimpleGraph (Fin n)) (x : Fin n) : wk G 0 x = 1 := rfl
+
+lemma wk_succ (G : SimpleGraph (Fin n)) (k : ℕ) (x : Fin n) :
+    wk G (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (wk G k) y := rfl
+
+/-- Integral H1 passes to the complement, with the same involution. -/
+theorem h1_compl (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h : H1 G τ) : H1 Gᶜ τ := by
+  obtain ⟨hinv, haut, hw⟩ := h
+  refine ⟨hinv, fun x y => ?_, ?_⟩
+  · simp only [SimpleGraph.compl_adj, haut, ne_eq, τ.injective.eq_iff]
+  · intro w' hw0' hws' f hf hdeg
+    refine hw (wk G) (wk_zero G) (wk_succ G) f
+      (fun k => walk_perp_compl G (wk G) w' (wk_zero G) (wk_succ G) hw0' hws' k f hf)
+      (fun j => ?_)
+    by_cases hj : ∃ y0 : Fin n, (G.neighborSet y0).ncard = j
+    · obtain ⟨y0, hy0⟩ := hj
+      have hset : {y : Fin n | (G.neighborSet y).ncard = j} =
+          {y : Fin n | (Gᶜ.neighborSet y).ncard = (Gᶜ.neighborSet y0).ncard} := by
+        ext y
+        have a := ncard_compl G y
+        have b := ncard_compl G y0
+        simp only [Set.mem_ofPred_eq]
+        omega
+      rw [hset]
+      exact hdeg _
+    · have hset : {y : Fin n | (G.neighborSet y).ncard = j} = ∅ := by
+        ext y
+        simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+        exact fun hy => hj ⟨y, hy⟩
+      rw [hset]
+      simp
+
+/-- Having an integral-H1 involution is a complement-invariant property. -/
+theorem h1_compl_iff (G : SimpleGraph (Fin n)) :
+    (∃ τ : Fin n ≃ Fin n, H1 Gᶜ τ) ↔ ∃ τ : Fin n ≃ Fin n, H1 G τ := by
+  constructor
+  · rintro ⟨τ, h⟩
+    have h' := h1_compl Gᶜ τ h
+    rw [compl_compl] at h'
+    exact ⟨τ, h'⟩
+  · rintro ⟨τ, h⟩
+    exact ⟨τ, h1_compl G τ h⟩
+
+end Compl
+
+/-- For a complement-invariant property `Q`: the diameter-2 part and the dominating-edge part
+of `Q` together give all of `Q` (the case split of the checked root reduction). -/
+theorem branch_merge (Q : (n : ℕ) → SimpleGraph (Fin n) → Prop)
+    (hQ : ∀ (n : ℕ) (G : SimpleGraph (Fin n)), Q n G → Q n Gᶜ)
+    (hd : Recon.ClassReconstructible
+      (fun n G => (∀ u v : Fin n, G.edist u v ≤ 2 ∧ Gᶜ.edist u v ≤ 2) ∧ Q n G))
+    (he : Recon.ClassReconstructible
+      (fun n G => (∃ u v : Fin n, G.Adj u v ∧ ∀ x : Fin n, x = u ∨ x = v ∨ G.Adj x u ∨ G.Adj x v)
+        ∧ Q n G)) :
+    Recon.ClassReconstructible Q := by
+  intro n hn G hG
+  by_cases hall : ∀ u v : Fin n, G.edist u v ≤ 2 ∧ Gᶜ.edist u v ≤ 2
+  · exact hd n hn G ⟨hall, hG⟩
+  · push Not at hall
+    obtain ⟨u, v, huv⟩ := hall
+    by_cases hG2 : G.edist u v ≤ 2
+    · have h' := huv hG2
+      obtain ⟨hadj, hdom⟩ := Recon.Checked.R_conj_kelly_ulam_r1.dominating_compl Gᶜ u v h'
+      rw [compl_compl] at hadj hdom
+      exact he n hn G ⟨⟨u, v, hadj, hdom⟩, hG⟩
+    · push Not at hG2
+      obtain ⟨hadj, hdom⟩ := Recon.Checked.R_conj_kelly_ulam_r1.dominating_compl G u v hG2
+      apply Recon.Checked.R_conj_kelly_ulam_r1.recon_of_compl
+      exact he n hn Gᶜ ⟨⟨u, v, hadj, hdom⟩, hQ n G hG⟩
+
