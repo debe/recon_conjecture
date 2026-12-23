@@ -95,6 +95,12 @@
       "reason": "missing_lemma",
       "by": "debe/r37-nogap",
       "at": "2026-12-23T00:53:45+00:00"
+    },
+    {
+      "approach": "r38 marked-deck statement: holds on paper when (J;C) card-rigid at a vertex (O3a), for product families (MK1/MK2, S11, S12); counting theorem O6 is a Lean candidate. Open: J prime with (J;C) card-rigid nowhere; non-prime with non-rigid quotient. See notes/rounds/38.md.",
+      "reason": "missing_lemma",
+      "by": "debe/r38-marked",
+      "at": "2026-12-23T08:14:36+00:00"
     }
   ],
   "sketches": [],
