@@ -1,0 +1,50 @@
+import sys, re
+ROOT = '/home/db/repositories/recon_conjecture/lean/Recon'
+P = 'conj_kelly_ulam__connected_dominating_or_diam2'
+D2 = P + '__diam2_impure__no_half_pure_no_two_card'
+D3 = D2 + '__no_pointed_pair_no_switch'
+D4 = D3 + '__no_triple_window'
+D5 = D4 + '__phantom_and_mate'
+W = D5 + '__walk_degenerate'
+R = W + '__h1_cyclic__no_rigid_connected__r'
+names = dict(
+  HalfPure = P + '__pure_degree_class',
+  TwoCard = P + '__unique_copy_gluing',
+  PointedPair = P + '__diam2_impure__level_half_pure',
+  Switch = P + '__diam2_impure__two_card_narrow',
+  Window1 = D2 + '__pointed_pair_asymmetric',
+  Window2 = D2 + '__pointed_pair_symmetric',
+  Walk2Rigid = D2 + '__unique_switch',
+  TripleWindow = D3 + '__pointed_triple_window',
+  Phantom = D4 + '__slice_determined',
+  Mate = D4 + '__aligned_switch_kelly4',
+  DWC1 = D5 + '__walk_degree_corank_one',
+  WalkRigidApex = D5 + '__walk_rigid_apex',
+  Forest = W + '__h1_forest',
+  Sib = W + '__h1_cyclic__h1_rigid_connected',
+  G = W + '__h1_cyclic__no_rigid_connected__g',
+  Q = W + '__h1_cyclic__no_rigid_connected__q',
+  Pp = W + '__h1_cyclic__no_rigid_connected__p',
+)
+src = open(f'{ROOT}/Scratch/{R}/r40_blocker.lean').read()
+lines = src.split('\n')
+# split header imports
+imp = [l for l in lines if l.startswith('import ')]
+rest = [l for l in lines if not l.startswith('import ')]
+extra = []
+for k, v in names.items():
+    for l in (f'import Recon.Checked.L_{v}',):
+        if l not in imp and l not in extra:
+            extra.append(l)
+body = '\n'.join(rest)
+body = body.replace('Recon.Scratch.R40', 'Recon.Scratch.R41')
+endline = 'end Recon.Scratch.R41'
+assert body.rstrip().endswith(endline)
+body = body.rstrip()[:-len(endline)]
+tail = open(sys.argv[1]).read()
+for k, v in names.items():
+    tail = tail.replace('«L_%s»' % k, 'Recon.Checked.L_' + v)
+tail = tail.replace('«S_R»', 'Recon.Statements.S_' + R)
+out = '\n'.join(imp + extra) + '\n' + body + tail + '\n' + endline + '\n'
+open(sys.argv[2], 'w').write(out)
+print('wrote', sys.argv[2], len(out.split('\n')), 'lines')

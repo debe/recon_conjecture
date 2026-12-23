@@ -68,6 +68,8 @@ parts; disconnected matching graphs; |F| > |P|. Untouched since round 28.
 remainder `__r` (frozen): every integral-H1 involution is blocked at all fixed vertices and
 pinned pairs. `__r` sits at the 200-character id cap, so only a direct proof can close it. Round 40:
 `S_r ⟺ CutBlocker` (compiled both ways), which is lemma ML restricted to the class.
+Round 41: the clauses are free, `S_r ⟺ ClassReconstructible D2H1` (diameter ≤ 2 both
+ways, some integral-H1 involution); the ML wall is a missing τ-orbit-preserving card map.
 
 **Why it was the target.** It sits next to checked machinery; each sub-case is a
 concrete formal obligation; a by-cases reduction into those sub-cases is kernel-checkable

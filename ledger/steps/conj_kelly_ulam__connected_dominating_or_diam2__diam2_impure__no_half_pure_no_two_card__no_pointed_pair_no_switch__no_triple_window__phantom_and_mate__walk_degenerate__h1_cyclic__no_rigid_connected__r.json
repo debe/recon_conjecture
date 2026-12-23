@@ -23,6 +23,12 @@
       "reason": "missing_lemma",
       "by": "debe/r40-rem",
       "at": "2026-12-23T12:33:20+00:00"
+    },
+    {
+      "approach": "r41: clauses free, S_r iff D2H1 graphs reconstructible (compiled); ML wall = no orbit-preserving card map. See notes/rounds/41.md.",
+      "reason": "missing_lemma",
+      "by": "debe/r41-cut",
+      "at": "2026-12-23T13:15:45+00:00"
     }
   ],
   "sketches": [],
