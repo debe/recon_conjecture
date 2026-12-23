@@ -17,7 +17,14 @@
   "children": [],
   "reductions": [],
   "negated_twin": "conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r_neg",
-  "dead_ends": [],
+  "dead_ends": [
+    {
+      "approach": "r40: S_r equivalent to CutBlocker (every card-aligned matching twist is a cut twist; compiled both ways) = lemma ML in the class. See notes/rounds/40.md.",
+      "reason": "missing_lemma",
+      "by": "debe/r40-rem",
+      "at": "2026-12-23T12:33:20+00:00"
+    }
+  ],
   "sketches": [],
   "checked": null,
   "refuted": null,

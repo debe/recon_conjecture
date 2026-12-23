@@ -1,0 +1,125 @@
+import os, re, sys
+from parse import *
+
+H1 = "(∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)"
+RIG = "(∀ g : Equiv.Perm (Fin n), (∀ v, τ v = v → g v = v) → (∀ v, g (τ v) = τ (g v)) → (∀ a b, τ a ≠ a → τ b ≠ b → (G.Adj (g a) (g b) ↔ G.Adj a b)) → ∀ v, g v = v ∨ g v = τ v)"
+CUT = "(∀ S : Set (Fin n), (∀ a ∈ S, τ a ≠ a) → (∀ a ∈ S, τ a ∈ S) → S.Nonempty → (∃ b, τ b ≠ b ∧ b ∉ S) → ∃ a ∈ S, ∃ b, τ b ≠ b ∧ b ∉ S ∧ ¬ (G.Adj a b ↔ G.Adj a (τ b)))"
+FLE = "{v : Fin n | τ v = v}.ncard ≤ {v : Fin n | τ v ≠ v}.ncard"
+F2 = "(∃ x y, x ≠ y ∧ τ x = x ∧ τ y = y)"
+EX = "(∃ x : Fin n, τ x = x ∧ ∃ π : Fin n ≃ Fin n, (∀ v, π (π v) = v) ∧ (∀ v, τ v ≠ v → π v = v) ∧ π x = x ∧ (∃ f, π f ≠ f) ∧ (∀ a b, a ≠ x → b ≠ x → (G.Adj (π a) (π b) ↔ G.Adj a b)) ∧ ∃ S : Set (Fin n), (∀ a ∈ S, τ a ≠ a) ∧ (∀ a ∈ S, τ a ∈ S) ∧ (∀ a ∈ S, ∀ b, τ b ≠ b → b ∉ S → (G.Adj a b ↔ G.Adj a (τ b))) ∧ {b : Fin n | τ b ≠ b ∧ b ∉ S}.ncard = {f : Fin n | π f ≠ f}.ncard)"
+QR = "(∀ e : Equiv.Perm (Fin n), e x = x → (∀ v, e (τ v) = τ (e v)) → (∀ a b, a ≠ x → b ≠ x → ((G.Adj (e a) (e b) ∧ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∧ G.Adj a (τ b))) ∧ ((G.Adj (e a) (e b) ∨ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∨ G.Adj a (τ b)))) → ∀ v, e v = v ∨ e v = τ v)"
+PIN = "(let orb := fun x : Fin n => ({x, τ x} : Finset (Fin n)); let Ω := ↥(Set.range orb); let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω); let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y; ∃ (u : Fin n) (hu : τ u ≠ u), let i := atO u; let U := (i.valᶜ : Finset (Fin n)); let X := G.induce (U : Set _); (∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) → (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p) ∧ (let a := (⟨τ u, hu⟩ : ({u}ᶜ : Set (Fin n))); ∀ b : ({u}ᶜ : Set (Fin n)), Nonempty (Recon.card (Recon.card G u) b ≃g Recon.card (Recon.card G u) a) → b = a) ∧ (∀ κ : X ≃g X, Odd (orderOf κ) → (∀ x y : ↥(U : Set _), τ (κ x).val = y.val → (κ y).val = τ x.val) → ∀ x : ↥(U : Set _), G.degree (κ x).val % 2 = G.degree x.val % 2))"
+
+c = rclass()
+t = tree(c)
+for s in (H1, RIG, CUT, FLE, F2, EX, QR, PIN):
+    assert s in c, s[:40]
+
+leafnames = ['hconn', 'hcoconn', 'hdiam', 'hHalfPure', 'hTwoCard', 'hPointedPair', 'hSwitch',
+             'hWindow1', 'hWindow2', 'hWalk2Rigid', 'hTripleWindow', 'hPhantom', 'hMate', 'hDWC1', 'hWalkRigidApex',
+             'hexH1', 'hcyc', 'hsib', 'hg', 'hq', 'hp']
+flat = []
+def pat(t):
+    if isinstance(t, str):
+        flat.append(t)
+        return leafnames[len(flat) - 1]
+    return '⟨' + ', '.join(pat(x) for x in t) + '⟩'
+PAT = pat(t)
+assert len(flat) == 21, len(flat)
+
+def negbody(s):
+    assert s.startswith('¬ ')
+    return strip_parens(s[2:])
+
+defs = []
+names15 = ['HalfPure', 'TwoCard', 'PointedPair', 'Switch', 'Window1', 'Window2', 'Walk2Rigid', 'TripleWindow', 'Phantom', 'Mate', 'DWC1', 'WalkRigidApex']
+for nm, s in zip(names15, flat[3:15]):
+    defs.append(f"/-- Leaf conjunct (the class negates it). -/\nabbrev {nm} (G : SimpleGraph (Fin n)) : Prop :=\n  {negbody(s)}\n")
+DEFS = "\n".join(defs)
+
+R_ = R
+out = f"""import Mathlib
+import Recon.Statements.S_{R_}
+
+/-! Round 40 thinker probe, step 1: the class predicate of `<R>` (the `__r` remainder of
+`h1_cyclic__no_rigid_connected`), unfolded into named pieces.  Compiler artifact only;
+nothing here is a gate verdict.
+
+`RBody` is the class predicate copied verbatim from the frozen statement; `rbody_faithful`
+(by `rfl`) pins it.  Each named piece is an `abbrev` whose body is copied from the
+corresponding conjunct; `unfold_rbody` destructures `RBody` into the named facts, so a
+copying error would not typecheck. -/
+
+namespace Recon.Scratch.R40
+
+open SimpleGraph
+
+/-- The class predicate of `<R>`, verbatim. -/
+abbrev RBody : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => {c}
+
+theorem rbody_faithful :
+    Recon.Statements.S_{R_}
+      = Recon.ClassReconstructible RBody := rfl
+
+variable {{n : ℕ}}
+
+/-- Integral H1 for the involution `τ`. -/
+abbrev H1 (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) : Prop :=
+  {H1}
+
+/-- The matching graph of `τ`. -/
+abbrev MG (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) : SimpleGraph (Fin n) :=
+  SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))
+
+/-- Rigid pair part. -/
+abbrev RIG (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) : Prop :=
+  {RIG}
+
+/-- Cut-connected matching graph. -/
+abbrev CUT (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) : Prop :=
+  {CUT}
+
+/-- At least two fixed vertices. -/
+abbrev F2 (τ : Fin n ≃ Fin n) : Prop :=
+  {F2}
+
+/-- Exotic datum. -/
+abbrev EX (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) : Prop :=
+  {EX}
+
+/-- Quotient-rigid card at the fixed vertex `x`. -/
+abbrev QR (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (x : Fin n) : Prop :=
+  {QR}
+
+/-- Pinned pair exists (classical instances, as in the statement). -/
+abbrev PIN (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) : Prop :=
+  by classical exact {PIN}
+
+{DEFS}
+/-- Step 1: the hypotheses of `<R>` as named facts. -/
+theorem unfold_rbody (G : SimpleGraph (Fin n)) (h : RBody n G) :
+    G.Connected ∧ Gᶜ.Connected ∧ (∀ u v : Fin n, G.edist u v ≤ 2 ∧ Gᶜ.edist u v ≤ 2) ∧
+    ¬ HalfPure G ∧ ¬ TwoCard G ∧ ¬ PointedPair G ∧ ¬ Switch G ∧ ¬ Window1 G ∧ ¬ Window2 G ∧
+    ¬ Walk2Rigid G ∧ ¬ TripleWindow G ∧ ¬ Phantom G ∧ ¬ Mate G ∧ ¬ DWC1 G ∧ ¬ WalkRigidApex G ∧
+    (∃ τ : Fin n ≃ Fin n, H1 G τ) ∧
+    (∀ τ : Fin n ≃ Fin n, H1 G τ → ¬ (MG G τ).IsAcyclic) ∧
+    (∀ τ : Fin n ≃ Fin n, H1 G τ → RIG G τ → CUT G τ →
+      {FLE} → F2 τ → False) ∧
+    (∀ τ : Fin n ≃ Fin n, H1 G τ → RIG G τ → F2 τ → EX G τ) ∧
+    (∀ τ : Fin n ≃ Fin n, H1 G τ → ∀ x : Fin n, τ x = x → ¬ QR G τ x) ∧
+    (∀ τ : Fin n ≃ Fin n, H1 G τ → ¬ PIN G τ) := by
+  obtain {PAT} := h
+  refine ⟨hconn, hcoconn, hdiam, hHalfPure, hTwoCard, hPointedPair, hSwitch, hWindow1, hWindow2,
+    hWalk2Rigid, hTripleWindow, hPhantom, hMate, hDWC1, hWalkRigidApex, hexH1, hcyc, ?_, ?_, ?_, ?_⟩
+  · exact fun τ h1 hr hc hle hf => hsib ⟨τ, h1, hr, hc, hle, hf⟩
+  · exact fun τ h1 hr hf => by_contra fun hne => hg ⟨τ, h1, hr, hf, hne⟩
+  · exact fun τ h1 x hx hqr => hq ⟨τ, h1, x, hx, hqr⟩
+  · exact fun τ h1 hpin => hp ⟨τ, h1, hpin⟩
+
+end Recon.Scratch.R40
+"""
+d = f'{REPO}/lean/Recon/Scratch/{R_}'
+os.makedirs(d, exist_ok=True)
+open(f'{d}/r40_unfold.lean', 'w').write(out)
+print('wrote', len(out), PAT)
