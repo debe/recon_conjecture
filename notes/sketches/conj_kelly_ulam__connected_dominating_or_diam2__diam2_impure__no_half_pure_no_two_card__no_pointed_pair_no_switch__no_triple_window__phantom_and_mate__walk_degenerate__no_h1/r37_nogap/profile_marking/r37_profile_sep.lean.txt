@@ -1,0 +1,630 @@
+import Mathlib
+import Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+/-!
+Round 37, line profile_marking: local drafts for
+notes/sketches/<leaf>/r37_nogap/profile_marking/notebook.md.
+Scratch only. No frozen statement, no fidelity review, not gate-checked.
+
+* `normalForm` (notebook: Cor N1 with the count of Claim 5): under the pointed count of the
+  checked step pointed_pair_symmetric (Theorem T), with NO hypothesis on degrees, every graph H
+  hypomorphic to G is G with the neighbourhood of u moved by an automorphism g of G - u - v,
+  and g satisfies an intersection count.
+* `IntClass`, `intClass` (notebook: Theorem S(b)): Theorem T's class with its last conjunct
+  (every automorphism of G - u - v preserves G-degrees) replaced by a separation condition.
+
+The first part of the proof of `normalForm` (up to the automorphism psi and the identities
+hdeg, hsq) is the checked proof of Theorem T, copied; the rest is new.
+-/
+
+namespace Recon.Scratch.R37ProfileSep
+
+open SimpleGraph
+
+open Classical in
+lemma ncard_and_sum {n : ℕ} (P Q : Fin n → Prop) :
+    (({x : Fin n | P x ∧ Q x}.ncard : ℕ) : ℤ) =
+      ∑ x, (if P x then (1 : ℤ) else 0) * (if Q x then (1 : ℤ) else 0) := by
+  have h : {x : Fin n | P x ∧ Q x} = ↑(Finset.univ.filter (fun x => P x ∧ Q x)) := by
+    ext x; simp
+  rw [h, Set.ncard_coe_finset, Finset.card_filter]
+  push_cast
+  apply Finset.sum_congr rfl
+  intro x _
+  by_cases h1 : P x <;> by_cases h2 : Q x <;> simp [h1, h2]
+
+lemma ncard_sub {n : ℕ} (S : Set (Fin n)) (P : Fin n → Prop) (hP : ∀ x, P x → x ∈ S) :
+    {z : S | P z.1}.ncard = {x : Fin n | P x}.ncard := by
+  rw [← Set.ncard_image_of_injective {z : S | P z.1} Subtype.val_injective]
+  congr 1
+  ext x
+  constructor
+  · rintro ⟨z, hz, rfl⟩; exact hz
+  · intro hx; exact ⟨⟨x, hP x hx⟩, hx, rfl⟩
+
+open Classical in
+/-- For an automorphism g of G - u - v, the degree-square identity gives the intersection
+count |N(v) ∩ g⁻¹ N(u)| = |N(v) ∩ N(u)| (outside u, v). -/
+lemma count_of_star {n : ℕ} (G : SimpleGraph (Fin n)) (u v : Fin n) (huv : u ≠ v)
+    (g : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)))
+    (hstar : (∑ z ∈ (Finset.univ : Finset (Fin n)), (if hz : z ∈ ({u, v}ᶜ : Set (Fin n)) then
+          (2 * ((G.neighborSet z).ncard : ℤ) *
+            ((if G.Adj u (g ⟨z, hz⟩).1 then 1 else 0) - (if G.Adj u z then 1 else 0)) +
+          ((if G.Adj u (g ⟨z, hz⟩).1 then 1 else 0) - (if G.Adj u z then 1 else 0)) ^ 2)
+        else 0) = 0)) :
+    {z : ({u, v}ᶜ : Set (Fin n)) | G.Adj v z.1 ∧ G.Adj u (g z).1}.ncard =
+      {z : ({u, v}ᶜ : Set (Fin n)) | G.Adj v z.1 ∧ G.Adj u z.1}.ncard := by
+  open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric in
+  classical
+  have memS : ∀ x, x ∈ ({u, v}ᶜ : Set (Fin n)) ↔ x ≠ u ∧ x ≠ v := by intro x; simp
+  let ψ : Equiv.Perm (Fin n) :=
+    Equiv.Perm.ofSubtype (p := fun x => x ∈ ({u, v}ᶜ : Set (Fin n))) g.toEquiv
+  have hψmem : ∀ z (hz : z ∈ ({u, v}ᶜ : Set (Fin n))), ψ z = (g ⟨z, hz⟩).1 := by
+    intro z hz
+    exact Equiv.Perm.ofSubtype_apply_of_mem (p := fun x => x ∈ ({u, v}ᶜ : Set (Fin n))) _ hz
+  have hψu : ψ u = u :=
+    Equiv.Perm.ofSubtype_apply_of_not_mem (p := fun x => x ∈ ({u, v}ᶜ : Set (Fin n))) _ (by simp)
+  have hψv : ψ v = v :=
+    Equiv.Perm.ofSubtype_apply_of_not_mem (p := fun x => x ∈ ({u, v}ᶜ : Set (Fin n))) _ (by simp)
+  let d : Fin n → ℤ := fun z => ((G.neighborSet z).ncard : ℤ)
+  let c : Fin n → ℤ := fun z => if G.Adj u z then 1 else 0
+  let e : Fin n → ℤ := fun z => if G.Adj v z then 1 else 0
+  have hA : ∑ z, (2 * d z * (c (ψ z) - c z) + (c (ψ z) - c z) ^ 2) = 0 := by
+    refine Eq.trans (Finset.sum_congr rfl ?_) hstar
+    intro z _
+    by_cases hz : z ∈ ({u, v}ᶜ : Set (Fin n))
+    · rw [dif_pos hz, hψmem z hz]
+    · rw [dif_neg hz]
+      have hz' : z = u ∨ z = v := by
+        by_contra hcon
+        push_neg at hcon
+        exact hz ((memS z).2 hcon)
+      rcases hz' with hzz | hzz
+      · rw [hzz, hψu]; ring
+      · rw [hzz, hψv]; ring
+  have hgadj : ∀ x y, x ∈ ({u, v}ᶜ : Set (Fin n)) → y ∈ ({u, v}ᶜ : Set (Fin n)) →
+      (G.Adj (ψ x) (ψ y) ↔ G.Adj x y) := by
+    intro x y hx hy
+    rw [hψmem x hx, hψmem y hy]
+    exact g.map_rel_iff (a := ⟨x, hx⟩) (b := ⟨y, hy⟩)
+  -- the degree of ψ z differs from that of z only through u and v
+  have hd : ∀ z, d (ψ z) = d z + (c (ψ z) - c z) + (e (ψ z) - e z) := by
+    intro z
+    by_cases hzu : z = u
+    · rw [hzu, hψu]; ring
+    by_cases hzv : z = v
+    · rw [hzv, hψv]; ring
+    have hz := (memS z).2 ⟨hzu, hzv⟩
+    have key : ∑ y, ((if G.Adj (ψ z) (ψ y) then (1:ℤ) else 0) - (if G.Adj z y then (1:ℤ) else 0)) =
+        ((if G.Adj (ψ z) (ψ u) then (1:ℤ) else 0) - (if G.Adj z u then (1:ℤ) else 0)) +
+        ((if G.Adj (ψ z) (ψ v) then (1:ℤ) else 0) - (if G.Adj z v then (1:ℤ) else 0)) := by
+      apply Finset.sum_eq_add_of_mem u v (Finset.mem_univ _) (Finset.mem_univ _) huv
+      intro y _ hy
+      rw [if_congr (hgadj z y hz ((memS y).2 hy)) rfl rfl, sub_self]
+    have e1 : d (ψ z) = ∑ y, if G.Adj (ψ z) (ψ y) then (1:ℤ) else 0 :=
+      (ncard_sum G (ψ z)).trans
+        (Equiv.sum_comp ψ (fun y => if G.Adj (ψ z) y then (1:ℤ) else 0)).symm
+    have e2 : d z = ∑ y, if G.Adj z y then (1:ℤ) else 0 := ncard_sum G z
+    rw [Finset.sum_sub_distrib, ← e1, ← e2, hψu, hψv] at key
+    have c1 : c (ψ z) = if G.Adj (ψ z) u then (1:ℤ) else 0 := if_congr (G.adj_comm _ _) rfl rfl
+    have c2 : c z = if G.Adj z u then (1:ℤ) else 0 := if_congr (G.adj_comm _ _) rfl rfl
+    have c3 : e (ψ z) = if G.Adj (ψ z) v then (1:ℤ) else 0 := if_congr (G.adj_comm _ _) rfl rfl
+    have c4 : e z = if G.Adj z v then (1:ℤ) else 0 := if_congr (G.adj_comm _ _) rfl rfl
+    rw [c1, c2, c3, c4]
+    linarith
+  have hterm : ∀ z, 2 * d z * (c (ψ z) - c z) + (c (ψ z) - c z) ^ 2 =
+      2 * (d (ψ z) * c (ψ z) - d z * c z) - (c (ψ z) * c (ψ z) - c z * c z)
+        - 2 * (e (ψ z) * c (ψ z)) + 2 * (e z * c (ψ z)) := by
+    intro z; rw [hd z]; ring
+  have hsum := (Finset.sum_congr rfl (fun z _ => (hterm z).symm)).trans hA
+  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum] at hsum
+  have r1 : ∑ z, d (ψ z) * c (ψ z) = ∑ z, d z * c z := Equiv.sum_comp ψ (fun w => d w * c w)
+  have r2 : ∑ z, c (ψ z) * c (ψ z) = ∑ z, c z * c z := Equiv.sum_comp ψ (fun w => c w * c w)
+  have r3 : ∑ z, e (ψ z) * c (ψ z) = ∑ z, e z * c z := Equiv.sum_comp ψ (fun w => e w * c w)
+  have hY : ∑ z, e z * c (ψ z) = ∑ z, e z * c z := by linarith
+  -- back to cardinalities
+  have hP1 : ∀ x, (G.Adj v x ∧ G.Adj u (ψ x)) → x ∈ ({u, v}ᶜ : Set (Fin n)) := by
+    rintro x ⟨h1, h2⟩
+    rw [memS]
+    refine ⟨fun hxu => ?_, fun hxv => ?_⟩
+    · rw [hxu, hψu] at h2; exact G.irrefl h2
+    · rw [hxv] at h1; exact G.irrefl h1
+  have hP2 : ∀ x, (G.Adj v x ∧ G.Adj u x) → x ∈ ({u, v}ᶜ : Set (Fin n)) := by
+    rintro x ⟨h1, h2⟩
+    rw [memS]
+    refine ⟨fun hxu => ?_, fun hxv => ?_⟩
+    · rw [hxu] at h2; exact G.irrefl h2
+    · rw [hxv] at h1; exact G.irrefl h1
+  have s1 : {z : ({u, v}ᶜ : Set (Fin n)) | G.Adj v z.1 ∧ G.Adj u (g z).1} =
+      {z : ({u, v}ᶜ : Set (Fin n)) | G.Adj v z.1 ∧ G.Adj u (ψ z.1)} := by
+    ext z
+    simp only [Set.mem_setOf_eq]
+    rw [hψmem z.1 z.2]
+  have n1 : {z : ({u, v}ᶜ : Set (Fin n)) | G.Adj v z.1 ∧ G.Adj u (ψ z.1)}.ncard =
+      {x : Fin n | G.Adj v x ∧ G.Adj u (ψ x)}.ncard :=
+    ncard_sub _ (fun x => G.Adj v x ∧ G.Adj u (ψ x)) hP1
+  have n2 : {z : ({u, v}ᶜ : Set (Fin n)) | G.Adj v z.1 ∧ G.Adj u z.1}.ncard =
+      {x : Fin n | G.Adj v x ∧ G.Adj u x}.ncard :=
+    ncard_sub _ (fun x => G.Adj v x ∧ G.Adj u x) hP2
+  have t1 : (({x : Fin n | G.Adj v x ∧ G.Adj u (ψ x)}.ncard : ℕ) : ℤ) = ∑ x, e x * c (ψ x) :=
+    ncard_and_sum (fun x => G.Adj v x) (fun x => G.Adj u (ψ x))
+  have t2 : (({x : Fin n | G.Adj v x ∧ G.Adj u x}.ncard : ℕ) : ℤ) = ∑ x, e x * c x :=
+    ncard_and_sum (fun x => G.Adj v x) (fun x => G.Adj u x)
+  rw [s1, n1, n2]
+  have fin : (({x : Fin n | G.Adj v x ∧ G.Adj u (ψ x)}.ncard : ℕ) : ℤ) =
+      (({x : Fin n | G.Adj v x ∧ G.Adj u x}.ncard : ℕ) : ℤ) := by
+    rw [t1, t2]; exact hY
+  exact_mod_cast fin
+
+/-- Normal form without a degree hypothesis. Hypotheses: the first three conjuncts of the
+frozen statement of Theorem T (u ≠ v, a card isomorphism G - u → G - v mapping v to u, and the
+pointed count). Conclusion: for every H hypomorphic to G there are an automorphism g of
+G - u - v and a bijection Φ such that Φ is an isomorphism away from u, the neighbours of Φ u
+are the Φ-images of g⁻¹ N(u), the pair u v keeps its adjacency, and
+|N(v) ∩ g⁻¹ N(u)| = |N(v) ∩ N(u)|. -/
+lemma normalForm {n : ℕ} (hn : 3 ≤ n) (G H : SimpleGraph (Fin n)) (hGH : Recon.Hypomorphic G H)
+    (u v : Fin n) (huv : u ≠ v)
+    (hκ' : ∃ κ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)), ∀ z : ({u}ᶜ : Set (Fin n)), z.1 = v → (κ z).1 = u)
+    (hcount : {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (G.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) ∧ ¬ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v}.ncard < {p : Fin n × Fin n | p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v}.ncard) :
+    ∃ (g : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)))
+      (Φ : Fin n ≃ Fin n),
+      (∀ x y, x ≠ u → y ≠ u → (H.Adj (Φ x) (Φ y) ↔ G.Adj x y)) ∧
+      (∀ z : ({u, v}ᶜ : Set (Fin n)), H.Adj (Φ u) (Φ z.1) ↔ G.Adj u (g z).1) ∧
+      (H.Adj (Φ u) (Φ v) ↔ G.Adj u v) ∧
+      {z : ({u, v}ᶜ : Set (Fin n)) | G.Adj v z.1 ∧ G.Adj u (g z).1}.ncard =
+        {z : ({u, v}ᶜ : Set (Fin n)) | G.Adj v z.1 ∧ G.Adj u z.1}.ncard := by
+  open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric in
+  classical
+  obtain ⟨σ, hσ⟩ := hGH
+  obtain ⟨κ, hκ⟩ := hκ'
+  have hGH : Recon.Hypomorphic G H := ⟨σ, hσ⟩
+  rw [← census_A σ hσ u v, ← census_B σ hσ u v u v] at hcount
+  -- step 2: an anchored pair (copied from the checked proof of Theorem T)
+  have hex : ∃ a b : Fin n, a ≠ b ∧
+      (∃ e : H.induce ({a}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)),
+        ∀ z : ({a}ᶜ : Set (Fin n)), z.1 = b → (e z).1 = v) ∧
+      (∃ e : H.induce ({b}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)),
+        ∀ z : ({b}ᶜ : Set (Fin n)), z.1 = a → (e z).1 = v) := by
+    by_contra hne
+    have hle := Set.ncard_le_ncard_of_injOn Prod.swap (fun p hp => ?_) Prod.swap_injective.injOn
+      (Set.toFinite _) (s := {p : Fin n × Fin n | p.1 ≠ p.2 ∧ ∃ e : H.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v})
+      (t := {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (H.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) ∧ ¬ ∃ e : H.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v})
+    · omega
+    · obtain ⟨hp1, e, he⟩ := hp
+      refine ⟨Ne.symm hp1, ?_, fun h => hne ⟨p.1, p.2, hp1, ⟨e, he⟩, h⟩⟩
+      obtain ⟨R⟩ := restrict e p.2 v (Ne.symm hp1) (by rw [extE_ne e (Ne.symm hp1)]; exact he _ rfl)
+      show Nonempty (H.induce ({p.2, p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)))
+      rw [Set.pair_comm]
+      exact ⟨R⟩
+  obtain ⟨a, b, hab, ⟨e1, he1⟩, ⟨e2, he2⟩⟩ := hex
+  have hvu : v ≠ u := Ne.symm huv
+  have hba : b ≠ a := Ne.symm hab
+  let f2 : Recon.card H b ≃g Recon.card G v := e2.trans κ
+  have hf2 : (f2 ⟨a, hab⟩).1 = u := hκ _ (he2 _ rfl)
+  let Fu := extE e1.symm
+  let Fv := extE f2.symm
+  have hFuu : Fu u = a := extE_a _
+  have hFuv : Fu v = b := extE_symm_eq e1 b v hba (he1 _ rfl)
+  have hFvv : Fv v = b := extE_a _
+  have hFvu : Fv u = a := extE_symm_eq f2 a u hab hf2
+  have hFuadj : ∀ x y, x ≠ u → y ≠ u → (H.Adj (Fu x) (Fu y) ↔ G.Adj x y) := extE_adj e1.symm
+  have hFvadj : ∀ x y, x ≠ v → y ≠ v → (H.Adj (Fv x) (Fv y) ↔ G.Adj x y) := extE_adj f2.symm
+  let ψ : Fin n ≃ Fin n := Fu.trans Fv.symm
+  have hψ : ∀ x, Fv (ψ x) = Fu x := fun x => by simp [ψ]
+  have hψu : ψ u = u := Fv.injective (by rw [hψ, hFuu, hFvu])
+  have hψv : ψ v = v := Fv.injective (by rw [hψ, hFuv, hFvv])
+  have hψne : ∀ x, x ≠ u → x ≠ v → ψ x ≠ u ∧ ψ x ≠ v := by
+    intro x hxu hxv
+    exact ⟨fun h => hxu (ψ.injective (h.trans hψu.symm)), fun h => hxv (ψ.injective (h.trans hψv.symm))⟩
+  have memS : ∀ x, x ∈ ({u, v}ᶜ : Set (Fin n)) ↔ x ≠ u ∧ x ≠ v := by intro x; simp
+  have hψS : ∀ x, x ∈ ({u, v}ᶜ : Set (Fin n)) ↔ ψ x ∈ ({u, v}ᶜ : Set (Fin n)) := by
+    intro x
+    rw [memS, memS]
+    constructor
+    · rintro ⟨h1, h2⟩; exact hψne x h1 h2
+    · rintro ⟨h1, h2⟩
+      exact ⟨fun h => h1 (by rw [h, hψu]), fun h => h2 (by rw [h, hψv])⟩
+  have hψadj : ∀ x y, x ∈ ({u, v}ᶜ : Set (Fin n)) → y ∈ ({u, v}ᶜ : Set (Fin n)) →
+      (G.Adj (ψ x) (ψ y) ↔ G.Adj x y) := by
+    intro x y hx hy
+    rw [memS] at hx hy
+    rw [← hFvadj (ψ x) (ψ y) (hψne x hx.1 hx.2).2 (hψne y hy.1 hy.2).2, hψ, hψ]
+    exact hFuadj x y hx.1 hy.1
+  let g := isoOn (G := G) (H := G) ψ _ _ hψS hψadj
+  -- degrees
+  let d : Fin n → ℤ := fun z => ((G.neighborSet z).ncard : ℤ)
+  let dH : Fin n → ℤ := fun z => ((H.neighborSet z).ncard : ℤ)
+  let c : Fin n → ℤ := fun z => if G.Adj u z then 1 else 0
+  have hadjψ : ∀ z, z ≠ u → z ≠ v → (H.Adj a (Fu z) ↔ G.Adj u (ψ z)) := by
+    intro z hzu hzv
+    rw [← hFvu, ← hψ]
+    exact hFvadj u (ψ z) huv (hψne z hzu hzv).2
+  have hdu : dH a = d u := by
+    simp only [dH, d]; exact_mod_cast deg_T0 hn hGH e1
+  have hdb : dH b = d v := by
+    simp only [dH, d]; exact_mod_cast deg_T0 hn hGH f2
+  have hdeg : ∀ z, dH (Fu z) = d z + c (ψ z) - c z := by
+    intro z
+    by_cases hzu : z = u
+    · rw [hzu, hFuu, hψu, hdu]; ring
+    by_cases hzv : z = v
+    · rw [hzv, hFuv, hψv, hdb]; ring
+    have h := deg_extE e1.symm z hzu
+    have h2 : (if H.Adj a (extE e1.symm z) then (1:ℤ) else 0) = c (ψ z) := by
+      simp only [c]
+      rw [show extE e1.symm z = Fu z from rfl, hadjψ z hzu hzv]
+    simp only [dH, d, c] at h h2 ⊢
+    rw [h2] at h
+    show _ = _ + (if G.Adj u (ψ z) then (1:ℤ) else 0) - _
+    linarith
+  have hsq : ∑ z, (dH (Fu z))^2 = ∑ z, (d z)^2 := by
+    rw [Equiv.sum_comp Fu (fun w => (dH w)^2), ← Equiv.sum_comp σ (fun w => (dH w)^2)]
+    apply Finset.sum_congr rfl
+    intro z _
+    simp only [dH, d]
+    rw [deg_T0 hn hGH (hσ z).some.symm]
+  -- NEW from here: the degree-square identity for g, and the intersection count
+  have hid : ∑ z, (2 * d z * (c (ψ z) - c z) + (c (ψ z) - c z) ^ 2) = 0 := by
+    have hexp : ∀ z, (d z + c (ψ z) - c z)^2 = (d z)^2 + (2 * d z * (c (ψ z) - c z) + (c (ψ z) - c z)^2) := by
+      intro z; ring
+    simp_rw [hdeg, hexp] at hsq
+    rw [Finset.sum_add_distrib] at hsq
+    linarith
+  have hcnt := count_of_star G u v huv g (by
+    refine Eq.trans (Finset.sum_congr rfl ?_) hid
+    intro z _
+    by_cases hz : z ∈ ({u, v}ᶜ : Set (Fin n))
+    · rw [dif_pos hz]; rfl
+    · rw [dif_neg hz]
+      have hz' : z = u ∨ z = v := by
+        by_contra hcon
+        push_neg at hcon
+        exact hz ((memS z).2 hcon)
+      rcases hz' with hzz | hzz
+      · rw [hzz, hψu]; ring
+      · rw [hzz, hψv]; ring)
+  have hab_adj : H.Adj a (Fu v) ↔ G.Adj u v := by
+    have k1 : dH (Fu v) + c v = d v + (if H.Adj a (Fu v) then 1 else 0) := deg_extE e1.symm v hvu
+    rw [hFuv, hdb] at k1
+    have h4 : (if H.Adj a b then (1:ℤ) else 0) = c v := by linarith
+    simp only [c] at h4
+    rw [hFuv]
+    by_cases k2 : G.Adj u v <;> by_cases k3 : H.Adj a b <;>
+      simp only [k2, k3, ite_true, ite_false, iff_self, iff_false, false_iff, not_true] at h4 ⊢ <;> omega
+  refine ⟨g, Fu, hFuadj, ?_, ?_, hcnt⟩
+  · intro z
+    have key := hadjψ z.1 ((memS z.1).1 z.2).1 ((memS z.1).1 z.2).2
+    rw [hFuu]
+    exact key
+  · rw [hFuu]
+    exact hab_adj
+
+/-- Gluing without exchange: the companion h fixes N(v) and maps g⁻¹ N(u) to N(u). -/
+lemma glue_keep {n : ℕ} (G H : SimpleGraph (Fin n)) (u v : Fin n)
+    (g : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) (Φ : Fin n ≃ Fin n)
+    (hΦ : ∀ x y, x ≠ u → y ≠ u → (H.Adj (Φ x) (Φ y) ↔ G.Adj x y))
+    (hΦu : ∀ z : ({u, v}ᶜ : Set (Fin n)), H.Adj (Φ u) (Φ z.1) ↔ G.Adj u (g z).1)
+    (hΦuv : H.Adj (Φ u) (Φ v) ↔ G.Adj u v)
+    (h : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)))
+    (hhv : ∀ z : ({u, v}ᶜ : Set (Fin n)), G.Adj v (h z).1 ↔ G.Adj v z.1)
+    (hhu : ∀ z : ({u, v}ᶜ : Set (Fin n)), G.Adj u (h z).1 ↔ G.Adj u (g z).1) :
+    Nonempty (G ≃g H) := by
+  classical
+  have memS : ∀ x, x ∈ ({u, v}ᶜ : Set (Fin n)) ↔ x ≠ u ∧ x ≠ v := by intro x; simp
+  -- extend the inverse of h by the identity on u, v
+  let η : Equiv.Perm (Fin n) :=
+    Equiv.Perm.ofSubtype (p := fun x => x ∈ ({u, v}ᶜ : Set (Fin n))) h.symm.toEquiv
+  have hηmem : ∀ z (hz : z ∈ ({u, v}ᶜ : Set (Fin n))), η z = (h.symm ⟨z, hz⟩).1 := by
+    intro z hz
+    exact Equiv.Perm.ofSubtype_apply_of_mem (p := fun x => x ∈ ({u, v}ᶜ : Set (Fin n))) _ hz
+  have hηu : η u = u :=
+    Equiv.Perm.ofSubtype_apply_of_not_mem (p := fun x => x ∈ ({u, v}ᶜ : Set (Fin n))) _ (by simp)
+  have hηv : η v = v :=
+    Equiv.Perm.ofSubtype_apply_of_not_mem (p := fun x => x ∈ ({u, v}ᶜ : Set (Fin n))) _ (by simp)
+  have hηv_adj : ∀ z, z ≠ u → z ≠ v → (G.Adj v (η z) ↔ G.Adj v z) := by
+    intro z hzu hzv
+    have hz := (memS z).2 ⟨hzu, hzv⟩
+    have key := hhv (h.symm ⟨z, hz⟩)
+    rw [h.apply_symm_apply] at key
+    rw [hηmem z hz]
+    exact key.symm
+  have hηadj : ∀ x y, x ≠ u → y ≠ u → (G.Adj (η x) (η y) ↔ G.Adj x y) := by
+    intro x y hx hy
+    by_cases hxv : x = v
+    · by_cases hyv : y = v
+      · rw [hxv, hyv, hηv]
+      · rw [hxv, hηv]; exact hηv_adj y hy hyv
+    · by_cases hyv : y = v
+      · rw [hyv, hηv, G.adj_comm, G.adj_comm x]; exact hηv_adj x hx hxv
+      · have hxm := (memS x).2 ⟨hx, hxv⟩
+        have hym := (memS y).2 ⟨hy, hyv⟩
+        rw [hηmem x hxm, hηmem y hym]
+        exact h.symm.map_rel_iff (a := ⟨x, hxm⟩) (b := ⟨y, hym⟩)
+  have hkey : ∀ z, (H.Adj (Φ u) (Φ (η z)) ↔ G.Adj u z) := by
+    intro z
+    by_cases hzu : z = u
+    · rw [hzu, hηu]; simp
+    by_cases hzv : z = v
+    · rw [hzv, hηv]; exact hΦuv
+    have hz := (memS z).2 ⟨hzu, hzv⟩
+    rw [hηmem z hz, hΦu (h.symm ⟨z, hz⟩)]
+    have key := hhu (h.symm ⟨z, hz⟩)
+    rw [h.apply_symm_apply] at key
+    exact key.symm
+  have hηne : ∀ x, x ≠ u → η x ≠ u := by
+    intro x hx hcon
+    exact hx (η.injective (hcon.trans hηu.symm))
+  refine ⟨{ toEquiv := η.trans Φ, map_rel_iff' := ?_ }⟩
+  intro x y
+  show H.Adj (Φ (η x)) (Φ (η y)) ↔ G.Adj x y
+  by_cases hx : x = u
+  · rw [hx, hηu]; exact hkey y
+  by_cases hy : y = u
+  · rw [hy, hηu, H.adj_comm, G.adj_comm]; exact hkey x
+  rw [hΦ (η x) (η y) (hηne x hx) (hηne y hy)]
+  exact hηadj x y hx hy
+
+/-- Gluing with the exchange of u and v: the companion h maps g⁻¹ N(u) to N(v) and N(v) to
+N(u) (outside u, v). -/
+lemma glue_swap {n : ℕ} (G H : SimpleGraph (Fin n)) (u v : Fin n) (huv : u ≠ v)
+    (g : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) (Φ : Fin n ≃ Fin n)
+    (hΦ : ∀ x y, x ≠ u → y ≠ u → (H.Adj (Φ x) (Φ y) ↔ G.Adj x y))
+    (hΦu : ∀ z : ({u, v}ᶜ : Set (Fin n)), H.Adj (Φ u) (Φ z.1) ↔ G.Adj u (g z).1)
+    (hΦuv : H.Adj (Φ u) (Φ v) ↔ G.Adj u v)
+    (h : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)))
+    (hhv : ∀ z : ({u, v}ᶜ : Set (Fin n)), G.Adj v (h z).1 ↔ G.Adj u (g z).1)
+    (hhu : ∀ z : ({u, v}ᶜ : Set (Fin n)), G.Adj u (h z).1 ↔ G.Adj v z.1) :
+    Nonempty (G ≃g H) := by
+  classical
+  have memS : ∀ x, x ∈ ({u, v}ᶜ : Set (Fin n)) ↔ x ≠ u ∧ x ≠ v := by intro x; simp
+  let η : Equiv.Perm (Fin n) :=
+    Equiv.Perm.ofSubtype (p := fun x => x ∈ ({u, v}ᶜ : Set (Fin n))) h.symm.toEquiv
+  have hηmem : ∀ z (hz : z ∈ ({u, v}ᶜ : Set (Fin n))), η z = (h.symm ⟨z, hz⟩).1 := by
+    intro z hz
+    exact Equiv.Perm.ofSubtype_apply_of_mem (p := fun x => x ∈ ({u, v}ᶜ : Set (Fin n))) _ hz
+  have hηu : η u = u :=
+    Equiv.Perm.ofSubtype_apply_of_not_mem (p := fun x => x ∈ ({u, v}ᶜ : Set (Fin n))) _ (by simp)
+  have hηv : η v = v :=
+    Equiv.Perm.ofSubtype_apply_of_not_mem (p := fun x => x ∈ ({u, v}ᶜ : Set (Fin n))) _ (by simp)
+  have e_u : η (Equiv.swap u v u) = v := by rw [Equiv.swap_apply_left]; exact hηv
+  have e_v : η (Equiv.swap u v v) = u := by rw [Equiv.swap_apply_right]; exact hηu
+  have e_W : ∀ z (hz : z ∈ ({u, v}ᶜ : Set (Fin n))), η (Equiv.swap u v z) = (h.symm ⟨z, hz⟩).1 := by
+    intro z hz
+    rw [Equiv.swap_apply_of_ne_of_ne ((memS z).1 hz).1 ((memS z).1 hz).2]
+    exact hηmem z hz
+  have hne : ∀ z (hz : z ∈ ({u, v}ᶜ : Set (Fin n))), (h.symm ⟨z, hz⟩).1 ≠ u := by
+    intro z hz
+    exact ((memS _).1 (h.symm ⟨z, hz⟩).2).1
+  have hA : ∀ x y, x ∈ ({u, v}ᶜ : Set (Fin n)) → y ∈ ({u, v}ᶜ : Set (Fin n)) →
+      (H.Adj (Φ (η (Equiv.swap u v x))) (Φ (η (Equiv.swap u v y))) ↔ G.Adj x y) := by
+    intro x y hx hy
+    rw [e_W x hx, e_W y hy, hΦ _ _ (hne x hx) (hne y hy)]
+    exact h.symm.map_rel_iff (a := ⟨x, hx⟩) (b := ⟨y, hy⟩)
+  have hB : ∀ y, y ≠ u → y ≠ v →
+      (H.Adj (Φ (η (Equiv.swap u v u))) (Φ (η (Equiv.swap u v y))) ↔ G.Adj u y) := by
+    intro y hyu hyv
+    have hy := (memS y).2 ⟨hyu, hyv⟩
+    rw [e_u, e_W y hy, hΦ v _ (Ne.symm huv) (hne y hy)]
+    have key := hhu (h.symm ⟨y, hy⟩)
+    rw [h.apply_symm_apply] at key
+    exact key.symm
+  have hC : ∀ y, y ≠ u → y ≠ v →
+      (H.Adj (Φ (η (Equiv.swap u v v))) (Φ (η (Equiv.swap u v y))) ↔ G.Adj v y) := by
+    intro y hyu hyv
+    have hy := (memS y).2 ⟨hyu, hyv⟩
+    rw [e_v, e_W y hy, hΦu (h.symm ⟨y, hy⟩)]
+    have key := hhv (h.symm ⟨y, hy⟩)
+    rw [h.apply_symm_apply] at key
+    exact key.symm
+  have hD : H.Adj (Φ (η (Equiv.swap u v u))) (Φ (η (Equiv.swap u v v))) ↔ G.Adj u v := by
+    rw [e_u, e_v, H.adj_comm]
+    exact hΦuv
+  refine ⟨{ toEquiv := ((Equiv.swap u v).trans η).trans Φ, map_rel_iff' := ?_ }⟩
+  intro x y
+  show H.Adj (Φ (η (Equiv.swap u v x))) (Φ (η (Equiv.swap u v y))) ↔ G.Adj x y
+  by_cases hxu : x = u
+  · by_cases hyu : y = u
+    · rw [hxu, hyu]; simp
+    by_cases hyv : y = v
+    · rw [hxu, hyv]; exact hD
+    rw [hxu]; exact hB y hyu hyv
+  by_cases hxv : x = v
+  · by_cases hyu : y = u
+    · rw [hxv, hyu, H.adj_comm, G.adj_comm]; exact hD
+    by_cases hyv : y = v
+    · rw [hxv, hyv]; simp
+    rw [hxv]; exact hC y hyu hyv
+  by_cases hyu : y = u
+  · rw [hyu, H.adj_comm, G.adj_comm]; exact hB x hxu hxv
+  by_cases hyv : y = v
+  · rw [hyv, H.adj_comm, G.adj_comm]; exact hC x hxu hxv
+  exact hA x y ((memS x).2 ⟨hxu, hxv⟩) ((memS y).2 ⟨hyu, hyv⟩)
+
+/-- Candidate statement (a Prop, not a result): Theorem T's class with the last conjunct
+replaced by: every automorphism g of G - u - v with |N(v) ∩ g⁻¹ N(u)| = |N(v) ∩ N(u)| has a
+companion automorphism h that preserves adjacency to v and agrees with g on adjacency
+to u. -/
+def IntClass : Prop :=
+  Recon.ClassReconstructible (fun n G => ∃ u v : Fin n, u ≠ v ∧ (∃ κ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)), ∀ z : ({u}ᶜ : Set (Fin n)), z.1 = v → (κ z).1 = u) ∧ {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (G.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) ∧ ¬ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v}.ncard < {p : Fin n × Fin n | p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v}.ncard ∧
+    ∀ g : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)),
+      {z : ({u, v}ᶜ : Set (Fin n)) | G.Adj v z.1 ∧ G.Adj u (g z).1}.ncard =
+        {z : ({u, v}ᶜ : Set (Fin n)) | G.Adj v z.1 ∧ G.Adj u z.1}.ncard →
+      ∃ h : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)),
+        (∀ z : ({u, v}ᶜ : Set (Fin n)), G.Adj v (h z).1 ↔ G.Adj v z.1) ∧
+        (∀ z : ({u, v}ᶜ : Set (Fin n)), G.Adj u (h z).1 ↔ G.Adj u (g z).1))
+
+theorem intClass : IntClass := by
+  intro n hn G ⟨u, v, huv, hκ, hcount, hint⟩ H hGH
+  obtain ⟨g, Φ, hΦ, hΦu, hΦuv, hcnt⟩ := normalForm hn G H hGH u v huv hκ hcount
+  obtain ⟨h, hhv, hhu⟩ := hint g hcnt
+  exact glue_keep G H u v g Φ hΦ hΦu hΦuv h hhv hhu
+
+/-- Candidate statement with the exchange (a Prop, not a result): as `IntClass`, but the
+companion h may also exchange the two neighbourhoods: h maps g⁻¹ N(u) to N(v) and N(v) to
+N(u). This is the class S g S ∪ S g⁻¹ S of round 35, Claim 2. -/
+def IntClass2 : Prop :=
+  Recon.ClassReconstructible (fun n G => ∃ u v : Fin n, u ≠ v ∧ (∃ κ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)), ∀ z : ({u}ᶜ : Set (Fin n)), z.1 = v → (κ z).1 = u) ∧ {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (G.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) ∧ ¬ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v}.ncard < {p : Fin n × Fin n | p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v}.ncard ∧
+    ∀ g : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)),
+      {z : ({u, v}ᶜ : Set (Fin n)) | G.Adj v z.1 ∧ G.Adj u (g z).1}.ncard =
+        {z : ({u, v}ᶜ : Set (Fin n)) | G.Adj v z.1 ∧ G.Adj u z.1}.ncard →
+      ∃ h : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)),
+        ((∀ z : ({u, v}ᶜ : Set (Fin n)), G.Adj v (h z).1 ↔ G.Adj v z.1) ∧
+          (∀ z : ({u, v}ᶜ : Set (Fin n)), G.Adj u (h z).1 ↔ G.Adj u (g z).1)) ∨
+        ((∀ z : ({u, v}ᶜ : Set (Fin n)), G.Adj v (h z).1 ↔ G.Adj u (g z).1) ∧
+          (∀ z : ({u, v}ᶜ : Set (Fin n)), G.Adj u (h z).1 ↔ G.Adj v z.1)))
+
+theorem intClass2 : IntClass2 := by
+  intro n hn G ⟨u, v, huv, hκ, hcount, hint⟩ H hGH
+  obtain ⟨g, Φ, hΦ, hΦu, hΦuv, hcnt⟩ := normalForm hn G H hGH u v huv hκ hcount
+  obtain ⟨h, ⟨hhv, hhu⟩ | ⟨hhv, hhu⟩⟩ := hint g hcnt
+  · exact glue_keep G H u v g Φ hΦ hΦu hΦuv h hhv hhu
+  · exact glue_swap G H u v huv g Φ hΦ hΦu hΦuv h hhv hhu
+
+/-- The class with the exchange contains the class without it. -/
+theorem intClass_of_intClass2 (h2 : IntClass2) : IntClass := by
+  intro n hn G ⟨u, v, huv, hκ, hcount, hint⟩
+  exact h2 n hn G ⟨u, v, huv, hκ, hcount, fun g hg => by
+    obtain ⟨h, hh⟩ := hint g hg
+    exact ⟨h, Or.inl hh⟩⟩
+
+/-- Under the last conjunct of Theorem T (g preserves G-degrees), an automorphism g of
+G - u - v with the intersection count preserves adjacency to u. -/
+lemma adj_of_count {n : ℕ} (G : SimpleGraph (Fin n)) (u v : Fin n) (huv : u ≠ v)
+    (g : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)))
+    (hdp : ∀ x : ({u, v}ᶜ : Set (Fin n)), (G.neighborSet (g x).1).ncard = (G.neighborSet x.1).ncard)
+    (hcount : {z : ({u, v}ᶜ : Set (Fin n)) | G.Adj v z.1 ∧ G.Adj u (g z).1}.ncard =
+      {z : ({u, v}ᶜ : Set (Fin n)) | G.Adj v z.1 ∧ G.Adj u z.1}.ncard) :
+    ∀ z : ({u, v}ᶜ : Set (Fin n)), G.Adj u (g z).1 ↔ G.Adj u z.1 := by
+  open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric in
+  classical
+  have memS : ∀ x, x ∈ ({u, v}ᶜ : Set (Fin n)) ↔ x ≠ u ∧ x ≠ v := by intro x; simp
+  let ψ : Equiv.Perm (Fin n) :=
+    Equiv.Perm.ofSubtype (p := fun x => x ∈ ({u, v}ᶜ : Set (Fin n))) g.toEquiv
+  have hψmem : ∀ z (hz : z ∈ ({u, v}ᶜ : Set (Fin n))), ψ z = (g ⟨z, hz⟩).1 := by
+    intro z hz
+    exact Equiv.Perm.ofSubtype_apply_of_mem (p := fun x => x ∈ ({u, v}ᶜ : Set (Fin n))) _ hz
+  have hψu : ψ u = u :=
+    Equiv.Perm.ofSubtype_apply_of_not_mem (p := fun x => x ∈ ({u, v}ᶜ : Set (Fin n))) _ (by simp)
+  have hψv : ψ v = v :=
+    Equiv.Perm.ofSubtype_apply_of_not_mem (p := fun x => x ∈ ({u, v}ᶜ : Set (Fin n))) _ (by simp)
+  let d : Fin n → ℤ := fun z => ((G.neighborSet z).ncard : ℤ)
+  let c : Fin n → ℤ := fun z => if G.Adj u z then 1 else 0
+  let e : Fin n → ℤ := fun z => if G.Adj v z then 1 else 0
+  have hgadj : ∀ x y, x ∈ ({u, v}ᶜ : Set (Fin n)) → y ∈ ({u, v}ᶜ : Set (Fin n)) →
+      (G.Adj (ψ x) (ψ y) ↔ G.Adj x y) := by
+    intro x y hx hy
+    rw [hψmem x hx, hψmem y hy]
+    exact g.map_rel_iff (a := ⟨x, hx⟩) (b := ⟨y, hy⟩)
+  have hd : ∀ z, d (ψ z) = d z + (c (ψ z) - c z) + (e (ψ z) - e z) := by
+    intro z
+    by_cases hzu : z = u
+    · rw [hzu, hψu]; ring
+    by_cases hzv : z = v
+    · rw [hzv, hψv]; ring
+    have hz := (memS z).2 ⟨hzu, hzv⟩
+    have key : ∑ y, ((if G.Adj (ψ z) (ψ y) then (1:ℤ) else 0) - (if G.Adj z y then (1:ℤ) else 0)) =
+        ((if G.Adj (ψ z) (ψ u) then (1:ℤ) else 0) - (if G.Adj z u then (1:ℤ) else 0)) +
+        ((if G.Adj (ψ z) (ψ v) then (1:ℤ) else 0) - (if G.Adj z v then (1:ℤ) else 0)) := by
+      apply Finset.sum_eq_add_of_mem u v (Finset.mem_univ _) (Finset.mem_univ _) huv
+      intro y _ hy
+      rw [if_congr (hgadj z y hz ((memS y).2 hy)) rfl rfl, sub_self]
+    have e1 : d (ψ z) = ∑ y, if G.Adj (ψ z) (ψ y) then (1:ℤ) else 0 :=
+      (ncard_sum G (ψ z)).trans
+        (Equiv.sum_comp ψ (fun y => if G.Adj (ψ z) y then (1:ℤ) else 0)).symm
+    have e2 : d z = ∑ y, if G.Adj z y then (1:ℤ) else 0 := ncard_sum G z
+    rw [Finset.sum_sub_distrib, ← e1, ← e2, hψu, hψv] at key
+    have c1 : c (ψ z) = if G.Adj (ψ z) u then (1:ℤ) else 0 := if_congr (G.adj_comm _ _) rfl rfl
+    have c2 : c z = if G.Adj z u then (1:ℤ) else 0 := if_congr (G.adj_comm _ _) rfl rfl
+    have c3 : e (ψ z) = if G.Adj (ψ z) v then (1:ℤ) else 0 := if_congr (G.adj_comm _ _) rfl rfl
+    have c4 : e z = if G.Adj z v then (1:ℤ) else 0 := if_congr (G.adj_comm _ _) rfl rfl
+    rw [c1, c2, c3, c4]
+    linarith
+  have hterm : ∀ z, 2 * d z * (c (ψ z) - c z) + (c (ψ z) - c z) ^ 2 =
+      2 * (d (ψ z) * c (ψ z) - d z * c z) - (c (ψ z) * c (ψ z) - c z * c z)
+        - 2 * (e (ψ z) * c (ψ z)) + 2 * (e z * c (ψ z)) := by
+    intro z; rw [hd z]; ring
+  -- the count, as a sum
+  have hP1 : ∀ x, (G.Adj v x ∧ G.Adj u (ψ x)) → x ∈ ({u, v}ᶜ : Set (Fin n)) := by
+    rintro x ⟨h1, h2⟩
+    rw [memS]
+    refine ⟨fun hxu => ?_, fun hxv => ?_⟩
+    · rw [hxu, hψu] at h2; exact G.irrefl h2
+    · rw [hxv] at h1; exact G.irrefl h1
+  have hP2 : ∀ x, (G.Adj v x ∧ G.Adj u x) → x ∈ ({u, v}ᶜ : Set (Fin n)) := by
+    rintro x ⟨h1, h2⟩
+    rw [memS]
+    refine ⟨fun hxu => ?_, fun hxv => ?_⟩
+    · rw [hxu] at h2; exact G.irrefl h2
+    · rw [hxv] at h1; exact G.irrefl h1
+  have s1 : {z : ({u, v}ᶜ : Set (Fin n)) | G.Adj v z.1 ∧ G.Adj u (g z).1} =
+      {z : ({u, v}ᶜ : Set (Fin n)) | G.Adj v z.1 ∧ G.Adj u (ψ z.1)} := by
+    ext z
+    simp only [Set.mem_setOf_eq]
+    rw [hψmem z.1 z.2]
+  have n1 : {z : ({u, v}ᶜ : Set (Fin n)) | G.Adj v z.1 ∧ G.Adj u (ψ z.1)}.ncard =
+      {x : Fin n | G.Adj v x ∧ G.Adj u (ψ x)}.ncard :=
+    ncard_sub _ (fun x => G.Adj v x ∧ G.Adj u (ψ x)) hP1
+  have n2 : {z : ({u, v}ᶜ : Set (Fin n)) | G.Adj v z.1 ∧ G.Adj u z.1}.ncard =
+      {x : Fin n | G.Adj v x ∧ G.Adj u x}.ncard :=
+    ncard_sub _ (fun x => G.Adj v x ∧ G.Adj u x) hP2
+  have t1 : (({x : Fin n | G.Adj v x ∧ G.Adj u (ψ x)}.ncard : ℕ) : ℤ) = ∑ x, e x * c (ψ x) :=
+    ncard_and_sum (fun x => G.Adj v x) (fun x => G.Adj u (ψ x))
+  have t2 : (({x : Fin n | G.Adj v x ∧ G.Adj u x}.ncard : ℕ) : ℤ) = ∑ x, e x * c x :=
+    ncard_and_sum (fun x => G.Adj v x) (fun x => G.Adj u x)
+  rw [s1, n1, n2] at hcount
+  have hY : ∑ x, e x * c (ψ x) = ∑ x, e x * c x := by
+    rw [← t1, ← t2]; exact_mod_cast hcount
+  -- g preserves degrees
+  have hdeg' : ∀ z, d (ψ z) = d z := by
+    intro z
+    by_cases hzu : z = u
+    · rw [hzu, hψu]
+    by_cases hzv : z = v
+    · rw [hzv, hψv]
+    have hz := (memS z).2 ⟨hzu, hzv⟩
+    rw [hψmem z hz]
+    simp only [d]
+    exact_mod_cast hdp ⟨z, hz⟩
+  have r1 : ∑ z, d (ψ z) * c (ψ z) = ∑ z, d z * c z := Equiv.sum_comp ψ (fun w => d w * c w)
+  have r2 : ∑ z, c (ψ z) * c (ψ z) = ∑ z, c z * c z := Equiv.sum_comp ψ (fun w => c w * c w)
+  have r3 : ∑ z, e (ψ z) * c (ψ z) = ∑ z, e z * c z := Equiv.sum_comp ψ (fun w => e w * c w)
+  have r1' : ∑ z, d z * c (ψ z) = ∑ z, d z * c z := by
+    rw [← r1]
+    apply Finset.sum_congr rfl
+    intro z _
+    rw [hdeg' z]
+  have hS : ∑ z, (2 * d z * (c (ψ z) - c z) + (c (ψ z) - c z) ^ 2) = 0 := by
+    rw [Finset.sum_congr rfl (fun z _ => hterm z)]
+    simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
+    linarith
+  have hsq0 : ∑ z, (c (ψ z) - c z) ^ 2 = 0 := by
+    have hexp : ∀ z, 2 * d z * (c (ψ z) - c z) + (c (ψ z) - c z) ^ 2 =
+        2 * (d z * c (ψ z)) - 2 * (d z * c z) + (c (ψ z) - c z) ^ 2 := by
+      intro z; ring
+    simp_rw [hexp] at hS
+    rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
+      r1'] at hS
+    linarith
+  rw [Finset.sum_eq_zero_iff_of_nonneg (fun z _ => sq_nonneg _)] at hsq0
+  intro z
+  have h0 := hsq0 z.1 (Finset.mem_univ _)
+  have h1 : c (ψ z.1) - c z.1 = 0 := pow_eq_zero_iff (n := 2) (by norm_num) |>.mp h0
+  have hz2 : ψ z.1 = (g z).1 := hψmem z.1 z.2
+  rw [hz2] at h1
+  simp only [c] at h1
+  by_cases k1 : G.Adj u (g z).1 <;> by_cases k2 : G.Adj u z.1 <;> simp [k1, k2] at h1 ⊢
+
+/-- The candidate class contains the class of the checked Theorem T: the candidate statement
+implies the frozen statement of Theorem T. -/
+theorem pointedPairSymmetric_of_intClass (hI : IntClass) :
+    Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric := by
+  intro n hn G ⟨u, v, huv, hκ, hcount, hd⟩
+  exact hI n hn G ⟨u, v, huv, hκ, hcount, fun g hg =>
+    ⟨SimpleGraph.Iso.refl, fun _ => Iff.rfl, fun z => (adj_of_count G u v huv g (hd g) hg z).symm⟩⟩
+
+end Recon.Scratch.R37ProfileSep
+
+#print axioms Recon.Scratch.R37ProfileSep.normalForm
+#print axioms Recon.Scratch.R37ProfileSep.intClass
+#print axioms Recon.Scratch.R37ProfileSep.intClass2
+#print axioms Recon.Scratch.R37ProfileSep.pointedPairSymmetric_of_intClass
