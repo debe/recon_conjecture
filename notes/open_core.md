@@ -110,6 +110,12 @@ configuration `Cfg0` is generic and excluded by no leaf clause. The pair descent
 vacuous (deleted set unconstrained). Clean split: leaf ∧ ¬Cfg0 (every card automorphism
 extends) vs leaf ∧ Cfg0. See `notes/rounds/46.md`.
 
+## Round 47: every card automorphism extends (local Lean, blocked)
+
+On leaf ∧ NoCfg0 the T+, W3, T counts reduce to plain inequalities and 2-card automorphisms
+extend, but no link from disjoint impure coincidences to Cfg0 was found. Open defs
+`LeafNoCfg0Empty`, `LeafTwoLevelEmpty`. See `notes/rounds/47.md`.
+
 ## Next target
 
 D-cyc, Lean-first (`docs/lean-first.md`): build directly against the open sub-cases of
