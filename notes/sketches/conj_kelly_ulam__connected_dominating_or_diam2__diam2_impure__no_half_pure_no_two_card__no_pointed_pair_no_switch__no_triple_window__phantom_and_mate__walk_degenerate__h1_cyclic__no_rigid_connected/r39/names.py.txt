@@ -1,0 +1,31 @@
+import os
+import re
+
+REPO = '/home/db/repositories/recon_conjecture'
+P = 'conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic'
+S = P + '__no_rigid_connected'
+SIB = P + '__h1_rigid_connected'
+SCR = f'{REPO}/lean/Recon/Scratch/{S}'
+NOTES = f'{REPO}/notes/sketches/{S}'
+STMT_DIR = os.path.join(REPO, 'lean', 'Recon', 'Statements')
+
+H1 = "(∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)"
+RIG = "(∀ g : Equiv.Perm (Fin n), (∀ v, τ v = v → g v = v) → (∀ v, g (τ v) = τ (g v)) → (∀ a b, τ a ≠ a → τ b ≠ b → (G.Adj (g a) (g b) ↔ G.Adj a b)) → ∀ v, g v = v ∨ g v = τ v)"
+F2 = "(∃ x y, x ≠ y ∧ τ x = x ∧ τ y = y)"
+EX = "(∃ x : Fin n, τ x = x ∧ ∃ π : Fin n ≃ Fin n, (∀ v, π (π v) = v) ∧ (∀ v, τ v ≠ v → π v = v) ∧ π x = x ∧ (∃ f, π f ≠ f) ∧ (∀ a b, a ≠ x → b ≠ x → (G.Adj (π a) (π b) ↔ G.Adj a b)) ∧ ∃ S : Set (Fin n), (∀ a ∈ S, τ a ≠ a) ∧ (∀ a ∈ S, τ a ∈ S) ∧ (∀ a ∈ S, ∀ b, τ b ≠ b → b ∉ S → (G.Adj a b ↔ G.Adj a (τ b))) ∧ {b : Fin n | τ b ≠ b ∧ b ∉ S}.ncard = {f : Fin n | π f ≠ f}.ncard)"
+
+# the four case predicates on (n, G)
+A_NOEX = f"(∃ τ : Fin n ≃ Fin n, ({H1}) ∧ {RIG} ∧ {F2} ∧ ¬ {EX})"
+A_RIG = f"(∃ τ : Fin n ≃ Fin n, ({H1}) ∧ {RIG} ∧ {F2})"
+A_F2 = f"(∃ τ : Fin n ≃ Fin n, ({H1}) ∧ {F2})"
+QR = "(∀ e : Equiv.Perm (Fin n), e x = x → (∀ v, e (τ v) = τ (e v)) → (∀ a b, a ≠ x → b ≠ x → ((G.Adj (e a) (e b) ∧ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∧ G.Adj a (τ b))) ∧ ((G.Adj (e a) (e b) ∨ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∨ G.Adj a (τ b)))) → ∀ v, e v = v ∨ e v = τ v)"
+A_Q = f"(∃ τ : Fin n ≃ Fin n, ({H1}) ∧ ∃ x : Fin n, τ x = x ∧ {QR})"
+A_FIX = f"(∃ τ : Fin n ≃ Fin n, ({H1}) ∧ ∃ x : Fin n, τ x = x)"
+PIN = "(let orb := fun x : Fin n => ({x, τ x} : Finset (Fin n)); let Ω := ↥(Set.range orb); let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω); let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y; ∃ (u : Fin n) (hu : τ u ≠ u), let i := atO u; let U := (i.valᶜ : Finset (Fin n)); let X := G.induce (U : Set _); (∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) → (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p) ∧ (let a := (⟨τ u, hu⟩ : ({u}ᶜ : Set (Fin n))); ∀ b : ({u}ᶜ : Set (Fin n)), Nonempty (Recon.card (Recon.card G u) b ≃g Recon.card (Recon.card G u) a) → b = a) ∧ (∀ κ : X ≃g X, Odd (orderOf κ) → (∀ x y : ↥(U : Set _), τ (κ x).val = y.val → (κ y).val = τ x.val) → ∀ x : ↥(U : Set _), G.degree (κ x).val % 2 = G.degree x.val % 2))"
+A_P = f"(by classical exact (∃ τ : Fin n ≃ Fin n, ({H1}) ∧ {PIN}))"
+
+
+def sclass():
+    t = open(os.path.join(STMT_DIR, f'S_{S}.lean')).read()
+    m = re.search(r'Recon\.ClassReconstructible \(fun n G => (.*)\)\n\n/-- Negated twin', t, re.S)
+    return m.group(1)

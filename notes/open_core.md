@@ -1,0 +1,85 @@
+# The open core: map of the four frozen leaves (2026-12-23, after round 38)
+
+Everything below `conj_kelly_ulam` that is not checked sits in four frozen leaves. A leaf
+closes only by a gate-checked proof, a checked negated twin, or a kernel-checked reduction;
+nothing here is checked unless it says so. "On paper" means a refereed sketch.
+
+Write `<P>` for the common prefix
+`conj_kelly_ulam__connected_dominating_or_diam2__` and `<C>` for the chain
+`no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate`.
+
+| # | Leaf | Short name | Worked on | Ledger dead ends |
+|---|---|---|---|---|
+| 1 | `<P>diam2_impure__<C>__no_h1` | **D-noH1** | rounds 28–38 | 14 |
+| 2 | `<P>diam2_impure__<C>__h1_cyclic__no_rigid_connected` | **D-cyc** | round 28 only | 0 |
+| 3 | `<P>dominating_edge_impure__<C>__no_h1` | **E-noH1** | never directly | 0 |
+| 4 | `<P>dominating_edge_impure__<C>__h1_cyclic__no_rgd_conn` | **E-cyc** | never directly | 0 |
+
+The E-leaves are the dominating-edge twins of the D-leaves: same chain of negated clauses,
+the first conjunct differs (dominating edge instead of diameter 2). Proofs that do not use
+that conjunct port across.
+
+## 1. D-noH1: no integral-H1 involution
+
+**State.** Rounds 29–34 (Lean-first): certificate and alignment routes, all dead with
+reasons in the ledger; `JoinedConstraints`, `CertificateSound` compile locally (r34).
+Rounds 35–38 (paper, user exception): the repeated-card part.
+
+**What is known on paper (refereed).**
+- r35 Theorem 10: for n ≥ 8 the pair profile multiset (adj, deg, deg, codeg) is a deck
+  invariant under the leaf's diameter clauses. Lemma T (twin-free transfer).
+- r35 Claim 7 / r37 Theorem R: at a repeated non-twin pair with a degree gap, or with the
+  deck-checkable marking (W1), (W2), reconstruction **is equivalent to** the marked-deck
+  statement MDS for (J = G − x − y; A, C).
+- r36: the coloured chirality statement does not bear on this leaf; it follows from the
+  reconstruction conjecture (Lean draft `r36_cs_of_rc`, compiles locally).
+- r38: MDS holds when (J; C) is card-rigid at one vertex (O3a); for quotients C5, C6
+  (MK1), at a card-rigid quotient position with a size imbalance (MK2); for J0[P_m],
+  J0[K] (S11, S12). O6: equal marked decks fix bicoloured subgraph counts up to half size.
+
+**Open, exactly.**
+- MDS for J prime with (J; C) card-rigid nowhere; and for non-prime J whose quotient is
+  not card-rigid everywhere, with chiral size-balanced module labels. No example known.
+- R1 pairs without marking: non-hole-swapping pairs, second copies of J, pseudo-hole
+  pairs (r37 Claim 9). No leaf clause speaks to them.
+- **Unclear:** how much of D-noH1 has a repeated card at all. The repeated-card work
+  (r35–r38) covers only graphs with G − x ≅ G − y; the distinct-card part ended at r34
+  ("Separates forces corank ≤ 2, distinct cards, trivial Aut"). No reduction of the leaf
+  into these two parts has been stated or checked.
+
+**Reusable drafts (local, not proposed).** `normalForm` (r37, `r37_profile_sep`), the
+r36 padding lemma `chirality_statement_of_reconstructionConjecture`, r34
+`JoinedConstraints`/`CertificateSound`. O6 is a Lean candidate with no draft.
+
+**Status: parked.** Six rounds narrowed it; none closed any part. Do not restart it
+without a new reduction that a builder can state in Lean.
+
+## 2. D-cyc: integral-H1 involution, but none rigid-connected
+
+**State.** Round 28b checked the sibling `…__h1_cyclic__h1_rigid_connected`: graphs with
+an integral-H1 involution τ whose pair part is rigid, whose matching graph is connected
+(cut form) and with 2 ≤ |F| ≤ |P| τ-fixed vertices are reconstructible (consumer
+`PairRigidConnectedReconstruct`, `GluingAtFixed`). The remainder is this leaf.
+
+**Open, exactly** (round 28 report): the τ with |F| ≤ 1 fixed points; non-rigid pair
+parts; disconnected matching graphs; |F| > |P|. Untouched since round 28.
+
+**Round 39 (checked after merge):** reduced into `__g`, `__q`, `__p` (gate ACCEPTED) and the
+remainder `__r` (frozen): every integral-H1 involution is blocked at all fixed vertices and
+pinned pairs. `__r` sits at the 200-character id cap, so only a direct proof can close it.
+
+**Why it was the target.** It sits next to checked machinery; each sub-case is a
+concrete formal obligation; a by-cases reduction into those sub-cases is kernel-checkable
+and its children are honest (each is a weaker hypothesis on the checked consumer).
+
+## 3–4. E-noH1, E-cyc
+
+Never attacked directly. r36 (relevance line, refereed): a non-exceptional counterexample
+to the chirality statement would falsify an E-leaf, and CS closes the two-component gap
+class that lives there. Whatever closes D-cyc should be tried on E-cyc by token diff.
+
+## Next target
+
+D-cyc, Lean-first (`docs/lean-first.md`): build directly against the open sub-cases of
+the checked consumer, reduce by cases where a sub-case is genuinely smaller, then port to
+E-cyc. D-noH1 and E-noH1 stay parked until a new formal reduction is on the table.

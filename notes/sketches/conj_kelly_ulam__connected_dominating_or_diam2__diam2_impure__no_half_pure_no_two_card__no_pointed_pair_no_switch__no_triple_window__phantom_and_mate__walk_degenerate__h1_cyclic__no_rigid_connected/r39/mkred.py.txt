@@ -1,0 +1,101 @@
+import json
+import os
+import names
+from names import S, SCR, NOTES, A_NOEX, A_Q, A_P
+
+C = names.sclass()
+
+EXO_EN = ("An exotic datum for τ is: a τ-fixed vertex x; an involution π of the vertex set that fixes x and "
+          "every τ-moved vertex, moves some vertex, and preserves adjacency among the vertices other than x "
+          "(a nontrivial involutive automorphism of the card G − x supported on τ-fixed vertices); and a "
+          "τ-invariant set S of τ-moved vertices with no matching edge leaving it (for a in S and τ-moved b "
+          "outside S: a~b iff a~τb), such that the number of τ-moved vertices outside S equals the number of "
+          "vertices moved by π.")
+QR_EN = ("The card at a τ-fixed vertex x is quotient-rigid when every permutation e of the vertices with "
+         "e(x) = x that commutes with τ and preserves, for all a, b other than x, the unsigned type of the pair "
+         "(both of a~b and a~τb hold; at least one of them holds) satisfies e(v) = v or e(v) = τ(v) for every v; "
+         "that is, the quotient of G − x by τ, decorated by orbit sizes and block edge counts, has no nontrivial "
+         "automorphism.")
+
+children = [
+    {
+        "slug": "g",
+        "title": "Integral-H1 graphs with rigid pair part, two fixed vertices and no exotic card involution are reconstructible",
+        "statement_en": "Every graph G on n ≥ 3 vertices with an involution τ that is an automorphism satisfying integral H1, such that (i) every permutation fixing the τ-fixed vertices, commuting with τ and preserving adjacency among τ-moved vertices acts on each vertex as the identity or as τ (rigid pair part), (ii) τ has at least two fixed vertices, and (iii) τ has no exotic datum, is reconstructible. " + EXO_EN + " Standalone statement; it covers the checked h1_rigid_connected graphs, and assumes neither a connected matching graph nor |F| ≤ |P|.",
+        "statement_lean": f"Recon.ClassReconstructible (fun n G => {A_NOEX})",
+    },
+    {
+        "slug": "q",
+        "title": "Integral-H1 graphs with a fixed vertex whose card is quotient-rigid are reconstructible",
+        "statement_en": "Every graph G on n ≥ 3 vertices with an involution τ that is an automorphism satisfying integral H1 and that has a fixed vertex x whose card is quotient-rigid, is reconstructible. " + QR_EN + " Standalone statement: no rigid pair part, no second fixed vertex and no condition on the matching graph is assumed.",
+        "statement_lean": f"Recon.ClassReconstructible (fun n G => {A_Q})",
+    },
+    {
+        "slug": "p",
+        "title": "Integral-H1 graphs with a pinned pair deletion (asymmetric quotient deletion, unique partner, degree-parity) are reconstructible",
+        "statement_en": "Every graph G on n ≥ 3 vertices with an involution τ that is an automorphism satisfying integral H1 and a vertex u moved by τ such that (1) after deleting the pair {u, τu} the quotient of the remaining τ-orbits, decorated by orbit sizes and all edge-block counts, has no nontrivial automorphism, (2) in the card G − u, τu is the only vertex whose deletion gives the isomorphism type of deleting τu, and (3) every odd-order automorphism of G − {u, τu} that is inverted by τ preserves the parity of the G-degree of every surviving vertex, is reconstructible. Standalone statement: these are the hypotheses of the checked found_pinned_parity_reconstruction with its real span form of H1 replaced by the integral kernel form used below walk_degenerate; decidability instances are the classical ones.",
+        "statement_lean": f"Recon.ClassReconstructible (fun n G => {A_P})",
+    },
+    {
+        "slug": "r",
+        "title": "no_rigid_connected remainder: no integral-H1 involution is pair-rigid without exotic datum, has a quotient-rigid fixed card, or has a pinned pair deletion",
+        "statement_en": "Every graph in the h1_cyclic remainder (no_rigid_connected) such that (a) every integral-H1 involution with rigid pair part and at least two fixed vertices has an exotic datum, (b) no integral-H1 involution has a fixed vertex whose card is quotient-rigid, and (c) no integral-H1 involution has a moved vertex satisfying the three pinned-pair conditions (asymmetric decorated quotient deletion at its pair, unique partner in its card, degree-parity of odd-order inverted automorphisms of the pair deletion), is reconstructible. " + QR_EN + " " + EXO_EN,
+        "statement_lean": f"Recon.ClassReconstructible (fun n G => ({C}) ∧ ¬ {A_NOEX} ∧ ¬ {A_Q} ∧ ¬ {A_P})",
+    },
+]
+
+PROOF = f"""  intro h1 h2 h3 h4 n hn G hG
+  by_cases a : {A_NOEX}
+  · exact h1 n hn G a
+  · by_cases b : {A_Q}
+    · exact h2 n hn G b
+    · by_cases c : {A_P}
+      · exact h3 n hn G c
+      · exact h4 n hn G ⟨hG, a, b, c⟩
+"""
+
+rname = f"Recon.Checked.R_{S}_r1"
+imports = "\n".join(
+    ["import Mathlib", f"import Recon.Statements.S_{S}"]
+    + [f"import Recon.Statements.S_{S}__{c['slug']}" for c in children]
+)
+sig = " → ".join([f"Recon.Statements.S_{S}__{c['slug']}" for c in children] + [f"Recon.Statements.S_{S}"])
+rfile = f"""{imports}
+
+theorem {rname} : {sig} := by
+{PROOF}"""
+os.makedirs(SCR, exist_ok=True)
+os.makedirs(NOTES, exist_ok=True)
+rpath = os.path.join(SCR, "reduction_r39.lean")
+open(rpath, "w").write(rfile)
+bundle = {
+    "parent": S,
+    "by": "debe/r39-dcyc",
+    "proof_file": os.path.relpath(rpath, names.REPO),
+    "children": children,
+}
+bpath = os.path.join(NOTES, "reduction.json")
+json.dump(bundle, open(bpath, "w"), ensure_ascii=False, indent=1)
+print("wrote reduction_r39.lean", len(rfile))
+print("wrote reduction.json", [len(c["statement_lean"]) for c in children])
+
+# standalone probe: the same implication with the child Props inlined (compiles without the
+# child statement modules, which do not exist before the reduction is recorded)
+defs = "\n".join(
+    f"def C{i+1} : Prop := {c['statement_lean']}" for i, c in enumerate(children)
+)
+probe = f"""import Mathlib
+import Recon.Statements.S_{S}
+
+namespace Recon.Scratch.R39Probe
+open SimpleGraph
+
+{defs}
+
+theorem reduction_probe : C1 → C2 → C3 → C4 → Recon.Statements.S_{S} := by
+{PROOF}
+end Recon.Scratch.R39Probe
+"""
+ppath = os.path.join(SCR, "r39_reduction_probe.lean")
+open(ppath, "w").write(probe)
+print("wrote r39_reduction_probe.lean")

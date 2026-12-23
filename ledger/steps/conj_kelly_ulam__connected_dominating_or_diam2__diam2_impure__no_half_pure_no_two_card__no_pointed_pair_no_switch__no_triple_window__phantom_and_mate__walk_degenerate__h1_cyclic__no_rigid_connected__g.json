@@ -1,0 +1,38 @@
+{
+  "id": "conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__g",
+  "program": "conj",
+  "title": "Integral-H1 graphs with rigid pair part, two fixed vertices and no exotic card involution are reconstructible",
+  "statement_en": "Every graph G on n ≥ 3 vertices with an involution τ that is an automorphism satisfying integral H1, such that (i) every permutation fixing the τ-fixed vertices, commuting with τ and preserving adjacency among τ-moved vertices acts on each vertex as the identity or as τ (rigid pair part), (ii) τ has at least two fixed vertices, and (iii) τ has no exotic datum, is reconstructible. An exotic datum for τ is: a τ-fixed vertex x; an involution π of the vertex set that fixes x and every τ-moved vertex, moves some vertex, and preserves adjacency among the vertices other than x (a nontrivial involutive automorphism of the card G − x supported on τ-fixed vertices); and a τ-invariant set S of τ-moved vertices with no matching edge leaving it (for a in S and τ-moved b outside S: a~b iff a~τb), such that the number of τ-moved vertices outside S equals the number of vertices moved by π. Standalone statement; it covers the checked h1_rigid_connected graphs, and assumes neither a connected matching graph nor |F| ≤ |P|.",
+  "statement_lean": "Recon.ClassReconstructible (fun n G => (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (∀ g : Equiv.Perm (Fin n), (∀ v, τ v = v → g v = v) → (∀ v, g (τ v) = τ (g v)) → (∀ a b, τ a ≠ a → τ b ≠ b → (G.Adj (g a) (g b) ↔ G.Adj a b)) → ∀ v, g v = v ∨ g v = τ v) ∧ (∃ x y, x ≠ y ∧ τ x = x ∧ τ y = y) ∧ ¬ (∃ x : Fin n, τ x = x ∧ ∃ π : Fin n ≃ Fin n, (∀ v, π (π v) = v) ∧ (∀ v, τ v ≠ v → π v = v) ∧ π x = x ∧ (∃ f, π f ≠ f) ∧ (∀ a b, a ≠ x → b ≠ x → (G.Adj (π a) (π b) ↔ G.Adj a b)) ∧ ∃ S : Set (Fin n), (∀ a ∈ S, τ a ≠ a) ∧ (∀ a ∈ S, τ a ∈ S) ∧ (∀ a ∈ S, ∀ b, τ b ≠ b → b ∉ S → (G.Adj a b ↔ G.Adj a (τ b))) ∧ {b : Fin n | τ b ≠ b ∧ b ∉ S}.ncard = {f : Fin n | π f ≠ f}.ncard)))",
+  "statement_imports": [],
+  "statement_file": "lean/Recon/Statements/S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__g.lean",
+  "statement_sha256": "2cfa8a1bb237d409b847992e93175d14092f9fdd923080eef31d3d7cbee684ee",
+  "status": "checked",
+  "author": "debe/r39-dcyc",
+  "created": "2026-12-23T11:47:16+00:00",
+  "parent": "conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected",
+  "is_root": false,
+  "human_approved": false,
+  "fidelity": [],
+  "children": [],
+  "reductions": [],
+  "negated_twin": "conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__g_neg",
+  "dead_ends": [],
+  "sketches": [],
+  "checked": {
+    "file": "lean/Recon/Checked/L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__g.lean",
+    "sha256": "c00b054ded763856b3f387d666ecfc6ddb8a33341f2196fd12198a146878e220",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "at": "2026-12-23T11:47:57+00:00",
+    "by": "r39-dcyc",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
+  "refuted": null,
+  "priority": 50,
+  "frozen_at": "2026-12-23T11:47:16+00:00"
+}
