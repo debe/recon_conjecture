@@ -1,0 +1,53 @@
+$ cd lean && lake env lean Recon/Scratch/<S>/r39_no_exotic.lean
+exit 0
+$ cd lean && lake env lean Recon/Scratch/<S>/r39_no_exotic_axioms.lean
+'Recon.Checked.L_<S>__g.carrier_or_exotic' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_<S>__g.main_thm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_<S>__g.no_exotic_of_connected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit 0
+$ cd lean && lake env lean Recon/Scratch/<S>/r39_fixed_quotient.lean
+exit 0
+$ cd lean && lake env lean Recon/Scratch/<S>/r39_fixed_quotient_axioms.lean
+'Recon.Checked.L_<S>__q.bridge_twist' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_<S>__q.glue_of_quotient_rigid' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_<S>__q.main_thm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit 0
+$ cd lean && lake env lean Recon/Scratch/<S>/r39_pinned_pair.lean
+exit 0
+$ cd lean && lake env lean Recon/Scratch/<S>/r39_pinned_pair_axioms.lean
+'Recon.Checked.L_<S>__p.walk_cast' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_<S>__p.real_of_integral' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Checked.L_<S>__p.main_thm' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit 0
+$ cd lean && lake env lean Recon/Scratch/<S>/r39_reduction_probe.lean
+exit 0
+$ python3 tools/gate.py check-reduction notes/sketches/<S>/reduction.json --dry
+dry run ok, children would be: ['<S>__g', '<S>__q', '<S>__p', '<S>__r']
+PRECHECK PASSED (not recorded; rerun without --dry)
+exit 0
+
+sha256 of drafts:
+c7c4ce702c7ca0c4d47e9eef19da281284de43a0bd3d77808fef048f39a98634  r39_no_exotic.lean
+17935bcf892f0ba116af2ae181640ebd6cef833454517479c4f13b748b867088  r39_fixed_quotient.lean
+bc820a06abba4c1085f03b938c90c28f2a17933e0d4770a65506ee3bbe2aa79a  r39_pinned_pair.lean
+c6eed312457f371fdc5a2e2acc813341a21e784021c6d3e42d6f2c74c0aa7dd4  reduction_r39.lean
+ff0d2f97d64e1cd2c5633da36c3f0e5f50935202de85c9110b5b5475bd1d84ad  r39_reduction_probe.lean
+4eddd22426442a08835c46c019942778d5e9f00283ca1dde7bd02c1dcd17a7fc  reduction.json
