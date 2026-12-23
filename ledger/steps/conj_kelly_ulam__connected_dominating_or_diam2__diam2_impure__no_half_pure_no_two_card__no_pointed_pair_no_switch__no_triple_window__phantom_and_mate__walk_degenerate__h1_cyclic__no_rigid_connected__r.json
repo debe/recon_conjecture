@@ -29,6 +29,12 @@
       "reason": "missing_lemma",
       "by": "debe/r41-cut",
       "at": "2026-12-23T13:15:45+00:00"
+    },
+    {
+      "approach": "r43 direct D2 attack: generic Bollobás properties excluded by the clauses; spectral obstruction (Shrikhande−v vs rook−v, computed); clauses force no regularity. See notes/rounds/43.md.",
+      "reason": "missing_lemma",
+      "by": "debe/r43-attack",
+      "at": "2026-12-23T14:38:05+00:00"
     }
   ],
   "sketches": [],
