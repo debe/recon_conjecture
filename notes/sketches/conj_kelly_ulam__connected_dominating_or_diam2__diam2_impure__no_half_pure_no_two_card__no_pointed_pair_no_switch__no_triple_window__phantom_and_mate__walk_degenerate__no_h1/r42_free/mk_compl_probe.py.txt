@@ -1,0 +1,14 @@
+"""Assemble the complement probe: Mathlib + root reduction import + H1 + tail_compl."""
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from parse import REPO, LEAVES
+import gen42
+lf = gen42.Leaf('DnoH1', LEAVES['DnoH1'])
+here = os.path.dirname(os.path.abspath(__file__))
+tail = open(here + '/tail_compl.lean').read()
+out = 'import Mathlib\nimport Recon.Basic\nimport ' + gen42.ROOT_R + '\n\nnamespace Recon.Scratch.R42\n\nopen SimpleGraph\n\n'
+out += 'abbrev H1 {n : ℕ} (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) : Prop :=\n  ' + lf.h1body + '\n\n'
+out += tail + '\nend Recon.Scratch.R42\n'
+p = f'{gen42.SCR}/{LEAVES["DnoH1"]}/r42_compl_probe.lean'
+open(p, 'w').write(out)
+print('wrote', p)

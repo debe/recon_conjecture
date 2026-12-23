@@ -1,0 +1,31 @@
+"""For every Recon.Checked import of the round-42 drafts: desk.py status -> top-level status."""
+import sys, os, re, json, subprocess, glob, hashlib
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from parse import REPO, LEAVES, P, C
+import gen42
+files = [f'{gen42.SCR}/{LEAVES[s]}/r42_free.lean' for s in ('DnoH1', 'EnoH1', 'Ecyc')]
+files += [f'{gen42.SCR}/{LEAVES["DnoH1"]}/r42_relate.lean', f'{gen42.SCR}/{LEAVES["DnoH1"]}/r42_compl_probe.lean',
+          f'{gen42.SCR}/{LEAVES["Ecyc"]}/r42_cardmap.lean']
+ids = {}
+for f in files:
+    for l in open(f).read().split('\n'):
+        m = re.match(r'import Recon\.Checked\.([LR])_(.*)$', l)
+        if m: ids.setdefault((m.group(1), m.group(2)), []).append(os.path.basename(f))
+sh = lambda s: s.replace(P, '<P>').replace(C, '<C>')
+bad = 0
+for (kind, i), fs in sorted(ids.items()):
+    step = i if kind == 'L' else re.sub(r'_r\d+$', '', i)
+    out = subprocess.run(['python3', 'tools/desk.py', 'status', step], cwd=REPO, capture_output=True, text=True).stdout
+    j = json.loads(out)
+    if kind == 'L':
+        st = j['status']
+        ok = st == 'checked'
+    else:
+        red = [r for r in j['reductions'] if r['name'] == 'R_' + i]
+        st = 'reduction ' + red[0]['status'] + ' (step ' + j['status'] + ')'
+        ok = red[0]['status'] == 'checked'
+    bad += (not ok)
+    print(('OK  ' if ok else 'BAD ') + kind + '_' + sh(i), '->', st)
+print(len(ids), 'imports,', bad, 'not checked')
+for f in files:
+    print(hashlib.sha256(open(f, 'rb').read()).hexdigest(), sh(f[len(gen42.SCR) + 1:]), len(open(f).read().split('\n')) - 1, 'lines')
