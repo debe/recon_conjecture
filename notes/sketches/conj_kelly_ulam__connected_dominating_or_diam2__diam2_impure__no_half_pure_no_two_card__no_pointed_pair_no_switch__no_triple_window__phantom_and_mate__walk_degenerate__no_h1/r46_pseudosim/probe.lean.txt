@@ -1,0 +1,246 @@
+import Mathlib
+
+/-! Round 46 librarian probe (compiler artifact only; nothing here is checked).
+Pair version of Lauri 1993 Thm 6.1 / Kocay 1984b orbit step for 2-card coincidences. -/
+
+namespace Recon.Scratch.r46_pseudosim
+
+open SimpleGraph
+
+/-- Restrict an isomorphism between induced subgraphs to a smaller vertex set. -/
+lemma restrict_sub {V : Type*} (G : SimpleGraph V) {S T R : Set V}
+    (e : G.induce S ≃g G.induce T) (hR : R ⊆ S) :
+    Nonempty (G.induce R ≃g
+      G.induce ((fun a : S => (e a).1) '' {a : S | a.1 ∈ R})) := by
+  classical
+  refine ⟨{ toFun := fun r => ⟨(e ⟨r.1, hR r.2⟩).1, ⟨⟨r.1, hR r.2⟩, r.2, rfl⟩⟩
+            invFun := fun w => ⟨(e.symm ⟨w.1, ?_⟩).1, ?_⟩
+            left_inv := ?_
+            right_inv := ?_
+            map_rel_iff' := ?_ }⟩
+  · obtain ⟨a, _, ha⟩ := w.2
+    rw [← ha]; exact (e a).2
+  · obtain ⟨a, haR, ha⟩ := w.2
+    have : e.symm ⟨w.1, by rw [← ha]; exact (e a).2⟩ = a := by
+      apply e.injective; rw [RelIso.apply_symm_apply]; exact Subtype.ext ha.symm
+    rw [this]; exact haR
+  · intro r; apply Subtype.ext; simp
+  · intro w; apply Subtype.ext; simp
+  · intro a b
+    change (G.induce T).Adj (e ⟨a.1, hR a.2⟩) (e ⟨b.1, hR b.2⟩) ↔ G.Adj a.1 b.1
+    rw [e.map_rel_iff]; rfl
+
+/-- One step of the pair-orbit descent: an impure 2-card coincidence between disjoint pairs
+`{x,y}` (edge) and `{u,v}` (non-edge) produces an adjacent pair `{a,b}` inside `G - {x,y}`
+whose deletion from `G - {x,y}` gives the same graph as deleting `{u,v}`. -/
+theorem pair_step {n : ℕ} (G : SimpleGraph (Fin n)) {x y u v : Fin n}
+    (hxu : x ≠ u) (hxv : x ≠ v) (hyu : y ≠ u) (hyv : y ≠ v)
+    (hA : G.Adj x y)
+    (e : G.induce ({x, y}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) :
+    ∃ a b : Fin n, a ∉ ({x, y} : Set (Fin n)) ∧ b ∉ ({x, y} : Set (Fin n)) ∧ G.Adj a b ∧
+      Nonempty (G.induce ({x, y, a, b}ᶜ : Set (Fin n)) ≃g
+        G.induce ({x, y, u, v}ᶜ : Set (Fin n))) := by
+  classical
+  have hx : x ∈ ({u, v}ᶜ : Set (Fin n)) := by simp [hxu, hxv]
+  have hy : y ∈ ({u, v}ᶜ : Set (Fin n)) := by simp [hyu, hyv]
+  set a := e.symm ⟨x, hx⟩ with ha
+  set b := e.symm ⟨y, hy⟩ with hb
+  have hab : G.Adj a.1 b.1 := by
+    have h1 : (G.induce ({u, v}ᶜ : Set (Fin n))).Adj (e a) (e b) := by
+      rw [ha, hb, RelIso.apply_symm_apply, RelIso.apply_symm_apply]; exact hA
+    exact (e.map_rel_iff).1 h1
+  refine ⟨a.1, b.1, a.2, b.2, hab, ?_⟩
+  have hR : ({x, y, a.1, b.1}ᶜ : Set (Fin n)) ⊆ ({x, y}ᶜ : Set (Fin n)) := by
+    intro t ht; simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff,
+      not_or] at ht ⊢; exact ⟨ht.1, ht.2.1⟩
+  obtain ⟨f⟩ := restrict_sub G e hR
+  have himg : ((fun c : ({x, y}ᶜ : Set (Fin n)) => (e c).1) ''
+      {c : ({x, y}ᶜ : Set (Fin n)) | c.1 ∈ ({x, y, a.1, b.1}ᶜ : Set (Fin n))}) =
+      ({x, y, u, v}ᶜ : Set (Fin n)) := by
+    ext t
+    simp only [Set.mem_image, Set.mem_ofPred_eq, Set.mem_compl_iff, Set.mem_insert_iff,
+      Set.mem_singleton_iff, not_or]
+    constructor
+    · rintro ⟨c, ⟨h1, h2, h3, h4⟩, rfl⟩
+      have hc := (e c).2
+      simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff,
+        not_or] at hc
+      refine ⟨fun h => h3 ?_, fun h => h4 ?_, hc.1, hc.2⟩
+      · have : e c = ⟨x, hx⟩ := Subtype.ext h
+        rw [ha, ← this, RelIso.symm_apply_apply]
+      · have : e c = ⟨y, hy⟩ := Subtype.ext h
+        rw [hb, ← this, RelIso.symm_apply_apply]
+    · rintro ⟨h1, h2, h3, h4⟩
+      have ht : t ∈ ({u, v}ᶜ : Set (Fin n)) := by simp [h3, h4]
+      refine ⟨e.symm ⟨t, ht⟩, ⟨(e.symm ⟨t, ht⟩).2 |> fun h => ?_, ?_, ?_, ?_⟩, by simp⟩
+      · simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff,
+          not_or] at h; exact h.1
+      · have h := (e.symm ⟨t, ht⟩).2
+        simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff,
+          not_or] at h; exact h.2
+      · intro h
+        have : e.symm ⟨t, ht⟩ = a := Subtype.ext h
+        have := congrArg (fun c => (e c).1) this
+        simp [ha] at this; exact h1 this
+      · intro h
+        have : e.symm ⟨t, ht⟩ = b := Subtype.ext h
+        have := congrArg (fun c => (e c).1) this
+        simp [hb] at this; exact h2 this
+  rw [himg] at f
+  exact ⟨f⟩
+
+/-- STATEMENT ONLY (candidate, status unknown in Lean; paper argument in the r46 note):
+the full descent. -/
+def PairDescent : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (x y u v : Fin n), x ≠ y → u ≠ v →
+    G.Adj x y → ¬ G.Adj u v →
+    Nonempty (G.induce ({x, y}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) →
+    ∃ (D : Finset (Fin n)) (a b c : Fin n), a ≠ b ∧ a ≠ c ∧ b ≠ c ∧
+      a ∉ D ∧ b ∉ D ∧ c ∉ D ∧ G.Adj a b ∧ ({a, c} : Set (Fin n)) = {u, v} ∧
+      Nonempty (G.induce (((D : Set (Fin n)) ∪ {a, b})ᶜ) ≃g
+        G.induce (((D : Set (Fin n)) ∪ {a, c})ᶜ))
+
+#print axioms pair_step
+
+/-- `pair_step` relative to an already deleted set `D`. -/
+theorem pair_step_gen {n : ℕ} (G : SimpleGraph (Fin n)) (D : Finset (Fin n)) {x y u v : Fin n}
+    (hxD : x ∉ D) (hyD : y ∉ D) (_huD : u ∉ D) (_hvD : v ∉ D)
+    (hxu : x ≠ u) (hxv : x ≠ v) (hyu : y ≠ u) (hyv : y ≠ v)
+    (hA : G.Adj x y)
+    (e : G.induce (((D : Set (Fin n)) ∪ {x, y})ᶜ) ≃g G.induce (((D : Set (Fin n)) ∪ {u, v})ᶜ)) :
+    ∃ a b : Fin n, a ∉ insert x (insert y D) ∧ b ∉ insert x (insert y D) ∧ G.Adj a b ∧
+      Nonempty (G.induce ((((insert x (insert y D) : Finset (Fin n)) : Set (Fin n)) ∪ {a, b})ᶜ) ≃g
+        G.induce ((((insert x (insert y D) : Finset (Fin n)) : Set (Fin n)) ∪ {u, v})ᶜ)) := by
+  classical
+  have hx : x ∈ (((D : Set (Fin n)) ∪ {u, v})ᶜ) := by simp [hxD, hxu, hxv]
+  have hy : y ∈ (((D : Set (Fin n)) ∪ {u, v})ᶜ) := by simp [hyD, hyu, hyv]
+  set a := e.symm ⟨x, hx⟩ with ha
+  set b := e.symm ⟨y, hy⟩ with hb
+  have hab : G.Adj a.1 b.1 := by
+    have h1 : (G.induce (((D : Set (Fin n)) ∪ {u, v})ᶜ)).Adj (e a) (e b) := by
+      rw [ha, hb, RelIso.apply_symm_apply, RelIso.apply_symm_apply]; exact hA
+    exact (e.map_rel_iff).1 h1
+  have ha2 := a.2
+  have hb2 := b.2
+  simp only [Set.mem_compl_iff, Set.mem_union, Finset.mem_coe, Set.mem_insert_iff,
+    Set.mem_singleton_iff, not_or] at ha2 hb2
+  refine ⟨a.1, b.1, by simp [ha2.1, ha2.2.1, ha2.2.2], by simp [hb2.1, hb2.2.1, hb2.2.2], hab, ?_⟩
+  have hR : ((((insert x (insert y D) : Finset (Fin n)) : Set (Fin n)) ∪ {a.1, b.1})ᶜ) ⊆
+      (((D : Set (Fin n)) ∪ {x, y})ᶜ) := by
+    intro t ht
+    simp only [Set.mem_compl_iff, Set.mem_union, Finset.coe_insert, Finset.mem_coe,
+      Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at ht ⊢
+    exact ⟨ht.1.2.2, ht.1.1, ht.1.2.1⟩
+  obtain ⟨f⟩ := restrict_sub G e hR
+  have himg : ((fun c : (((D : Set (Fin n)) ∪ {x, y})ᶜ : Set (Fin n)) => (e c).1) ''
+      {c | c.1 ∈ ((((insert x (insert y D) : Finset (Fin n)) : Set (Fin n)) ∪ {a.1, b.1})ᶜ)}) =
+      ((((insert x (insert y D) : Finset (Fin n)) : Set (Fin n)) ∪ {u, v})ᶜ) := by
+    ext t
+    simp only [Set.mem_image, Set.mem_ofPred_eq, Set.mem_compl_iff, Set.mem_union,
+      Finset.coe_insert, Finset.mem_coe, Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
+    constructor
+    · rintro ⟨c, ⟨⟨h1, h2, h3⟩, h4, h5⟩, rfl⟩
+      have hc := (e c).2
+      simp only [Set.mem_compl_iff, Set.mem_union, Finset.mem_coe, Set.mem_insert_iff,
+        Set.mem_singleton_iff, not_or] at hc
+      refine ⟨⟨fun h => h4 ?_, fun h => h5 ?_, hc.1⟩, hc.2.1, hc.2.2⟩
+      · have : e c = ⟨x, hx⟩ := Subtype.ext h
+        rw [ha, ← this, RelIso.symm_apply_apply]
+      · have : e c = ⟨y, hy⟩ := Subtype.ext h
+        rw [hb, ← this, RelIso.symm_apply_apply]
+    · rintro ⟨⟨h1, h2, h3⟩, h4, h5⟩
+      have ht : t ∈ (((D : Set (Fin n)) ∪ {u, v})ᶜ) := by simp [h3, h4, h5]
+      have hc := (e.symm ⟨t, ht⟩).2
+      simp only [Set.mem_compl_iff, Set.mem_union, Finset.mem_coe, Set.mem_insert_iff,
+        Set.mem_singleton_iff, not_or] at hc
+      refine ⟨e.symm ⟨t, ht⟩, ⟨⟨hc.2.1, hc.2.2, hc.1⟩, ?_, ?_⟩, by simp⟩
+      · intro h
+        have : e.symm ⟨t, ht⟩ = a := Subtype.ext h
+        have := congrArg (fun c => (e c).1) this
+        simp [ha] at this; exact h1 this
+      · intro h
+        have : e.symm ⟨t, ht⟩ = b := Subtype.ext h
+        have := congrArg (fun c => (e c).1) this
+        simp [hb] at this; exact h2 this
+  rw [himg] at f
+  exact ⟨f⟩
+
+/-- The full descent, relative to `D`, by induction on the number of undeleted vertices. -/
+theorem descent_gen {n : ℕ} (G : SimpleGraph (Fin n)) : ∀ (k : ℕ) (D : Finset (Fin n))
+    (x y u v : Fin n), (Finset.univ \ D).card ≤ k → x ≠ y → u ≠ v →
+    x ∉ D → y ∉ D → u ∉ D → v ∉ D → G.Adj x y → ¬ G.Adj u v →
+    Nonempty (G.induce (((D : Set (Fin n)) ∪ {x, y})ᶜ) ≃g
+      G.induce (((D : Set (Fin n)) ∪ {u, v})ᶜ)) →
+    ∃ (D' : Finset (Fin n)) (a b c : Fin n), a ≠ b ∧ a ≠ c ∧ b ≠ c ∧
+      a ∉ D' ∧ b ∉ D' ∧ c ∉ D' ∧ G.Adj a b ∧ ({a, c} : Set (Fin n)) = {u, v} ∧
+      Nonempty (G.induce (((D' : Set (Fin n)) ∪ {a, b})ᶜ) ≃g
+        G.induce (((D' : Set (Fin n)) ∪ {a, c})ᶜ)) := by
+  classical
+  intro k
+  induction k with
+  | zero =>
+    intro D x y u v hk _ _ hxD _ _ _ _ _ _
+    exfalso
+    have : x ∈ Finset.univ \ D := by simp [hxD]
+    have := Finset.card_pos.2 ⟨x, this⟩
+    omega
+  | succ k ih =>
+    intro D x y u v hk hxy huv hxD hyD huD hvD hA hN ⟨e⟩
+    by_cases hov : x = u ∨ x = v ∨ y = u ∨ y = v
+    · rcases hov with h | h | h | h
+      · subst h
+        have hyv : y ≠ v := by rintro rfl; exact hN (by first | exact hA | exact hA.symm)
+        exact ⟨D, x, y, v, hxy, huv, hyv, hxD, hyD, hvD, hA, rfl, ⟨e⟩⟩
+      · subst h
+        have hyu : y ≠ u := by rintro rfl; exact hN (by first | exact hA | exact hA.symm)
+        refine ⟨D, x, y, u, hxy, huv.symm, hyu, hxD, hyD, huD, hA, Set.pair_comm _ _, ?_⟩
+        rw [Set.pair_comm u x] at e; exact ⟨e⟩
+      · subst h
+        have hxv : x ≠ v := by rintro rfl; exact hN (by first | exact hA | exact hA.symm)
+        refine ⟨D, y, x, v, hxy.symm, huv, hxv, hyD, hxD, hvD, hA.symm, rfl, ?_⟩
+        rw [Set.pair_comm x y] at e; exact ⟨e⟩
+      · subst h
+        have hxu : x ≠ u := by rintro rfl; exact hN (by first | exact hA | exact hA.symm)
+        refine ⟨D, y, x, u, hxy.symm, huv.symm, hxu, hyD, hxD, huD, hA.symm,
+          Set.pair_comm _ _, ?_⟩
+        rw [Set.pair_comm x y, Set.pair_comm u y] at e; exact ⟨e⟩
+    · simp only [not_or] at hov
+      obtain ⟨hxu, hxv, hyu, hyv⟩ := hov
+      obtain ⟨a, b, haD, hbD, hab, hf⟩ :=
+        pair_step_gen G D hxD hyD huD hvD hxu hxv hyu hyv hA e
+      have hlt : (Finset.univ \ insert x (insert y D)).card < (Finset.univ \ D).card := by
+        apply Finset.card_lt_card
+        refine ⟨fun t ht => ?_, fun h => ?_⟩
+        · simp only [Finset.mem_sdiff, Finset.mem_univ, true_and, Finset.mem_insert,
+            not_or] at ht ⊢; exact ht.2.2
+        · have : x ∈ Finset.univ \ D := by simp [hxD]
+          have := h this; simp at this
+      exact ih (insert x (insert y D)) a b u v (by omega) (G.ne_of_adj hab) huv haD hbD
+        (by simp [Ne.symm hxu, Ne.symm hyu, huD]) (by simp [Ne.symm hxv, Ne.symm hyv, hvD]) hab hN hf
+
+theorem pairDescent : PairDescent := by
+  intro n G x y u v hxy huv hA hN he
+  have h := descent_gen G n ∅ x y u v (by simp) hxy huv (by simp) (by simp) (by simp) (by simp)
+    hA hN (by rw [Finset.coe_empty, Set.empty_union, Set.empty_union]; exact he)
+  exact h
+
+#print axioms pairDescent
+
+/-- STATEMENT ONLY (Lauri 1993 Thm 6.1 = Lauri 1997 Thm 1, our encoding; not proved here).
+`u, v` pseudosimilar: `G - u ≅ G - v` and no automorphism maps `u` to `v`. Then either the
+attachment sets of `u` and `v` in `J = G - {u,v}` are similar but not interchange similar, or
+`G - v` contains a vertex `w` pseudosimilar to `u`. -/
+def LauriDichotomy : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (u v : Fin n), u ≠ v →
+    Nonempty (G.induce ({v}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n))) →
+    (∀ φ : G ≃g G, φ u ≠ v) →
+    ((∃ γ : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)),
+        ∀ t, G.Adj u t.1 ↔ G.Adj v (γ t).1) ∧
+      ¬ ∃ δ : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)),
+        (∀ t, G.Adj u t.1 ↔ G.Adj v (δ t).1) ∧ (∀ t, G.Adj v t.1 ↔ G.Adj u (δ t).1)) ∨
+    ∃ w : Fin n, w ≠ u ∧ w ≠ v ∧
+      Nonempty (G.induce ({v, w}ᶜ : Set (Fin n)) ≃g G.induce ({v, u}ᶜ : Set (Fin n))) ∧
+      ∀ ψ : G.induce ({v}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)), ∀ hu hw,
+        ψ ⟨u, hu⟩ ≠ ⟨w, hw⟩
+
+end Recon.Scratch.r46_pseudosim

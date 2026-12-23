@@ -1,0 +1,103 @@
+import Mathlib
+
+/-! Round 46 red-team probe against `r46_descent.lean` (compiler artifact only, nothing
+checked).  Point: the deleted set `D` in the descent outputs is unconstrained, so the
+isomorphism conjunct is always satisfiable with `D = univ \ {a, b, c}` (two one-vertex
+graphs).  Consequently the conclusions of `leaf_descent_class` and `leaf_descent_vertex`
+follow without the descent, from connectivity (resp. the first-level witnesses of the
+negated half-pure clause). -/
+
+namespace Recon.Scratch.r46_descent_redteam
+
+open SimpleGraph
+
+lemma iso_of_single {V : Type*} (G : SimpleGraph V) {S T : Set V} {b c : V}
+    (hS : S = {c}) (hT : T = {b}) : Nonempty (G.induce S ≃g G.induce T) := by
+  subst hS; subst hT
+  have hsub : ∀ (k : V) (p q : ({k} : Set V)), p = q := fun k p q =>
+    Subtype.ext ((Set.mem_singleton_iff.1 p.2).trans (Set.mem_singleton_iff.1 q.2).symm)
+  refine ⟨⟨⟨fun _ => ⟨b, rfl⟩, fun _ => ⟨c, rfl⟩, fun p => hsub c _ _, fun q => hsub b _ _⟩,
+    ?_⟩⟩
+  intro p q
+  have hpq := hsub c p q
+  subst hpq
+  exact ⟨fun h => (SimpleGraph.irrefl _ h).elim, fun h => (SimpleGraph.irrefl _ h).elim⟩
+
+/-- the descent's terminal shape is free: any distinct `a b c` admit `D` -/
+theorem trivial_terminal {n : ℕ} (G : SimpleGraph (Fin n)) {a b c : Fin n}
+    (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
+    a ∉ (Finset.univ \ {a, b, c} : Finset (Fin n)) ∧
+    b ∉ (Finset.univ \ {a, b, c} : Finset (Fin n)) ∧
+    c ∉ (Finset.univ \ {a, b, c} : Finset (Fin n)) ∧
+    Nonempty (G.induce (((((Finset.univ \ {a, b, c} : Finset (Fin n))) : Set (Fin n)) ∪
+        {a, b})ᶜ) ≃g
+      G.induce (((((Finset.univ \ {a, b, c} : Finset (Fin n))) : Set (Fin n)) ∪ {a, c})ᶜ)) := by
+  refine ⟨by simp, by simp, by simp, iso_of_single G (b := b) (c := c) ?_ ?_⟩
+  · ext t
+    simp only [Set.mem_compl_iff, Set.mem_union, Finset.coe_sdiff, Finset.coe_univ,
+      Set.mem_sdiff, Set.mem_univ, true_and, Finset.coe_insert, Finset.coe_singleton,
+      Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
+    constructor
+    · rintro ⟨h1, h2, h3⟩
+      by_contra h
+      exact h1 ⟨h2, h3, h⟩
+    · rintro rfl
+      exact ⟨fun h => h.2.2 rfl, hac.symm, hbc.symm⟩
+  · ext t
+    simp only [Set.mem_compl_iff, Set.mem_union, Finset.coe_sdiff, Finset.coe_univ,
+      Set.mem_sdiff, Set.mem_univ, true_and, Finset.coe_insert, Finset.coe_singleton,
+      Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
+    constructor
+    · rintro ⟨h1, h2, h3⟩
+      by_contra h
+      exact h1 ⟨h2, h, h3⟩
+    · rintro rfl
+      exact ⟨fun h => h.2.1 rfl, hab.symm, hbc⟩
+
+/-- the conclusion of `leaf_descent_class`, verbatim, from `G` and `Gᶜ` connected alone
+(no use of the negated P clause, no descent) -/
+theorem descent_class_cheap {n : ℕ} (G : SimpleGraph (Fin n)) (hG : G.Connected)
+    (hGc : Gᶜ.Connected) (hn : 2 ≤ n) (u : Fin n) :
+    ∃ (D : Finset (Fin n)) (a b c : Fin n), a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ a ∉ D ∧ b ∉ D ∧ c ∉ D ∧
+      G.Adj a b ∧ ¬ G.Adj a c ∧
+      ((G.neighborSet a).ncard = (G.neighborSet u).ncard ∨
+        (G.neighborSet c).ncard = (G.neighborSet u).ncard) ∧
+      Nonempty (G.induce (((D : Set (Fin n)) ∪ {a, b})ᶜ) ≃g
+        G.induce (((D : Set (Fin n)) ∪ {a, c})ᶜ)) := by
+  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
+  obtain ⟨b, hb⟩ := hG.preconnected.exists_adj_of_nontrivial u
+  obtain ⟨c, hc⟩ := hGc.preconnected.exists_adj_of_nontrivial u
+  rw [compl_adj] at hc
+  have hbc : b ≠ c := fun h => hc.2 (h ▸ hb)
+  obtain ⟨h1, h2, h3, h4⟩ := trivial_terminal G (G.ne_of_adj hb) hc.1 hbc
+  exact ⟨_, u, b, c, G.ne_of_adj hb, hc.1, hbc, h1, h2, h3, hb, hc.2, Or.inl rfl, h4⟩
+
+/-- the conclusion of `leaf_descent_vertex`, verbatim, from the bare level fact (which is the
+first-level existential content of the negated half-pure clause at `u`; no descent) -/
+theorem descent_vertex_cheap {n : ℕ} (G : SimpleGraph (Fin n)) (u : Fin n) (j : ℕ)
+    (y1 : Fin n) (hy1 : G.Adj u y1) (hd1 : (G.neighborSet y1).ncard = j + 1)
+    (y2 : Fin n) (hy2 : y2 ≠ u) (hn2 : ¬ G.Adj u y2) (hd2 : (G.neighborSet y2).ncard = j) :
+    ∃ j : ℕ,
+      (∃ (y : Fin n) (D : Finset (Fin n)) (a b c : Fin n), G.Adj u y ∧
+        (G.neighborSet y).ncard = j + 1 ∧ ({a, c} : Set (Fin n)) = {u, y} ∧
+        a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ a ∉ D ∧ b ∉ D ∧ c ∉ D ∧ ¬ G.Adj a b ∧ G.Adj a c ∧
+        Nonempty (G.induce (((D : Set (Fin n)) ∪ {a, b})ᶜ) ≃g
+          G.induce (((D : Set (Fin n)) ∪ {a, c})ᶜ))) ∧
+      (∃ (y : Fin n) (D : Finset (Fin n)) (a b c : Fin n), y ≠ u ∧ ¬ G.Adj u y ∧
+        (G.neighborSet y).ncard = j ∧ ({a, c} : Set (Fin n)) = {u, y} ∧
+        a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ a ∉ D ∧ b ∉ D ∧ c ∉ D ∧ G.Adj a b ∧ ¬ G.Adj a c ∧
+        Nonempty (G.induce (((D : Set (Fin n)) ∪ {a, b})ᶜ) ≃g
+          G.induce (((D : Set (Fin n)) ∪ {a, c})ᶜ))) := by
+  have h12 : y2 ≠ y1 := fun h => hn2 (h ▸ hy1)
+  obtain ⟨a1, a2, a3, a4⟩ := trivial_terminal G hy2.symm (G.ne_of_adj hy1) h12
+  obtain ⟨b1, b2, b3, b4⟩ := trivial_terminal G (G.ne_of_adj hy1) hy2.symm h12.symm
+  exact ⟨j, ⟨y1, _, u, y2, y1, hy1, hd1, rfl, hy2.symm, G.ne_of_adj hy1, h12, a1, a2, a3,
+      hn2, hy1, a4⟩,
+    ⟨y2, _, u, y1, y2, hy2, hn2, hd2, rfl, G.ne_of_adj hy1, hy2.symm, h12.symm, b1, b2, b3,
+      hy1, hn2, b4⟩⟩
+
+#print axioms trivial_terminal
+#print axioms descent_class_cheap
+#print axioms descent_vertex_cheap
+
+end Recon.Scratch.r46_descent_redteam

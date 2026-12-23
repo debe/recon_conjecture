@@ -103,6 +103,13 @@ and W3; D-noH1 members are non-regular, and an asymmetric member has no `Induced
 leaf is the pseudo-similar case: 2-card coincidences not induced by automorphisms. No
 reduction. See `notes/rounds/45.md`.
 
+## Round 46: pseudo-similar pairs (literature + local Lean)
+
+No literature on pseudo-similar vertex pairs. Lauri's dichotomy compiled; the shared-vertex
+configuration `Cfg0` is generic and excluded by no leaf clause. The pair descent as stated is
+vacuous (deleted set unconstrained). Clean split: leaf ∧ ¬Cfg0 (every card automorphism
+extends) vs leaf ∧ Cfg0. See `notes/rounds/46.md`.
+
 ## Next target
 
 D-cyc, Lean-first (`docs/lean-first.md`): build directly against the open sub-cases of

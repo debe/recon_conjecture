@@ -26,7 +26,7 @@ Verification legend:
    holds verbatim for digraphs and hypergraphs, where reconstruction fails. So Kelly and
    Kocay identities alone cannot prove the conjecture, and any proof must add input
    specific to graphs. Thiéry (1999) refuted Pouzet's "orbit sums generate the invariant
-   ring" for 11 ≤ n ≤ 18, so the generating version of the invariant-theory route is dead.
+   ring" at (n, d) = (11, 18) for multigraphs and (13, 17) for simple graphs, by a dimension count (Pouzet–Thiéry, CRAS 333, 2001; corrected in r46_pseudosimilar_pairs.md Q3), so the generating version of the invariant-theory route is dead.
    The weaker "separating" version is still open.
 3. The **characteristic polynomial** is recognizable for graphs (Tutte) but not for
    3-uniform hypergraphs (Cooper–Okur, arXiv:2312.16152). Our own brute-force run also
@@ -373,7 +373,7 @@ settings, and Lean difficulty. "Failing settings" means tournaments and digraphs
     OSₙ(x^{M*}) with M* a multigraph with at least one isolated vertex.
   - *Pouzet's conjecture:* these orbit sums generate the invariant ring k[Vₙ]^{Sₙ}. If
     true, it would imply reconstruction for k-weighted graphs.
-  - **It is false for 11 ≤ n ≤ 18** (Thiéry, computational, non-constructive). This does
+  - **It is false at (n, d) = (11, 18) for multigraphs and (13, 17) for simple graphs, by a dimension count (Pouzet–Thiéry, CRAS 333, 2001; corrected in r46_pseudosimilar_pairs.md Q3)** (Thiéry, computational, non-constructive). This does
     not give a counterexample to reconstruction, because a *separating* set suffices.
 - **Obstruction value:** the "generation" route is dead. The "separating" route is open
   and is equivalent to the weighted reconstruction conjecture.
@@ -466,7 +466,7 @@ literature claim, and none is checked.
 2. **Rank-equals-decks** (Oliveira–Thatte Thm 3.4) [V-text]: the Kocay matrix can never
    certify more than the true number of decks. Using it as a proof is equivalent to the
    conjecture for that n.
-3. **Pouzet's generation conjecture is false** for 11 ≤ n ≤ 18 (Thiéry) [V-text, via
+3. **Pouzet's generation conjecture is false** at (n, d) = (11, 18) for multigraphs and (13, 17) for simple graphs, by a dimension count (Pouzet–Thiéry, CRAS 333, 2001; corrected in r46_pseudosimilar_pairs.md Q3) (Thiéry) [V-text, via
    Dufresne et al.]. The invariants coming from the deck do not generate the
    Sₙ-invariant ring.
 4. **Dimension obstruction for linear deck maps** (our observation, see A9): the linear

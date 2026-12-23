@@ -1,0 +1,20 @@
+'Recon.Scratch.r46_pseudosim.pair_step' depends on axioms: [propext, Quot.sound]
+Recon/Scratch/r46_pseudosim/probe.lean:192:75: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+Recon/Scratch/r46_pseudosim/probe.lean:203:75: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+Recon/Scratch/r46_pseudosim/probe.lean:192:75: warning: Unused tactic linter: `exact hA.symm` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Recon/Scratch/r46_pseudosim/probe.lean:195:64: warning: Unused tactic linter: `exact hA` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Recon/Scratch/r46_pseudosim/probe.lean:199:64: warning: Unused tactic linter: `exact hA` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Recon/Scratch/r46_pseudosim/probe.lean:203:75: warning: Unused tactic linter: `exact hA.symm` is never executed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'Recon.Scratch.r46_pseudosim.pairDescent' depends on axioms: [propext, Classical.choice, Quot.sound]
