@@ -116,6 +116,13 @@ On leaf ∧ NoCfg0 the T+, W3, T counts reduce to plain inequalities and 2-card 
 extend, but no link from disjoint impure coincidences to Cfg0 was found. Open defs
 `LeafNoCfg0Empty`, `LeafTwoLevelEmpty`. See `notes/rounds/47.md`.
 
+## Round 48: RigidHub (local Lean, new reconstructible class)
+
+`rigidHub_reconstructible` compiled: graphs with an integral-H1 involution and two rigid
+pair orbits glued along the matching graph are reconstructible; `S_r ⟺` reconstruction of
+D2H1 ∧ ¬RigidHub. Non-vacuous (C19^5 − v), not contained in the H1 siblings; unknown
+whether it meets the leaf. Blocked from submission by the id cap. See `notes/rounds/48.md`.
+
 ## Next target
 
 D-cyc, Lean-first (`docs/lean-first.md`): build directly against the open sub-cases of

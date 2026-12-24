@@ -1,0 +1,100 @@
+
+/-! ## Round 48, part B: what the class `RigidHub` does to the step `<R>`.
+
+`rigidHub_reconstructible` is a theorem of this file (local compile only).  Consequences: the
+card-map blocker holds on `RigidHub`, and the step `<R>` is equivalent to reconstructibility
+(or to the card-map blocker) on the remainder `D2H1 ∧ ¬ RigidHub`. -/
+
+/-- The round-41 blocker holds on `RigidHub` (every member has an H1 involution, and the
+class is reconstructible). -/
+theorem cardOrbitwiseOn_rigidHub : CardOrbitwiseOn RigidHub :=
+  cardOrbitwiseOn_of_recon RigidHub rigidHub_reconstructible
+
+theorem cardOrbitwiseOn_twoRigid : CardOrbitwiseOn TwoRigid :=
+  cardOrbitwiseOn_of_recon TwoRigid twoRigid_reconstructible
+
+/-- The remainder after round 48: plain class `D2H1` minus `RigidHub`. -/
+abbrev D2H1Rest : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => D2H1 n G ∧ ¬ RigidHub n G
+
+/-- The step is reconstructibility of the remainder. -/
+theorem statement_iff_rest : «S_R» ↔ Recon.ClassReconstructible D2H1Rest := by
+  rw [statement_iff_d2h1]
+  constructor
+  · intro h n hn G hG
+    exact h n hn G hG.1
+  · intro h n hn G hG
+    by_cases hh : RigidHub n G
+    · exact rigidHub_reconstructible n hn G hh
+    · exact h n hn G ⟨hG, hh⟩
+
+/-- The step is the card-map blocker on the remainder. -/
+theorem statement_iff_cardOrbitwise_rest : «S_R» ↔ CardOrbitwiseOn D2H1Rest := by
+  rw [statement_iff_rest]
+  exact ⟨cardOrbitwiseOn_of_recon D2H1Rest,
+    recon_of_cardOrbitwiseOn D2H1Rest (fun n G hG => hG.1.2.2.2)⟩
+
+/-- Reduction shape (by cases; NOT submitted, the id of `<R>` is at the length cap): the class
+child `RigidHub` and the remainder child `RBody ∧ ¬ RigidHub` give the step. -/
+theorem reduction_shape :
+    Recon.ClassReconstructible RigidHub →
+    Recon.ClassReconstructible (fun n G => RBody n G ∧ ¬ RigidHub n G) → «S_R» := by
+  intro hC hrest
+  show Recon.ClassReconstructible RBody
+  intro n hn G hG
+  by_cases hh : RigidHub n G
+  · exact hC n hn G hh
+  · exact hrest n hn G ⟨hG, hh⟩
+
+/-- With the class child discharged in this file, the remainder child alone gives the step. -/
+theorem statement_of_rest :
+    Recon.ClassReconstructible (fun n G => RBody n G ∧ ¬ RigidHub n G) → «S_R» :=
+  reduction_shape rigidHub_reconstructible
+
+/-! ## Round 48, part C: the next obligation, as a statement with its compiled consumer.
+
+At ONE rigid orbit the checked descent leaves the star of that orbit open.  `StarConstant` is
+the missing statement (candidate Prop, NOT a theorem; truth unknown; it is the cut statement
+on `OneRigid` in the form `cut_of_flag` consumes).  `RigidHub` is the part of it that further
+rigid orbits settle. -/
+
+/-- OPEN candidate (statement only).  For an identically card-aligned matching twist and a
+moved vertex `u` with asymmetric decorated quotient deletion: SOME cut witness `S` off the
+orbit of `u` has the same discrepancy `Q(u, y) ↔ y ∈ S` at all matching neighbours `y` of `u`.
+(With `∀ S` in place of `∃ S` the statement would be wrong whenever the matching neighbours of
+`u` meet two components of the matching graph minus the orbit of `u`: a witness may be
+complemented on one component.  Hand remark, not compiled.) -/
+def StarConstant : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj] (t : Equiv.Perm (Fin n)),
+    Function.Involutive t → (∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y) →
+    (∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0))) →
+    ∀ Q : O t → O t → Prop, (∀ p q, Q p q → Q q p) →
+    (∀ x y, Q (atO t x) (atO t y) → apexMatch t G x y) → Tw (G := G) (K := K) Q →
+    (∀ v, Nonempty (Recon.card G v ≃g Recon.card K v)) →
+    ∀ u : Fin n, t u ≠ u → RigidAt t G (atO t u) → ∃ S : Set (O t),
+    (∀ x y, atO t x ≠ atO t u → atO t y ≠ atO t u → apexMatch t G x y →
+      (Q (atO t x) (atO t y) ↔ ¬ (atO t x ∈ S ↔ atO t y ∈ S))) ∧
+    ∀ x y, apexMatch t G u x → apexMatch t G u y →
+      ((Q (atO t u) (atO t x) ↔ atO t x ∈ S) ↔ (Q (atO t u) (atO t y) ↔ atO t y ∈ S))
+
+/-- Integral H1 and ONE moved vertex with asymmetric decorated quotient deletion. -/
+def OneRigid : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => by
+    classical
+    exact ∃ t : Equiv.Perm (Fin n), H1 G t ∧ ∃ u : Fin n, t u ≠ u ∧ RigidAt t G (atO t u)
+
+/-- Consumer of the open candidate: `StarConstant` would make `OneRigid` reconstructible. -/
+theorem oneRigid_reconstructible_of_starConstant (h : StarConstant) :
+    Recon.ClassReconstructible OneRigid := by
+  classical
+  intro n hn G hC
+  obtain ⟨t, ⟨hinv, hg, hH1⟩, u, hu, qa⟩ := hC
+  have ht : Function.Involutive t := hinv
+  have hspan := Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__p.real_of_integral G t hinv hH1
+  apply reconstructibleOfAligned
+  intro K cards
+  obtain ⟨Q, qs, qm, tw⟩ := alignedTwist hn ht hg hspan cards
+  obtain ⟨S, hS, hρ⟩ := h n hn G K t ht hg hspan Q qs qm tw cards u hu qa
+  exact isoOfGlobalCut ht hg tw (cut_of_flag ht hg qs qm u S hS hρ)

@@ -1,0 +1,79 @@
+# Sanity check (single named graphs, not a search): literal TwoRigid hypotheses on C_n^k - v.
+import itertools
+P=(1<<61)-1
+def rank_mod(rows):
+    rows=[r[:] for r in rows]; rk=0; m=len(rows[0]) if rows else 0
+    for c in range(m):
+        piv=None
+        for i in range(rk,len(rows)):
+            if rows[i][c]%P: piv=i;break
+        if piv is None: continue
+        rows[rk],rows[piv]=rows[piv],rows[rk]
+        inv=pow(rows[rk][c],P-2,P)
+        rows[rk]=[x*inv%P for x in rows[rk]]
+        for i in range(len(rows)):
+            if i!=rk and rows[i][c]%P:
+                f=rows[i][c]; rows[i]=[(a-f*b)%P for a,b in zip(rows[i],rows[rk])]
+        rk+=1
+    return rk
+def check(n,k):
+    V=list(range(1,n)); N=len(V)
+    adj=lambda a,b: a!=b and min((a-b)%n,(b-a)%n)<=k
+    tau=lambda a:(-a)%n
+    nb={v:[w for w in V if adj(v,w)] for v in V}
+    # metric part of D2H1
+    def diam2(ad):
+        for a in V:
+            for b in V:
+                if a!=b and not ad(a,b) and not any(ad(a,c) and ad(c,b) for c in V): return False
+        return True
+    d2=diam2(adj) and diam2(lambda a,b:a!=b and not adj(a,b))
+    # H1 (rational form): walk vectors + degree indicators span all orbit-constant functions
+    w=[1]*N; rows=[]
+    idx={v:i for i,v in enumerate(V)}
+    for _ in range(N):
+        rows.append([x%P for x in w])
+        w=[sum(w[idx[y]] for y in nb[v]) for v in V]
+    degs=sorted({len(nb[v]) for v in V})
+    for d in degs: rows.append([1 if len(nb[v])==d else 0 for v in V])
+    orbs=sorted({tuple(sorted({v,tau(v)})) for v in V}); m=len(orbs)
+    h1=(rank_mod(rows)==m)
+    oi={v:i for i,o in enumerate(orbs) for v in o}
+    size=[len(set(o)) for o in orbs]
+    blk=[[sum(1 for x in set(p) for y in set(q) if adj(x,y)) for q in orbs] for p in orbs]
+    match=lambda x,y: oi[x]!=oi[y] and tau(x)!=x and tau(y)!=y and (adj(x,y)!=adj(x,tau(y)))
+    def rigid(i):
+        rest=[j for j in range(m) if j!=i]
+        def ext(mp,t):
+            if t==len(rest): return any(a!=b for a,b in mp.items())
+            a=rest[t]
+            for b in rest:
+                if b in mp.values() or size[a]!=size[b] or blk[a][a]!=blk[b][b]: continue
+                if all(blk[a][c]==blk[b][mp[c]] and blk[c][a]==blk[mp[c]][b] for c in mp):
+                    mp[a]=b
+                    if ext(mp,t+1): return True
+                    del mp[a]
+            return False
+        return not ext({},0)
+    rg=[rigid(i) for i in range(m)]
+    good=[]
+    for u in V:
+        for u2 in V:
+            if tau(u)==u or tau(u2)==u2 or oi[u]==oi[u2] or match(u,u2): continue
+            if not (rg[oi[u]] and rg[oi[u2]]): continue
+            off=lambda a: oi[a]!=oi[u] and oi[a]!=oi[u2]
+            Nu=[x for x in V if match(u,x)]
+            ok=True
+            if Nu:
+                s=Nu[0]; seen={s}; st=[s]
+                while st:
+                    a=st.pop()
+                    for b in V:
+                        if b not in seen and a!=b and match(a,b) and off(a) and off(b):
+                            seen.add(b); st.append(b)
+                ok=all(x in seen for x in Nu)
+            if ok: good.append((u,u2))
+    return d2,h1,m,sum(rg),len(good),good[:1]
+for (n,k) in [(19,5),(22,6),(23,6),(26,7),(27,7),(29,8),(31,8),(31,9),(32,9),(33,9),(34,10),(34,9),(36,10),(37,10),(37,11),(38,10),(38,11),(39,10),(39,11)]:
+    d2,h1,m,nr,ng,g=check(n,k)
+    print(f'C{n}^{k}-v: diam2-both={d2} H1(rank)={h1} orbits={m} rigid-deletions={nr} TwoRigid-witness-pairs(u,u\')={ng} e.g. {g}')
