@@ -1,0 +1,43 @@
+# Assembler for r48_orbit.lean = r41_cardmap.lean (namespace renamed) + r48_core.lean + r48_tail.
+# Run from anywhere: python3 gen.py.txt
+ROOT = '/home/db/repositories/recon_conjecture'
+R = ('conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card'
+     '__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate'
+     '__h1_cyclic__no_rigid_connected__r')
+S = f'{ROOT}/lean/Recon/Scratch/{R}'
+N = f'{ROOT}/notes/sketches/{R}/r48_orbit'
+r41 = open(f'{S}/r41_cardmap.lean').read()
+core = open(f'{S}/r48_core.lean').read()
+tail = open(f'{N}/r48_tail.lean.txt').read().replace('«S_R»', 'Recon.Statements.S_' + R)
+l41 = r41.split('\n')
+imp = [l for l in l41 if l.startswith('import ')]
+body = '\n'.join(l for l in l41 if not l.startswith('import '))
+body = body.replace('Recon.Scratch.R41', 'Recon.Scratch.R48')
+endl = 'end Recon.Scratch.R48'
+assert body.rstrip().endswith(endl)
+body = body.rstrip()[:-len(endl)]
+lc = core.split('\n')
+for l in lc:
+    if l.startswith('import ') and l not in imp:
+        imp.append(l)
+i0 = lc.index('namespace Recon.Scratch.R48')
+i1 = lc.index('end Recon.Scratch.R48')
+sec = [l for l in lc[i0 + 1:i1] if l.strip() not in ('open SimpleGraph', 'variable {n : ℕ}')]
+hdr = '''
+/-! ## Round 48, part A: rigid pair deletions glued along the matching graph force a cut.
+
+Core of the round (also compiled standalone as `r48_core.lean`).  The only non-elementary
+input is the checked `found_pair_deletion_descent` (part b): at a two-vertex orbit whose
+decorated quotient deletion is asymmetric, an identically card-aligned matching twist is a cut
+off that orbit.  Two such orbits give two cut witnesses; they are glued along the matching
+graph with both orbits removed. -/
+'''
+names = ['apexMatch_symm', 'apexMatch_right', 'cut_of_flag', 'cut_of_rigid_hub',
+         'rigidHub_reconstructible', 'rigidHub_of_twoRigid', 'twoRigid_reconstructible',
+         'cardOrbitwiseOn_rigidHub', 'cardOrbitwiseOn_twoRigid', 'statement_iff_rest',
+         'statement_iff_cardOrbitwise_rest', 'reduction_shape', 'statement_of_rest',
+         'oneRigid_reconstructible_of_starConstant']
+out = ('\n'.join(imp) + '\n' + body + hdr + '\n'.join(sec) + '\n' + tail + '\n' + endl + '\n\n'
+       + '\n'.join('#print axioms Recon.Scratch.R48.' + x for x in names) + '\n')
+open(f'{S}/r48_orbit.lean', 'w').write(out)
+print('wrote r48_orbit.lean', len(out.split('\n')), 'lines')

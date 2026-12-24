@@ -1,0 +1,42 @@
+$ cd lean && lake env lean Recon/Scratch/<R>/r48_core.lean
+exit code 0
+66a2b719a33fa61f538878d8970b0eb61f7b5646696dc7c77eec60821de5280f  r48_core.lean
+
+$ cd lean && lake env lean Recon/Scratch/<R>/r48_orbit.lean
+'Recon.Scratch.R48.apexMatch_symm' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R48.apexMatch_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R48.cut_of_flag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R48.cut_of_rigid_hub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R48.rigidHub_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R48.rigidHub_of_twoRigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R48.twoRigid_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R48.cardOrbitwiseOn_rigidHub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R48.cardOrbitwiseOn_twoRigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R48.statement_iff_rest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R48.statement_iff_cardOrbitwise_rest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R48.reduction_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R48.statement_of_rest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R48.oneRigid_reconstructible_of_starConstant' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit code 0
+da4b28a4a5b84d1b5764ce5e1f3f4644fde4bd780a44e0f61f44209d7f94a458  r48_orbit.lean
+
+$ python3 notes/sketches/<R>/r48_orbit/sanity_cycle_powers.py.txt   (computation on 19 named graphs; evidence only)
+C19^5-v: diam2-both=True H1(rank)=True orbits=9 rigid-deletions=8 TwoRigid-witness-pairs(u,u')=84 e.g. [(1, 2)]
+C22^6-v: diam2-both=True H1(rank)=True orbits=11 rigid-deletions=9 TwoRigid-witness-pairs(u,u')=104 e.g. [(1, 2)]
+C23^6-v: diam2-both=True H1(rank)=True orbits=11 rigid-deletions=10 TwoRigid-witness-pairs(u,u')=140 e.g. [(1, 2)]
+C26^7-v: diam2-both=True H1(rank)=True orbits=13 rigid-deletions=11 TwoRigid-witness-pairs(u,u')=168 e.g. [(1, 2)]
+C27^7-v: diam2-both=True H1(rank)=True orbits=13 rigid-deletions=12 TwoRigid-witness-pairs(u,u')=212 e.g. [(1, 2)]
+C29^8-v: diam2-both=True H1(rank)=True orbits=14 rigid-deletions=13 TwoRigid-witness-pairs(u,u')=272 e.g. [(1, 2)]
+C31^8-v: diam2-both=True H1(rank)=True orbits=15 rigid-deletions=14 TwoRigid-witness-pairs(u,u')=300 e.g. [(1, 2)]
+C31^9-v: diam2-both=True H1(rank)=True orbits=15 rigid-deletions=14 TwoRigid-witness-pairs(u,u')=340 e.g. [(1, 2)]
+C32^9-v: diam2-both=True H1(rank)=True orbits=16 rigid-deletions=14 TwoRigid-witness-pairs(u,u')=312 e.g. [(1, 2)]
+C33^9-v: diam2-both=True H1(rank)=True orbits=16 rigid-deletions=15 TwoRigid-witness-pairs(u,u')=368 e.g. [(1, 2)]
+C34^10-v: diam2-both=True H1(rank)=True orbits=17 rigid-deletions=15 TwoRigid-witness-pairs(u,u')=384 e.g. [(1, 2)]
+C34^9-v: diam2-both=True H1(rank)=True orbits=17 rigid-deletions=15 TwoRigid-witness-pairs(u,u')=336 e.g. [(1, 2)]
+C36^10-v: diam2-both=True H1(rank)=True orbits=18 rigid-deletions=16 TwoRigid-witness-pairs(u,u')=408 e.g. [(1, 2)]
+C37^10-v: diam2-both=True H1(rank)=True orbits=18 rigid-deletions=17 TwoRigid-witness-pairs(u,u')=480 e.g. [(1, 2)]
+C37^11-v: diam2-both=True H1(rank)=True orbits=18 rigid-deletions=17 TwoRigid-witness-pairs(u,u')=528 e.g. [(1, 2)]
+C38^10-v: diam2-both=True H1(rank)=True orbits=19 rigid-deletions=17 TwoRigid-witness-pairs(u,u')=440 e.g. [(1, 2)]
+C38^11-v: diam2-both=True H1(rank)=True orbits=19 rigid-deletions=17 TwoRigid-witness-pairs(u,u')=496 e.g. [(1, 2)]
+C39^10-v: diam2-both=True H1(rank)=True orbits=19 rigid-deletions=18 TwoRigid-witness-pairs(u,u')=524 e.g. [(1, 2)]
+C39^11-v: diam2-both=True H1(rank)=True orbits=19 rigid-deletions=18 TwoRigid-witness-pairs(u,u')=564 e.g. [(1, 2)]
