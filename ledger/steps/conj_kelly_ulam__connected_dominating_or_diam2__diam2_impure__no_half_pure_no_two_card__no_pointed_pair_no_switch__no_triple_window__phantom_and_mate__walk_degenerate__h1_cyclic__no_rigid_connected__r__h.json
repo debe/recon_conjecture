@@ -1,0 +1,38 @@
+{
+  "id": "conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__h",
+  "program": "conj",
+  "title": "Integral-H1 graphs with a rigid hub (asymmetric decorated quotient deletion glued along the matching graph) are reconstructible",
+  "statement_en": "Every graph G on n ≥ 3 vertices with an involutive automorphism t satisfying integral H1 (every integer vector orthogonal to all walk-count vectors and all degree-class indicators is t-antisymmetric) and a t-moved vertex u (a rigid hub) is reconstructible, where u is a rigid hub when (1) the quotient of the t-orbits other than the orbit of u, decorated by orbit sizes and all edge-block counts (internal blocks included), has no nontrivial automorphism, and (2) any two matching neighbours x, y of u (t-moved vertices in another orbit with G.Adj u x different from G.Adj u (t x)) are linked by a chain of matching neighbours of u in which consecutive ones a, b lie in one orbit, or are joined in the graph whose edges are the pairs c, t c and the matching pairs avoiding the orbits of u and of a second t-moved vertex u' whose orbit differs from those of u, a and b and whose decorated quotient deletion is asymmetric too. Standalone statement: the family RigidHub of round 48, inlined.",
+  "statement_lean": "Recon.ClassReconstructible (fun n G => (by classical exact (∃ t : Fin n ≃ Fin n, ((∀ x : Fin n, t (t x) = x) ∧ (∀ x y : Fin n, G.Adj (t x) (t y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (t x) = -f x)) ∧ (let orb := fun x : Fin n => ({x, t x} : Finset (Fin n)); let Ω := ↥(Set.range orb); let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω); let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y; let matching := fun x y : Fin n => atO x ≠ atO y ∧ t x ≠ x ∧ t y ≠ y ∧ ¬ (G.Adj x y ↔ G.Adj x (t y)); let rigidAt := fun i : Ω => ∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) → (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p; ∃ u : Fin n, t u ≠ u ∧ rigidAt (atO u) ∧ ∀ x y : Fin n, matching u x → matching u y → Relation.TransGen (fun a b : Fin n => matching u a ∧ matching u b ∧ (atO a = atO b ∨ ∃ u' : Fin n, t u' ≠ u' ∧ atO u ≠ atO u' ∧ atO a ≠ atO u' ∧ atO b ≠ atO u' ∧ rigidAt (atO u') ∧ (SimpleGraph.fromRel (fun c e : Fin n => c = t e ∨ (matching c e ∧ atO c ≠ atO u ∧ atO c ≠ atO u' ∧ atO e ≠ atO u ∧ atO e ≠ atO u'))).Reachable a b)) x y))))",
+  "statement_imports": [],
+  "statement_file": "lean/Recon/Statements/S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__h.lean",
+  "statement_sha256": "dff9ce664b4de7a32ad22a390dde8a0b50765a3fa03795e3f503b98252cd7c4c",
+  "status": "checked",
+  "author": "r48-reduce",
+  "created": "2026-12-24T21:59:19+00:00",
+  "parent": "conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r",
+  "is_root": false,
+  "human_approved": false,
+  "fidelity": [],
+  "children": [],
+  "reductions": [],
+  "negated_twin": "conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__h_neg",
+  "dead_ends": [],
+  "sketches": [],
+  "checked": {
+    "file": "lean/Recon/Checked/L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__h.lean",
+    "sha256": "942856e240d5ae7108b3a59147c4aee95d01d84ac792ef71ec67e642de32ff36",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "at": "2026-12-24T22:00:04+00:00",
+    "by": "r48-h",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
+  "refuted": null,
+  "priority": 50,
+  "frozen_at": "2026-12-24T21:59:19+00:00"
+}

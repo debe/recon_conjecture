@@ -121,7 +121,7 @@ extend, but no link from disjoint impure coincidences to Cfg0 was found. Open de
 `rigidHub_reconstructible` compiled: graphs with an integral-H1 involution and two rigid
 pair orbits glued along the matching graph are reconstructible; `S_r ⟺` reconstruction of
 D2H1 ∧ ¬RigidHub. Non-vacuous (C19^5 − v), not contained in the H1 siblings; unknown
-whether it meets the leaf. Blocked from submission by the id cap. See `notes/rounds/48.md`.
+whether it meets the leaf. After PR #94 (id cap 236): r reduced into `__h` (RigidHub, gate ACCEPTED) and `__x` (frozen remainder). See `notes/rounds/48.md`.
 
 ## Next target
 
