@@ -123,6 +123,12 @@ pair orbits glued along the matching graph are reconstructible; `S_r ⟺` recons
 D2H1 ∧ ¬RigidHub. Non-vacuous (C19^5 − v), not contained in the H1 siblings; unknown
 whether it meets the leaf. After PR #94 (id cap 236): r reduced into `__h` (RigidHub, gate ACCEPTED) and `__x` (frozen remainder). See `notes/rounds/48.md`.
 
+## Round 49: E-cyc ported
+
+E-cyc reduced like D-cyc: `g`, `q`, `p`, `r__h` checked (cite the D proofs), remainder
+`…__no_rgd_conn__r__x` frozen. Open leaves: D-noH1, `D__r__x`, E-noH1, `E__r__x`.
+See `notes/rounds/49.md`.
+
 ## Next target
 
 D-cyc, Lean-first (`docs/lean-first.md`): build directly against the open sub-cases of
