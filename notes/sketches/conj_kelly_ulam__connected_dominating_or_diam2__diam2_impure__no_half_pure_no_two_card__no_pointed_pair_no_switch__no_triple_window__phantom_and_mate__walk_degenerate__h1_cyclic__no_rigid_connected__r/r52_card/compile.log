@@ -1,0 +1,28 @@
+$ cd lean && borg schedule run --label r52 -- lake env lean Recon/Scratch/r52/r52_card.lean
+borg schedule: J1012 queued 2 CPU 8180 MiB
+borg schedule: J1012 running 2 CPU 8180 MiB backend="affinity"
+'Recon.Scratch.R52.compat_of_offcuts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R52.two_card_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R52.pinObsY_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R52.pinObsYS_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R52.pinObsYS_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R52.yCond_of_noObs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R52.yCond_of_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R52.not_compat_of_link' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R52.yCond_of_link' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R52.pinObsYS_of_pinX' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R52.yCond_of_two_pin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R52.pinObsY_or_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R52.split_pinObsYS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R52.rest_of_rest_pinObsYS' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R52.rest_of_rest_pinObsYS_E' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J1012 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1012 finished status=0 wall_ms=6362
+exit=0
+
+$ cd lean && borg schedule run --label r52 -- lake env lean Recon/Scratch/r52/r52_stmt_probe.lean
+borg schedule: J1013 queued 2 CPU 8090 MiB
+borg schedule: J1013 running 2 CPU 8090 MiB backend="affinity"
+borg schedule: J1013 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1013 finished status=0 wall_ms=4007
+exit=0

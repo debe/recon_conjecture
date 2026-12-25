@@ -1,0 +1,476 @@
+import Mathlib
+import Recon.Checked.L_found_pinned_parity_reconstruction
+import Recon.Checked.L_@@R@@__h
+import Recon.Checked.L_@@NRC@@__p
+import Recon.Statements.S_@@R@@__x__rest
+import Recon.Statements.S_@@R@@__x__pin_x
+import Recon.Statements.S_@@E@@__x__rest
+
+/-! Round 52 thinker probe: the obstructed pinned case with a SECOND card.
+Compiler artifact only; nothing here is a gate verdict.
+
+Setting: `t` an involutive automorphism of `G` (integral H1), `u` moved, p1 (rigid decorated
+quotient deletion) and p2 (unique partner in the card) at `u`.  The checked pinned normal form
+at `u` gives a cut witness `S` off the orbit of `u`, an odd automorphism `κ₁` of
+`G - u - t u` inverted by `t`, and the star discrepancy `J₁` with `κ₁ A = A Δ J₁`.
+
+New here: a second moved vertex `y` (another orbit) with p1.  The checked descent (b) at the
+orbit of `y` (cards at `y`, `t y`) gives a second cut witness `S₂` off the orbit of `y` with
+star discrepancy `J₂`; if p2 also holds at `y`, the checked normal form at `y` makes `J₂` the
+jump set of an odd inverted automorphism `κ₂` of `G - y - t y`.  The two stars differ by a
+cut of the matching graph (`Compat`, witness `D = S Δ S₂`).  So: if no such pair `(J₁, J₂)`
+with both stars non-constant exists, `K ≅ G`. -/
+
+namespace Recon.Scratch.R52
+
+open SimpleGraph
+open Recon.Checked.L_found_pair_deletion_descent Recon.Checked.L_found_pinned_normal_form
+  Recon.Checked.L_found_pinned_parity_reconstruction
+open Recon.Checked.L_@@R@@__h (cut_of_flag apexMatch_symm RigidAt glue_aux MOff)
+
+variable {n : ℕ}
+
+/-! ## Scratch abbreviations (conditions on `(G, t, v)` only) -/
+
+/-- `J` is a `t`-invariant set of vertices of the pair deletion at `v` adjacent to exactly one
+of `v`, `t v`. -/
+abbrev InL (G : SimpleGraph (Fin n)) (t : Equiv.Perm (Fin n)) (v : Fin n)
+    (J : V (U t (atO t v)) → Prop) : Prop :=
+  (∀ x y : V (U t (atO t v)), t x.val = y.val → (J x ↔ J y)) ∧
+  (∀ x : V (U t (atO t v)), J x → ¬ (G.Adj v x.val ↔ G.Adj (t v) x.val))
+
+/-- `κ` is an odd-order automorphism of the pair deletion at `v`, inverted by `t`, moving the
+attachment of `t v` to its symmetric difference with `J` (the output shape of the checked
+pinned normal form; `J` is determined by `κ`). -/
+abbrev Obs (G : SimpleGraph (Fin n)) (t : Equiv.Perm (Fin n)) (v : Fin n)
+    (κ : G.induce (U t (atO t v) : Set _) ≃g G.induce (U t (atO t v) : Set _))
+    (J : V (U t (atO t v)) → Prop) : Prop :=
+  Odd (orderOf κ) ∧
+  (∀ x y : V (U t (atO t v)), t (κ x).val = y.val → (κ y).val = t x.val) ∧
+  (∀ x : V (U t (atO t v)), G.Adj (t v) (κ.symm x).val ↔ ¬ (G.Adj (t v) x.val ↔ J x))
+
+/-- `J` is constant on the matching neighbours of `v` (empty or full star): harmless. -/
+abbrev JConst (G : SimpleGraph (Fin n)) (t : Equiv.Perm (Fin n)) (v : Fin n)
+    (J : V (U t (atO t v)) → Prop) : Prop :=
+  ∀ x x' : V (U t (atO t v)), apexMatch t G v x.val → apexMatch t G v x'.val → (J x ↔ J x')
+
+/-- p2 at `v`: in the card `G - v` the partner `t v` is the only vertex whose deletion has the
+isomorphism type of deleting `t v`. -/
+abbrev PinAt (G : SimpleGraph (Fin n)) (t : Equiv.Perm (Fin n)) (v : Fin n) (hv : t v ≠ v) :
+    Prop :=
+  ∀ b : ({v}ᶜ : Set (Fin n)), Nonempty (Recon.card (Recon.card G v) b ≃g
+    Recon.card (Recon.card G v) ⟨t v, hv⟩) → b = ⟨t v, hv⟩
+
+/-- The star of `J₁` at `u` and the star of `J₂` at `y` differ by a cut of the matching graph:
+there is an orbit set `D`, closed under matching edges off both orbits, with
+`J₁ = (α ↔ D)` on the matching neighbours of `u` off the orbit of `y`, `J₂ = (β ↔ D)` on those
+of `y` off the orbit of `u`, and `(J₁ y ↔ J₂ u) ↔ (α ↔ β)` when `u`, `y` are matched.
+(`α`, `β` play the role of `¬ D u`, `¬ D y`; `D` is unconstrained on the two orbits.) -/
+abbrev Compat (G : SimpleGraph (Fin n)) (t : Equiv.Perm (Fin n)) (u y : Fin n)
+    (J₁ : V (U t (atO t u)) → Prop) (J₂ : V (U t (atO t y)) → Prop) : Prop :=
+  ∃ (D : Fin n → Prop) (α β : Prop), (∀ a, D (t a) ↔ D a) ∧
+    (∀ a b, apexMatch t G a b → atO t a ≠ atO t u → atO t a ≠ atO t y → atO t b ≠ atO t u →
+      atO t b ≠ atO t y → (D a ↔ D b)) ∧
+    (∀ x : V (U t (atO t u)), apexMatch t G u x.val → atO t x.val ≠ atO t y →
+      (J₁ x ↔ (α ↔ D x.val))) ∧
+    (∀ x : V (U t (atO t y)), apexMatch t G y x.val → atO t x.val ≠ atO t u →
+      (J₂ x ↔ (β ↔ D x.val))) ∧
+    (∀ (a : V (U t (atO t u))) (b : V (U t (atO t y))), a.val = y → b.val = u →
+      apexMatch t G u y → ((J₁ a ↔ J₂ b) ↔ (α ↔ β)))
+
+/-- **The second-card condition at `u`.**  Every obstruction `(κ₁, J₁)` at `u` is harmless
+(constant star) or is tested by a second moved vertex `y` in another orbit with rigid quotient
+deletion: every candidate star `J₂` at `y` that differs from the star of `J₁` by a matching
+cut (and, when p2 holds at `y`, is the jump set of an odd inverted automorphism of
+`G - y - t y`) is constant.  Conditions on `(G, t, u, y, κ₁, κ₂)` only. -/
+abbrev YCond (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (t : Equiv.Perm (Fin n))
+    (u : Fin n) : Prop :=
+  ∀ (κ₁ : G.induce (U t (atO t u) : Set _) ≃g G.induce (U t (atO t u) : Set _))
+    (J₁ : V (U t (atO t u)) → Prop), InL G t u J₁ → Obs G t u κ₁ J₁ →
+    JConst G t u J₁ ∨
+    ∃ (y : Fin n) (hy : t y ≠ y), atO t u ≠ atO t y ∧ RigidAt t G (atO t y) ∧
+      ∀ J₂ : V (U t (atO t y)) → Prop, InL G t y J₂ →
+        (PinAt G t y hy → ∃ κ₂ : G.induce (U t (atO t y) : Set _) ≃g
+          G.induce (U t (atO t y) : Set _), Obs G t y κ₂ J₂) →
+        Compat G t u y J₁ J₂ → JConst G t y J₂
+
+/-! ## Propositional glue -/
+
+theorem c1_aux (M Q I X X' : Prop) (hm : M) (h : Q ↔ ¬ (I ↔ X')) :
+    (M ∧ ¬ (Q ↔ X)) ↔ (I ↔ (X ↔ X')) := by
+  tauto
+
+theorem c2_aux (M Q I X X' : Prop) (hm : M) (h : Q ↔ ¬ (I ↔ X)) :
+    (M ∧ ¬ (Q ↔ X')) ↔ (I ↔ (X ↔ X')) := by
+  tauto
+
+theorem c3_aux (M M' Q Q' α β : Prop) (hm : M) (hm' : M') (hq : Q ↔ Q') :
+    ((M ∧ ¬ (Q ↔ β)) ↔ (M' ∧ ¬ (Q' ↔ α))) ↔ (α ↔ β) := by
+  tauto
+
+theorem const_aux (M M' R R' : Prop) (hm : M) (hm' : M') (h : (M ∧ ¬ R) ↔ (M' ∧ ¬ R')) :
+    R ↔ R' := by
+  tauto
+
+/-! ## The star discrepancy of a cut witness is a legal `J` -/
+
+theorem apexJ_inL {G : SimpleGraph (Fin n)} {t : Equiv.Perm (Fin n)}
+    (ht : Function.Involutive t) (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y)
+    (v : Fin n) (Q : O t → O t → Prop) (S : Set (O t)) :
+    InL G t v (fun x : V (U t (atO t v)) => apexJ G v Q S x.val) := by
+  constructor
+  · intro x y h
+    change apexJ G v Q S x.val ↔ apexJ G v Q S y.val
+    rw [← h]
+    simp only [apexJ, apexMatch, ot ht, ht x.val]
+    rw [ne_comm (a := x.val) (b := t x.val),
+      iff_comm (a := G.Adj v (t x.val)) (b := G.Adj v x.val)]
+  · intro x h
+    have cross : G.Adj (t v) x.val ↔ G.Adj v (t x.val) := by
+      simpa only [ht x.val] using hg v (t x.val)
+    intro eq
+    exact h.1.2.2.2 (eq.trans cross)
+
+/-- A constant star discrepancy closes the cut (the checked `cut_of_flag`). -/
+theorem cut_of_const {G : SimpleGraph (Fin n)} {t : Equiv.Perm (Fin n)}
+    (ht : Function.Involutive t) (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y)
+    {Q : O t → O t → Prop} (qs : ∀ p q, Q p q → Q q p)
+    (qm : ∀ x y, Q (atO t x) (atO t y) → apexMatch t G x y) (v : Fin n) (S : Set (O t))
+    (hS : ∀ x y, atO t x ≠ atO t v → atO t y ≠ atO t v → apexMatch t G x y →
+      (Q (atO t x) (atO t y) ↔ ¬ (atO t x ∈ S ↔ atO t y ∈ S)))
+    (hc : JConst G t v (fun x : V (U t (atO t v)) => apexJ G v Q S x.val)) :
+    ∃ S2 : Set (O t), ∀ x y, Q (atO t x) (atO t y) ↔
+      apexMatch t G x y ∧ ¬ (atO t x ∈ S2 ↔ atO t y ∈ S2) := by
+  apply cut_of_flag ht hg qs qm v S hS
+  intro x x' hx hx'
+  have h := hc ⟨x, (memU ht).mpr (fun e => hx.1 e.symm)⟩
+    ⟨x', (memU ht).mpr (fun e => hx'.1 e.symm)⟩ hx hx'
+  exact const_aux _ _ _ _ hx hx' h
+
+/-- A matching twist keeps the involution. -/
+theorem twist_inv {G K : SimpleGraph (Fin n)} {t : Equiv.Perm (Fin n)}
+    (ht : Function.Involutive t) (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y)
+    {Q : O t → O t → Prop} (tw : Tw (G := G) (K := K) Q) (x y : Fin n) :
+    K.Adj (t x) (t y) ↔ K.Adj x y := by
+  have H := tw (t x) (t y)
+  rw [ot ht, ot ht] at H
+  by_cases h : Q (atO t x) (atO t y)
+  · exact (H.1 h).trans ((hg x (t y)).trans ((tw x y).1 h).symm)
+  · exact (H.2 h).trans ((hg x y).trans ((tw x y).2 h).symm)
+
+/-- **Two cut witnesses are compatible.**  If `S` is a cut witness for `Q` off the orbit of
+`u` and `S₂` one off the orbit of `y`, the two star discrepancies differ by the matching cut
+of `S Δ S₂`.  Pure logic: no card, no H1. -/
+theorem compat_of_offcuts {G : SimpleGraph (Fin n)} {t : Equiv.Perm (Fin n)}
+    (ht : Function.Involutive t) (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y)
+    {Q : O t → O t → Prop} (qs : ∀ p q, Q p q → Q q p) (u y : Fin n)
+    (hne : atO t u ≠ atO t y) (S S₂ : Set (O t))
+    (hS : ∀ a b, atO t a ≠ atO t u → atO t b ≠ atO t u → apexMatch t G a b →
+      (Q (atO t a) (atO t b) ↔ ¬ (atO t a ∈ S ↔ atO t b ∈ S)))
+    (hS₂ : ∀ a b, atO t a ≠ atO t y → atO t b ≠ atO t y → apexMatch t G a b →
+      (Q (atO t a) (atO t b) ↔ ¬ (atO t a ∈ S₂ ↔ atO t b ∈ S₂))) :
+    Compat G t u y (fun x : V (U t (atO t u)) => apexJ G u Q S x.val)
+      (fun x : V (U t (atO t y)) => apexJ G y Q S₂ x.val) := by
+  refine ⟨fun a => (atO t a ∈ S ↔ atO t a ∈ S₂), atO t u ∈ S₂, atO t y ∈ S, ?_, ?_, ?_, ?_, ?_⟩
+  · intro a
+    show (atO t (t a) ∈ S ↔ atO t (t a) ∈ S₂) ↔ (atO t a ∈ S ↔ atO t a ∈ S₂)
+    rw [ot ht]
+  · intro a b hm ha1 ha2 hb1 hb2
+    exact glue_aux _ _ _ _ _ (hS a b ha1 hb1 hm) (hS₂ a b ha2 hb2 hm)
+  · intro x hm hxy
+    exact c1_aux _ _ _ _ _ hm (hS₂ u x.val hne hxy hm)
+  · intro x hm hxu
+    exact c2_aux _ _ _ _ _ hm (hS y x.val (fun e => hne e.symm) hxu hm)
+  · intro a b ha hb hm
+    show ((apexMatch t G u a.val ∧ ¬ (Q (atO t u) (atO t a.val) ↔ atO t a.val ∈ S)) ↔
+      (apexMatch t G y b.val ∧ ¬ (Q (atO t y) (atO t b.val) ↔ atO t b.val ∈ S₂))) ↔ _
+    rw [ha, hb]
+    exact c3_aux _ _ _ _ _ _ hm (apexMatch_symm ht hg hm) ⟨qs _ _, qs _ _⟩
+
+/-! ## The two-card cut theorem -/
+
+/-- **Second card.**  `K` a matching twist of `G` along `Q`, identically card-aligned, real
+H1; `u` moved with rigid quotient deletion and a card map `K - u → G - u` fixing `t u`; the
+second-card condition `YCond` at `u`.  Then `Q` is a cut of the full matching graph.
+Inputs: the checked pinned normal form at `u`; at `y` the checked descent (b), and (under p2
+at `y`) the checked descent (a) + pinned normal form. -/
+theorem two_card_cut {G K : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+    {t : Equiv.Perm (Fin n)} (ht : Function.Involutive t)
+    (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y)
+    (hspan : ∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0)))
+    {Q : O t → O t → Prop} (qs : ∀ p q, Q p q → Q q p)
+    (qm : ∀ x y, Q (atO t x) (atO t y) → apexMatch t G x y) (tw : Tw (G := G) (K := K) Q)
+    (cards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card K v))
+    (u : Fin n) (hu : t u ≠ u) (qa : RigidAt t G (atO t u))
+    (f : Recon.card K u ≃g Recon.card G u) (hf : (f ⟨t u, hu⟩).val = t u)
+    (hY : YCond G t u) :
+    ∃ S : Set (O t), ∀ x y, Q (atO t x) (atO t y) ↔
+      apexMatch t G x y ∧ ¬ (atO t x ∈ S ↔ atO t y ∈ S) := by
+  classical
+  have hk := twist_inv ht hg tw
+  have hp : (if h : t u = u then u else (f ⟨t u, h⟩).val) = t u := by
+    simpa only [dite_eq_right hu] using hf
+  obtain ⟨S, k, _, hodd, hinv, hoff, ha, _⟩ :=
+    Recon.Checked.L_found_pinned_normal_form n G K t ht hg Q qs qm tw u hu qa f hp
+  have hoff : ∀ a b, atO t a ≠ atO t u → atO t b ≠ atO t u → apexMatch t G a b →
+      (Q (atO t a) (atO t b) ↔ ¬ (atO t a ∈ S ↔ atO t b ∈ S)) := hoff
+  rcases hY k (fun x => apexJ G u Q S x.val) (apexJ_inL ht hg u Q S) ⟨hodd, hinv, ha⟩ with
+    hc | ⟨y, hy, hne, qy, hY2⟩
+  · exact cut_of_const ht hg qs qm u S hoff hc
+  · have finish : ∀ S₂ : Set (O t),
+        (∀ a b, atO t a ≠ atO t y → atO t b ≠ atO t y → apexMatch t G a b →
+          (Q (atO t a) (atO t b) ↔ ¬ (atO t a ∈ S₂ ↔ atO t b ∈ S₂))) →
+        (PinAt G t y hy → ∃ κ₂ : G.induce (U t (atO t y) : Set _) ≃g
+          G.induce (U t (atO t y) : Set _),
+          Obs G t y κ₂ (fun x : V (U t (atO t y)) => apexJ G y Q S₂ x.val)) →
+        ∃ S' : Set (O t), ∀ x y, Q (atO t x) (atO t y) ↔
+          apexMatch t G x y ∧ ¬ (atO t x ∈ S' ↔ atO t y ∈ S') := by
+      intro S₂ hoff₂ hobs
+      exact cut_of_const ht hg qs qm y S₂ hoff₂
+        (hY2 _ (apexJ_inL ht hg y Q S₂) hobs
+          (compat_of_offcuts ht hg qs u y hne S S₂ hoff hoff₂))
+    have hi₂ : (atO t y).val.card = 2 := Finset.card_pair hy.symm
+    by_cases p2 : PinAt G t y hy
+    · obtain ⟨e⟩ := pairIso ht hg hspan qs qm tw cards hi₂ qy
+      have pin : (((cards y).some.symm) ⟨t y, hy⟩).val = t y :=
+        pinOfCard ht hy e (cards y).some.symm p2
+      have hpy : (if h : t y = y then y else (((cards y).some.symm) ⟨t y, h⟩).val) = t y := by
+        simpa only [dite_eq_right hy] using pin
+      obtain ⟨S₂, k₂, _, hodd₂, hinv₂, hoff₂, ha₂, _⟩ :=
+        Recon.Checked.L_found_pinned_normal_form n G K t ht hg Q qs qm tw y hy qy
+          (cards y).some.symm hpy
+      exact finish S₂ hoff₂ (fun _ => ⟨k₂, hodd₂, hinv₂, ha₂⟩)
+    · obtain ⟨S₂, hoff₂⟩ := (Recon.Checked.L_found_pair_deletion_descent n G K t ht hg hk hspan
+        Q qs qm tw cards (atO t y) hi₂).2 qy
+      exact finish S₂ hoff₂ (fun h => absurd h p2)
+
+/-! ## The class and its reconstructibility -/
+
+/-- Integral H1 for the involution `t` (the text of the step statements). -/
+def IntH1 {n : ℕ} (G : SimpleGraph (Fin n)) (t : Fin n ≃ Fin n) : Prop :=
+  (∀ x : Fin n, t (t x) = x) ∧
+  (∀ x y : Fin n, G.Adj (t x) (t y) ↔ G.Adj x y) ∧
+  (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) →
+    (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) →
+    ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) →
+    (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) →
+    ∀ x : Fin n, f (t x) = -f x)
+
+/-- **The class `PinObsY`** (Scratch abbreviations; for a reduction child the text has to be
+inlined in statement style).  Integral H1; a moved `u` with p1 and p2; the second-card
+condition `YCond` at `u`.  No `K`, no deck. -/
+def PinObsY : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => by
+    classical
+    exact ∃ t : Fin n ≃ Fin n, IntH1 G t ∧ ∃ (u : Fin n) (hu : t u ≠ u),
+      RigidAt t G (atO t u) ∧ PinAt G t u hu ∧ YCond G t u
+
+/-- Every graph of the class `PinObsY` is reconstructible. -/
+theorem pinObsY_reconstructible : Recon.ClassReconstructible PinObsY := by
+  classical
+  intro n hn G hC
+  obtain ⟨t, ⟨hinv, hg, hH1⟩, u, hu, qa, p2, hY⟩ := hC
+  have ht : Function.Involutive t := hinv
+  have hspan := Recon.Checked.L_@@NRC@@__p.real_of_integral G t hinv hH1
+  apply reconstructibleOfAligned
+  intro K cards
+  obtain ⟨Q, qs, qm, tw⟩ := alignedTwist hn ht hg hspan cards
+  obtain ⟨e⟩ := pairIso ht hg hspan qs qm tw cards (Finset.card_pair hu.symm) qa
+  have pin : (((cards u).some.symm) ⟨t u, hu⟩).val = t u :=
+    pinOfCard ht hu e (cards u).some.symm p2
+  exact isoOfGlobalCut ht hg tw
+    (two_card_cut ht hg hspan qs qm tw cards u hu qa (cards u).some.symm pin hY)
+
+/-- **The class `PinObsYS`: `PinObsY` in statement style** (self-contained text, the exact
+candidate `statement_lean` class body for a reduction child; it elaborates with `Recon.Basic`
+alone, see `r52_stmt_probe.lean`). -/
+def PinObsYS : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => @@CLS@@
+
+/-- The statement-style text is the class `PinObsY` (definitional unfolding). -/
+theorem pinObsYS_iff (n : ℕ) (G : SimpleGraph (Fin n)) : PinObsYS n G ↔ PinObsY n G :=
+  Iff.rfl
+
+/-- Every graph of the statement-style class is reconstructible. -/
+theorem pinObsYS_reconstructible : Recon.ClassReconstructible PinObsYS :=
+  fun n hn G h => pinObsY_reconstructible n hn G ((pinObsYS_iff n G).mp h)
+
+/-! ## Where the class sits -/
+
+/-- p3x (no obstruction) at `u`, in the abbreviations of this file. -/
+abbrev NoObs (G : SimpleGraph (Fin n)) (t : Equiv.Perm (Fin n)) (u : Fin n) : Prop :=
+  ∀ (κ : G.induce (U t (atO t u) : Set _) ≃g G.induce (U t (atO t u) : Set _))
+    (J : V (U t (atO t u)) → Prop), InL G t u J → Obs G t u κ J → ∀ x, ¬ J x
+
+/-- The one-card class is inside: no obstruction implies the second-card condition. -/
+theorem yCond_of_noObs {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {t : Equiv.Perm (Fin n)}
+    {u : Fin n} (h : NoObs G t u) : YCond G t u :=
+  fun κ J hJ hO => Or.inl (fun x x' _ _ => iff_of_false (h κ J hJ hO x) (h κ J hJ hO x'))
+
+/-- **Obstructed triples, one card.**  If every obstruction at `u` is empty or FULL (`J` is
+the whole set of vertices adjacent to exactly one of `u`, `t u`), the second-card condition
+holds.  A full obstruction is a genuine failure of p3x. -/
+theorem yCond_of_full {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {t : Equiv.Perm (Fin n)}
+    {u : Fin n}
+    (h : ∀ (κ : G.induce (U t (atO t u) : Set _) ≃g G.induce (U t (atO t u) : Set _))
+      (J : V (U t (atO t u)) → Prop), InL G t u J → Obs G t u κ J →
+      (∀ x, ¬ J x) ∨ ∀ x : V (U t (atO t u)), apexMatch t G u x.val → J x) : YCond G t u := by
+  intro κ J hJ hO
+  rcases h κ J hJ hO with h0 | h1
+  · exact Or.inl (fun x x' _ _ => iff_of_false (h0 x) (h0 x'))
+  · exact Or.inl (fun x x' hx hx' => iff_of_true (h1 x hx) (h1 x' hx'))
+
+/-- **Obstructed triples, second card.**  An obstruction `J₁` at `u` is incompatible with every
+star at `y` as soon as two matching neighbours `x`, `x'` of `u` off the orbit of `y`, joined in
+the matching graph minus the two orbits, are separated by `J₁`. -/
+theorem not_compat_of_link {G : SimpleGraph (Fin n)} {t : Equiv.Perm (Fin n)}
+    (u y : Fin n) (J₁ : V (U t (atO t u)) → Prop) (J₂ : V (U t (atO t y)) → Prop)
+    (x x' : V (U t (atO t u))) (hx : apexMatch t G u x.val) (hx' : apexMatch t G u x'.val)
+    (hxy : atO t x.val ≠ atO t y) (hxy' : atO t x'.val ≠ atO t y)
+    (hr : (MOff t G u y).Reachable x.val x'.val) (h1 : J₁ x) (h2 : ¬ J₁ x') :
+    ¬ Compat G t u y J₁ J₂ := by
+  rintro ⟨D, α, β, hDt, hD, hc1, _, _⟩
+  have hedge : ∀ a b, (MOff t G u y).Adj a b → (D a ↔ D b) := by
+    intro a b hab
+    rw [SimpleGraph.fromRel_adj] at hab
+    rcases hab.2 with (h | ⟨hm, ha1, ha2, hb1, hb2⟩) | (h | ⟨hm, hb1, hb2, ha1, ha2⟩)
+    · rw [h]; exact hDt b
+    · exact hD a b hm ha1 ha2 hb1 hb2
+    · rw [h]; exact (hDt a).symm
+    · exact (hD b a hm hb1 hb2 ha1 ha2).symm
+  have hwalk : ∀ v w, (MOff t G u y).Reachable v w → (D v ↔ D w) := by
+    intro v w hvw
+    obtain ⟨p⟩ := hvw
+    induction p with
+    | nil => exact Iff.rfl
+    | cons hadj _ ih => exact (hedge _ _ hadj).trans ih
+  have e1 := hc1 x hx hxy
+  have e2 := hc1 x' hx' hxy'
+  have e3 := hwalk _ _ hr
+  tauto
+
+/-- Consequence: a second rigid orbit that links across every non-constant obstruction gives
+the second-card condition (no p2 at `y` is needed in this form). -/
+theorem yCond_of_link {G : SimpleGraph (Fin n)} [DecidableRel G.Adj] {t : Equiv.Perm (Fin n)}
+    {u : Fin n}
+    (h : ∀ (κ : G.induce (U t (atO t u) : Set _) ≃g G.induce (U t (atO t u) : Set _))
+      (J : V (U t (atO t u)) → Prop), InL G t u J → Obs G t u κ J → JConst G t u J ∨
+      ∃ y : Fin n, t y ≠ y ∧ atO t u ≠ atO t y ∧ RigidAt t G (atO t y) ∧
+        ∃ x x' : V (U t (atO t u)), apexMatch t G u x.val ∧ apexMatch t G u x'.val ∧
+          atO t x.val ≠ atO t y ∧ atO t x'.val ≠ atO t y ∧
+          (MOff t G u y).Reachable x.val x'.val ∧ J x ∧ ¬ J x') : YCond G t u := by
+  intro κ J hJ hO
+  rcases h κ J hJ hO with hc | ⟨y, hy, hne, qy, x, x', hx, hx', hxy, hxy', hr, h1, h2⟩
+  · exact Or.inl hc
+  · exact Or.inr ⟨y, hy, hne, qy, fun J₂ _ _ hcomp =>
+      absurd hcomp (not_compat_of_link u y J J₂ x x' hx hx' hxy hxy' hr h1 h2)⟩
+
+/-- **The checked class of `…__r__x__pin_x` is inside `PinObsYS`.**  The trusted statement is
+`ClassReconstructible P` for its class text `P` (found by unification), and `P ⊆ PinObsYS`. -/
+theorem pinObsYS_of_pinX : ∃ P : (n : ℕ) → SimpleGraph (Fin n) → Prop,
+    (Recon.Statements.S_@@R@@__x__pin_x = Recon.ClassReconstructible P) ∧
+    ∀ (n : ℕ) (G : SimpleGraph (Fin n)), P n G → PinObsYS n G := by
+  classical
+  refine ⟨_, rfl, fun n G h => ?_⟩
+  obtain ⟨τ, hH, u, hu, h1, h2, h3⟩ := h
+  exact ⟨τ, hH, u, hu, h1, h2, yCond_of_noObs (t := τ) (fun κ J hJ hO =>
+    h3 κ hO.1 hO.2.1 J hJ.1 hJ.2 hO.2.2)⟩
+
+/-! ## Two pinned cards: the residual pair -/
+
+/-- **The residual of the two-card argument at `(u, y)`**: an obstruction at `u` and one at
+`y`, both with non-constant star, whose stars differ by a matching cut.  Condition on
+`(G, t, u, y)` only. -/
+abbrev ResidualPair (G : SimpleGraph (Fin n)) (t : Equiv.Perm (Fin n)) (u y : Fin n) : Prop :=
+  ∃ (κ₁ : G.induce (U t (atO t u) : Set _) ≃g G.induce (U t (atO t u) : Set _))
+    (J₁ : V (U t (atO t u)) → Prop)
+    (κ₂ : G.induce (U t (atO t y) : Set _) ≃g G.induce (U t (atO t y) : Set _))
+    (J₂ : V (U t (atO t y)) → Prop),
+    InL G t u J₁ ∧ Obs G t u κ₁ J₁ ∧ InL G t y J₂ ∧ Obs G t y κ₂ J₂ ∧
+    Compat G t u y J₁ J₂ ∧ ¬ JConst G t u J₁ ∧ ¬ JConst G t y J₂
+
+/-- **Two pinned cards.**  If a second moved vertex `y` in another orbit has p1 and p2, the
+second-card condition at `u` holds unless `(u, y)` carries a residual pair. -/
+theorem yCond_of_two_pin {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+    {t : Equiv.Perm (Fin n)} {u : Fin n} (y : Fin n) (hy : t y ≠ y)
+    (hne : atO t u ≠ atO t y) (qy : RigidAt t G (atO t y)) (p2y : PinAt G t y hy)
+    (h : ¬ ResidualPair G t u y) : YCond G t u := by
+  classical
+  intro κ J hJ hO
+  by_cases hc : JConst G t u J
+  · exact Or.inl hc
+  · refine Or.inr ⟨y, hy, hne, qy, fun J₂ hJ₂ hobs hcomp => ?_⟩
+    by_contra hc₂
+    obtain ⟨κ₂, hO₂⟩ := hobs p2y
+    exact h ⟨κ, J, κ₂, J₂, hJ, hO, hJ₂, hO₂, hcomp, hc, hc₂⟩
+
+/-- The class of graphs with a doubly pinned pair `(u, y)` carrying a residual pair. -/
+def PinResidual : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => by
+    classical
+    exact ∃ t : Fin n ≃ Fin n, IntH1 G t ∧ ∃ (u y : Fin n) (hu : t u ≠ u) (hy : t y ≠ y),
+      atO t u ≠ atO t y ∧ RigidAt t G (atO t u) ∧ PinAt G t u hu ∧
+      RigidAt t G (atO t y) ∧ PinAt G t y hy ∧ ResidualPair G t u y
+
+/-- OPEN, statement only (a def, not a theorem): the blocker of the two-pinned-card route.
+It is an openly stated reconstructibility assertion for the residual family, not a lemma
+smaller than that. -/
+def S_pin_residual : Prop := Recon.ClassReconstructible PinResidual
+
+/-- Doubly pinned pairs split exactly into `PinObsY` and `PinResidual`. -/
+theorem pinObsY_or_residual {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+    {t : Equiv.Perm (Fin n)} {u y : Fin n} (hy : t y ≠ y)
+    (hne : atO t u ≠ atO t y) (qy : RigidAt t G (atO t y)) (p2y : PinAt G t y hy) :
+    YCond G t u ∨ ResidualPair G t u y := by
+  classical
+  by_cases h : ResidualPair G t u y
+  · exact Or.inr h
+  · exact Or.inl (yCond_of_two_pin y hy hne qy p2y h)
+
+/-! ## Consumers in the generic split shape -/
+
+/-- Any class is reconstructible once its part outside `PinObsYS` is. -/
+theorem split_pinObsYS (P : (n : ℕ) → SimpleGraph (Fin n) → Prop)
+    (h : Recon.ClassReconstructible (fun n G => P n G ∧ ¬ PinObsYS n G)) :
+    Recon.ClassReconstructible P := by
+  classical
+  intro n hn G hP
+  by_cases hw : PinObsYS n G
+  · exact pinObsYS_reconstructible n hn G hw
+  · exact h n hn G ⟨hP, hw⟩
+
+/-- **Consumer at the frozen leaf `…__r__x__rest`** (D-cyc).  The trusted statement is
+`ClassReconstructible P` for its class text `P` (found by unification, not copied), and it
+follows from the part of `P` outside `PinObsYS`. -/
+theorem rest_of_rest_pinObsYS : ∃ P : (n : ℕ) → SimpleGraph (Fin n) → Prop,
+    (Recon.Statements.S_@@R@@__x__rest = Recon.ClassReconstructible P) ∧
+    (Recon.ClassReconstructible (fun n G => P n G ∧ ¬ PinObsYS n G) →
+      Recon.Statements.S_@@R@@__x__rest) :=
+  ⟨_, rfl, fun h => split_pinObsYS _ h⟩
+
+/-- The same consumer at the E-cyc twin leaf `…__no_rgd_conn__r__x__rest`. -/
+theorem rest_of_rest_pinObsYS_E : ∃ P : (n : ℕ) → SimpleGraph (Fin n) → Prop,
+    (Recon.Statements.S_@@E@@__x__rest = Recon.ClassReconstructible P) ∧
+    (Recon.ClassReconstructible (fun n G => P n G ∧ ¬ PinObsYS n G) →
+      Recon.Statements.S_@@E@@__x__rest) :=
+  ⟨_, rfl, fun h => split_pinObsYS _ h⟩
+
+end Recon.Scratch.R52
+
+#print axioms Recon.Scratch.R52.compat_of_offcuts
+#print axioms Recon.Scratch.R52.two_card_cut
+#print axioms Recon.Scratch.R52.pinObsY_reconstructible
+#print axioms Recon.Scratch.R52.pinObsYS_iff
+#print axioms Recon.Scratch.R52.pinObsYS_reconstructible
+#print axioms Recon.Scratch.R52.yCond_of_noObs
+#print axioms Recon.Scratch.R52.yCond_of_full
+#print axioms Recon.Scratch.R52.not_compat_of_link
+#print axioms Recon.Scratch.R52.yCond_of_link
+#print axioms Recon.Scratch.R52.pinObsYS_of_pinX
+#print axioms Recon.Scratch.R52.yCond_of_two_pin
+#print axioms Recon.Scratch.R52.pinObsY_or_residual
+#print axioms Recon.Scratch.R52.split_pinObsYS
+#print axioms Recon.Scratch.R52.rest_of_rest_pinObsYS
+#print axioms Recon.Scratch.R52.rest_of_rest_pinObsYS_E
