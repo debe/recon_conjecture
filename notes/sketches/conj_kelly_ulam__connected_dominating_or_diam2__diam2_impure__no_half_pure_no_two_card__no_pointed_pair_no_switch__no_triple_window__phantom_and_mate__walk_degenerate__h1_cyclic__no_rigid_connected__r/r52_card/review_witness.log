@@ -1,0 +1,62 @@
+== G10a: net+apex8, A={0,3} n = 9 edges 16 D2 (diam G, diam Gc <= 2): False
+   |Aut| = 2  nontrivial involutions: 1
+   tau [1, 0, 2, 4, 3, 5, 7, 6, 8] H1 holds
+     u 0 p1 False p2 True p3x True L_u [3, 4, 6, 7] RigidHub False YCond None
+     u 1 p1 False p2 True p3x True L_u [3, 4, 6, 7] RigidHub False YCond None
+     u 3 p1 False p2 True p3x True L_u [0, 1, 6, 7] RigidHub False YCond None
+     u 4 p1 False p2 True p3x True L_u [0, 1, 6, 7] RigidHub False YCond None
+     obstruction J1 [] constant
+     obstruction J1 [0, 1, 3, 4] constant
+     u 6 p1 True p2 True p3x False L_u [0, 1, 3, 4] RigidHub False YCond True
+     obstruction J1 [] constant
+     obstruction J1 [0, 1, 3, 4] constant
+     u 7 p1 True p2 True p3x False L_u [0, 1, 3, 4] RigidHub False YCond True
+   RESULT {'PinObsY': True, 'PinX': False, 'RigidHub': False}
+== G10b: net+apex8, A={0,3,8} n = 9 edges 18 D2 (diam G, diam Gc <= 2): False
+   |Aut| = 8  nontrivial involutions: 5
+   tau [0, 1, 2, 3, 6, 5, 4, 7, 8] H1 fails
+   tau [0, 1, 2, 7, 4, 5, 6, 3, 8] H1 fails
+   tau [0, 1, 2, 7, 6, 5, 4, 3, 8] H1 fails
+   tau [1, 0, 2, 4, 3, 5, 7, 6, 8] H1 fails
+   tau [1, 0, 2, 6, 7, 5, 3, 4, 8] H1 fails
+   RESULT {'PinObsY': False, 'PinX': False, 'RigidHub': False}
+== G10c: net+apex8, A={0,3}, u~tu n = 9 edges 17 D2 (diam G, diam Gc <= 2): False
+   |Aut| = 2  nontrivial involutions: 1
+   tau [1, 0, 2, 4, 3, 5, 7, 6, 8] H1 holds
+     u 0 p1 False p2 True p3x True L_u [3, 4, 6, 7] RigidHub False YCond None
+     u 1 p1 False p2 True p3x True L_u [3, 4, 6, 7] RigidHub False YCond None
+     u 3 p1 False p2 True p3x True L_u [0, 1, 6, 7] RigidHub False YCond None
+     u 4 p1 False p2 True p3x True L_u [0, 1, 6, 7] RigidHub False YCond None
+     obstruction J1 [] constant
+     obstruction J1 [0, 1, 3, 4] constant
+     u 6 p1 True p2 True p3x False L_u [0, 1, 3, 4] RigidHub False YCond True
+     obstruction J1 [] constant
+     obstruction J1 [0, 1, 3, 4] constant
+     u 7 p1 True p2 True p3x False L_u [0, 1, 3, 4] RigidHub False YCond True
+   RESULT {'PinObsY': True, 'PinX': False, 'RigidHub': False}
+== G10d: net+apex8, A={0,3,8}, u~tu n = 9 edges 19 D2 (diam G, diam Gc <= 2): False
+   |Aut| = 2  nontrivial involutions: 1
+   tau [1, 0, 2, 4, 3, 5, 7, 6, 8] H1 holds
+     u 0 p1 False p2 False p3x True L_u [3, 4, 6, 7] RigidHub False YCond None
+     u 1 p1 False p2 False p3x True L_u [3, 4, 6, 7] RigidHub False YCond None
+     obstruction J1 [] constant
+     u 3 p1 True p2 True p3x True L_u [0, 1, 6, 7] RigidHub False YCond True
+     obstruction J1 [] constant
+     u 4 p1 True p2 True p3x True L_u [0, 1, 6, 7] RigidHub False YCond True
+     u 6 p1 True p2 False p3x False L_u [0, 1, 3, 4] RigidHub False YCond None
+     u 7 p1 True p2 False p3x False L_u [0, 1, 3, 4] RigidHub False YCond None
+   RESULT {'PinObsY': True, 'PinX': True, 'RigidHub': False}
+== G10: D2 full-obstruction witness n = 10 edges 22 D2 (diam G, diam Gc <= 2): True
+   |Aut| = 2  nontrivial involutions: 1
+   tau [1, 0, 2, 4, 3, 5, 7, 6, 8, 9] H1 holds
+     u 0 p1 True p2 False p3x True L_u [3, 4, 6, 7] RigidHub False YCond None
+     u 1 p1 True p2 False p3x True L_u [3, 4, 6, 7] RigidHub False YCond None
+     u 3 p1 False p2 True p3x True L_u [0, 1, 6, 7] RigidHub False YCond None
+     u 4 p1 False p2 True p3x True L_u [0, 1, 6, 7] RigidHub False YCond None
+     obstruction J1 [] constant
+     obstruction J1 [0, 1, 3, 4] constant
+     u 6 p1 True p2 True p3x False L_u [0, 1, 3, 4] RigidHub False YCond True
+     obstruction J1 [] constant
+     obstruction J1 [0, 1, 3, 4] constant
+     u 7 p1 True p2 True p3x False L_u [0, 1, 3, 4] RigidHub False YCond True
+   RESULT {'PinObsY': True, 'PinX': False, 'RigidHub': False}

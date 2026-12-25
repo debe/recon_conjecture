@@ -142,6 +142,14 @@ StarConstant ⟺ reconstructibility of real-H1 graphs with one rigid orbit; gene
 - Live leaves: the two `__rest` children. Gain over `__x` unknown (no leaf member known).
 - Next formal obligation: the obstructed pinned case, using a second card at a vertex of J.
 
+## Round 52: second-card split (PinObsY)
+
+- Both `__x__rest` leaves reduced to {`__y`, `__r`}; both `__y` children checked by the gate
+  (p1 ∧ p2 ∧ YCond: obstructions constant, or forced constant by a second rigid orbit).
+- Live leaves: the two `__rest__r`. Class-level gain witnessed (G10), leaf-level gain unknown.
+- Next: the residual doubly pinned pair (needs a third orbit or a global input), or the
+  graphs with no pinned pair at all.
+
 ## Next target
 
 D-cyc, Lean-first (`docs/lean-first.md`): build directly against the open sub-cases of
