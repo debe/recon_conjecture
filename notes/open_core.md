@@ -129,6 +129,12 @@ E-cyc reduced like D-cyc: `g`, `q`, `p`, `r__h` checked (cite the D proofs), rem
 `…__no_rgd_conn__r__x` frozen. Open leaves: D-noH1, `D__r__x`, E-noH1, `E__r__x`.
 See `notes/rounds/49.md`.
 
+## Round 50: StarConstant is the class statement (local Lean)
+
+StarConstant ⟺ reconstructibility of real-H1 graphs with one rigid orbit; generic
+(`cutAll_iff`), no localisation. Live target: `StarNormal` on `__x ∩ OneRigid` using ¬`__p`
+(p2 or p3 fails at u). See `notes/rounds/50.md`.
+
 ## Next target
 
 D-cyc, Lean-first (`docs/lean-first.md`): build directly against the open sub-cases of
