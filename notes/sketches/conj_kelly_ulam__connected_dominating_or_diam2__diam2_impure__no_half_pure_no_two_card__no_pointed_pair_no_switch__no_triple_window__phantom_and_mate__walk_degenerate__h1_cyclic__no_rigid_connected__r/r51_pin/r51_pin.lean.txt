@@ -1,0 +1,629 @@
+import Mathlib
+import Recon.Checked.L_found_pinned_parity_reconstruction
+import Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__p
+import Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x
+
+/-! Round 51 thinker probe: the pinned sub-case of `StarNormal`.
+Compiler artifact only; nothing here is a gate verdict.  Generated file (see `gen.py.txt`,
+`body.lean.txt` in the sketch directory); the long class texts are inlined by the generator.
+
+Notation (pair deletion `X = G - u - t u`, `T` = restriction of `t`, `A` = neighbours of `t u`
+in `X`, `L` = vertices of `X` adjacent to exactly one of `u`, `t u`):
+
+* p3  (checked `found_pinned_*`, `…__p`): every odd-order `κ ∈ Aut X` inverted by `T` preserves
+  the parity of the `G`-degrees (equivalently: preserves `L`).
+* p3w (orbit count): for every such `κ` and every `x`, the number of `k < orderOf κ` with
+  `κ^k x ∈ L` is not a positive even number.
+* p3x (no obstruction): no such `κ` satisfies `κ A = A Δ J` for a non-empty `T`-invariant
+  `J ⊆ L`.
+
+Compiled here: p3 ⇒ p3w ⇒ p3x, and the pinned normal form closes under p3x alone. -/
+
+namespace Recon.Scratch.R51
+
+open SimpleGraph
+open Recon.Checked.L_found_pair_deletion_descent Recon.Checked.L_found_pinned_normal_form
+  Recon.Checked.L_found_pinned_parity_reconstruction Recon.Checked.L_found_pinned_degree_parity_cut
+
+/-! ## Abstract core -/
+
+lemma ncard_lt_filter (N : ℕ) (P : ℕ → Prop) [DecidablePred P] :
+    {k : ℕ | k < N ∧ P k}.ncard = ((Finset.range N).filter P).card := by
+  rw [← Set.ncard_coe_finset]
+  congr 1
+  ext k
+  simp
+
+/-- The agreeing set `L \ J` is invariant under `κ⁻¹`. -/
+lemma agree_invariant {X : Type*} {Xg : SimpleGraph X} (κ : Xg ≃g Xg)
+    (T : X → X) (A J : X → Prop)
+    (hInv : ∀ x, κ (T (κ x)) = T x) (hJT : ∀ x, J (T x) ↔ J x)
+    (hJS : ∀ x, J x → ¬ (A x ↔ A (T x)))
+    (hAttach : ∀ x, A (κ.symm x) ↔ ¬ (A x ↔ J x)) (x : X) :
+    ((¬ (A (κ.symm x) ↔ A (T (κ.symm x)))) ∧ ¬ J (κ.symm x)) ↔
+      ((¬ (A x ↔ A (T x))) ∧ ¬ J x) := by
+  have h1 := hAttach x
+  have e : T (κ.symm x) = κ (T x) := by
+    have := hInv (κ.symm x)
+    rw [RelIso.apply_symm_apply] at this
+    exact this.symm
+  have h2 := hAttach (κ (T x))
+  rw [RelIso.symm_apply_apply] at h2
+  have h3 : J (κ (T x)) ↔ J (κ.symm x) := by rw [← e]; exact hJT _
+  have h4 := hJS x
+  have h5 := hJS (κ.symm x)
+  rw [e] at h5 ⊢
+  tauto
+
+/-- Telescoping: the number of `J`-points among the first `m` points of a `κ⁻¹`-orbit is even
+iff `A` takes the same value at both ends. -/
+lemma orbit_even_aux {X : Type*} {Xg : SimpleGraph X} (κ : Xg ≃g Xg) (A J : X → Prop)
+    [DecidablePred J]
+    (hAttach : ∀ x, A (κ.symm x) ↔ ¬ (A x ↔ J x)) (x : X) (m : ℕ) :
+    Even ((Finset.range m).filter (fun k : ℕ => J ((κ⁻¹ ^ k) x))).card ↔
+      (A x ↔ A ((κ⁻¹ ^ m) x)) := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    have hs : (κ⁻¹ ^ (m + 1)) x = κ.symm ((κ⁻¹ ^ m) x) := by
+      rw [pow_succ']; rfl
+    have ha := hAttach ((κ⁻¹ ^ m) x)
+    rw [Finset.range_add_one, Finset.filter_insert, hs]
+    by_cases hj : J ((κ⁻¹ ^ m) x)
+    · rw [ite_eq_left_of_eq_true _ _ (eq_true hj), Finset.card_insert_of_notMem (by simp),
+        Nat.even_add_one]
+      tauto
+    · rw [ite_eq_right_of_eq_false _ _ (eq_false hj)]
+      tauto
+
+/-- The jump set meets every `κ`-orbit (counted over one period) in an even number of points.
+No oddness is used. -/
+lemma orbit_even {X : Type*} {Xg : SimpleGraph X} (κ : Xg ≃g Xg) (A J : X → Prop)
+    [DecidablePred J]
+    (hAttach : ∀ x, A (κ.symm x) ↔ ¬ (A x ↔ J x)) (x : X) :
+    Even ((Finset.range (orderOf κ⁻¹)).filter (fun k : ℕ => J ((κ⁻¹ ^ k) x))).card := by
+  rw [orbit_even_aux κ A J hAttach x, pow_orderOf_eq_one]
+  rfl
+
+/-- Abstract p3w ⇒ p3x: if no `κ⁻¹`-orbit count of the split set `L = {A ≠ A ∘ T}` is positive
+and even, the jump set `J` of the pinned normal form is empty. -/
+lemma no_jump_of_orbit_count {X : Type*} {Xg : SimpleGraph X} (κ : Xg ≃g Xg)
+    (T : X → X) (A J : X → Prop) (hOdd : Odd (orderOf κ))
+    (hInv : ∀ x, κ (T (κ x)) = T x) (hJT : ∀ x, J (T x) ↔ J x)
+    (hJS : ∀ x, J x → ¬ (A x ↔ A (T x)))
+    (hAttach : ∀ x, A (κ.symm x) ↔ ¬ (A x ↔ J x))
+    (hW : ∀ (x : X) (m : ℕ), {k : ℕ | k < orderOf κ⁻¹ ∧
+      ¬ (A ((κ⁻¹ ^ k) x) ↔ A (T ((κ⁻¹ ^ k) x)))}.ncard ≠ 2 * (m + 1)) :
+    ∀ x, ¬ J x := by
+  classical
+  intro x hx
+  have inv (k : ℕ) : ((¬ (A ((κ⁻¹ ^ k) x) ↔ A (T ((κ⁻¹ ^ k) x)))) ∧ ¬ J ((κ⁻¹ ^ k) x)) ↔
+      ((¬ (A x ↔ A (T x))) ∧ ¬ J x) := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      have hs : (κ⁻¹ ^ (k + 1)) x = κ.symm ((κ⁻¹ ^ k) x) := by
+        rw [pow_succ']; rfl
+      rw [hs]
+      exact (agree_invariant κ T A J hInv hJT hJS hAttach _).trans ih
+  have eq (k : ℕ) : (¬ (A ((κ⁻¹ ^ k) x) ↔ A (T ((κ⁻¹ ^ k) x)))) ↔ J ((κ⁻¹ ^ k) x) := by
+    have h1 := inv k
+    have h2 := hJS ((κ⁻¹ ^ k) x)
+    tauto
+  have hset : {k : ℕ | k < orderOf κ⁻¹ ∧ ¬ (A ((κ⁻¹ ^ k) x) ↔ A (T ((κ⁻¹ ^ k) x)))} =
+      {k : ℕ | k < orderOf κ⁻¹ ∧ J ((κ⁻¹ ^ k) x)} := by
+    ext k
+    simp only [Set.mem_ofPred_eq, eq k]
+  obtain ⟨c, hc⟩ := orbit_even κ A J hAttach x
+  have hpos : 0 < ((Finset.range (orderOf κ⁻¹)).filter (fun k : ℕ => J ((κ⁻¹ ^ k) x))).card := by
+    apply Finset.card_pos.mpr
+    refine ⟨0, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr ?_, by simpa using hx⟩⟩
+    rw [orderOf_inv]
+    exact hOdd.pos
+  apply hW x (c - 1)
+  rw [hset, ncard_lt_filter]
+  omega
+
+/-! ## Concrete forms on the pair deletion -/
+
+/-- p3x in Scratch abbreviations: there is no odd-order automorphism `κ` of the pair deletion,
+inverted by `t`, that moves the attachment of `t u` to its symmetric difference with a
+non-empty `t`-invariant set `J` of vertices adjacent to exactly one of `u`, `t u`.
+This is a condition on `(G, t, u)` only. -/
+def NoObstruction {n : ℕ} (G : SimpleGraph (Fin n)) (t : Equiv.Perm (Fin n)) (u : Fin n) : Prop :=
+  ∀ κ : G.induce (U t (atO t u) : Set _) ≃g G.induce (U t (atO t u) : Set _), Odd (orderOf κ) →
+    (∀ x y : V (U t (atO t u)), t (κ x).val = y.val → (κ y).val = t x.val) →
+    ∀ J : V (U t (atO t u)) → Prop, (∀ x y : V (U t (atO t u)), t x.val = y.val → (J x ↔ J y)) →
+    (∀ x : V (U t (atO t u)), J x → ¬ (G.Adj u x.val ↔ G.Adj (t u) x.val)) →
+    (∀ x : V (U t (atO t u)), G.Adj (t u) (κ.symm x).val ↔ ¬ (G.Adj (t u) x.val ↔ J x)) →
+    ∀ x : V (U t (atO t u)), ¬ J x
+
+/-- p3w in Scratch abbreviations. -/
+def OrbitCount {n : ℕ} (G : SimpleGraph (Fin n)) (t : Equiv.Perm (Fin n)) (u : Fin n) : Prop :=
+  ∀ κ : G.induce (U t (atO t u) : Set _) ≃g G.induce (U t (atO t u) : Set _), Odd (orderOf κ) →
+    (∀ x y : V (U t (atO t u)), t (κ x).val = y.val → (κ y).val = t x.val) →
+    ∀ (x : V (U t (atO t u))) (m : ℕ), {k : ℕ | k < orderOf κ ∧
+      ¬ (G.Adj u ((κ ^ k) x).val ↔ G.Adj (t u) ((κ ^ k) x).val)}.ncard ≠ 2 * (m + 1)
+
+/-- p3w ⇒ p3x. -/
+theorem noObstruction_of_orbitCount {n : ℕ} {G : SimpleGraph (Fin n)} {t : Equiv.Perm (Fin n)}
+    (ht : Function.Involutive t) (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y) (u : Fin n)
+    (dw : OrbitCount G t u) : NoObstruction G t u := by
+  intro κ hodd hinv J hJT hJL hAtt
+  let W := U t (atO t u)
+  let T := aut ht G hg W (invU ht (atO t u))
+  let A (x : V W) := G.Adj (t u) x.val
+  have inv (x : V W) : κ (T (κ x)) = T x := Subtype.ext (hinv x _ rfl)
+  have jt (x : V W) : J (T x) ↔ J x := (hJT x (T x) rfl).symm
+  have js (x : V W) (h : J x) : ¬ (A x ↔ A (T x)) := by
+    have h' := hJL x h
+    change ¬ (G.Adj (t u) x.val ↔ G.Adj (t u) (t x.val))
+    rw [hg]
+    exact fun e => h' e.symm
+  have hodd' : Odd (orderOf κ⁻¹) := by rwa [orderOf_inv]
+  have hinv' : ∀ x y : V W, t ((κ⁻¹) x).val = y.val → ((κ⁻¹) y).val = t x.val := by
+    intro x y h
+    have h1 : T (κ.symm x) = y := Subtype.ext h
+    have h2 := inv (κ.symm x)
+    rw [RelIso.apply_symm_apply, h1] at h2
+    have h3 : κ.symm y = T x := by rw [← h2, RelIso.symm_apply_apply]
+    exact congrArg Subtype.val h3
+  refine no_jump_of_orbit_count κ T A J hodd inv jt js hAtt ?_
+  intro x m hbad
+  apply dw κ⁻¹ hodd' hinv' x m
+  rw [← hbad]
+  congr 1
+  ext j
+  simp only [Set.mem_ofPred_eq]
+  apply and_congr_right
+  intro _
+  change (¬ (G.Adj u ((κ⁻¹ ^ j) x).val ↔ G.Adj (t u) ((κ⁻¹ ^ j) x).val)) ↔
+    ¬ (G.Adj (t u) ((κ⁻¹ ^ j) x).val ↔ G.Adj (t u) (t ((κ⁻¹ ^ j) x).val))
+  rw [hg]
+  exact not_congr iff_comm
+
+/-- p3 ⇒ p3w: an automorphism of the pair deletion preserving the parity of the `G`-degrees
+preserves the set of vertices adjacent to exactly one of `u`, `t u`, so an orbit count is `0`
+or the (odd) order. -/
+theorem orbitCount_of_degreeParity {n : ℕ} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+    {t : Equiv.Perm (Fin n)} (ht : Function.Involutive t)
+    (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y) (u : Fin n) (hu : t u ≠ u)
+    (dp : ∀ κ : G.induce (U t (atO t u) : Set _) ≃g G.induce (U t (atO t u) : Set _),
+      Odd (orderOf κ) →
+      (∀ x y : V (U t (atO t u)), t (κ x).val = y.val → (κ y).val = t x.val) →
+      ∀ x : V (U t (atO t u)), G.degree (κ x).val % 2 = G.degree x.val % 2) :
+    OrbitCount G t u := by
+  classical
+  intro κ hodd hinv x m
+  have hsplit := degreeSplit ht hg u hu κ (dp κ hodd hinv)
+  have step (y : V (U t (atO t u))) :
+      (¬ (G.Adj u (κ y).val ↔ G.Adj (t u) (κ y).val)) ↔ ¬ (G.Adj u y.val ↔ G.Adj (t u) y.val) := by
+    have h := hsplit y
+    change (¬ (G.Adj (t u) (κ y).val ↔ G.Adj (t u) (t (κ y).val))) ↔
+      ¬ (G.Adj (t u) y.val ↔ G.Adj (t u) (t y.val)) at h
+    rw [hg, hg] at h
+    tauto
+  have all (k : ℕ) : (¬ (G.Adj u ((κ ^ k) x).val ↔ G.Adj (t u) ((κ ^ k) x).val)) ↔
+      ¬ (G.Adj u x.val ↔ G.Adj (t u) x.val) := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      have hs : (κ ^ (k + 1)) x = κ ((κ ^ k) x) := by rw [pow_succ']; rfl
+      rw [hs]
+      exact (step _).trans ih
+  rw [ncard_lt_filter]
+  by_cases hx : ¬ (G.Adj u x.val ↔ G.Adj (t u) x.val)
+  · rw [Finset.filter_true_of_mem (fun k _ => (all k).mpr hx), Finset.card_range]
+    obtain ⟨j, hj⟩ := hodd
+    omega
+  · rw [Finset.filter_false_of_mem (fun k _ => fun h => hx ((all k).mp h))]
+    simp
+
+/-! ## The pinned cut and reconstruction theorems without p3 -/
+
+/-- **Pinned cut without p3** (statement text = `S_found_pinned_degree_parity_cut` with the
+degree-parity hypothesis replaced by the no-obstruction hypothesis p3x). -/
+def S_pinned_no_obstruction_cut : Prop :=
+  by
+  classical
+  exact ∀ (n : ℕ) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj] (t : Equiv.Perm (Fin n)),
+    Function.Involutive t → (∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y) →
+    let orb := fun x : Fin n => ({x, t x} : Finset (Fin n))
+    let Ω := ↥(Set.range orb)
+    let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω)
+    let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y
+    let matching := fun x y : Fin n => atO x ≠ atO y ∧ t x ≠ x ∧ t y ≠ y ∧ ¬ (G.Adj x y ↔ G.Adj x (t y))
+    ∀ Q : Ω → Ω → Prop, (∀ p q, Q p q → Q q p) → (∀ x y, Q (atO x) (atO y) → matching x y) →
+    (∀ x y, (Q (atO x) (atO y) → (K.Adj x y ↔ G.Adj x (t y))) ∧ (¬ Q (atO x) (atO y) → (K.Adj x y ↔ G.Adj x y))) →
+    ∀ u : Fin n, t u ≠ u →
+    let i := atO u
+    let U := (i.valᶜ : Finset (Fin n))
+    let X := G.induce (U : Set _)
+    (∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) →
+      (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p) →
+    ∀ f : Recon.card K u ≃g Recon.card G u,
+    let p := fun y : Fin n => if h : y = u then u else (f ⟨y,h⟩).val
+    p (t u) = t u →
+    (∀ κ : X ≃g X, Odd (orderOf κ) → (∀ x y : ↥(U : Set _), t (κ x).val = y.val → (κ y).val = t x.val) → ∀ J : ↥(U : Set (Fin n)) → Prop, (∀ x y : ↥(U : Set (Fin n)), t x.val = y.val → (J x ↔ J y)) → (∀ x : ↥(U : Set (Fin n)), J x → ¬ (G.Adj u x.val ↔ G.Adj (t u) x.val)) → (∀ x : ↥(U : Set (Fin n)), G.Adj (t u) (κ.symm x).val ↔ ¬ (G.Adj (t u) x.val ↔ J x)) → ∀ x : ↥(U : Set (Fin n)), ¬ J x) →
+    ∃ S : Set Ω, ∀ x y, Q (atO x) (atO y) ↔ matching x y ∧ ¬ (atO x ∈ S ↔ atO y ∈ S)
+
+theorem pinned_no_obstruction_cut : S_pinned_no_obstruction_cut := by
+  classical
+  intro n G K _ t ht hg orb Ω atO' block' matching Q hsym hmatch tw u hu i W X qa f p hpin dx
+  obtain ⟨S, k, hS, hodd, hinv, hoff, ha, _⟩ :=
+    Recon.Checked.L_found_pinned_normal_form n G K t ht hg Q hsym hmatch tw u hu qa f hpin
+  let J (x : V W) := apexJ G u Q S x.val
+  have jt (x y : V W) (h : t x.val = y.val) : J x ↔ J y := by
+    change apexJ G u Q S x.val ↔ apexJ G u Q S y.val
+    rw [← h]
+    simp only [apexJ, apexMatch, ot ht, ht x.val]
+    rw [ne_comm (a := x.val) (b := t x.val), iff_comm (a := G.Adj u (t x.val)) (b := G.Adj u x.val)]
+  have jl (x : V W) (h : J x) : ¬ (G.Adj u x.val ↔ G.Adj (t u) x.val) := by
+    have cross : G.Adj (t u) x.val ↔ G.Adj u (t x.val) := by simpa only [ht x.val] using hg u (t x.val)
+    intro eq
+    exact h.1.2.2.2 (eq.trans cross)
+  exact ⟨S, fullCut ht hg hsym hmatch (fun h => (hS i h).1 rfl) hoff (dx k hodd hinv J jt jl ha)⟩
+
+/-- **Pinned orbit-parity cut** (statement text = `S_found_pinned_degree_parity_cut` with the
+degree-parity hypothesis replaced by the weaker orbit-count hypothesis p3w). -/
+def S_pinned_orbit_parity_cut : Prop :=
+  by
+  classical
+  exact ∀ (n : ℕ) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj] (t : Equiv.Perm (Fin n)),
+    Function.Involutive t → (∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y) →
+    let orb := fun x : Fin n => ({x, t x} : Finset (Fin n))
+    let Ω := ↥(Set.range orb)
+    let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω)
+    let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y
+    let matching := fun x y : Fin n => atO x ≠ atO y ∧ t x ≠ x ∧ t y ≠ y ∧ ¬ (G.Adj x y ↔ G.Adj x (t y))
+    ∀ Q : Ω → Ω → Prop, (∀ p q, Q p q → Q q p) → (∀ x y, Q (atO x) (atO y) → matching x y) →
+    (∀ x y, (Q (atO x) (atO y) → (K.Adj x y ↔ G.Adj x (t y))) ∧ (¬ Q (atO x) (atO y) → (K.Adj x y ↔ G.Adj x y))) →
+    ∀ u : Fin n, t u ≠ u →
+    let i := atO u
+    let U := (i.valᶜ : Finset (Fin n))
+    let X := G.induce (U : Set _)
+    (∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) →
+      (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p) →
+    ∀ f : Recon.card K u ≃g Recon.card G u,
+    let p := fun y : Fin n => if h : y = u then u else (f ⟨y,h⟩).val
+    p (t u) = t u →
+    (∀ κ : X ≃g X, Odd (orderOf κ) → (∀ x y : ↥(U : Set _), t (κ x).val = y.val → (κ y).val = t x.val) → ∀ (x : ↥(U : Set (Fin n))) (m : ℕ), {k : ℕ | k < orderOf κ ∧ ¬ (G.Adj u ((κ ^ k) x).val ↔ G.Adj (t u) ((κ ^ k) x).val)}.ncard ≠ 2 * (m + 1)) →
+    ∃ S : Set Ω, ∀ x y, Q (atO x) (atO y) ↔ matching x y ∧ ¬ (atO x ∈ S ↔ atO y ∈ S)
+
+theorem pinned_orbit_parity_cut : S_pinned_orbit_parity_cut := by
+  classical
+  intro n G K _ t ht hg orb Ω atO' block' matching Q hsym hmatch tw u hu i W X qa f p hpin dw
+  exact pinned_no_obstruction_cut n G K t ht hg Q hsym hmatch tw u hu qa f hpin
+    (noObstruction_of_orbitCount ht hg u dw)
+
+/-- **Pinned reconstruction without p3** (statement text =
+`S_found_pinned_parity_reconstruction` with p3 replaced by p3x). -/
+def S_pinned_no_obstruction_reconstruction : Prop :=
+  by
+  classical
+  exact ∀ n : ℕ, 3 ≤ n → ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (t : Equiv.Perm (Fin n)),
+    Function.Involutive t → (∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y) →
+    (∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0))) →
+    let orb := fun x : Fin n => ({x, t x} : Finset (Fin n))
+    let Ω := ↥(Set.range orb)
+    let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω)
+    let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y
+    ∀ (u : Fin n) (hu : t u ≠ u),
+    let i := atO u
+    let U := (i.valᶜ : Finset (Fin n))
+    let X := G.induce (U : Set _)
+    (∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) →
+      (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p) →
+    let a := (⟨t u, hu⟩ : ({u}ᶜ : Set (Fin n)))
+    (∀ b : ({u}ᶜ : Set (Fin n)), Nonempty (Recon.card (Recon.card G u) b ≃g Recon.card (Recon.card G u) a) → b = a) →
+    (∀ κ : X ≃g X, Odd (orderOf κ) → (∀ x y : ↥(U : Set _), t (κ x).val = y.val → (κ y).val = t x.val) → ∀ J : ↥(U : Set (Fin n)) → Prop, (∀ x y : ↥(U : Set (Fin n)), t x.val = y.val → (J x ↔ J y)) → (∀ x : ↥(U : Set (Fin n)), J x → ¬ (G.Adj u x.val ↔ G.Adj (t u) x.val)) → (∀ x : ↥(U : Set (Fin n)), G.Adj (t u) (κ.symm x).val ↔ ¬ (G.Adj (t u) x.val ↔ J x)) → ∀ x : ↥(U : Set (Fin n)), ¬ J x) →
+    Recon.Reconstructible G
+
+theorem pinned_no_obstruction_reconstruction : S_pinned_no_obstruction_reconstruction := by
+  classical
+  intro n hn G _ t ht hg hspan orb Ω atO' block' u hu i W X qa a unique dx
+  apply reconstructibleOfAligned
+  intro K cards
+  obtain ⟨Q, qs, qm, tw⟩ := alignedTwist hn ht hg hspan cards
+  have hi : i.val.card = 2 := Finset.card_pair hu.symm
+  obtain ⟨e⟩ := pairIso ht hg hspan qs qm tw cards hi qa
+  let f := (cards u).some.symm
+  have pin : (f a).val = t u := pinOfCard ht hu e f unique
+  have hp : (if h : t u = u then u else (f ⟨t u,h⟩).val) = t u := by
+    simpa only [dite_eq_right hu] using pin
+  exact isoOfGlobalCut ht hg tw (pinned_no_obstruction_cut n G K t ht hg Q qs qm tw u hu qa f hp dx)
+
+/-- **Pinned orbit-parity reconstruction** (statement text =
+`S_found_pinned_parity_reconstruction` with p3 replaced by p3w). -/
+def S_pinned_orbit_parity_reconstruction : Prop :=
+  by
+  classical
+  exact ∀ n : ℕ, 3 ≤ n → ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (t : Equiv.Perm (Fin n)),
+    Function.Involutive t → (∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y) →
+    (∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0))) →
+    let orb := fun x : Fin n => ({x, t x} : Finset (Fin n))
+    let Ω := ↥(Set.range orb)
+    let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω)
+    let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y
+    ∀ (u : Fin n) (hu : t u ≠ u),
+    let i := atO u
+    let U := (i.valᶜ : Finset (Fin n))
+    let X := G.induce (U : Set _)
+    (∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) →
+      (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p) →
+    let a := (⟨t u, hu⟩ : ({u}ᶜ : Set (Fin n)))
+    (∀ b : ({u}ᶜ : Set (Fin n)), Nonempty (Recon.card (Recon.card G u) b ≃g Recon.card (Recon.card G u) a) → b = a) →
+    (∀ κ : X ≃g X, Odd (orderOf κ) → (∀ x y : ↥(U : Set _), t (κ x).val = y.val → (κ y).val = t x.val) → ∀ (x : ↥(U : Set (Fin n))) (m : ℕ), {k : ℕ | k < orderOf κ ∧ ¬ (G.Adj u ((κ ^ k) x).val ↔ G.Adj (t u) ((κ ^ k) x).val)}.ncard ≠ 2 * (m + 1)) →
+    Recon.Reconstructible G
+
+theorem pinned_orbit_parity_reconstruction : S_pinned_orbit_parity_reconstruction := by
+  classical
+  intro n hn G _ t ht hg hspan orb Ω atO' block' u hu i W X qa a unique dw
+  exact pinned_no_obstruction_reconstruction n hn G t ht hg hspan u hu qa unique
+    (noObstruction_of_orbitCount ht hg u dw)
+
+/-! ## Classes in statement style (integral H1, as in the frozen statements) -/
+
+/-- The class of the checked sibling `…__p` (verbatim text of its statement): p1 ∧ p2 ∧ p3. -/
+def Pin : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => (by classical exact (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (let orb := fun x : Fin n => ({x, τ x} : Finset (Fin n)); let Ω := ↥(Set.range orb); let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω); let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y; ∃ (u : Fin n) (hu : τ u ≠ u), let i := atO u; let U := (i.valᶜ : Finset (Fin n)); let X := G.induce (U : Set _); (∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) → (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p) ∧ (let a := (⟨τ u, hu⟩ : ({u}ᶜ : Set (Fin n))); ∀ b : ({u}ᶜ : Set (Fin n)), Nonempty (Recon.card (Recon.card G u) b ≃g Recon.card (Recon.card G u) a) → b = a) ∧ (∀ κ : X ≃g X, Odd (orderOf κ) → (∀ x y : ↥(U : Set _), τ (κ x).val = y.val → (κ y).val = τ x.val) → ∀ x : ↥(U : Set _), G.degree (κ x).val % 2 = G.degree x.val % 2))))
+
+/-- **The class `PinW`**: the text of `Pin` with p3 replaced by the orbit-count form p3w. -/
+def PinW : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => (by classical exact (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (let orb := fun x : Fin n => ({x, τ x} : Finset (Fin n)); let Ω := ↥(Set.range orb); let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω); let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y; ∃ (u : Fin n) (hu : τ u ≠ u), let i := atO u; let U := (i.valᶜ : Finset (Fin n)); let X := G.induce (U : Set _); (∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) → (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p) ∧ (let a := (⟨τ u, hu⟩ : ({u}ᶜ : Set (Fin n))); ∀ b : ({u}ᶜ : Set (Fin n)), Nonempty (Recon.card (Recon.card G u) b ≃g Recon.card (Recon.card G u) a) → b = a) ∧ (∀ κ : X ≃g X, Odd (orderOf κ) → (∀ x y : ↥(U : Set _), τ (κ x).val = y.val → (κ y).val = τ x.val) → ∀ (x : ↥(U : Set (Fin n))) (m : ℕ), {k : ℕ | k < orderOf κ ∧ ¬ (G.Adj u ((κ ^ k) x).val ↔ G.Adj (τ u) ((κ ^ k) x).val)}.ncard ≠ 2 * (m + 1)))))
+
+/-- **The class `PinX`**: the text of `Pin` with p3 replaced by the no-obstruction form p3x. -/
+def PinX : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => (by classical exact (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (let orb := fun x : Fin n => ({x, τ x} : Finset (Fin n)); let Ω := ↥(Set.range orb); let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω); let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y; ∃ (u : Fin n) (hu : τ u ≠ u), let i := atO u; let U := (i.valᶜ : Finset (Fin n)); let X := G.induce (U : Set _); (∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) → (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p) ∧ (let a := (⟨τ u, hu⟩ : ({u}ᶜ : Set (Fin n))); ∀ b : ({u}ᶜ : Set (Fin n)), Nonempty (Recon.card (Recon.card G u) b ≃g Recon.card (Recon.card G u) a) → b = a) ∧ (∀ κ : X ≃g X, Odd (orderOf κ) → (∀ x y : ↥(U : Set _), τ (κ x).val = y.val → (κ y).val = τ x.val) → ∀ J : ↥(U : Set (Fin n)) → Prop, (∀ x y : ↥(U : Set (Fin n)), τ x.val = y.val → (J x ↔ J y)) → (∀ x : ↥(U : Set (Fin n)), J x → ¬ (G.Adj u x.val ↔ G.Adj (τ u) x.val)) → (∀ x : ↥(U : Set (Fin n)), G.Adj (τ u) (κ.symm x).val ↔ ¬ (G.Adj (τ u) x.val ↔ J x)) → ∀ x : ↥(U : Set (Fin n)), ¬ J x))))
+
+theorem pinX_reconstructible : Recon.ClassReconstructible PinX := by
+  classical
+  intro n hn G hC
+  obtain ⟨τ, ⟨hinv, haut, hH1⟩, u, hu, h1, h2, h3⟩ := hC
+  exact pinned_no_obstruction_reconstruction n hn G τ hinv haut
+    (Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__p.real_of_integral G τ hinv hH1) u hu h1 h2 h3
+
+/-- `PinW ⊆ PinX`. -/
+theorem pinX_of_pinW (n : ℕ) (G : SimpleGraph (Fin n)) (h : PinW n G) : PinX n G := by
+  classical
+  obtain ⟨τ, ⟨hinv, haut, hH1⟩, u, hu, h1, h2, h3⟩ := h
+  exact ⟨τ, ⟨hinv, haut, hH1⟩, u, hu, h1, h2, noObstruction_of_orbitCount hinv haut u h3⟩
+
+/-- `Pin ⊆ PinW`: the checked class is contained in the new one. -/
+theorem pinW_of_pin (n : ℕ) (G : SimpleGraph (Fin n)) (h : Pin n G) : PinW n G := by
+  classical
+  obtain ⟨τ, ⟨hinv, haut, hH1⟩, u, hu, h1, h2, h3⟩ := h
+  exact ⟨τ, ⟨hinv, haut, hH1⟩, u, hu, h1, h2, orbitCount_of_degreeParity hinv haut u hu h3⟩
+
+theorem pinW_reconstructible : Recon.ClassReconstructible PinW :=
+  fun n hn G h => pinX_reconstructible n hn G (pinX_of_pinW n G h)
+
+/-- Generic consumer: any class is reconstructible once its part outside `PinX` is. -/
+theorem split_pinX (P : (n : ℕ) → SimpleGraph (Fin n) → Prop)
+    (h : Recon.ClassReconstructible (fun n G => P n G ∧ ¬ PinX n G)) :
+    Recon.ClassReconstructible P := by
+  classical
+  intro n hn G hP
+  by_cases hw : PinX n G
+  · exact pinX_reconstructible n hn G hw
+  · exact h n hn G ⟨hP, hw⟩
+
+/-- Generic consumer for the smaller class `PinW`. -/
+theorem split_pinW (P : (n : ℕ) → SimpleGraph (Fin n) → Prop)
+    (h : Recon.ClassReconstructible (fun n G => P n G ∧ ¬ PinW n G)) :
+    Recon.ClassReconstructible P := by
+  classical
+  intro n hn G hP
+  by_cases hw : PinW n G
+  · exact pinW_reconstructible n hn G hw
+  · exact h n hn G ⟨hP, hw⟩
+
+/-- **Consumer at the frozen leaf `…__r__x`** (class text copied verbatim by the generator):
+the leaf follows from its remainder outside `PinX`. -/
+theorem x_of_rest_pinX
+    (h : Recon.ClassReconstructible (fun n G => (((((((((G.Connected ∧ Gᶜ.Connected ∧ (∀ u v : Fin n, G.edist u v ≤ 2 ∧ Gᶜ.edist u v ≤ 2) ∧ ¬ (∃ u : Fin n, ∀ x y x' y' : Fin n, (G.neighborSet x).ncard = (G.neighborSet u).ncard → (G.neighborSet x').ncard = (G.neighborSet u).ncard → x ≠ y → x' ≠ y' → Nonempty (G.induce ({x, y}ᶜ : Set (Fin n)) ≃g G.induce ({x', y'}ᶜ : Set (Fin n))) → (G.Adj x y ↔ G.Adj x' y')) ∧ ¬ (∃ u v : Fin n, u ≠ v ∧ (∀ T : Finset (Fin n), Nonempty (G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce (T : Set (Fin n))) → (T : Set (Fin n)) = {u, v}ᶜ) ∧ ∀ g : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), ∃ h : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), (∀ x : ({u, v}ᶜ : Set (Fin n)), G.Adj v (h x).1 ↔ G.Adj v x.1) ∧ (∀ x : ({u, v}ᶜ : Set (Fin n)), G.Adj u (g (h x)).1 ↔ G.Adj u x.1)) ∧ ¬ (∃ u : Fin n, ∀ j : ℕ, (∀ y : Fin n, G.Adj u y → (G.neighborSet y).ncard = j + 1 → ∀ x' y' : Fin n, (G.neighborSet x').ncard = (G.neighborSet u).ncard → x' ≠ y' → Nonempty (G.induce ({u, y}ᶜ : Set (Fin n)) ≃g G.induce ({x', y'}ᶜ : Set (Fin n))) → G.Adj x' y') ∨ (∀ y : Fin n, y ≠ u → ¬ G.Adj u y → (G.neighborSet y).ncard = j → ∀ x' y' : Fin n, (G.neighborSet x').ncard = (G.neighborSet u).ncard → x' ≠ y' → Nonempty (G.induce ({u, y}ᶜ : Set (Fin n)) ≃g G.induce ({x', y'}ᶜ : Set (Fin n))) → ¬ G.Adj x' y')) ∧ ¬ ((∃ d : ℕ, ∀ x : Fin n, (G.neighborSet x).ncard = d ∨ (G.neighborSet x).ncard = d + 1) ∧ (∀ x y : Fin n, (G.neighborSet x).ncard = (G.neighborSet y).ncard → Nonempty (G.induce ({x}ᶜ : Set (Fin n)) ≃g G.induce ({y}ᶜ : Set (Fin n)))) ∧ ∃ u u' : Fin n, ∃ α : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u'}ᶜ : Set (Fin n)), ∃ x : ({u}ᶜ : Set (Fin n)), G.Adj u x.1 ∧ ¬ G.Adj u' (α x).1)) ∧ ¬ (∃ u v : Fin n, u ≠ v ∧ (G.Adj u v → (G.neighborSet u).ncard + 1 ≠ (G.neighborSet v).ncard ∧ (G.neighborSet u).ncard ≠ (G.neighborSet v).ncard) ∧ (¬ G.Adj u v → (G.neighborSet u).ncard ≠ (G.neighborSet v).ncard ∧ (G.neighborSet u).ncard ≠ (G.neighborSet v).ncard + 1) ∧ {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (G.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) ∧ ¬ (p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v) ∧ ¬ (p.1 ≠ p.2 ∧ ∃ x' y' : Fin n, (x' ≠ y' ∧ ∃ e : G.induce ({x'}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({x'}ᶜ : Set (Fin n)), z.1 = y' → (e z).1 = v) ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({y'}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = x')}.ncard < {p : Fin n × Fin n | (p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v)}.ncard ∧ ∀ x y : Fin n, (x ≠ y ∧ ∃ e : G.induce ({x}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({x}ᶜ : Set (Fin n)), z.1 = y → (e z).1 = v) → ∀ g : G.induce ({x, y}ᶜ : Set (Fin n)) ≃g G.induce ({x, y}ᶜ : Set (Fin n)), ∀ z : ({x, y}ᶜ : Set (Fin n)), (G.neighborSet (g z).1).ncard = (G.neighborSet z.1).ncard) ∧ ¬ (∃ u v : Fin n, u ≠ v ∧ (∃ κ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)), ∀ z : ({u}ᶜ : Set (Fin n)), z.1 = v → (κ z).1 = u) ∧ {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (G.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) ∧ ¬ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v}.ncard < {p : Fin n × Fin n | p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v}.ncard ∧ ∀ g : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), ∀ x : ({u, v}ᶜ : Set (Fin n)), (G.neighborSet (g x).1).ncard = (G.neighborSet x.1).ncard) ∧ ¬ (∃ a b : ℤ, (∀ x : Fin n, ∑ y : Fin n, Set.indicator (G.neighborSet x) (fun y => ((G.neighborSet y).ncard : ℤ)) y = a * ((G.neighborSet x).ncard : ℤ) + b) ∧ ∃ u' : Fin n, (∀ f : Fin n → ℤ, (∀ x : Fin n, ∑ y : Fin n, Set.indicator (G.neighborSet x) f y = (a - ((G.neighborSet u').ncard : ℤ)) * f x) → f = 0) ∧ ∃ u : Fin n, ∃ α : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u'}ᶜ : Set (Fin n)), ∃ x : ({u}ᶜ : Set (Fin n)), G.Adj u x.1 ∧ ¬ G.Adj u' (α x).1)) ∧ ¬ (∃ u v w : Fin n, u ≠ v ∧ u ≠ w ∧ v ≠ w ∧ {p : Fin n × Fin n × Fin n | p.1 ≠ p.2.1 ∧ p.1 ≠ p.2.2 ∧ p.2.1 ≠ p.2.2 ∧ (∃ e : G.induce ({p.1, p.2.1}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), ∀ t : ({p.1, p.2.1}ᶜ : Set (Fin n)), t.1 = p.2.2 → (e t).1 = w) ∧ (G.Adj u v → ((G.neighborSet p.1).ncard + 1 = (G.neighborSet v).ncard ∨ (G.neighborSet p.1).ncard = (G.neighborSet v).ncard)) ∧ (¬ G.Adj u v → ((G.neighborSet p.1).ncard = (G.neighborSet v).ncard ∨ (G.neighborSet p.1).ncard = (G.neighborSet v).ncard + 1)) ∧ ¬ ∃ x' y' z' : Fin n, (x' ≠ y' ∧ x' ≠ z' ∧ y' ≠ z' ∧ ∃ e : G.induce ({x'}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ t : ({x'}ᶜ : Set (Fin n)), (t.1 = y' → (e t).1 = v) ∧ (t.1 = z' → (e t).1 = w)) ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({y'}ᶜ : Set (Fin n)), ∀ t : ({p.1}ᶜ : Set (Fin n)), (t.1 = p.2.1 → (e t).1 = x') ∧ (t.1 = p.2.2 → (e t).1 = z')}.ncard < {p : Fin n × Fin n × Fin n | p.1 ≠ p.2.1 ∧ p.1 ≠ p.2.2 ∧ p.2.1 ≠ p.2.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ t : ({p.1}ᶜ : Set (Fin n)), (t.1 = p.2.1 → (e t).1 = v) ∧ (t.1 = p.2.2 → (e t).1 = w)}.ncard ∧ ∀ x y z : Fin n, (x ≠ y ∧ x ≠ z ∧ y ≠ z ∧ ∃ e : G.induce ({x}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ t : ({x}ᶜ : Set (Fin n)), (t.1 = y → (e t).1 = v) ∧ (t.1 = z → (e t).1 = w)) → ∀ g : G.induce ({x, y}ᶜ : Set (Fin n)) ≃g G.induce ({x, y}ᶜ : Set (Fin n)), (∀ t : ({x, y}ᶜ : Set (Fin n)), t.1 = z → (g t).1 = z) → (∀ t : ({x, y}ᶜ : Set (Fin n)), G.Adj x (g t).1 ↔ G.Adj x t.1) ∨ (∀ t : ({x, y}ᶜ : Set (Fin n)), (G.neighborSet (g t).1).ncard = (G.neighborSet t.1).ncard))) ∧ ¬ (∃ u v : Fin n, u ≠ v ∧ ∀ K : SimpleGraph (Fin n), (∃ τ : Fin n ≃ Fin n, ∀ x : Fin n, (G.neighborSet x).ncard = (K.neighborSet (τ x)).ncard ∧ ∑ y : Fin n, Set.indicator (G.neighborSet x) (fun y => ((G.neighborSet y).ncard : ℤ)) y = ∑ y : Fin n, Set.indicator (K.neighborSet (τ x)) (fun y => ((K.neighborSet y).ncard : ℤ)) y) → (∀ r s : Fin n, r ≠ s → Nonempty (G.induce ({r, s}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) → {p : Fin n × Fin n | p.1 ≠ p.2 ∧ ∃ e : K.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = s}.ncard = {p : Fin n × Fin n | p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = s}.ncard) → {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (K.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)))}.ncard = {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (G.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)))}.ncard → Nonempty (G ≃g K)) ∧ ¬ (∀ D : SimpleGraph (Fin n), (∀ w y : Fin n, D.Adj w y → (∃ y₁ w₁ : Fin n, y₁ ≠ w ∧ y₁ ≠ y ∧ w₁ ≠ w ∧ w₁ ≠ y ∧ (G.Adj w y → (G.Adj w y₁ → (G.neighborSet y₁).ncard = (G.neighborSet y).ncard + 1) ∧ (¬ G.Adj w y₁ → (G.neighborSet y₁).ncard = (G.neighborSet y).ncard) ∧ (G.Adj y w₁ → (G.neighborSet w₁).ncard = (G.neighborSet w).ncard + 1) ∧ (¬ G.Adj y w₁ → (G.neighborSet w₁).ncard = (G.neighborSet w).ncard)) ∧ (¬ G.Adj w y → (G.Adj w y₁ → (G.neighborSet y₁).ncard = (G.neighborSet y).ncard) ∧ (¬ G.Adj w y₁ → (G.neighborSet y₁).ncard + 1 = (G.neighborSet y).ncard) ∧ (G.Adj y w₁ → (G.neighborSet w₁).ncard = (G.neighborSet w).ncard) ∧ (¬ G.Adj y w₁ → (G.neighborSet w₁).ncard + 1 = (G.neighborSet w).ncard)) ∧ Nonempty (G.induce ({w, y₁}ᶜ : Set (Fin n)) ≃g G.induce ({y, w₁}ᶜ : Set (Fin n))))) → (∀ v : Fin n, ∀ k : ℕ, {y : Fin n | D.Adj v y ∧ G.Adj v y ∧ (G.neighborSet y).ncard = k}.ncard = {y : Fin n | D.Adj v y ∧ ¬ G.Adj v y ∧ (G.neighborSet y).ncard = k}.ncard) → (∀ k : ℕ, k ≤ 4 → k < n → ∀ F : SimpleGraph (Fin k), {S : Finset (Fin n) | Nonempty ((symmDiff G D).induce (S : Set (Fin n)) ≃g F)}.ncard = {S : Finset (Fin n) | Nonempty (G.induce (S : Set (Fin n)) ≃g F)}.ncard) → Nonempty (G ≃g symmDiff G D))) ∧ ¬ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ k : ℕ, ∀ x : Fin n, w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f g : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {x : Fin n | (G.neighborSet x).ncard = j} f x = 0) → (∀ k : ℕ, ∑ x : Fin n, g x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {x : Fin n | (G.neighborSet x).ncard = j} g x = 0) → ∃ a b : ℤ, (a ≠ 0 ∨ b ≠ 0) ∧ ∀ x : Fin n, a * f x + b * g x = 0) ∧ ¬ (∃ x : Fin n, ∀ w : ℕ → Fin n → ℤ, (∀ y : Fin n, w 0 y = 1) → (∀ k : ℕ, ∀ y : Fin n, w (k + 1) y = ∑ z : Fin n, Set.indicator {z : Fin n | G.Adj y z ∧ y ≠ x ∧ z ≠ x} (w k) z) → ∀ δ : Fin n → ℤ, δ x = 0 → (∀ y : Fin n, G.Adj x y → δ y = 0 ∨ δ y = -1) → (∀ y : Fin n, ¬ G.Adj x y → δ y = 0 ∨ δ y = 1) → (∀ j : ℕ, ∑ y : Fin n, Set.indicator {y : Fin n | {z : Fin n | G.Adj y z ∧ z ≠ x}.ncard = j} δ y = 0) → (∀ k : ℕ, ∑ y : Fin n, δ y * w k y = 0) → δ = 0)) ∧ (∃ τ : Fin n ≃ Fin n, (∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ ∀ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) → ¬ (SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))).IsAcyclic) ∧ ¬ (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (∀ g : Equiv.Perm (Fin n), (∀ v, τ v = v → g v = v) → (∀ v, g (τ v) = τ (g v)) → (∀ a b, τ a ≠ a → τ b ≠ b → (G.Adj (g a) (g b) ↔ G.Adj a b)) → ∀ v, g v = v ∨ g v = τ v) ∧ (∀ S : Set (Fin n), (∀ a ∈ S, τ a ≠ a) → (∀ a ∈ S, τ a ∈ S) → S.Nonempty → (∃ b, τ b ≠ b ∧ b ∉ S) → ∃ a ∈ S, ∃ b, τ b ≠ b ∧ b ∉ S ∧ ¬ (G.Adj a b ↔ G.Adj a (τ b))) ∧ {v : Fin n | τ v = v}.ncard ≤ {v : Fin n | τ v ≠ v}.ncard ∧ (∃ x y, x ≠ y ∧ τ x = x ∧ τ y = y))) ∧ ¬ (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (∀ g : Equiv.Perm (Fin n), (∀ v, τ v = v → g v = v) → (∀ v, g (τ v) = τ (g v)) → (∀ a b, τ a ≠ a → τ b ≠ b → (G.Adj (g a) (g b) ↔ G.Adj a b)) → ∀ v, g v = v ∨ g v = τ v) ∧ (∃ x y, x ≠ y ∧ τ x = x ∧ τ y = y) ∧ ¬ (∃ x : Fin n, τ x = x ∧ ∃ π : Fin n ≃ Fin n, (∀ v, π (π v) = v) ∧ (∀ v, τ v ≠ v → π v = v) ∧ π x = x ∧ (∃ f, π f ≠ f) ∧ (∀ a b, a ≠ x → b ≠ x → (G.Adj (π a) (π b) ↔ G.Adj a b)) ∧ ∃ S : Set (Fin n), (∀ a ∈ S, τ a ≠ a) ∧ (∀ a ∈ S, τ a ∈ S) ∧ (∀ a ∈ S, ∀ b, τ b ≠ b → b ∉ S → (G.Adj a b ↔ G.Adj a (τ b))) ∧ {b : Fin n | τ b ≠ b ∧ b ∉ S}.ncard = {f : Fin n | π f ≠ f}.ncard)) ∧ ¬ (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ ∃ x : Fin n, τ x = x ∧ (∀ e : Equiv.Perm (Fin n), e x = x → (∀ v, e (τ v) = τ (e v)) → (∀ a b, a ≠ x → b ≠ x → ((G.Adj (e a) (e b) ∧ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∧ G.Adj a (τ b))) ∧ ((G.Adj (e a) (e b) ∨ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∨ G.Adj a (τ b)))) → ∀ v, e v = v ∨ e v = τ v)) ∧ ¬ (by classical exact (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (let orb := fun x : Fin n => ({x, τ x} : Finset (Fin n)); let Ω := ↥(Set.range orb); let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω); let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y; ∃ (u : Fin n) (hu : τ u ≠ u), let i := atO u; let U := (i.valᶜ : Finset (Fin n)); let X := G.induce (U : Set _); (∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) → (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p) ∧ (let a := (⟨τ u, hu⟩ : ({u}ᶜ : Set (Fin n))); ∀ b : ({u}ᶜ : Set (Fin n)), Nonempty (Recon.card (Recon.card G u) b ≃g Recon.card (Recon.card G u) a) → b = a) ∧ (∀ κ : X ≃g X, Odd (orderOf κ) → (∀ x y : ↥(U : Set _), τ (κ x).val = y.val → (κ y).val = τ x.val) → ∀ x : ↥(U : Set _), G.degree (κ x).val % 2 = G.degree x.val % 2))))) ∧ ¬ (by classical exact (∃ t : Fin n ≃ Fin n, ((∀ x : Fin n, t (t x) = x) ∧ (∀ x y : Fin n, G.Adj (t x) (t y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (t x) = -f x)) ∧ (let orb := fun x : Fin n => ({x, t x} : Finset (Fin n)); let Ω := ↥(Set.range orb); let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω); let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y; let matching := fun x y : Fin n => atO x ≠ atO y ∧ t x ≠ x ∧ t y ≠ y ∧ ¬ (G.Adj x y ↔ G.Adj x (t y)); let rigidAt := fun i : Ω => ∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) → (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p; ∃ u : Fin n, t u ≠ u ∧ rigidAt (atO u) ∧ ∀ x y : Fin n, matching u x → matching u y → Relation.TransGen (fun a b : Fin n => matching u a ∧ matching u b ∧ (atO a = atO b ∨ ∃ u' : Fin n, t u' ≠ u' ∧ atO u ≠ atO u' ∧ atO a ≠ atO u' ∧ atO b ≠ atO u' ∧ rigidAt (atO u') ∧ (SimpleGraph.fromRel (fun c e : Fin n => c = t e ∨ (matching c e ∧ atO c ≠ atO u ∧ atO c ≠ atO u' ∧ atO e ≠ atO u ∧ atO e ≠ atO u'))).Reachable a b)) x y)))) ∧ ¬ PinX n G)) :
+    Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x :=
+  split_pinX _ h
+
+/-- The same for `PinW`. -/
+theorem x_of_rest_pinW
+    (h : Recon.ClassReconstructible (fun n G => (((((((((G.Connected ∧ Gᶜ.Connected ∧ (∀ u v : Fin n, G.edist u v ≤ 2 ∧ Gᶜ.edist u v ≤ 2) ∧ ¬ (∃ u : Fin n, ∀ x y x' y' : Fin n, (G.neighborSet x).ncard = (G.neighborSet u).ncard → (G.neighborSet x').ncard = (G.neighborSet u).ncard → x ≠ y → x' ≠ y' → Nonempty (G.induce ({x, y}ᶜ : Set (Fin n)) ≃g G.induce ({x', y'}ᶜ : Set (Fin n))) → (G.Adj x y ↔ G.Adj x' y')) ∧ ¬ (∃ u v : Fin n, u ≠ v ∧ (∀ T : Finset (Fin n), Nonempty (G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce (T : Set (Fin n))) → (T : Set (Fin n)) = {u, v}ᶜ) ∧ ∀ g : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), ∃ h : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), (∀ x : ({u, v}ᶜ : Set (Fin n)), G.Adj v (h x).1 ↔ G.Adj v x.1) ∧ (∀ x : ({u, v}ᶜ : Set (Fin n)), G.Adj u (g (h x)).1 ↔ G.Adj u x.1)) ∧ ¬ (∃ u : Fin n, ∀ j : ℕ, (∀ y : Fin n, G.Adj u y → (G.neighborSet y).ncard = j + 1 → ∀ x' y' : Fin n, (G.neighborSet x').ncard = (G.neighborSet u).ncard → x' ≠ y' → Nonempty (G.induce ({u, y}ᶜ : Set (Fin n)) ≃g G.induce ({x', y'}ᶜ : Set (Fin n))) → G.Adj x' y') ∨ (∀ y : Fin n, y ≠ u → ¬ G.Adj u y → (G.neighborSet y).ncard = j → ∀ x' y' : Fin n, (G.neighborSet x').ncard = (G.neighborSet u).ncard → x' ≠ y' → Nonempty (G.induce ({u, y}ᶜ : Set (Fin n)) ≃g G.induce ({x', y'}ᶜ : Set (Fin n))) → ¬ G.Adj x' y')) ∧ ¬ ((∃ d : ℕ, ∀ x : Fin n, (G.neighborSet x).ncard = d ∨ (G.neighborSet x).ncard = d + 1) ∧ (∀ x y : Fin n, (G.neighborSet x).ncard = (G.neighborSet y).ncard → Nonempty (G.induce ({x}ᶜ : Set (Fin n)) ≃g G.induce ({y}ᶜ : Set (Fin n)))) ∧ ∃ u u' : Fin n, ∃ α : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u'}ᶜ : Set (Fin n)), ∃ x : ({u}ᶜ : Set (Fin n)), G.Adj u x.1 ∧ ¬ G.Adj u' (α x).1)) ∧ ¬ (∃ u v : Fin n, u ≠ v ∧ (G.Adj u v → (G.neighborSet u).ncard + 1 ≠ (G.neighborSet v).ncard ∧ (G.neighborSet u).ncard ≠ (G.neighborSet v).ncard) ∧ (¬ G.Adj u v → (G.neighborSet u).ncard ≠ (G.neighborSet v).ncard ∧ (G.neighborSet u).ncard ≠ (G.neighborSet v).ncard + 1) ∧ {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (G.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) ∧ ¬ (p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v) ∧ ¬ (p.1 ≠ p.2 ∧ ∃ x' y' : Fin n, (x' ≠ y' ∧ ∃ e : G.induce ({x'}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({x'}ᶜ : Set (Fin n)), z.1 = y' → (e z).1 = v) ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({y'}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = x')}.ncard < {p : Fin n × Fin n | (p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v)}.ncard ∧ ∀ x y : Fin n, (x ≠ y ∧ ∃ e : G.induce ({x}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({x}ᶜ : Set (Fin n)), z.1 = y → (e z).1 = v) → ∀ g : G.induce ({x, y}ᶜ : Set (Fin n)) ≃g G.induce ({x, y}ᶜ : Set (Fin n)), ∀ z : ({x, y}ᶜ : Set (Fin n)), (G.neighborSet (g z).1).ncard = (G.neighborSet z.1).ncard) ∧ ¬ (∃ u v : Fin n, u ≠ v ∧ (∃ κ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)), ∀ z : ({u}ᶜ : Set (Fin n)), z.1 = v → (κ z).1 = u) ∧ {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (G.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) ∧ ¬ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v}.ncard < {p : Fin n × Fin n | p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v}.ncard ∧ ∀ g : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), ∀ x : ({u, v}ᶜ : Set (Fin n)), (G.neighborSet (g x).1).ncard = (G.neighborSet x.1).ncard) ∧ ¬ (∃ a b : ℤ, (∀ x : Fin n, ∑ y : Fin n, Set.indicator (G.neighborSet x) (fun y => ((G.neighborSet y).ncard : ℤ)) y = a * ((G.neighborSet x).ncard : ℤ) + b) ∧ ∃ u' : Fin n, (∀ f : Fin n → ℤ, (∀ x : Fin n, ∑ y : Fin n, Set.indicator (G.neighborSet x) f y = (a - ((G.neighborSet u').ncard : ℤ)) * f x) → f = 0) ∧ ∃ u : Fin n, ∃ α : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u'}ᶜ : Set (Fin n)), ∃ x : ({u}ᶜ : Set (Fin n)), G.Adj u x.1 ∧ ¬ G.Adj u' (α x).1)) ∧ ¬ (∃ u v w : Fin n, u ≠ v ∧ u ≠ w ∧ v ≠ w ∧ {p : Fin n × Fin n × Fin n | p.1 ≠ p.2.1 ∧ p.1 ≠ p.2.2 ∧ p.2.1 ≠ p.2.2 ∧ (∃ e : G.induce ({p.1, p.2.1}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), ∀ t : ({p.1, p.2.1}ᶜ : Set (Fin n)), t.1 = p.2.2 → (e t).1 = w) ∧ (G.Adj u v → ((G.neighborSet p.1).ncard + 1 = (G.neighborSet v).ncard ∨ (G.neighborSet p.1).ncard = (G.neighborSet v).ncard)) ∧ (¬ G.Adj u v → ((G.neighborSet p.1).ncard = (G.neighborSet v).ncard ∨ (G.neighborSet p.1).ncard = (G.neighborSet v).ncard + 1)) ∧ ¬ ∃ x' y' z' : Fin n, (x' ≠ y' ∧ x' ≠ z' ∧ y' ≠ z' ∧ ∃ e : G.induce ({x'}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ t : ({x'}ᶜ : Set (Fin n)), (t.1 = y' → (e t).1 = v) ∧ (t.1 = z' → (e t).1 = w)) ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({y'}ᶜ : Set (Fin n)), ∀ t : ({p.1}ᶜ : Set (Fin n)), (t.1 = p.2.1 → (e t).1 = x') ∧ (t.1 = p.2.2 → (e t).1 = z')}.ncard < {p : Fin n × Fin n × Fin n | p.1 ≠ p.2.1 ∧ p.1 ≠ p.2.2 ∧ p.2.1 ≠ p.2.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ t : ({p.1}ᶜ : Set (Fin n)), (t.1 = p.2.1 → (e t).1 = v) ∧ (t.1 = p.2.2 → (e t).1 = w)}.ncard ∧ ∀ x y z : Fin n, (x ≠ y ∧ x ≠ z ∧ y ≠ z ∧ ∃ e : G.induce ({x}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ t : ({x}ᶜ : Set (Fin n)), (t.1 = y → (e t).1 = v) ∧ (t.1 = z → (e t).1 = w)) → ∀ g : G.induce ({x, y}ᶜ : Set (Fin n)) ≃g G.induce ({x, y}ᶜ : Set (Fin n)), (∀ t : ({x, y}ᶜ : Set (Fin n)), t.1 = z → (g t).1 = z) → (∀ t : ({x, y}ᶜ : Set (Fin n)), G.Adj x (g t).1 ↔ G.Adj x t.1) ∨ (∀ t : ({x, y}ᶜ : Set (Fin n)), (G.neighborSet (g t).1).ncard = (G.neighborSet t.1).ncard))) ∧ ¬ (∃ u v : Fin n, u ≠ v ∧ ∀ K : SimpleGraph (Fin n), (∃ τ : Fin n ≃ Fin n, ∀ x : Fin n, (G.neighborSet x).ncard = (K.neighborSet (τ x)).ncard ∧ ∑ y : Fin n, Set.indicator (G.neighborSet x) (fun y => ((G.neighborSet y).ncard : ℤ)) y = ∑ y : Fin n, Set.indicator (K.neighborSet (τ x)) (fun y => ((K.neighborSet y).ncard : ℤ)) y) → (∀ r s : Fin n, r ≠ s → Nonempty (G.induce ({r, s}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) → {p : Fin n × Fin n | p.1 ≠ p.2 ∧ ∃ e : K.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = s}.ncard = {p : Fin n × Fin n | p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = s}.ncard) → {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (K.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)))}.ncard = {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (G.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)))}.ncard → Nonempty (G ≃g K)) ∧ ¬ (∀ D : SimpleGraph (Fin n), (∀ w y : Fin n, D.Adj w y → (∃ y₁ w₁ : Fin n, y₁ ≠ w ∧ y₁ ≠ y ∧ w₁ ≠ w ∧ w₁ ≠ y ∧ (G.Adj w y → (G.Adj w y₁ → (G.neighborSet y₁).ncard = (G.neighborSet y).ncard + 1) ∧ (¬ G.Adj w y₁ → (G.neighborSet y₁).ncard = (G.neighborSet y).ncard) ∧ (G.Adj y w₁ → (G.neighborSet w₁).ncard = (G.neighborSet w).ncard + 1) ∧ (¬ G.Adj y w₁ → (G.neighborSet w₁).ncard = (G.neighborSet w).ncard)) ∧ (¬ G.Adj w y → (G.Adj w y₁ → (G.neighborSet y₁).ncard = (G.neighborSet y).ncard) ∧ (¬ G.Adj w y₁ → (G.neighborSet y₁).ncard + 1 = (G.neighborSet y).ncard) ∧ (G.Adj y w₁ → (G.neighborSet w₁).ncard = (G.neighborSet w).ncard) ∧ (¬ G.Adj y w₁ → (G.neighborSet w₁).ncard + 1 = (G.neighborSet w).ncard)) ∧ Nonempty (G.induce ({w, y₁}ᶜ : Set (Fin n)) ≃g G.induce ({y, w₁}ᶜ : Set (Fin n))))) → (∀ v : Fin n, ∀ k : ℕ, {y : Fin n | D.Adj v y ∧ G.Adj v y ∧ (G.neighborSet y).ncard = k}.ncard = {y : Fin n | D.Adj v y ∧ ¬ G.Adj v y ∧ (G.neighborSet y).ncard = k}.ncard) → (∀ k : ℕ, k ≤ 4 → k < n → ∀ F : SimpleGraph (Fin k), {S : Finset (Fin n) | Nonempty ((symmDiff G D).induce (S : Set (Fin n)) ≃g F)}.ncard = {S : Finset (Fin n) | Nonempty (G.induce (S : Set (Fin n)) ≃g F)}.ncard) → Nonempty (G ≃g symmDiff G D))) ∧ ¬ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ k : ℕ, ∀ x : Fin n, w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f g : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {x : Fin n | (G.neighborSet x).ncard = j} f x = 0) → (∀ k : ℕ, ∑ x : Fin n, g x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {x : Fin n | (G.neighborSet x).ncard = j} g x = 0) → ∃ a b : ℤ, (a ≠ 0 ∨ b ≠ 0) ∧ ∀ x : Fin n, a * f x + b * g x = 0) ∧ ¬ (∃ x : Fin n, ∀ w : ℕ → Fin n → ℤ, (∀ y : Fin n, w 0 y = 1) → (∀ k : ℕ, ∀ y : Fin n, w (k + 1) y = ∑ z : Fin n, Set.indicator {z : Fin n | G.Adj y z ∧ y ≠ x ∧ z ≠ x} (w k) z) → ∀ δ : Fin n → ℤ, δ x = 0 → (∀ y : Fin n, G.Adj x y → δ y = 0 ∨ δ y = -1) → (∀ y : Fin n, ¬ G.Adj x y → δ y = 0 ∨ δ y = 1) → (∀ j : ℕ, ∑ y : Fin n, Set.indicator {y : Fin n | {z : Fin n | G.Adj y z ∧ z ≠ x}.ncard = j} δ y = 0) → (∀ k : ℕ, ∑ y : Fin n, δ y * w k y = 0) → δ = 0)) ∧ (∃ τ : Fin n ≃ Fin n, (∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ ∀ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) → ¬ (SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))).IsAcyclic) ∧ ¬ (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (∀ g : Equiv.Perm (Fin n), (∀ v, τ v = v → g v = v) → (∀ v, g (τ v) = τ (g v)) → (∀ a b, τ a ≠ a → τ b ≠ b → (G.Adj (g a) (g b) ↔ G.Adj a b)) → ∀ v, g v = v ∨ g v = τ v) ∧ (∀ S : Set (Fin n), (∀ a ∈ S, τ a ≠ a) → (∀ a ∈ S, τ a ∈ S) → S.Nonempty → (∃ b, τ b ≠ b ∧ b ∉ S) → ∃ a ∈ S, ∃ b, τ b ≠ b ∧ b ∉ S ∧ ¬ (G.Adj a b ↔ G.Adj a (τ b))) ∧ {v : Fin n | τ v = v}.ncard ≤ {v : Fin n | τ v ≠ v}.ncard ∧ (∃ x y, x ≠ y ∧ τ x = x ∧ τ y = y))) ∧ ¬ (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (∀ g : Equiv.Perm (Fin n), (∀ v, τ v = v → g v = v) → (∀ v, g (τ v) = τ (g v)) → (∀ a b, τ a ≠ a → τ b ≠ b → (G.Adj (g a) (g b) ↔ G.Adj a b)) → ∀ v, g v = v ∨ g v = τ v) ∧ (∃ x y, x ≠ y ∧ τ x = x ∧ τ y = y) ∧ ¬ (∃ x : Fin n, τ x = x ∧ ∃ π : Fin n ≃ Fin n, (∀ v, π (π v) = v) ∧ (∀ v, τ v ≠ v → π v = v) ∧ π x = x ∧ (∃ f, π f ≠ f) ∧ (∀ a b, a ≠ x → b ≠ x → (G.Adj (π a) (π b) ↔ G.Adj a b)) ∧ ∃ S : Set (Fin n), (∀ a ∈ S, τ a ≠ a) ∧ (∀ a ∈ S, τ a ∈ S) ∧ (∀ a ∈ S, ∀ b, τ b ≠ b → b ∉ S → (G.Adj a b ↔ G.Adj a (τ b))) ∧ {b : Fin n | τ b ≠ b ∧ b ∉ S}.ncard = {f : Fin n | π f ≠ f}.ncard)) ∧ ¬ (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ ∃ x : Fin n, τ x = x ∧ (∀ e : Equiv.Perm (Fin n), e x = x → (∀ v, e (τ v) = τ (e v)) → (∀ a b, a ≠ x → b ≠ x → ((G.Adj (e a) (e b) ∧ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∧ G.Adj a (τ b))) ∧ ((G.Adj (e a) (e b) ∨ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∨ G.Adj a (τ b)))) → ∀ v, e v = v ∨ e v = τ v)) ∧ ¬ (by classical exact (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (let orb := fun x : Fin n => ({x, τ x} : Finset (Fin n)); let Ω := ↥(Set.range orb); let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω); let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y; ∃ (u : Fin n) (hu : τ u ≠ u), let i := atO u; let U := (i.valᶜ : Finset (Fin n)); let X := G.induce (U : Set _); (∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) → (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p) ∧ (let a := (⟨τ u, hu⟩ : ({u}ᶜ : Set (Fin n))); ∀ b : ({u}ᶜ : Set (Fin n)), Nonempty (Recon.card (Recon.card G u) b ≃g Recon.card (Recon.card G u) a) → b = a) ∧ (∀ κ : X ≃g X, Odd (orderOf κ) → (∀ x y : ↥(U : Set _), τ (κ x).val = y.val → (κ y).val = τ x.val) → ∀ x : ↥(U : Set _), G.degree (κ x).val % 2 = G.degree x.val % 2))))) ∧ ¬ (by classical exact (∃ t : Fin n ≃ Fin n, ((∀ x : Fin n, t (t x) = x) ∧ (∀ x y : Fin n, G.Adj (t x) (t y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (t x) = -f x)) ∧ (let orb := fun x : Fin n => ({x, t x} : Finset (Fin n)); let Ω := ↥(Set.range orb); let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω); let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y; let matching := fun x y : Fin n => atO x ≠ atO y ∧ t x ≠ x ∧ t y ≠ y ∧ ¬ (G.Adj x y ↔ G.Adj x (t y)); let rigidAt := fun i : Ω => ∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) → (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p; ∃ u : Fin n, t u ≠ u ∧ rigidAt (atO u) ∧ ∀ x y : Fin n, matching u x → matching u y → Relation.TransGen (fun a b : Fin n => matching u a ∧ matching u b ∧ (atO a = atO b ∨ ∃ u' : Fin n, t u' ≠ u' ∧ atO u ≠ atO u' ∧ atO a ≠ atO u' ∧ atO b ≠ atO u' ∧ rigidAt (atO u') ∧ (SimpleGraph.fromRel (fun c e : Fin n => c = t e ∨ (matching c e ∧ atO c ≠ atO u ∧ atO c ≠ atO u' ∧ atO e ≠ atO u ∧ atO e ≠ atO u'))).Reachable a b)) x y)))) ∧ ¬ PinW n G)) :
+    Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x :=
+  split_pinW _ h
+
+/-! ## The pinned sub-case of `StarNormal` -/
+
+abbrev RigidAt {n : ℕ} (t : Equiv.Perm (Fin n)) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (i : O t) : Prop :=
+  ∀ d : D t i ≃ D t i, (∀ p, p.val.val.card = (d p).val.val.card) →
+    (∀ p q, block t G p.val q.val = block t G (d p).val (d q).val) → ∀ p, d p = p
+
+/-- Round-50 `MOne`: the matching graph minus the orbit of `u`, plus the edges inside orbits. -/
+abbrev MOne {n : ℕ} (t : Equiv.Perm (Fin n)) (G : SimpleGraph (Fin n)) (u : Fin n) :
+    SimpleGraph (Fin n) :=
+  SimpleGraph.fromRel (fun a b : Fin n => a = t b ∨ (apexMatch t G a b ∧
+    atO t a ≠ atO t u ∧ atO t b ≠ atO t u))
+
+/-- **(B) p2 buys the pin.**  Under the hypotheses of `StarNormal` (real H1, aligned cards, rigid
+orbit of `u`) and p2 at `u`, EVERY card isomorphism `K - u ≃g G - u` fixes `t u`. -/
+theorem pinned_of_p2 {n : ℕ} (hn : 3 ≤ n) {G K : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+    {t : Equiv.Perm (Fin n)} (ht : Function.Involutive t)
+    (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y)
+    (hspan : (∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0))))
+    {Q : O t → O t → Prop} (qs : ∀ p q, Q p q → Q q p)
+    (qm : ∀ x y, Q (atO t x) (atO t y) → apexMatch t G x y) (tw : Tw (G := G) (K := K) Q)
+    (cards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card K v))
+    (u : Fin n) (hu : t u ≠ u) (qa : RigidAt t G (atO t u))
+    (p2 : ∀ b : ({u}ᶜ : Set (Fin n)), Nonempty (Recon.card (Recon.card G u) b ≃g
+      Recon.card (Recon.card G u) ⟨t u, hu⟩) → b = ⟨t u, hu⟩)
+    (f : Recon.card K u ≃g Recon.card G u) : (f ⟨t u, hu⟩).val = t u := by
+  classical
+  have _ := hn
+  obtain ⟨e⟩ := pairIso ht hg hspan qs qm tw cards (Finset.card_pair hu.symm) qa
+  exact pinOfCard ht hu e f p2
+
+/-- **OPEN, statement only.**  `StarNormal` of round 50 with the extra hypothesis that some card
+isomorphism `K - u ≃g G - u` fixes `t u`; no p3 of any kind. -/
+def StarNormalPinned : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj] (t : Equiv.Perm (Fin n)),
+    Function.Involutive t → (∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y) →
+    (∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0))) →
+    ∀ Q : O t → O t → Prop, (∀ p q, Q p q → Q q p) →
+    (∀ x y, Q (atO t x) (atO t y) → apexMatch t G x y) → Tw (G := G) (K := K) Q →
+    (∀ v, Nonempty (Recon.card G v ≃g Recon.card K v)) →
+    ∀ (u : Fin n) (hu : t u ≠ u), RigidAt t G (atO t u) →
+    (∀ x y, Q (atO t x) (atO t y) → atO t x = atO t u ∨ atO t y = atO t u) →
+    (∃ f : Recon.card K u ≃g Recon.card G u, (f ⟨t u, hu⟩).val = t u) →
+    ∀ x y, apexMatch t G u x → apexMatch t G u y → (MOne t G u).Reachable x y →
+      (Q (atO t u) (atO t x) ↔ Q (atO t u) (atO t y))
+
+/-- `StarNormalPinned` with the additional hypothesis p3x (`NoObstruction`).  No walk-span, no
+all-cards hypothesis and no star-support hypothesis is needed for the proof; they are kept so
+that the text is `StarNormalPinned` plus one hypothesis. -/
+def StarNormalPinnedX : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj] (t : Equiv.Perm (Fin n)),
+    Function.Involutive t → (∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y) →
+    (∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0))) →
+    ∀ Q : O t → O t → Prop, (∀ p q, Q p q → Q q p) →
+    (∀ x y, Q (atO t x) (atO t y) → apexMatch t G x y) → Tw (G := G) (K := K) Q →
+    (∀ v, Nonempty (Recon.card G v ≃g Recon.card K v)) →
+    ∀ (u : Fin n) (hu : t u ≠ u), RigidAt t G (atO t u) →
+    (∀ x y, Q (atO t x) (atO t y) → atO t x = atO t u ∨ atO t y = atO t u) →
+    (∃ f : Recon.card K u ≃g Recon.card G u, (f ⟨t u, hu⟩).val = t u) →
+    NoObstruction G t u →
+    ∀ x y, apexMatch t G u x → apexMatch t G u y → (MOne t G u).Reachable x y →
+      (Q (atO t u) (atO t x) ↔ Q (atO t u) (atO t y))
+
+/-- **OPEN, statement only: the exact remaining blocker.**  `StarNormalPinned` restricted to
+triples `(G, t, u)` carrying an obstruction (`¬ NoObstruction`).  Compiled:
+`starNormalPinned_iff_obs : StarNormalPinned ↔ StarNormalPinnedObs`. -/
+def StarNormalPinnedObs : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj] (t : Equiv.Perm (Fin n)),
+    Function.Involutive t → (∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y) →
+    (∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0))) →
+    ∀ Q : O t → O t → Prop, (∀ p q, Q p q → Q q p) →
+    (∀ x y, Q (atO t x) (atO t y) → apexMatch t G x y) → Tw (G := G) (K := K) Q →
+    (∀ v, Nonempty (Recon.card G v ≃g Recon.card K v)) →
+    ∀ (u : Fin n) (hu : t u ≠ u), RigidAt t G (atO t u) →
+    (∀ x y, Q (atO t x) (atO t y) → atO t x = atO t u ∨ atO t y = atO t u) →
+    (∃ f : Recon.card K u ≃g Recon.card G u, (f ⟨t u, hu⟩).val = t u) →
+    ¬ NoObstruction G t u →
+    ∀ x y, apexMatch t G u x → apexMatch t G u y → (MOne t G u).Reachable x y →
+      (Q (atO t u) (atO t x) ↔ Q (atO t u) (atO t y))
+
+/-- The same with p3w (`OrbitCount`) instead of p3x. -/
+def StarNormalPinnedW : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj] (t : Equiv.Perm (Fin n)),
+    Function.Involutive t → (∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y) →
+    (∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0))) →
+    ∀ Q : O t → O t → Prop, (∀ p q, Q p q → Q q p) →
+    (∀ x y, Q (atO t x) (atO t y) → apexMatch t G x y) → Tw (G := G) (K := K) Q →
+    (∀ v, Nonempty (Recon.card G v ≃g Recon.card K v)) →
+    ∀ (u : Fin n) (hu : t u ≠ u), RigidAt t G (atO t u) →
+    (∀ x y, Q (atO t x) (atO t y) → atO t x = atO t u ∨ atO t y = atO t u) →
+    (∃ f : Recon.card K u ≃g Recon.card G u, (f ⟨t u, hu⟩).val = t u) →
+    OrbitCount G t u →
+    ∀ x y, apexMatch t G u x → apexMatch t G u y → (MOne t G u).Reachable x y →
+      (Q (atO t u) (atO t x) ↔ Q (atO t u) (atO t y))
+
+/-- A global cut of a star-supported twist is constant on the star inside each component of
+`MOne`. -/
+theorem star_const_of_cut {n : ℕ} {G : SimpleGraph (Fin n)} {t : Equiv.Perm (Fin n)}
+    (ht : Function.Involutive t) {Q : O t → O t → Prop} {u : Fin n} {S : Set (O t)}
+    (hcut : ∀ x y, Q (atO t x) (atO t y) ↔ apexMatch t G x y ∧ ¬ (atO t x ∈ S ↔ atO t y ∈ S))
+    (hsupp : ∀ x y, Q (atO t x) (atO t y) → atO t x = atO t u ∨ atO t y = atO t u)
+    {x y : Fin n} (mx : apexMatch t G u x) (my : apexMatch t G u y)
+    (hr : (MOne t G u).Reachable x y) :
+    (Q (atO t u) (atO t x) ↔ Q (atO t u) (atO t y)) := by
+  have rel (a b : Fin n) (h : a = t b ∨ (apexMatch t G a b ∧
+      atO t a ≠ atO t u ∧ atO t b ≠ atO t u)) : (atO t a ∈ S ↔ atO t b ∈ S) := by
+    rcases h with h | ⟨hm, ha, hb⟩
+    · rw [h, ot ht]
+    · have hq : ¬ Q (atO t a) (atO t b) := fun q => (hsupp a b q).elim ha hb
+      have h1 := hcut a b
+      exact Classical.byContradiction (fun hne => hq (h1.mpr ⟨hm, hne⟩))
+  have step (a b : Fin n) (h : (MOne t G u).Adj a b) : (atO t a ∈ S ↔ atO t b ∈ S) := by
+    rcases (SimpleGraph.fromRel_adj _ a b).mp h with ⟨_, h | h⟩
+    · exact rel a b h
+    · exact (rel b a h).symm
+  have side : ∀ a b : Fin n, (MOne t G u).Reachable a b → (atO t a ∈ S ↔ atO t b ∈ S) := by
+    intro a b hab
+    obtain ⟨w⟩ := hab
+    induction w with
+    | nil => exact Iff.rfl
+    | cons hadj _ ih => exact (step _ _ hadj).trans ih
+  have hx := hcut u x
+  have hy := hcut u y
+  have hs := side x y hr
+  constructor
+  · intro h
+    obtain ⟨_, hn⟩ := hx.mp h
+    exact hy.mpr ⟨my, fun e => hn (e.trans hs.symm)⟩
+  · intro h
+    obtain ⟨_, hn⟩ := hy.mp h
+    exact hx.mpr ⟨mx, fun e => hn (e.trans hs)⟩
+
+theorem starNormalPinnedX : StarNormalPinnedX := by
+  classical
+  intro n _ G K _ t ht hg _ Q qs qm tw _ u hu qa hsupp hf hx x y mx my hr
+  obtain ⟨f, hf⟩ := hf
+  have hp : (if h : t u = u then u else (f ⟨t u,h⟩).val) = t u := by
+    simpa only [dite_eq_right hu] using hf
+  obtain ⟨S, hcut⟩ := pinned_no_obstruction_cut n G K t ht hg Q qs qm tw u hu qa f hp hx
+  exact star_const_of_cut ht hcut hsupp mx my hr
+
+theorem starNormalPinnedW : StarNormalPinnedW := by
+  intro n hn G K _ t ht hg hspan Q qs qm tw cards u hu qa hsupp hf hw
+  exact starNormalPinnedX n hn G K t ht hg hspan Q qs qm tw cards u hu qa hsupp hf
+    (noObstruction_of_orbitCount ht hg u hw)
+
+/-- The open statement implies the two compiled ones (so they are honest sub-cases). -/
+theorem starNormalPinnedX_of_starNormalPinned (h : StarNormalPinned) : StarNormalPinnedX := by
+  intro n hn G K _ t ht hg hspan Q qs qm tw cards u hu qa hsupp hf _
+  exact h n hn G K t ht hg hspan Q qs qm tw cards u hu qa hsupp hf
+
+/-- **(B) exact blocker.**  The pinned sub-case of `StarNormal` without p3 is equivalent to its
+restriction to obstructed triples. -/
+theorem starNormalPinned_iff_obs : StarNormalPinned ↔ StarNormalPinnedObs := by
+  classical
+  constructor
+  · intro h n hn G K _ t ht hg hspan Q qs qm tw cards u hu qa hsupp hf _
+    exact h n hn G K t ht hg hspan Q qs qm tw cards u hu qa hsupp hf
+  · intro h n hn G K _ t ht hg hspan Q qs qm tw cards u hu qa hsupp hf
+    by_cases hx : NoObstruction G t u
+    · exact starNormalPinnedX n hn G K t ht hg hspan Q qs qm tw cards u hu qa hsupp hf hx
+    · exact h n hn G K t ht hg hspan Q qs qm tw cards u hu qa hsupp hf hx
+
+end Recon.Scratch.R51
+
+#print axioms Recon.Scratch.R51.pinned_no_obstruction_cut
+#print axioms Recon.Scratch.R51.pinned_orbit_parity_cut
+#print axioms Recon.Scratch.R51.pinned_no_obstruction_reconstruction
+#print axioms Recon.Scratch.R51.pinned_orbit_parity_reconstruction
+#print axioms Recon.Scratch.R51.noObstruction_of_orbitCount
+#print axioms Recon.Scratch.R51.orbitCount_of_degreeParity
+#print axioms Recon.Scratch.R51.pinX_reconstructible
+#print axioms Recon.Scratch.R51.pinW_reconstructible
+#print axioms Recon.Scratch.R51.pinX_of_pinW
+#print axioms Recon.Scratch.R51.pinW_of_pin
+#print axioms Recon.Scratch.R51.split_pinX
+#print axioms Recon.Scratch.R51.x_of_rest_pinX
+#print axioms Recon.Scratch.R51.x_of_rest_pinW
+#print axioms Recon.Scratch.R51.pinned_of_p2
+#print axioms Recon.Scratch.R51.starNormalPinnedX
+#print axioms Recon.Scratch.R51.starNormalPinnedW
+#print axioms Recon.Scratch.R51.starNormalPinned_iff_obs
