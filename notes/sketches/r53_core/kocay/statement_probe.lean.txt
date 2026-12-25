@@ -1,0 +1,28 @@
+import Recon.Basic
+
+/-! Statement-only probe: the candidate root texts elaborate with `Recon.Basic` alone, in the
+context `desk.py` generates (`namespace Recon.Statements`, `open SimpleGraph`). No proofs here. -/
+
+namespace Recon.Statements
+
+open SimpleGraph
+
+def S_kocay_spanning_disconnected_count : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G K : SimpleGraph (Fin n), Recon.Hypomorphic G K → ∀ F : SimpleGraph (Fin n), ¬ F.Connected → {H : SimpleGraph (Fin n) | H ≤ G ∧ Nonempty (H ≃g F)}.ncard = {H : SimpleGraph (Fin n) | H ≤ K ∧ Nonempty (H ≃g F)}.ncard
+
+def S_kocay_connected_spanning_count : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G K : SimpleGraph (Fin n), Recon.Hypomorphic G K → ∀ j : ℕ, {H : SimpleGraph (Fin n) | H ≤ G ∧ H.Connected ∧ H.edgeSet.ncard = j}.ncard = {H : SimpleGraph (Fin n) | H ≤ K ∧ H.Connected ∧ H.edgeSet.ncard = j}.ncard
+
+def S_kocay_spanning_tree_count : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G K : SimpleGraph (Fin n), Recon.Hypomorphic G K → {H : SimpleGraph (Fin n) | H ≤ G ∧ H.IsTree}.ncard = {H : SimpleGraph (Fin n) | H ≤ K ∧ H.IsTree}.ncard
+
+def S_kocay_top_layer_identity : Prop :=
+  ∀ n : ℕ, ∀ G K : SimpleGraph (Fin n), Recon.Hypomorphic G K → ∀ F : SimpleGraph (Fin n), Nat.card (F →g G) + {H : SimpleGraph (Fin n) | H ≤ K ∧ Nonempty (H ≃g F)}.ncard * Nat.card (F ≃g F) = Nat.card (F →g K) + {H : SimpleGraph (Fin n) | H ≤ G ∧ Nonempty (H ≃g F)}.ncard * Nat.card (F ≃g F)
+
+def S_kocay_core_hom : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G K : SimpleGraph (Fin n), Recon.Hypomorphic G K → G.Connected → Nat.card (G →g G) ≤ Nat.card (G →g K)
+
+def S_kocay_cover_count : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G K : SimpleGraph (Fin n), Recon.Hypomorphic G K → ∀ k : ℕ, ∀ m : Fin k → ℕ, (∀ i, m i < n) → ∀ B : (i : Fin k) → SimpleGraph (Fin (m i)), Nat.card {f : (i : Fin k) → (B i →g G) // (⨆ i, (B i).map (f i)).Connected} = Nat.card {f : (i : Fin k) → (B i →g K) // (⨆ i, (B i).map (f i)).Connected}
+
+end Recon.Statements

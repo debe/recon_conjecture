@@ -1,0 +1,65 @@
+== cd lean && borg schedule run --label r53k -- lake env lean Recon/Scratch/r53_kocay/kocay.lean
+borg schedule: J1172 queued 2 CPU 8158 MiB
+borg schedule: J1172 running 2 CPU 8158 MiB backend="affinity"
+borg schedule: J1172 I/O peak_dev_tps=unavailable stall_pct=0.03 accounted_requests=unavailable
+borg schedule: J1172 finished status=0 wall_ms=4358
+exit=0
+
+== statement_probe.lean (import Recon.Basic only; statements only)
+borg schedule: J1173 queued 2 CPU 8089 MiB
+borg schedule: J1173 running 2 CPU 8089 MiB backend="affinity"
+borg schedule: J1173 I/O peak_dev_tps=unavailable stall_pct=0.01 accounted_requests=unavailable
+borg schedule: J1173 finished status=0 wall_ms=3256
+exit=0
+
+== axioms_probe.lean (kocay.lean + print axioms / check; not archived, same body)
+borg schedule: J1174 queued 2 CPU 1024 MiB
+borg schedule: J1174 running 2 CPU 1024 MiB backend="affinity"
+'Recon.Scratch.Kocay.card_noninj_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.Kocay.card_hom_eq_of_not_reachable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.Kocay.card_inj_eq_copies_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.Kocay.kocay_copies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.Kocay.kocay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.Kocay.disconnected_matching' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.Kocay.connected_spanning_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.Kocay.spanning_tree_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.Kocay.spanning_forest_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.Kocay.top_layer_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.Kocay.iso_of_copy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.Kocay.reconstructible_of_not_connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.Kocay.hom_deficit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.Kocay.iso_iff_hom_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.Kocay.conj_iff_core_hom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.Kocay.kocay_cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.Kocay.kocay_cover_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Recon.Scratch.Kocay.kocay : Recon.Scratch.Kocay.S_kocay
+@Recon.Scratch.Kocay.disconnected_matching : ∀ {n : ℕ} (G K : SimpleGraph (Fin n)),
+  Recon.Hypomorphic G K → ∃ e, ∀ (H : Recon.Scratch.Kocay.Disc G), Nonempty (↑H ≃g ↑(e H))
+@Recon.Scratch.Kocay.connected_spanning_count : ∀ {n : ℕ},
+  3 ≤ n →
+    ∀ (G K : SimpleGraph (Fin n)),
+      Recon.Hypomorphic G K →
+        ∀ (j : ℕ),
+          {H | H ≤ G ∧ H.Connected ∧ H.edgeSet.ncard = j}.ncard = {H | H ≤ K ∧ H.Connected ∧ H.edgeSet.ncard = j}.ncard
+@Recon.Scratch.Kocay.spanning_tree_count : ∀ {n : ℕ},
+  3 ≤ n →
+    ∀ (G K : SimpleGraph (Fin n)), Recon.Hypomorphic G K → {H | H ≤ G ∧ H.IsTree}.ncard = {H | H ≤ K ∧ H.IsTree}.ncard
+@Recon.Scratch.Kocay.top_layer_identity : ∀ {n : ℕ} (G K : SimpleGraph (Fin n)),
+  Recon.Hypomorphic G K →
+    ∀ (F : SimpleGraph (Fin n)),
+      Nat.card (F →g G) + Nat.card (Recon.Scratch.Kocay.Copies F K) * Nat.card (F ≃g F) =
+        Nat.card (F →g K) + Nat.card (Recon.Scratch.Kocay.Copies F G) * Nat.card (F ≃g F)
+@Recon.Scratch.Kocay.hom_deficit : ∀ {n : ℕ},
+  3 ≤ n →
+    ∀ (G K : SimpleGraph (Fin n)),
+      Recon.Hypomorphic G K → ¬Nonempty (G ≃g K) → Nat.card (G →g K) + Nat.card (G ≃g G) = Nat.card (G →g G)
+Recon.Scratch.Kocay.conj_iff_core_hom : Recon.ReconstructionConjecture ↔ Recon.Scratch.Kocay.S_core_hom
+@Recon.Scratch.Kocay.kocay_cover : ∀ {n k : ℕ} {m : Fin k → ℕ} (B : (i : Fin k) → SimpleGraph (Fin (m i))),
+  (∀ (i : Fin k), m i < n) →
+    ∀ (G K : SimpleGraph (Fin n)),
+      Recon.Hypomorphic G K →
+        Nat.card { f // (Recon.Scratch.Kocay.unionGraph B f).Connected } =
+          Nat.card { f // (Recon.Scratch.Kocay.unionGraph B f).Connected }
+borg schedule: J1174 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1174 finished status=0 wall_ms=4258
+exit=0

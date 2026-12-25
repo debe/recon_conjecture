@@ -1,0 +1,21 @@
+$ cd lean && borg schedule run --label r53t -- lake env lean Recon/Scratch/r53_twist/twist.lean
+borg schedule: J1177 queued 2 CPU 8204 MiB
+borg schedule: J1177 running 2 CPU 8204 MiB backend="affinity"
+borg schedule: J1177 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1177 finished status=0 wall_ms=5813
+exit: 0
+
+$ final twist.lean plus appended #print axioms lines (scratchpad copy), same command
+'Recon.Scratch.R53Twist.twist_blind' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R53Twist.twist_pow_sym' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R53Twist.twist_sym_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R53Twist.twist_anti_part' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R53Twist.blind' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R53Twist.blind_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+$ grep -c "sorry\|admit\|axiom\|native_decide" lean/Recon/Scratch/r53_twist/twist.lean
+0
+
+$ sha256sum
+eaee1f0454a2299c5e11ad1de563b0e7805d0603d4bc5f3b8fe019a645a273c4  Recon/Scratch/r53_twist/twist.lean
+eaee1f0454a2299c5e11ad1de563b0e7805d0603d4bc5f3b8fe019a645a273c4  ../notes/sketches/r53_core/twist/twist.lean.txt
