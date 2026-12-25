@@ -1,0 +1,1064 @@
+import Mathlib
+import Recon.Checked.L_found_matching_twist_iso_cut
+import Recon.Checked.L_found_pinned_parity_reconstruction
+import Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__p
+
+/-! Round 50 thinker probe: round-48 core (unchanged, namespace renamed) + round-50 tail.
+Round 48 thinker probe (core part): rigid pair deletions glued along the matching graph
+force a cut.  Compiler artifact only; nothing here is a gate verdict. -/
+
+namespace Recon.Scratch.R50Rev
+
+open SimpleGraph
+open Recon.Checked.L_found_pair_deletion_descent Recon.Checked.L_found_pinned_normal_form
+  Recon.Checked.L_found_pinned_parity_reconstruction
+
+variable {n : ℕ}
+
+/-- The matching relation is symmetric. -/
+theorem apexMatch_symm {t : Equiv.Perm (Fin n)} {G : SimpleGraph (Fin n)}
+    (ht : Function.Involutive t) (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y) {x y : Fin n}
+    (h : apexMatch t G x y) : apexMatch t G y x := by
+  obtain ⟨hd, hx, hy, hm⟩ := h
+  refine ⟨fun e => hd e.symm, hy, hx, ?_⟩
+  intro h'
+  apply hm
+  have h3 : G.Adj (t x) y ↔ G.Adj x (t y) := by
+    have := hg x (t y)
+    rwa [ht y] at this
+  rw [G.adj_comm x y, h', G.adj_comm y (t x)]
+  exact h3
+
+/-- The matching relation does not depend on the representative of the second orbit. -/
+theorem apexMatch_right {t : Equiv.Perm (Fin n)} {G : SimpleGraph (Fin n)}
+    (ht : Function.Involutive t) (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y) {u x y : Fin n}
+    (h : atO t x = atO t y) (hm : apexMatch t G u x) : apexMatch t G u y :=
+  apexMatch_symm ht hg ((apexMatchLeft ht hg h).mp (apexMatch_symm ht hg hm))
+
+/-- The matching graph on vertices with the orbits of `u` and `u'` removed, plus the edges
+inside orbits (so that reachability is reachability between orbits). -/
+abbrev MOff (t : Equiv.Perm (Fin n)) (G : SimpleGraph (Fin n)) (u u' : Fin n) :
+    SimpleGraph (Fin n) :=
+  SimpleGraph.fromRel (fun a b : Fin n => a = t b ∨ (apexMatch t G a b ∧ atO t a ≠ atO t u ∧
+    atO t a ≠ atO t u' ∧ atO t b ≠ atO t u ∧ atO t b ≠ atO t u'))
+
+/-- Rigidity of the decorated quotient with the orbit `i` deleted. -/
+abbrev RigidAt (t : Equiv.Perm (Fin n)) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (i : O t) : Prop :=
+  ∀ d : D t i ≃ D t i, (∀ p, p.val.val.card = (d p).val.val.card) →
+    (∀ p q, block t G p.val q.val = block t G (d p).val (d q).val) → ∀ p, d p = p
+
+/-- One gluing step between two matching neighbours `a`, `b` of the hub `u`: same orbit, or a
+second rigid orbit `u'` (different from the orbits of `u`, `a`, `b`) such that `a` and `b`
+are joined in the matching graph minus the orbits of `u` and `u'`. -/
+abbrev Step (t : Equiv.Perm (Fin n)) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (u a b : Fin n) : Prop :=
+  apexMatch t G u a ∧ apexMatch t G u b ∧ (atO t a = atO t b ∨ ∃ u' : Fin n, t u' ≠ u' ∧
+    atO t u ≠ atO t u' ∧ atO t a ≠ atO t u' ∧ atO t b ≠ atO t u' ∧ RigidAt t G (atO t u') ∧
+    (MOff t G u u').Reachable a b)
+
+theorem glue_aux (Q A B A' B' : Prop) (h1 : Q ↔ ¬ (A ↔ B)) (h2 : Q ↔ ¬ (A' ↔ B')) :
+    (A ↔ A') ↔ (B ↔ B') := by
+  tauto
+
+theorem step_aux (Qa Qb I A A' B B' : Prop) (ha : Qa ↔ ¬ (I ↔ A')) (hb : Qb ↔ ¬ (I ↔ B'))
+    (hd : (A ↔ A') ↔ (B ↔ B')) : (Qa ↔ A) ↔ (Qb ↔ B) := by
+  tauto
+
+theorem flag_aux (Q0 Y0 Q Y : Prop) (h : (Q0 ↔ Y0) ↔ (Q ↔ Y)) : Q ↔ ¬ (¬ (Q0 ↔ Y0) ↔ Y) := by
+  tauto
+
+/-- **Closing a star.**  If `Q` is a cut (witness `S`) off the orbit of `u`, and the
+discrepancy `Q(u, y) ↔ y ∈ S` is the same at all matching neighbours `y` of `u`, then `Q` is
+a cut of the full matching graph.  Pure logic: no card, no H1. -/
+theorem cut_of_flag {G : SimpleGraph (Fin n)} {t : Equiv.Perm (Fin n)}
+    (ht : Function.Involutive t) (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y)
+    {Q : O t → O t → Prop} (qs : ∀ p q, Q p q → Q q p)
+    (qm : ∀ x y, Q (atO t x) (atO t y) → apexMatch t G x y) (u : Fin n) (S : Set (O t))
+    (hS : ∀ x y, atO t x ≠ atO t u → atO t y ≠ atO t u → apexMatch t G x y →
+      (Q (atO t x) (atO t y) ↔ ¬ (atO t x ∈ S ↔ atO t y ∈ S)))
+    (hρ : ∀ x y, apexMatch t G u x → apexMatch t G u y →
+      ((Q (atO t u) (atO t x) ↔ atO t x ∈ S) ↔ (Q (atO t u) (atO t y) ↔ atO t y ∈ S))) :
+    ∃ S2 : Set (O t), ∀ x y, Q (atO t x) (atO t y) ↔
+      apexMatch t G x y ∧ ¬ (atO t x ∈ S2 ↔ atO t y ∈ S2) := by
+  classical
+  have hflag : ∃ b : Prop, ∀ y, apexMatch t G u y →
+      (Q (atO t u) (atO t y) ↔ ¬ (b ↔ atO t y ∈ S)) := by
+    by_cases h : ∃ x0, apexMatch t G u x0
+    · obtain ⟨x0, hx0⟩ := h
+      exact ⟨¬ (Q (atO t u) (atO t x0) ↔ atO t x0 ∈ S), fun y hy =>
+        flag_aux _ _ _ _ (hρ x0 y hx0 hy)⟩
+    · exact ⟨True, fun y hy => absurd ⟨y, hy⟩ h⟩
+  obtain ⟨b, hb⟩ := hflag
+  let S2 : Set (O t) := {p | (p = atO t u ∧ b) ∨ (p ≠ atO t u ∧ p ∈ S)}
+  have mem_i : ∀ x, atO t x = atO t u → (atO t x ∈ S2 ↔ b) := by
+    intro x hx
+    show ((atO t x = atO t u ∧ b) ∨ (atO t x ≠ atO t u ∧ atO t x ∈ S)) ↔ _
+    constructor
+    · rintro (h | h)
+      · exact h.2
+      · exact absurd hx h.1
+    · exact fun h => Or.inl ⟨hx, h⟩
+  have mem_o : ∀ x, atO t x ≠ atO t u → (atO t x ∈ S2 ↔ atO t x ∈ S) := by
+    intro x hx
+    show ((atO t x = atO t u ∧ b) ∨ (atO t x ≠ atO t u ∧ atO t x ∈ S)) ↔ _
+    constructor
+    · rintro (h | h)
+      · exact absurd h.1 hx
+      · exact h.2
+    · exact fun h => Or.inr ⟨hx, h⟩
+  have hstar : ∀ x y, atO t x = atO t u → apexMatch t G x y →
+      (Q (atO t x) (atO t y) ↔ ¬ (atO t x ∈ S2 ↔ atO t y ∈ S2)) := by
+    intro x y hx hm
+    have hmu : apexMatch t G u y := (apexMatchLeft ht hg hx).mp hm
+    have hyu : atO t y ≠ atO t u := fun e => hm.1 (hx.trans e.symm)
+    rw [mem_i x hx, mem_o y hyu, hx]
+    exact hb y hmu
+  refine ⟨S2, fun x y => ?_⟩
+  constructor
+  · intro hq
+    have hm := qm x y hq
+    refine ⟨hm, ?_⟩
+    by_cases hx : atO t x = atO t u
+    · exact (hstar x y hx hm).mp hq
+    · by_cases hy : atO t y = atO t u
+      · have h := (hstar y x hy (apexMatch_symm ht hg hm)).mp (qs _ _ hq)
+        exact fun e => h e.symm
+      · rw [mem_o x hx, mem_o y hy]
+        exact (hS x y hx hy hm).mp hq
+  · rintro ⟨hm, hne2⟩
+    by_cases hx : atO t x = atO t u
+    · exact (hstar x y hx hm).mpr hne2
+    · by_cases hy : atO t y = atO t u
+      · exact qs _ _ ((hstar y x hy (apexMatch_symm ht hg hm)).mpr (fun e => hne2 e.symm))
+      · rw [mem_o x hx, mem_o y hy] at hne2
+        exact (hS x y hx hy hm).mpr hne2
+
+/-- **Rigid hub.**  `K` a matching twist of `G` along `Q`, identically card-aligned; `u` a
+moved vertex whose decorated quotient deletion is asymmetric; any two matching neighbours of
+`u` are linked by a chain of gluing steps.  Then `Q` is a cut of the full matching graph.
+Uses the checked `found_pair_deletion_descent` (part b) at the orbit of `u` and at each
+auxiliary rigid orbit. -/
+theorem cut_of_rigid_hub {G K : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+    {t : Equiv.Perm (Fin n)} (ht : Function.Involutive t)
+    (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y)
+    (hspan : ∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0)))
+    {Q : O t → O t → Prop} (qs : ∀ p q, Q p q → Q q p)
+    (qm : ∀ x y, Q (atO t x) (atO t y) → apexMatch t G x y) (tw : Tw (G := G) (K := K) Q)
+    (cards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card K v))
+    (u : Fin n) (hu : t u ≠ u) (qa : RigidAt t G (atO t u))
+    (hconn : ∀ x y, apexMatch t G u x → apexMatch t G u y →
+      Relation.TransGen (Step t G u) x y) :
+    ∃ S : Set (O t), ∀ x y, Q (atO t x) (atO t y) ↔
+      apexMatch t G x y ∧ ¬ (atO t x ∈ S ↔ atO t y ∈ S) := by
+  classical
+  have hk (x y) : K.Adj (t x) (t y) ↔ K.Adj x y := by
+    have H := tw (t x) (t y)
+    rw [ot ht, ot ht] at H
+    by_cases h : Q (atO t x) (atO t y)
+    · exact (H.1 h).trans ((hg x (t y)).trans ((tw x y).1 h).symm)
+    · exact (H.2 h).trans ((hg x y).trans ((tw x y).2 h).symm)
+  have hi : (atO t u).val.card = 2 := Finset.card_pair hu.symm
+  obtain ⟨S, hS⟩ := (Recon.Checked.L_found_pair_deletion_descent n G K t ht hg hk hspan Q qs qm tw
+    cards (atO t u) hi).2 qa
+  have hS : ∀ x y, atO t x ≠ atO t u → atO t y ≠ atO t u → apexMatch t G x y →
+      (Q (atO t x) (atO t y) ↔ ¬ (atO t x ∈ S ↔ atO t y ∈ S)) := hS
+  -- one gluing step preserves the discrepancy
+  have hstep : ∀ a b, Step t G u a b →
+      ((Q (atO t u) (atO t a) ↔ atO t a ∈ S) ↔ (Q (atO t u) (atO t b) ↔ atO t b ∈ S)) := by
+    rintro a b ⟨hma, hmb, hab | ⟨u', hu', hne, hau', hbu', qa', hreach⟩⟩
+    · rw [hab]
+    · have hi' : (atO t u').val.card = 2 := Finset.card_pair hu'.symm
+      obtain ⟨S', hS'⟩ := (Recon.Checked.L_found_pair_deletion_descent n G K t ht hg hk hspan Q qs
+        qm tw cards (atO t u') hi').2 qa'
+      have hS' : ∀ x y, atO t x ≠ atO t u' → atO t y ≠ atO t u' → apexMatch t G x y →
+          (Q (atO t x) (atO t y) ↔ ¬ (atO t x ∈ S' ↔ atO t y ∈ S')) := hS'
+      let d : Fin n → Prop := fun x => (atO t x ∈ S ↔ atO t x ∈ S')
+      have hedge : ∀ x y, (MOff t G u u').Adj x y → (d x ↔ d y) := by
+        intro x y hxy
+        rw [SimpleGraph.fromRel_adj] at hxy
+        rcases hxy.2 with (h | ⟨hm, hx, hx', hy, hy'⟩) | (h | ⟨hm, hy, hy', hx, hx'⟩)
+        · show (atO t x ∈ S ↔ atO t x ∈ S') ↔ (atO t y ∈ S ↔ atO t y ∈ S')
+          rw [h, ot ht]
+        · exact glue_aux _ _ _ _ _ (hS x y hx hy hm) (hS' x y hx' hy' hm)
+        · show (atO t x ∈ S ↔ atO t x ∈ S') ↔ (atO t y ∈ S ↔ atO t y ∈ S')
+          rw [h, ot ht]
+        · exact (glue_aux _ _ _ _ _ (hS y x hy hx hm) (hS' y x hy' hx' hm)).symm
+      have hwalk : ∀ v w, (MOff t G u u').Reachable v w → (d v ↔ d w) := by
+        intro v w hvw
+        obtain ⟨p⟩ := hvw
+        induction p with
+        | nil => exact Iff.rfl
+        | cons hadj _ ih => exact (hedge _ _ hadj).trans ih
+      have hd : d a ↔ d b := hwalk a b hreach
+      exact step_aux _ _ _ _ _ _ _ (hS' u a hne hau' hma) (hS' u b hne hbu' hmb) hd
+  have hρ : ∀ x y, apexMatch t G u x → apexMatch t G u y →
+      ((Q (atO t u) (atO t x) ↔ atO t x ∈ S) ↔ (Q (atO t u) (atO t y) ↔ atO t y ∈ S)) := by
+    have hchain : ∀ v w, Relation.TransGen (Step t G u) v w →
+        ((Q (atO t u) (atO t v) ↔ atO t v ∈ S) ↔ (Q (atO t u) (atO t w) ↔ atO t w ∈ S)) := by
+      intro v w h
+      induction h with
+      | single h => exact hstep _ _ h
+      | tail _ h ih => exact ih.trans (hstep _ _ h)
+    exact fun x y hx hy => hchain x y (hconn x y hx hy)
+  exact cut_of_flag ht hg qs qm u S hS hρ
+
+/-- **The graph family `RigidHub`** (statement style, no checked-library abbreviations).
+`G` has an involutive automorphism `t` with integral H1 and a moved vertex `u` such that
+* the decorated quotient (orbit sizes, all block edge counts) minus the orbit of `u` is
+  asymmetric;
+* any two matching neighbours of `u` are linked by a chain of matching neighbours of `u` in
+  which consecutive ones lie in one orbit, or are joined in the matching graph minus the
+  orbits of `u` and of a second moved vertex `u'` (other than the orbits of the two
+  neighbours) whose decorated quotient deletion is asymmetric too. -/
+def RigidHub : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => by
+    classical
+    exact ∃ t : Fin n ≃ Fin n, ((∀ x : Fin n, t (t x) = x) ∧
+      (∀ x y : Fin n, G.Adj (t x) (t y) ↔ G.Adj x y) ∧
+      (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) →
+        (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) →
+        ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) →
+        (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) →
+        ∀ x : Fin n, f (t x) = -f x)) ∧
+      (let orb := fun x : Fin n => ({x, t x} : Finset (Fin n))
+       let Ω := ↥(Set.range orb)
+       let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω)
+       let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y
+       let matching := fun x y : Fin n =>
+         atO x ≠ atO y ∧ t x ≠ x ∧ t y ≠ y ∧ ¬ (G.Adj x y ↔ G.Adj x (t y))
+       let rigidAt := fun i : Ω => ∀ e : Equiv.Perm {p : Ω // p ≠ i},
+         (∀ p, p.val.val.card = (e p).val.val.card) →
+         (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p
+       ∃ u : Fin n, t u ≠ u ∧ rigidAt (atO u) ∧
+         ∀ x y : Fin n, matching u x → matching u y →
+           Relation.TransGen (fun a b : Fin n => matching u a ∧ matching u b ∧
+             (atO a = atO b ∨ ∃ u' : Fin n, t u' ≠ u' ∧ atO u ≠ atO u' ∧ atO a ≠ atO u' ∧
+               atO b ≠ atO u' ∧ rigidAt (atO u') ∧
+               (SimpleGraph.fromRel (fun c e : Fin n => c = t e ∨ (matching c e ∧
+                 atO c ≠ atO u ∧ atO c ≠ atO u' ∧ atO e ≠ atO u ∧ atO e ≠ atO u'))).Reachable
+                 a b)) x y)
+
+/-- Every graph of the family `RigidHub` is reconstructible. -/
+theorem rigidHub_reconstructible : Recon.ClassReconstructible RigidHub := by
+  classical
+  intro n hn G hC
+  obtain ⟨t, ⟨hinv, hg, hH1⟩, u, hu, qa, hconn⟩ := hC
+  have ht : Function.Involutive t := hinv
+  have hspan := Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__p.real_of_integral G t hinv hH1
+  apply reconstructibleOfAligned
+  intro K cards
+  obtain ⟨Q, qs, qm, tw⟩ := alignedTwist hn ht hg hspan cards
+  exact isoOfGlobalCut ht hg tw (cut_of_rigid_hub ht hg hspan qs qm tw cards u hu qa hconn)
+
+/-- **The graph family `TwoRigid`**: the two-orbit special case of `RigidHub`, the shape met by the
+cycle powers minus a vertex.  `u`, `u'` are moved vertices in different orbits, the block
+between their orbits is not a perfect matching, both decorated quotient deletions are
+asymmetric, and all matching neighbours of `u` lie in one component of the matching graph
+with both orbits removed. -/
+def TwoRigid : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => by
+    classical
+    exact ∃ t : Fin n ≃ Fin n, ((∀ x : Fin n, t (t x) = x) ∧
+      (∀ x y : Fin n, G.Adj (t x) (t y) ↔ G.Adj x y) ∧
+      (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) →
+        (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) →
+        ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) →
+        (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) →
+        ∀ x : Fin n, f (t x) = -f x)) ∧
+      (let orb := fun x : Fin n => ({x, t x} : Finset (Fin n))
+       let Ω := ↥(Set.range orb)
+       let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω)
+       let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y
+       let matching := fun x y : Fin n =>
+         atO x ≠ atO y ∧ t x ≠ x ∧ t y ≠ y ∧ ¬ (G.Adj x y ↔ G.Adj x (t y))
+       let rigidAt := fun i : Ω => ∀ e : Equiv.Perm {p : Ω // p ≠ i},
+         (∀ p, p.val.val.card = (e p).val.val.card) →
+         (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p
+       ∃ u u' : Fin n, t u ≠ u ∧ t u' ≠ u' ∧ atO u ≠ atO u' ∧ ¬ matching u u' ∧
+         rigidAt (atO u) ∧ rigidAt (atO u') ∧
+         ∀ x y : Fin n, matching u x → matching u y →
+           (SimpleGraph.fromRel (fun c e : Fin n => matching c e ∧ atO c ≠ atO u ∧
+             atO c ≠ atO u' ∧ atO e ≠ atO u ∧ atO e ≠ atO u')).Reachable x y)
+
+/-- `TwoRigid` is contained in `RigidHub`. -/
+theorem rigidHub_of_twoRigid (n : ℕ) (G : SimpleGraph (Fin n)) (h : TwoRigid n G) :
+    RigidHub n G := by
+  classical
+  obtain ⟨t, ⟨hinv, hg, hH1⟩, u, u', hu, hu', hne, hnm, qa, qa', hconn⟩ := h
+  have ht : Function.Involutive t := hinv
+  refine ⟨t, ⟨hinv, hg, hH1⟩, u, hu, qa, fun x y hx hy => ?_⟩
+  have off : ∀ z, apexMatch t G u z → atO t z ≠ atO t u' := fun z hz e =>
+    hnm (apexMatch_right ht hg e hz)
+  refine Relation.TransGen.single ⟨hx, hy, Or.inr ⟨u', hu', hne, off x hx, off y hy, qa', ?_⟩⟩
+  refine (hconn x y hx hy).mono ?_
+  intro a b hab
+  rw [SimpleGraph.fromRel_adj] at hab ⊢
+  exact ⟨hab.1, hab.2.imp Or.inr Or.inr⟩
+
+/-- Every graph of the family `TwoRigid` is reconstructible. -/
+theorem twoRigid_reconstructible : Recon.ClassReconstructible TwoRigid :=
+  fun n hn G h => rigidHub_reconstructible n hn G (rigidHub_of_twoRigid n G h)
+
+
+/-! ## Round 50: the star at ONE rigid orbit
+
+Compiler artifact only; nothing here is a gate verdict.
+
+* `star_flip`, `cut_of_local`: component flips.  A cut witness off the orbit of `u` may be
+  complemented on any component of the matching graph minus that orbit, so the star
+  discrepancy only has to be constant on matching neighbours of `u` lying in ONE component.
+* `cut_of_rigid_hub_plus`, `rigidHubPlus_reconstructible`: the round-48 class with the gluing
+  chain required only inside each component (`RigidHub ⊆ RigidHubPlus`, `StarBridge`).
+* `cut_of_iso`: under real H1 an isomorphism `K ≃g G` of a matching twist forces a global cut
+  (the checked `found_matching_twist_iso_cut`, redone in the `O t` encoding).
+* `starConstant_iff_recon`: `StarConstant ↔ ClassReconstructible OneRigidR`; hence
+  `starConstant_of_rc : ReconstructionConjecture → StarConstant`.
+* `starConstant_iff_starLocal`: the exact remaining statement, with `∀ S` and one component. -/
+
+/-- The matching graph on vertices with the orbit of `u` removed, plus the edges inside
+orbits (so that reachability is reachability between orbits). -/
+abbrev MOne (t : Equiv.Perm (Fin n)) (G : SimpleGraph (Fin n)) (u : Fin n) :
+    SimpleGraph (Fin n) :=
+  SimpleGraph.fromRel (fun a b : Fin n => a = t b ∨ (apexMatch t G a b ∧
+    atO t a ≠ atO t u ∧ atO t b ≠ atO t u))
+
+/-- `S` is a cut witness for `Q` off the orbit of `u`. -/
+abbrev OffCut (t : Equiv.Perm (Fin n)) (G : SimpleGraph (Fin n)) (Q : O t → O t → Prop)
+    (u : Fin n) (S : Set (O t)) : Prop :=
+  ∀ x y, atO t x ≠ atO t u → atO t y ≠ atO t u → apexMatch t G x y →
+    (Q (atO t x) (atO t y) ↔ ¬ (atO t x ∈ S ↔ atO t y ∈ S))
+
+/-- The star discrepancy of the witness `S` at the neighbour `y` of `u`. -/
+abbrev Rho (t : Equiv.Perm (Fin n)) (Q : O t → O t → Prop) (S : Set (O t)) (u y : Fin n) :
+    Prop :=
+  (Q (atO t u) (atO t y) ↔ atO t y ∈ S)
+
+theorem mOne_adj_of_match {t : Equiv.Perm (Fin n)} {G : SimpleGraph (Fin n)} {u x y : Fin n}
+    (hx : atO t x ≠ atO t u) (hy : atO t y ≠ atO t u) (hm : apexMatch t G x y) :
+    (MOne t G u).Adj x y := by
+  rw [SimpleGraph.fromRel_adj]
+  exact ⟨fun e => hm.1 (by rw [e]), Or.inl (Or.inr ⟨hm, hx, hy⟩)⟩
+
+theorem mOne_adj_t {t : Equiv.Perm (Fin n)} {G : SimpleGraph (Fin n)} {u a : Fin n}
+    (h : t a ≠ a) : (MOne t G u).Adj (t a) a := by
+  rw [SimpleGraph.fromRel_adj]
+  exact ⟨h, Or.inl (Or.inl rfl)⟩
+
+theorem good_aux (Q X B : Prop) (hr : Q ↔ X) (hnb : ¬ B) : Q ↔ ¬ (X ↔ B) := by
+  tauto
+
+theorem bad_aux (Q X B : Prop) (hr : ¬ (Q ↔ X)) (hb : B) : Q ↔ ¬ (X ↔ B) := by
+  tauto
+
+theorem cut_aux (Q M C : Prop) (h : Q ↔ M ∧ C) (hm : M) : Q ↔ C := by
+  tauto
+
+theorem flip_aux (Q X Y Bx By : Prop) (h : Q ↔ ¬ (X ↔ Y)) (hb : Bx ↔ By) :
+    Q ↔ ¬ (¬ (X ↔ Bx) ↔ ¬ (Y ↔ By)) := by
+  tauto
+
+/-- Two cut witnesses off the orbit of `u` differ by a function that is constant along the
+matching graph minus that orbit. -/
+theorem offCut_diff {G : SimpleGraph (Fin n)} {t : Equiv.Perm (Fin n)}
+    (ht : Function.Involutive t) {Q : O t → O t → Prop} (u : Fin n) (S S0 : Set (O t))
+    (hS : OffCut t G Q u S) (hS0 : OffCut t G Q u S0) :
+    ∀ v w, (MOne t G u).Reachable v w →
+      ((atO t v ∈ S ↔ atO t v ∈ S0) ↔ (atO t w ∈ S ↔ atO t w ∈ S0)) := by
+  have hedge : ∀ x y, (MOne t G u).Adj x y →
+      ((atO t x ∈ S ↔ atO t x ∈ S0) ↔ (atO t y ∈ S ↔ atO t y ∈ S0)) := by
+    intro x y hxy
+    rw [SimpleGraph.fromRel_adj] at hxy
+    rcases hxy.2 with (h | ⟨hm, hx, hy⟩) | (h | ⟨hm, hy, hx⟩)
+    · rw [h, ot ht]
+    · exact glue_aux _ _ _ _ _ (hS x y hx hy hm) (hS0 x y hx hy hm)
+    · rw [h, ot ht]
+    · exact (glue_aux _ _ _ _ _ (hS y x hy hx hm) (hS0 y x hy hx hm)).symm
+  intro v w hvw
+  obtain ⟨p⟩ := hvw
+  induction p with
+  | nil => exact Iff.rfl
+  | cons hadj _ ih => exact (hedge _ _ hadj).trans ih
+
+/-- **Component flips.**  If the star discrepancy of a cut witness `S` off the orbit of `u`
+agrees on any two matching neighbours of `u` lying in one component of the matching graph
+minus that orbit, then complementing `S` on the bad components gives a witness whose
+discrepancy holds at every matching neighbour.  Pure logic: no card, no H1. -/
+theorem star_flip {G : SimpleGraph (Fin n)} {t : Equiv.Perm (Fin n)}
+    (ht : Function.Involutive t) {Q : O t → O t → Prop} (u : Fin n) (S : Set (O t))
+    (hS : OffCut t G Q u S)
+    (hloc : ∀ x y, apexMatch t G u x → apexMatch t G u y → (MOne t G u).Reachable x y →
+      (Rho t Q S u x ↔ Rho t Q S u y)) :
+    ∃ S' : Set (O t), OffCut t G Q u S' ∧ ∀ y, apexMatch t G u y → Rho t Q S' u y := by
+  classical
+  let Bad : Fin n → Prop := fun p =>
+    ∃ y, apexMatch t G u y ∧ ¬ Rho t Q S u y ∧ (MOne t G u).Reachable y p
+  have bad_adj : ∀ a b, (MOne t G u).Adj a b → (Bad a ↔ Bad b) := by
+    intro a b hab
+    constructor
+    · rintro ⟨y, hy, hr, hreach⟩
+      exact ⟨y, hy, hr, hreach.trans hab.reachable⟩
+    · rintro ⟨y, hy, hr, hreach⟩
+      exact ⟨y, hy, hr, hreach.trans hab.symm.reachable⟩
+  have bad_t : ∀ a, Bad (t a) ↔ Bad a := by
+    intro a
+    by_cases h : t a = a
+    · rw [h]
+    · exact bad_adj _ _ (mOne_adj_t h)
+  let S' : Set (O t) := {p | ∃ x, atO t x = p ∧ ¬ (p ∈ S ↔ Bad x)}
+  have mem : ∀ x, atO t x ∈ S' ↔ ¬ (atO t x ∈ S ↔ Bad x) := by
+    intro x
+    constructor
+    · rintro ⟨x', hx', h⟩
+      rcases (same ht).mp hx' with rfl | rfl
+      · exact h
+      · rw [bad_t] at h
+        exact h
+    · exact fun h => ⟨x, rfl, h⟩
+  refine ⟨S', ?_, ?_⟩
+  · intro x y hx hy hm
+    rw [mem x, mem y]
+    exact flip_aux _ _ _ _ _ (hS x y hx hy hm) (bad_adj x y (mOne_adj_of_match hx hy hm))
+  · intro y hy
+    show Q (atO t u) (atO t y) ↔ atO t y ∈ S'
+    rw [mem y]
+    by_cases hr : Rho t Q S u y
+    · have hnb : ¬ Bad y := by
+        rintro ⟨y', hy', hr', hreach⟩
+        exact hr' ((hloc y' y hy' hy hreach).mpr hr)
+      exact good_aux _ _ _ hr hnb
+    · have hb : Bad y := ⟨y, hy, hr, SimpleGraph.Reachable.refl y⟩
+      exact bad_aux _ _ _ hr hb
+
+/-- **Local star constancy suffices.**  `Q` a cut off the orbit of `u` (witness `S`) whose
+star discrepancy is constant on the matching neighbours of `u` inside each component of the
+matching graph minus that orbit: then `Q` is a cut of the full matching graph. -/
+theorem cut_of_local {G : SimpleGraph (Fin n)} {t : Equiv.Perm (Fin n)}
+    (ht : Function.Involutive t) (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y)
+    {Q : O t → O t → Prop} (qs : ∀ p q, Q p q → Q q p)
+    (qm : ∀ x y, Q (atO t x) (atO t y) → apexMatch t G x y) (u : Fin n) (S : Set (O t))
+    (hS : OffCut t G Q u S)
+    (hloc : ∀ x y, apexMatch t G u x → apexMatch t G u y → (MOne t G u).Reachable x y →
+      (Rho t Q S u x ↔ Rho t Q S u y)) :
+    ∃ S2 : Set (O t), ∀ x y, Q (atO t x) (atO t y) ↔
+      apexMatch t G x y ∧ ¬ (atO t x ∈ S2 ↔ atO t y ∈ S2) := by
+  obtain ⟨S', hS', h⟩ := star_flip ht u S hS hloc
+  exact cut_of_flag ht hg qs qm u S' hS' (fun x y hx hy => iff_of_true (h x hx) (h y hy))
+
+/-- A matching twist keeps the involution. -/
+theorem twist_inv {G K : SimpleGraph (Fin n)} {t : Equiv.Perm (Fin n)}
+    (ht : Function.Involutive t) (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y)
+    {Q : O t → O t → Prop} (tw : Tw (G := G) (K := K) Q) (x y : Fin n) :
+    K.Adj (t x) (t y) ↔ K.Adj x y := by
+  have H := tw (t x) (t y)
+  rw [ot ht, ot ht] at H
+  by_cases h : Q (atO t x) (atO t y)
+  · exact (H.1 h).trans ((hg x (t y)).trans ((tw x y).1 h).symm)
+  · exact (H.2 h).trans ((hg x y).trans ((tw x y).2 h).symm)
+
+/-- One gluing step preserves the star discrepancy of ANY cut witness off the orbit of `u`
+(the step of `cut_of_rigid_hub`, isolated). -/
+theorem step_rho {G K : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+    {t : Equiv.Perm (Fin n)} (ht : Function.Involutive t)
+    (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y)
+    (hspan : ∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0)))
+    {Q : O t → O t → Prop} (qs : ∀ p q, Q p q → Q q p)
+    (qm : ∀ x y, Q (atO t x) (atO t y) → apexMatch t G x y) (tw : Tw (G := G) (K := K) Q)
+    (cards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card K v))
+    (u : Fin n) (S : Set (O t)) (hS : OffCut t G Q u S) (a b : Fin n)
+    (hstep : Step t G u a b) : (Rho t Q S u a ↔ Rho t Q S u b) := by
+  classical
+  have hk := twist_inv ht hg tw
+  obtain ⟨hma, hmb, hab | ⟨u', hu', hne, hau', hbu', qa', hreach⟩⟩ := hstep
+  · show (Q (atO t u) (atO t a) ↔ atO t a ∈ S) ↔ (Q (atO t u) (atO t b) ↔ atO t b ∈ S)
+    rw [hab]
+  · have hi' : (atO t u').val.card = 2 := Finset.card_pair hu'.symm
+    obtain ⟨S', hS'⟩ := (Recon.Checked.L_found_pair_deletion_descent n G K t ht hg hk hspan Q qs
+      qm tw cards (atO t u') hi').2 qa'
+    have hS' : ∀ x y, atO t x ≠ atO t u' → atO t y ≠ atO t u' → apexMatch t G x y →
+        (Q (atO t x) (atO t y) ↔ ¬ (atO t x ∈ S' ↔ atO t y ∈ S')) := hS'
+    let d : Fin n → Prop := fun x => (atO t x ∈ S ↔ atO t x ∈ S')
+    have hedge : ∀ x y, (MOff t G u u').Adj x y → (d x ↔ d y) := by
+      intro x y hxy
+      rw [SimpleGraph.fromRel_adj] at hxy
+      rcases hxy.2 with (h | ⟨hm, hx, hx', hy, hy'⟩) | (h | ⟨hm, hy, hy', hx, hx'⟩)
+      · show (atO t x ∈ S ↔ atO t x ∈ S') ↔ (atO t y ∈ S ↔ atO t y ∈ S')
+        rw [h, ot ht]
+      · exact glue_aux _ _ _ _ _ (hS x y hx hy hm) (hS' x y hx' hy' hm)
+      · show (atO t x ∈ S ↔ atO t x ∈ S') ↔ (atO t y ∈ S ↔ atO t y ∈ S')
+        rw [h, ot ht]
+      · exact (glue_aux _ _ _ _ _ (hS y x hy hx hm) (hS' y x hy' hx' hm)).symm
+    have hwalk : ∀ v w, (MOff t G u u').Reachable v w → (d v ↔ d w) := by
+      intro v w hvw
+      obtain ⟨p⟩ := hvw
+      induction p with
+      | nil => exact Iff.rfl
+      | cons hadj _ ih => exact (hedge _ _ hadj).trans ih
+    have hd : d a ↔ d b := hwalk a b hreach
+    exact step_aux _ _ _ _ _ _ _ (hS' u a hne hau' hma) (hS' u b hne hbu' hmb) hd
+
+/-- **Rigid hub, component form.**  As `cut_of_rigid_hub`, but the gluing chain is required
+only between matching neighbours of `u` that lie in ONE component of the matching graph minus
+the orbit of `u`. -/
+theorem cut_of_rigid_hub_plus {G K : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+    {t : Equiv.Perm (Fin n)} (ht : Function.Involutive t)
+    (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y)
+    (hspan : ∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0)))
+    {Q : O t → O t → Prop} (qs : ∀ p q, Q p q → Q q p)
+    (qm : ∀ x y, Q (atO t x) (atO t y) → apexMatch t G x y) (tw : Tw (G := G) (K := K) Q)
+    (cards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card K v))
+    (u : Fin n) (hu : t u ≠ u) (qa : RigidAt t G (atO t u))
+    (hconn : ∀ x y, apexMatch t G u x → apexMatch t G u y → (MOne t G u).Reachable x y →
+      Relation.TransGen (Step t G u) x y) :
+    ∃ S : Set (O t), ∀ x y, Q (atO t x) (atO t y) ↔
+      apexMatch t G x y ∧ ¬ (atO t x ∈ S ↔ atO t y ∈ S) := by
+  classical
+  have hk := twist_inv ht hg tw
+  have hi : (atO t u).val.card = 2 := Finset.card_pair hu.symm
+  obtain ⟨S, hS⟩ := (Recon.Checked.L_found_pair_deletion_descent n G K t ht hg hk hspan Q qs qm tw
+    cards (atO t u) hi).2 qa
+  have hS : OffCut t G Q u S := hS
+  have hchain : ∀ v w, Relation.TransGen (Step t G u) v w → (Rho t Q S u v ↔ Rho t Q S u w) := by
+    intro v w h
+    induction h with
+    | single h => exact step_rho ht hg hspan qs qm tw cards u S hS _ _ h
+    | tail _ h ih => exact ih.trans (step_rho ht hg hspan qs qm tw cards u S hS _ _ h)
+  exact cut_of_local ht hg qs qm u S hS (fun x y hx hy hr => hchain x y (hconn x y hx hy hr))
+
+/-- Integral H1 for the involution `t` (the text of the step statements). -/
+def IntH1 {n : ℕ} (G : SimpleGraph (Fin n)) (t : Fin n ≃ Fin n) : Prop :=
+  (∀ x : Fin n, t (t x) = x) ∧
+  (∀ x y : Fin n, G.Adj (t x) (t y) ↔ G.Adj x y) ∧
+  (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) →
+    (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) →
+    ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) →
+    (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) →
+    ∀ x : Fin n, f (t x) = -f x)
+
+/-- **The family `RigidHubPlus`** (Scratch abbreviations; for a proposal the text has to be
+inlined in statement style as in `RigidHub`).  Integral H1; a moved `u` with asymmetric
+decorated quotient deletion; any two matching neighbours of `u` that lie in ONE component of
+the matching graph minus the orbit of `u` are linked by a chain of gluing steps. -/
+def RigidHubPlus : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => by
+    classical
+    exact ∃ t : Fin n ≃ Fin n, IntH1 G t ∧ ∃ u : Fin n, t u ≠ u ∧ RigidAt t G (atO t u) ∧
+      ∀ x y : Fin n, apexMatch t G u x → apexMatch t G u y → (MOne t G u).Reachable x y →
+        Relation.TransGen (Step t G u) x y
+
+/-- Every graph of the family `RigidHubPlus` is reconstructible. -/
+theorem rigidHubPlus_reconstructible : Recon.ClassReconstructible RigidHubPlus := by
+  classical
+  intro n hn G hC
+  obtain ⟨t, ⟨hinv, hg, hH1⟩, u, hu, qa, hconn⟩ := hC
+  have ht : Function.Involutive t := hinv
+  have hspan := Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__p.real_of_integral G t hinv hH1
+  apply reconstructibleOfAligned
+  intro K cards
+  obtain ⟨Q, qs, qm, tw⟩ := alignedTwist hn ht hg hspan cards
+  exact isoOfGlobalCut ht hg tw (cut_of_rigid_hub_plus ht hg hspan qs qm tw cards u hu qa hconn)
+
+/-- The checked class `RigidHub` is contained in `RigidHubPlus`. -/
+theorem rigidHubPlus_of_rigidHub (n : ℕ) (G : SimpleGraph (Fin n)) (h : RigidHub n G) :
+    RigidHubPlus n G := by
+  classical
+  obtain ⟨t, hH, u, hu, qa, hconn⟩ := h
+  exact ⟨t, hH, u, hu, qa, fun x y hx hy _ => hconn x y hx hy⟩
+
+/-- **The family `StarBridge`**: integral H1, ONE moved `u` with asymmetric decorated quotient
+deletion, and matching neighbours of `u` that lie in one component of the matching graph
+minus the orbit of `u` lie in one orbit (every matching edge at the orbit of `u` is a bridge
+of the matching graph).  No second rigid orbit. -/
+def StarBridge : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => by
+    classical
+    exact ∃ t : Fin n ≃ Fin n, IntH1 G t ∧ ∃ u : Fin n, t u ≠ u ∧ RigidAt t G (atO t u) ∧
+      ∀ x y : Fin n, apexMatch t G u x → apexMatch t G u y → (MOne t G u).Reachable x y →
+        atO t x = atO t y
+
+theorem rigidHubPlus_of_starBridge (n : ℕ) (G : SimpleGraph (Fin n)) (h : StarBridge n G) :
+    RigidHubPlus n G := by
+  classical
+  obtain ⟨t, hH, u, hu, qa, hb⟩ := h
+  exact ⟨t, hH, u, hu, qa, fun x y hx hy hr =>
+    Relation.TransGen.single ⟨hx, hy, Or.inl (hb x y hx hy hr)⟩⟩
+
+theorem starBridge_reconstructible : Recon.ClassReconstructible StarBridge :=
+  fun n hn G h => rigidHubPlus_reconstructible n hn G (rigidHubPlus_of_starBridge n G h)
+
+/-! ### Isomorphisms of a twist are orbitwise (real H1), in the `O t` encoding -/
+
+/-- Under real H1 every isomorphism from a matching twist `K` to `G` maps each vertex into
+its own orbit.  (Proof of the checked `found_matching_twist_iso_cut.orbit_of_twist`, redone
+for the `Tw` encoding.) -/
+theorem orbitwise_of_iso {G K : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+    {t : Equiv.Perm (Fin n)} (ht : Function.Involutive t)
+    (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y)
+    (hspan : ∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0)))
+    {Q : O t → O t → Prop} (tw : Tw (G := G) (K := K) Q) (e : K ≃g G) :
+    ∀ x, e x = x ∨ e x = t x := by
+  classical
+  let sw := fun x y : Fin n => if Q (atO t x) (atO t y) then t y else y
+  have swinv (x : Fin n) : Function.Involutive (sw x) := by
+    intro y
+    by_cases h : Q (atO t x) (atO t y)
+    · simp only [sw, h, ite_true, ot ht, ht y]
+    · simp only [sw, h, ite_false]
+  let p (x : Fin n) : Equiv.Perm (Fin n) := ⟨sw x, sw x, swinv x, swinv x⟩
+  have ep (x y : Fin n) : G.Adj (e x) (e y) ↔ G.Adj x (p x y) := by
+    rw [e.map_rel_iff]
+    change K.Adj x y ↔ G.Adj x (if Q (atO t x) (atO t y) then t y else y)
+    by_cases h : Q (atO t x) (atO t y)
+    · rw [if_pos h]
+      exact (tw x y).1 h
+    · rw [if_neg h]
+      exact (tw x y).2 h
+  let w := fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))
+  have inv (k : ℕ) : (∀ x, w k (t x) = w k x) ∧ (∀ x, w k (e x) = w k x) := by
+    induction k with
+    | zero => simp [w]
+    | succ k ih =>
+      have step : w (k+1) = (G.adjMatrix ℝ).mulVec (w k) := by
+        dsimp only [w]
+        rw [pow_succ', ← Matrix.mulVec_mulVec]
+      rw [step]
+      constructor
+      · intro x
+        exact Recon.Checked.L_found_matching_twist_iso_cut.row_sum_eq G _ _ _ t (Equiv.refl _)
+          (hg x) ih.1
+      · intro x
+        apply Recon.Checked.L_found_matching_twist_iso_cut.row_sum_eq G _ _ _ e.toEquiv (p x)
+          (ep x)
+        intro y
+        change w k (e y) = w k (if Q (atO t x) (atO t y) then t y else y)
+        rw [ih.2]
+        split_ifs <;> simp [ih.1]
+  intro x
+  have deg : G.degree (e x) = G.degree x := by
+    have he := (inv 1).2 x
+    change ((G.adjMatrix ℝ)^1).mulVec (Function.const _ (1 : ℝ)) (e x) =
+      ((G.adjMatrix ℝ)^1).mulVec (Function.const _ (1 : ℝ)) x at he
+    simpa only [pow_one, adjMatrix_mulVec_const_apply, mul_one, Nat.cast_inj] using he
+  have orbs := Recon.Checked.L_found_orbit_deletion_separation.orbit_sep G t ht w hspan (e x) x
+    (fun k => (inv k).2 x) deg
+  have mem : e x ∈ ({x, t x} : Finset (Fin n)) := orbs ▸ Finset.mem_insert_self _ _
+  simpa only [Finset.mem_insert, Finset.mem_singleton] using mem
+
+/-- **An isomorphism forces a cut.**  Under real H1, if a matching twist `K` of `G` along
+`Q` is isomorphic to `G`, then `Q` is a cut of the full matching graph.  No card hypothesis. -/
+theorem cut_of_iso {G K : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+    {t : Equiv.Perm (Fin n)} (ht : Function.Involutive t)
+    (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y)
+    (hspan : ∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0)))
+    {Q : O t → O t → Prop}
+    (qm : ∀ x y, Q (atO t x) (atO t y) → apexMatch t G x y) (tw : Tw (G := G) (K := K) Q)
+    (e : K ≃g G) :
+    ∃ S : Set (O t), ∀ x y, Q (atO t x) (atO t y) ↔
+      apexMatch t G x y ∧ ¬ (atO t x ∈ S ↔ atO t y ∈ S) := by
+  classical
+  have horb := orbitwise_of_iso ht hg hspan tw e
+  have moved (x : Fin n) : e (t x) ≠ t x ↔ e x ≠ x := by
+    rcases horb x with hx | hx <;> rcases horb (t x) with hy | hy
+    · simp [hx, hy]
+    · have h : t x = x := e.injective (by rw [hy, ht, hx])
+      rw [h]
+    · have h : t x = x := e.injective (by rw [hy, hx])
+      rw [h]
+    · rw [hy, hx, ht, ne_comm]
+  let S : Set (O t) := {p | ∃ x, atO t x = p ∧ e x ≠ x}
+  have memS (x : Fin n) : atO t x ∈ S ↔ e x ≠ x := by
+    constructor
+    · rintro ⟨x', hx', h⟩
+      rcases (same ht).mp hx' with rfl | rfl
+      · exact h
+      · exact (moved x).mp h
+    · exact fun h => ⟨x, rfl, h⟩
+  have esw (x : Fin n) : e x = apexSw t S x := by
+    unfold apexSw
+    by_cases h : e x = x
+    · rw [if_neg (fun hs => (memS x).mp hs h)]
+      exact h
+    · rw [if_pos ((memS x).mpr h)]
+      exact (horb x).resolve_left h
+  refine ⟨S, fun x y => ?_⟩
+  have key : K.Adj x y ↔ G.Adj (apexSw t S x) (apexSw t S y) := by
+    rw [← esw x, ← esw y]
+    exact e.map_rel_iff.symm
+  have hn : ¬ (apexMatch t G x y ∧
+      ¬ (Q (atO t x) (atO t y) ↔ ¬ (atO t x ∈ S ↔ atO t y ∈ S))) :=
+    fun h => ((apexDiscrepancy ht hg qm tw S x y).mpr h) key
+  constructor
+  · intro hq
+    have hm := qm x y hq
+    tauto
+  · rintro ⟨hm, hc⟩
+    tauto
+
+theorem star_aux (Qx Qy I X Y : Prop) (hx : Qx ↔ ¬ (I ↔ X)) (hy : Qy ↔ ¬ (I ↔ Y)) :
+    (Qx ↔ X) ↔ (Qy ↔ Y) := by
+  tauto
+
+/-- OPEN candidate of round 48, text unchanged (statement only). -/
+def StarConstant : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj] (t : Equiv.Perm (Fin n)),
+    Function.Involutive t → (∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y) →
+    (∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0))) →
+    ∀ Q : O t → O t → Prop, (∀ p q, Q p q → Q q p) →
+    (∀ x y, Q (atO t x) (atO t y) → apexMatch t G x y) → Tw (G := G) (K := K) Q →
+    (∀ v, Nonempty (Recon.card G v ≃g Recon.card K v)) →
+    ∀ u : Fin n, t u ≠ u → RigidAt t G (atO t u) → ∃ S : Set (O t),
+    (∀ x y, atO t x ≠ atO t u → atO t y ≠ atO t u → apexMatch t G x y →
+      (Q (atO t x) (atO t y) ↔ ¬ (atO t x ∈ S ↔ atO t y ∈ S))) ∧
+    ∀ x y, apexMatch t G u x → apexMatch t G u y →
+      ((Q (atO t u) (atO t x) ↔ atO t x ∈ S) ↔ (Q (atO t u) (atO t y) ↔ atO t y ∈ S))
+
+/-- Real H1 and ONE moved vertex with asymmetric decorated quotient deletion. -/
+def OneRigidR : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => by
+    classical
+    exact ∃ t : Equiv.Perm (Fin n), Function.Involutive t ∧
+      (∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y) ∧
+      (∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+        (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+         Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0))) ∧
+      ∃ u : Fin n, t u ≠ u ∧ RigidAt t G (atO t u)
+
+/-- Integral H1 and ONE moved vertex with asymmetric decorated quotient deletion. -/
+def OneRigid : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => by
+    classical
+    exact ∃ t : Fin n ≃ Fin n, IntH1 G t ∧ ∃ u : Fin n, t u ≠ u ∧ RigidAt t G (atO t u)
+
+theorem oneRigidR_of_oneRigid (n : ℕ) (G : SimpleGraph (Fin n)) (h : OneRigid n G) :
+    OneRigidR n G := by
+  classical
+  obtain ⟨t, ⟨hinv, hg, hH1⟩, u, hu, qa⟩ := h
+  exact ⟨t, hinv, hg, Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__p.real_of_integral G t hinv hH1, u, hu, qa⟩
+
+/-- **`StarConstant` is exactly reconstructibility of `OneRigidR`.**  So `StarConstant` cannot
+fail without a pair of non-isomorphic hypomorphic graphs: outcome (B) of round 50 is a
+counterexample to the reconstruction conjecture itself, on at least 14 vertices (McKay;
+UNVERIFIED here). -/
+theorem starConstant_iff_recon : StarConstant ↔ Recon.ClassReconstructible OneRigidR := by
+  classical
+  constructor
+  · intro h n hn G hC
+    obtain ⟨t, ht, hg, hspan, u, hu, qa⟩ := hC
+    apply reconstructibleOfAligned
+    intro K cards
+    obtain ⟨Q, qs, qm, tw⟩ := alignedTwist hn ht hg hspan cards
+    obtain ⟨S, hS, hρ⟩ := h n hn G K t ht hg hspan Q qs qm tw cards u hu qa
+    exact isoOfGlobalCut ht hg tw (cut_of_flag ht hg qs qm u S hS hρ)
+  · intro h n hn G K inst t ht hg hspan Q qs qm tw cards u hu qa
+    obtain rfl : inst = (fun a b => Classical.propDecidable _) := Subsingleton.elim _ _
+    obtain ⟨e⟩ := h n hn G ⟨t, ht, hg, hspan, u, hu, qa⟩ K ⟨Equiv.refl _, cards⟩
+    obtain ⟨S, hcut⟩ := cut_of_iso ht hg hspan qm tw e.symm
+    refine ⟨S, fun x y _ _ hm => ?_, fun x y hx hy => ?_⟩
+    · exact cut_aux _ _ _ (hcut x y) hm
+    · exact star_aux _ _ _ _ _ (cut_aux _ _ _ (hcut u x) hx) (cut_aux _ _ _ (hcut u y) hy)
+
+/-- `StarConstant` follows from the reconstruction conjecture. -/
+theorem starConstant_of_rc (h : Recon.ReconstructionConjecture) : StarConstant :=
+  starConstant_iff_recon.mpr (fun n hn G _ => h n hn G)
+
+/-- A failure of `StarConstant` is a counterexample to the reconstruction conjecture. -/
+theorem not_rc_of_not_starConstant (h : ¬ StarConstant) : ¬ Recon.ReconstructionConjecture :=
+  fun hrc => h (starConstant_of_rc hrc)
+
+/-- Consumer (integral form): `StarConstant` makes `OneRigid` reconstructible. -/
+theorem oneRigid_reconstructible_of_starConstant (h : StarConstant) :
+    Recon.ClassReconstructible OneRigid :=
+  fun n hn G hC => starConstant_iff_recon.mp h n hn G (oneRigidR_of_oneRigid n G hC)
+
+/-- **The exact remaining statement** (candidate Prop, NOT a theorem; truth unknown, and by
+`starConstant_iff_starLocal` + `starConstant_iff_recon` equivalent to reconstructibility of
+`OneRigidR`).  For EVERY cut witness `S` off the orbit of `u`, the star discrepancy agrees on
+two matching neighbours of `u` joined in the matching graph minus the orbit of `u`: every
+cycle of the matching graph through the rigid orbit is `Q`-even. -/
+def StarLocal : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj] (t : Equiv.Perm (Fin n)),
+    Function.Involutive t → (∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y) →
+    (∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0))) →
+    ∀ Q : O t → O t → Prop, (∀ p q, Q p q → Q q p) →
+    (∀ x y, Q (atO t x) (atO t y) → apexMatch t G x y) → Tw (G := G) (K := K) Q →
+    (∀ v, Nonempty (Recon.card G v ≃g Recon.card K v)) →
+    ∀ u : Fin n, t u ≠ u → RigidAt t G (atO t u) → ∀ S : Set (O t),
+    (∀ x y, atO t x ≠ atO t u → atO t y ≠ atO t u → apexMatch t G x y →
+      (Q (atO t x) (atO t y) ↔ ¬ (atO t x ∈ S ↔ atO t y ∈ S))) →
+    ∀ x y, apexMatch t G u x → apexMatch t G u y → (MOne t G u).Reachable x y →
+      ((Q (atO t u) (atO t x) ↔ atO t x ∈ S) ↔ (Q (atO t u) (atO t y) ↔ atO t y ∈ S))
+
+theorem local_aux (Qx Qy X Y X0 Y0 : Prop) (h0 : (Qx ↔ X0) ↔ (Qy ↔ Y0))
+    (hd : (X ↔ X0) ↔ (Y ↔ Y0)) : (Qx ↔ X) ↔ (Qy ↔ Y) := by
+  tauto
+
+/-- `StarConstant` and `StarLocal` are equivalent (component flips one way, the checked
+descent (b) for the existence of a witness the other way). -/
+theorem starConstant_iff_starLocal : StarConstant ↔ StarLocal := by
+  constructor
+  · intro h n hn G K _ t ht hg hspan Q qs qm tw cards u hu qa S hS x y hx hy hr
+    obtain ⟨S0, hS0, hρ0⟩ := h n hn G K t ht hg hspan Q qs qm tw cards u hu qa
+    exact local_aux _ _ _ _ _ _ (hρ0 x y hx hy) (offCut_diff ht u S S0 hS hS0 x y hr)
+  · intro h n hn G K _ t ht hg hspan Q qs qm tw cards u hu qa
+    have hk := twist_inv ht hg tw
+    have hi : (atO t u).val.card = 2 := Finset.card_pair hu.symm
+    obtain ⟨S, hS⟩ := (Recon.Checked.L_found_pair_deletion_descent n G K t ht hg hk hspan Q qs qm
+      tw cards (atO t u) hi).2 qa
+    have hS : OffCut t G Q u S := hS
+    obtain ⟨S', hS', hall⟩ := star_flip ht u S hS
+      (h n hn G K t ht hg hspan Q qs qm tw cards u hu qa S hS)
+    exact ⟨S', hS', fun x y hx hy => iff_of_true (hall x hx) (hall y hy)⟩
+
+/-- **Normalised form of the remaining statement** (candidate Prop, NOT a theorem; truth
+unknown).  The twist `Q` is supported on the star of the rigid orbit, so `K` and `G` agree
+off the two vertices `u`, `t u`; claim: `Q` is constant on the matching neighbours of `u`
+inside each component of the matching graph minus the orbit of `u`. -/
+def StarNormal : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj] (t : Equiv.Perm (Fin n)),
+    Function.Involutive t → (∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y) →
+    (∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0))) →
+    ∀ Q : O t → O t → Prop, (∀ p q, Q p q → Q q p) →
+    (∀ x y, Q (atO t x) (atO t y) → apexMatch t G x y) → Tw (G := G) (K := K) Q →
+    (∀ v, Nonempty (Recon.card G v ≃g Recon.card K v)) →
+    ∀ u : Fin n, t u ≠ u → RigidAt t G (atO t u) →
+    (∀ x y, Q (atO t x) (atO t y) → atO t x = atO t u ∨ atO t y = atO t u) →
+    ∀ x y, apexMatch t G u x → apexMatch t G u y → (MOne t G u).Reachable x y →
+      (Q (atO t u) (atO t x) ↔ Q (atO t u) (atO t y))
+
+theorem empty_aux (A B X Y : Prop) (hx : ¬ X) (hy : ¬ Y) (h : (A ↔ X) ↔ (B ↔ Y)) : A ↔ B := by
+  tauto
+
+theorem tw_aux (A B C : Prop) (h1 : ¬ (A ↔ B)) (h2 : ¬ (B ↔ C)) : A ↔ C := by
+  tauto
+
+theorem sym_aux (A A' X Y : Prop) (h1 : A → A') (h2 : A' → A) (hne : ¬ (A ↔ ¬ (X ↔ Y))) :
+    ¬ (A' ↔ ¬ (Y ↔ X)) := by
+  tauto
+
+theorem fin_aux (Mx My Qx Qy I X Y : Prop) (hx : Mx) (hy : My)
+    (h : (Mx ∧ ¬ (Qx ↔ ¬ (I ↔ X))) ↔ (My ∧ ¬ (Qy ↔ ¬ (I ↔ Y)))) : (Qx ↔ X) ↔ (Qy ↔ Y) := by
+  tauto
+
+/-- `StarLocal` implies its normalised form (take the empty witness). -/
+theorem starNormal_of_starLocal (h : StarLocal) : StarNormal := by
+  intro n hn G K _ t ht hg hspan Q qs qm tw cards u hu qa hsupp x y hx hy hr
+  have off : ∀ a b, atO t a ≠ atO t u → atO t b ≠ atO t u → apexMatch t G a b →
+      (Q (atO t a) (atO t b) ↔ ¬ (atO t a ∈ (∅ : Set (O t)) ↔ atO t b ∈ (∅ : Set (O t)))) := by
+    intro a b ha hb _
+    constructor
+    · intro hq
+      rcases hsupp a b hq with e | e
+      · exact absurd e ha
+      · exact absurd e hb
+    · intro hne
+      exact absurd (iff_of_false (Set.notMem_empty _) (Set.notMem_empty _)) hne
+  exact empty_aux _ _ _ _ (Set.notMem_empty _) (Set.notMem_empty _)
+    (h n hn G K t ht hg hspan Q qs qm tw cards u hu qa ∅ off x y hx hy hr)
+
+/-- **Normalisation.**  The normalised form implies `StarLocal`: swap the sheets of a cut
+witness `S` off the orbit of `u`; the swapped graph is again an identically card-aligned
+matching twist of `G`, now supported on the star of the orbit of `u`. -/
+theorem starLocal_of_starNormal (h : StarNormal) : StarLocal := by
+  intro n hn G K _ t ht hg hspan Q qs qm tw cards u hu qa S hS x y hx hy hr
+  classical
+  let sw : Fin n → Fin n := apexSw t S
+  have swinv : Function.Involutive sw := by
+    intro a
+    by_cases h : atO t a ∈ S <;> simp [sw, apexSw, h, ot ht, ht a]
+  let swE : Equiv.Perm (Fin n) := ⟨sw, sw, swinv, swinv⟩
+  let K' : SimpleGraph (Fin n) := K.comap swE
+  let Q' : O t → O t → Prop := fun p q =>
+    ∃ a b, atO t a = p ∧ atO t b = q ∧ apexMatch t G a b ∧ ¬ (Q p q ↔ ¬ (p ∈ S ↔ q ∈ S))
+  have q'iff : ∀ a b, Q' (atO t a) (atO t b) ↔ (apexMatch t G a b ∧
+      ¬ (Q (atO t a) (atO t b) ↔ ¬ (atO t a ∈ S ↔ atO t b ∈ S))) := by
+    intro a b
+    constructor
+    · rintro ⟨a', b', ha, hb, hm, hne⟩
+      exact ⟨apexMatch_right ht hg hb ((apexMatchLeft ht hg ha).mp hm), hne⟩
+    · rintro ⟨hm, hne⟩
+      exact ⟨a, b, rfl, rfl, hm, hne⟩
+  have sw_orb : ∀ a, atO t (sw a) = atO t a := by
+    intro a
+    by_cases h : atO t a ∈ S <;> simp [sw, apexSw, h, ot ht]
+  have tw' : Tw (G := G) (K := K') Q' := by
+    intro a b
+    have hd := apexDiscrepancy ht hg qm tw S (sw a) (sw b)
+    have e1 : apexSw t S (sw a) = a := swinv a
+    have e2 : apexSw t S (sw b) = b := swinv b
+    rw [e1, e2, sw_orb a, sw_orb b] at hd
+    have hmm : apexMatch t G (sw a) (sw b) ↔ apexMatch t G a b := by
+      rw [apexMatchLeft ht hg (sw_orb a)]
+      exact ⟨apexMatch_right ht hg (sw_orb b), apexMatch_right ht hg (sw_orb b).symm⟩
+    rw [hmm] at hd
+    constructor
+    · intro hq
+      obtain ⟨hm, hne⟩ := (q'iff a b).mp hq
+      have h1 : ¬ (K.Adj (sw a) (sw b) ↔ G.Adj a b) := hd.mpr ⟨hm, hne⟩
+      exact tw_aux _ _ _ h1 hm.2.2.2
+    · intro hq
+      have h1 : ¬ ¬ (K.Adj (sw a) (sw b) ↔ G.Adj a b) := fun h => hq ((q'iff a b).mpr (hd.mp h))
+      exact not_not.mp h1
+  have qs' : ∀ p q, Q' p q → Q' q p := by
+    rintro p q ⟨a, b, ha, hb, hm, hne⟩
+    exact ⟨b, a, hb, ha, apexMatch_symm ht hg hm, sym_aux _ _ _ _ (qs p q) (qs q p) hne⟩
+  have qm' : ∀ a b, Q' (atO t a) (atO t b) → apexMatch t G a b :=
+    fun a b h => ((q'iff a b).mp h).1
+  let tA : G ≃g G := { toEquiv := t, map_rel_iff' := hg _ _ }
+  have keyG : ∀ a b, t a = b → Nonempty (Recon.card G a ≃g Recon.card G b) := by
+    rintro a _ rfl
+    exact ⟨tA.induce ((Set.bijOn_singleton.mpr rfl).compl tA.bijective)⟩
+  have cards' : ∀ v, Nonempty (Recon.card G v ≃g Recon.card K' v) := by
+    intro v
+    have h1 : Nonempty (Recon.card K' v ≃g Recon.card K (sw v)) :=
+      ⟨(SimpleGraph.Iso.comap swE K).induce
+        ((Set.bijOn_singleton.mpr rfl).compl (SimpleGraph.Iso.comap swE K).bijective)⟩
+    have h2 : Nonempty (Recon.card G v ≃g Recon.card G (sw v)) := by
+      by_cases h : atO t v ∈ S
+      · have e : sw v = t v := by simp [sw, apexSw, h]
+        rw [e]
+        exact keyG v (t v) rfl
+      · have e : sw v = v := by simp [sw, apexSw, h]
+        rw [e]
+        exact ⟨SimpleGraph.Iso.refl⟩
+    exact ⟨h2.some.trans ((cards (sw v)).some.trans h1.some.symm)⟩
+  have supp : ∀ a b, Q' (atO t a) (atO t b) → atO t a = atO t u ∨ atO t b = atO t u := by
+    intro a b hq
+    obtain ⟨hm, hne⟩ := (q'iff a b).mp hq
+    by_contra hc
+    rw [not_or] at hc
+    exact hne (hS a b hc.1 hc.2 hm)
+  have key := h n hn G K' t ht hg hspan Q' qs' qm' tw' cards' u hu qa supp x y hx hy hr
+  rw [q'iff u x, q'iff u y] at key
+  exact fin_aux _ _ _ _ _ _ _ hx hy key
+
+/-- The three forms of the one-rigid-orbit statement are equivalent. -/
+theorem starConstant_iff_starNormal : StarConstant ↔ StarNormal :=
+  starConstant_iff_starLocal.trans ⟨starNormal_of_starLocal, starLocal_of_starNormal⟩
+
+end Recon.Scratch.R50Rev
+
+
+/-! Red-team probes (review of round 50). Compiler artifact only. -/
+namespace Recon.Scratch.R50Rev
+open SimpleGraph
+open Recon.Checked.L_found_pair_deletion_descent Recon.Checked.L_found_pinned_normal_form
+  Recon.Checked.L_found_pinned_parity_reconstruction
+variable {n : ℕ}
+
+/-- A gluing step never leaves the component of `M − orb(u)`. -/
+theorem step_reach {t : Equiv.Perm (Fin n)} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+    (ht : Function.Involutive t) {u a b : Fin n} (h : Step t G u a b) :
+    (MOne t G u).Reachable a b := by
+  obtain ⟨_, hmb, hab | ⟨u', _, _, _, _, _, hreach⟩⟩ := h
+  · rcases (same ht).mp hab with rfl | rfl
+    · exact SimpleGraph.Reachable.refl _
+    · exact (mOne_adj_t hmb.2.2.1).reachable
+  · refine hreach.mono ?_
+    intro x y hxy
+    rw [SimpleGraph.fromRel_adj] at hxy ⊢
+    refine ⟨hxy.1, ?_⟩
+    rcases hxy.2 with (h | ⟨hm, hx, _, hy, _⟩) | (h | ⟨hm, hy, _, hx, _⟩)
+    · exact Or.inl (Or.inl h)
+    · exact Or.inl (Or.inr ⟨hm, hx, hy⟩)
+    · exact Or.inr (Or.inl h)
+    · exact Or.inr (Or.inr ⟨hm, hy, hx⟩)
+
+theorem chain_reach {t : Equiv.Perm (Fin n)} {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+    (ht : Function.Involutive t) {u a b : Fin n} (h : Relation.TransGen (Step t G u) a b) :
+    (MOne t G u).Reachable a b := by
+  induction h with
+  | single h => exact step_reach ht h
+  | tail _ h ih => exact ih.trans (step_reach ht h)
+
+/-- `RigidHub` = `RigidHubPlus` + "all matching neighbours of `u` lie in one component of
+`M − orb(u)`" (same witnesses).  So `RigidHubPlus ∖ RigidHub` consists exactly of graphs
+whose every RigidHubPlus witness `(t, u)` has matching neighbours of `u` in at least two
+components of `M − orb(u)`. -/
+theorem rigidHub_iff (G : SimpleGraph (Fin n)) : RigidHub n G ↔ by
+    classical
+    exact ∃ t : Fin n ≃ Fin n, IntH1 G t ∧ ∃ u : Fin n, t u ≠ u ∧ RigidAt t G (atO t u) ∧
+      (∀ x y : Fin n, apexMatch t G u x → apexMatch t G u y → (MOne t G u).Reachable x y) ∧
+      (∀ x y : Fin n, apexMatch t G u x → apexMatch t G u y → (MOne t G u).Reachable x y →
+        Relation.TransGen (Step t G u) x y) := by
+  classical
+  constructor
+  · rintro ⟨t, hH, u, hu, qa, hconn⟩
+    have ht : Function.Involutive t := hH.1
+    exact ⟨t, hH, u, hu, qa, fun x y hx hy => chain_reach ht (hconn x y hx hy),
+      fun x y hx hy _ => hconn x y hx hy⟩
+  · rintro ⟨t, hH, u, hu, qa, hone, hconn⟩
+    exact ⟨t, hH, u, hu, qa, fun x y hx hy => hconn x y hx hy (hone x y hx hy)⟩
+
+/-- Generic losslessness: for ANY side condition `P` on `(G, t)`, "every identically
+card-aligned matching twist is a global cut" is equivalent to reconstructibility of the class
+"real H1 for some `t` with `P`".  So `starConstant_iff_recon` is an instance of a fact true
+for every cut statement in this framework, not information about the star. -/
+def CutAll (P : (n : ℕ) → (G : SimpleGraph (Fin n)) → Equiv.Perm (Fin n) → Prop) : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj] (t : Equiv.Perm (Fin n)),
+    Function.Involutive t → (∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y) →
+    (∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0))) →
+    P n G t →
+    ∀ Q : O t → O t → Prop, (∀ p q, Q p q → Q q p) →
+    (∀ x y, Q (atO t x) (atO t y) → apexMatch t G x y) → Tw (G := G) (K := K) Q →
+    (∀ v, Nonempty (Recon.card G v ≃g Recon.card K v)) →
+    ∃ S : Set (O t), ∀ x y, Q (atO t x) (atO t y) ↔
+      apexMatch t G x y ∧ ¬ (atO t x ∈ S ↔ atO t y ∈ S)
+
+def ClassP (P : (n : ℕ) → (G : SimpleGraph (Fin n)) → Equiv.Perm (Fin n) → Prop) :
+    (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => by
+    classical
+    exact ∃ t : Equiv.Perm (Fin n), Function.Involutive t ∧
+      (∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y) ∧
+      (∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+        (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+         Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0))) ∧
+      P n G t
+
+theorem cutAll_iff (P : (n : ℕ) → (G : SimpleGraph (Fin n)) → Equiv.Perm (Fin n) → Prop) :
+    CutAll P ↔ Recon.ClassReconstructible (ClassP P) := by
+  classical
+  constructor
+  · intro h n hn G hC
+    obtain ⟨t, ht, hg, hspan, hP⟩ := hC
+    apply reconstructibleOfAligned
+    intro K cards
+    obtain ⟨Q, qs, qm, tw⟩ := alignedTwist hn ht hg hspan cards
+    exact isoOfGlobalCut ht hg tw (h n hn G K t ht hg hspan hP Q qs qm tw cards)
+  · intro h n hn G K inst t ht hg hspan hP Q qs qm tw cards
+    obtain rfl : inst = (fun a b => Classical.propDecidable _) := Subsingleton.elim _ _
+    obtain ⟨e⟩ := h n hn G ⟨t, ht, hg, hspan, hP⟩ K ⟨Equiv.refl _, cards⟩
+    exact cut_of_iso ht hg hspan qm tw e.symm
+
+end Recon.Scratch.R50Rev
+
+-- the class predicate in the equivalence is Basic's ClassReconstructible
+example : Recon.Scratch.R50Rev.StarConstant ↔
+    Recon.ClassReconstructible Recon.Scratch.R50Rev.OneRigidR :=
+  Recon.Scratch.R50Rev.starConstant_iff_recon
+
+#print axioms Recon.Scratch.R50Rev.starConstant_iff_recon
+#print axioms Recon.Scratch.R50Rev.starConstant_iff_starNormal
+#print axioms Recon.Scratch.R50Rev.rigidHubPlus_reconstructible
+#print axioms Recon.Scratch.R50Rev.starBridge_reconstructible
+#print axioms Recon.Scratch.R50Rev.cut_of_iso
+#print axioms Recon.Scratch.R50Rev.rigidHub_iff
+#print axioms Recon.Scratch.R50Rev.cutAll_iff

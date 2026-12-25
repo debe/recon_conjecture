@@ -1,0 +1,22 @@
+borg schedule: J380 queued 2 CPU 8407 MiB
+borg schedule: J380 running 2 CPU 8407 MiB backend="affinity"
+'Recon.Scratch.R50.star_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R50.cut_of_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R50.step_rho' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R50.cut_of_rigid_hub_plus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R50.rigidHubPlus_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R50.rigidHubPlus_of_rigidHub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R50.starBridge_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R50.orbitwise_of_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R50.cut_of_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R50.starConstant_iff_recon' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R50.starConstant_of_rc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R50.not_rc_of_not_starConstant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R50.oneRigid_reconstructible_of_starConstant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R50.starConstant_iff_starLocal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R50.starNormal_of_starLocal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R50.starLocal_of_starNormal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R50.starConstant_iff_starNormal' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J380 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J380 finished status=0 wall_ms=11483
+exit=0

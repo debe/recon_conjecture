@@ -1,0 +1,13 @@
+import sys, pathlib
+repo = pathlib.Path('/home/db/repositories/recon_conjecture')
+R = 'conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r'
+core = (repo / 'lean/Recon/Scratch' / R / 'r48_core.lean').read_text()
+core = core.replace('Recon.Scratch.R48', 'Recon.Scratch.R50')
+end = 'end Recon.Scratch.R50\n'
+assert core.rstrip().endswith(end.strip())
+core = core.rstrip()[: -len(end.strip())]
+core = core.replace('import Mathlib\n', 'import Mathlib\nimport Recon.Checked.L_found_matching_twist_iso_cut\n', 1)
+core = core.replace('/-! Round 48 thinker probe (core part)', '/-! Round 50 thinker probe: round-48 core (unchanged, namespace renamed) + round-50 tail.\nRound 48 thinker probe (core part)', 1)
+tail = pathlib.Path(sys.argv[1]).read_text()
+(repo / 'lean/Recon/Scratch' / R / 'r50_star.lean').write_text(core + tail)
+print('ok')
