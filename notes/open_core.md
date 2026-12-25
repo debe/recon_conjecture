@@ -150,6 +150,14 @@ StarConstant ⟺ reconstructibility of real-H1 graphs with one rigid orbit; gene
 - Next: the residual doubly pinned pair (needs a third orbit or a global input), or the
   graphs with no pinned pair at all.
 
+## Round 53: step back to the spanning layer
+
+- Kocay's lemma for hypomorphs compiles locally (spanning disconnected-type counts, spanning
+  trees, connected spanning counts per edge number). Foundation; transfers to tournaments.
+- Spectral blindness of the aligned twist compiles locally (`twist_blind`): charpoly, cards and
+  depth-2 deletions do not see [Q] on the CFI-necklace profile. Spanning spectral data is dead as
+  the missing input for ML there; depth ≥ 3 is not excluded.
+
 ## Next target
 
 D-cyc, Lean-first (`docs/lean-first.md`): build directly against the open sub-cases of

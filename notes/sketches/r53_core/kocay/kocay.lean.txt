@@ -1,0 +1,717 @@
+import Mathlib
+import Recon.Basic
+import Recon.Checked.L_kelly_hom_count
+import Recon.Checked.L_kelly_edge_count
+import Recon.Checked.L_conj_kelly_ulam__disconnected__iso_of_component_counts
+
+/-!
+# Round 53, line `kocay`: the spanning layer below connectedness
+
+Scratch draft (not checked). Target: hypomorphic graphs on `Fin n` have equally many
+spanning subgraphs isomorphic to any fixed NOT connected graph `F` on `Fin n`
+(Kocay 1981, Ars Combin. 11, in labelled form; literature statement UNVERIFIED here,
+the Lean below is self-contained over the checked Kelly library).
+
+Route (labelled, no cover coefficients):
+* homs `F →g G` with `|V(F)| = n` split into injective and non-injective ones;
+* non-injective homs have a proper image, so they are matched by the checked
+  proper-subset matching `L_kelly_hom_count.matching`;
+* for a disconnected `F` the total hom count is a product of hom counts from graphs on
+  fewer vertices, equal by the checked `L_kelly_hom_count`;
+* injective homs `F →g G` are `|Aut F|` times the spanning copies of `F` in `G`.
+-/
+
+namespace Recon.Scratch.Kocay
+
+open SimpleGraph
+open Recon.Checked.L_kelly_hom_count (Proper Onto ontoCongr matching)
+
+/-! ## A. Non-injective homs have a proper image -/
+
+lemma image_card_lt {n : ℕ} {F G : SimpleGraph (Fin n)} (f : F →g G)
+    (hf : ¬ Function.Injective f) : (Finset.univ.image f).card < n := by
+  by_contra hc
+  apply hf
+  have hle : (Finset.univ.image f).card ≤ n := by
+    simpa using (Finset.card_image_le (s := Finset.univ) (f := (f : Fin n → Fin n)))
+  have heq : (Finset.univ.image f).card = (Finset.univ : Finset (Fin n)).card := by
+    rw [Finset.card_univ, Fintype.card_fin]
+    omega
+  have hinj := Finset.card_image_iff.mp heq
+  exact fun a b hab => hinj (by simp) (by simp) hab
+
+noncomputable def niImage {n : ℕ} {F G : SimpleGraph (Fin n)}
+    (f : {f : F →g G // ¬ Function.Injective f}) : Proper n :=
+  ⟨Finset.univ.image f.1, image_card_lt f.1 f.2⟩
+
+lemma mem_niImage {n : ℕ} {F G : SimpleGraph (Fin n)}
+    (f : {f : F →g G // ¬ Function.Injective f}) (v : Fin n) :
+    v ∈ (niImage f).1 ↔ ∃ x, f.1 x = v := by
+  simp [niImage]
+
+noncomputable def niFiber {n : ℕ} (F G : SimpleGraph (Fin n)) (S : Proper n) :
+    {f : {f : F →g G // ¬ Function.Injective f} // niImage f = S} ≃
+      Onto F (G.induce (S.1 : Set (Fin n))) where
+  toFun f := ⟨⟨fun x => ⟨f.1.1 x, by
+      have hx : f.1.1 x ∈ (niImage f.1).1 := (mem_niImage f.1 _).mpr ⟨x, rfl⟩
+      simpa [f.2] using hx⟩, fun h => f.1.1.map_rel h⟩, by
+    rintro ⟨v, hv⟩
+    have hx : v ∈ (niImage f.1).1 := by simpa [f.2] using hv
+    obtain ⟨x, hx⟩ := (mem_niImage f.1 v).mp hx
+    exact ⟨x, Subtype.ext hx⟩⟩
+  invFun g := ⟨⟨(Embedding.induce (S.1 : Set (Fin n))).toHom.comp g.1, by
+      intro hinj
+      have hg : Function.Injective g.1 := by
+        intro a b hab
+        exact hinj (congrArg Subtype.val hab)
+      have hcard := Fintype.card_le_of_injective _ hg
+      have hS : Fintype.card (S.1 : Set (Fin n)) < n := by simpa using S.2
+      rw [Fintype.card_fin] at hcard
+      omega⟩, by
+    apply Subtype.ext
+    apply Finset.ext
+    intro v
+    rw [mem_niImage]
+    change (∃ x, (g.1 x).1 = v) ↔ v ∈ S.1
+    constructor
+    · rintro ⟨x, rfl⟩
+      exact (g.1 x).2
+    · intro hv
+      obtain ⟨x, hx⟩ := g.2 ⟨v, hv⟩
+      exact ⟨x, congrArg Subtype.val hx⟩⟩
+  left_inv f := by
+    apply Subtype.ext
+    apply Subtype.ext
+    exact DFunLike.ext _ _ (fun x => rfl)
+  right_inv g := by
+    apply Subtype.ext
+    apply DFunLike.ext
+    intro x
+    exact Subtype.ext rfl
+
+noncomputable def niDecomp {n : ℕ} (F G : SimpleGraph (Fin n)) :
+    {f : F →g G // ¬ Function.Injective f} ≃
+      (Σ S : Proper n, Onto F (G.induce (S.1 : Set (Fin n)))) :=
+  (Equiv.sigmaFiberEquiv (niImage (F := F) (G := G))).symm.trans
+    (Equiv.sigmaCongrRight (niFiber F G))
+
+/-- Non-injective homs from any `F` on `Fin n` are counted by the deck. -/
+theorem card_noninj_eq {n : ℕ} (G K : SimpleGraph (Fin n)) (h : Recon.Hypomorphic G K)
+    (F : SimpleGraph (Fin n)) :
+    Nat.card {f : F →g G // ¬ Function.Injective f} =
+      Nat.card {f : F →g K // ¬ Function.Injective f} := by
+  classical
+  obtain ⟨e, he⟩ := matching G K h
+  let E : (Σ S : Proper n, Onto F (G.induce (S.1 : Set (Fin n)))) ≃
+      (Σ S : Proper n, Onto F (K.induce (S.1 : Set (Fin n)))) :=
+    Equiv.sigmaCongr e (fun S => ontoCongr F (he S).some)
+  exact Nat.card_congr (((niDecomp F G).trans E).trans (niDecomp F K).symm)
+
+/-! ## B. Hom counts from a disconnected pattern -/
+
+lemma card_hom_congr {U U' W : Type*} {F : SimpleGraph U} {F' : SimpleGraph U'}
+    (e : F ≃g F') (G : SimpleGraph W) : Nat.card (F →g G) = Nat.card (F' →g G) := by
+  refine Nat.card_congr
+    { toFun := fun f => f.comp e.symm.toHom
+      invFun := fun f => f.comp e.toHom
+      left_inv := fun f => ?_
+      right_inv := fun f => ?_ }
+  · apply DFunLike.ext
+    intro x
+    exact congrArg f (e.symm_apply_apply x)
+  · apply DFunLike.ext
+    intro x
+    exact congrArg f (e.apply_symm_apply x)
+
+lemma card_hom_split {U W : Type*} [Finite U] [Finite W] (F : SimpleGraph U)
+    (G : SimpleGraph W) (C : Set U) (hC : ∀ a b, F.Adj a b → (a ∈ C ↔ b ∈ C)) :
+    Nat.card (F →g G) = Nat.card (F.induce C →g G) * Nat.card (F.induce Cᶜ →g G) := by
+  classical
+  rw [← Nat.card_prod]
+  refine Nat.card_congr
+    { toFun := fun f => (f.comp (Embedding.induce C).toHom, f.comp (Embedding.induce Cᶜ).toHom)
+      invFun := fun g => ⟨fun x => if hx : x ∈ C then g.1 ⟨x, hx⟩ else g.2 ⟨x, hx⟩, ?_⟩
+      left_inv := fun f => ?_
+      right_inv := fun g => ?_ }
+  · intro a b hab
+    by_cases ha : a ∈ C
+    · have hb : b ∈ C := (hC a b hab).mp ha
+      simp only [ha, hb, ↓reduceDIte]
+      exact g.1.map_rel hab
+    · have hb : b ∉ C := fun hb => ha ((hC a b hab).mpr hb)
+      simp only [ha, hb, ↓reduceDIte]
+      exact g.2.map_rel hab
+  · apply DFunLike.ext
+    intro x
+    by_cases hx : x ∈ C
+    · change (if hx : x ∈ C then f x else f x) = f x
+      simp
+    · change (if hx : x ∈ C then f x else f x) = f x
+      simp
+  · apply Prod.ext
+    · apply DFunLike.ext
+      rintro ⟨x, hx⟩
+      change (if hx : x ∈ C then g.1 ⟨x, hx⟩ else g.2 ⟨x, hx⟩) = g.1 ⟨x, hx⟩
+      simp only [hx, ↓reduceDIte]
+    · apply DFunLike.ext
+      rintro ⟨x, hx⟩
+      change (if hx : x ∈ C then g.1 ⟨x, hx⟩ else g.2 ⟨x, hx⟩) = g.2 ⟨x, hx⟩
+      simp only [show x ∉ C from hx, ↓reduceDIte]
+
+/-- Hom counts from an induced piece on fewer than `n` vertices agree (checked Kelly). -/
+lemma card_hom_piece_eq {n : ℕ} (G K : SimpleGraph (Fin n)) (h : Recon.Hypomorphic G K)
+    (F : SimpleGraph (Fin n)) (C : Set (Fin n)) (hC : C ≠ Set.univ) :
+    Nat.card (F.induce C →g G) = Nat.card (F.induce C →g K) := by
+  classical
+  have hk : Nat.card C < n := by
+    rw [Nat.card_coe_set_eq]
+    have h1 : C.ncard < (Set.univ : Set (Fin n)).ncard :=
+      Set.ncard_lt_ncard (Set.ssubset_univ_iff.mpr hC)
+    simpa [Set.ncard_univ] using h1
+  let i : F.induce C ≃g (F.induce C).map (Finite.equivFin C) := Iso.map _ _
+  rw [card_hom_congr i G, card_hom_congr i K]
+  exact Recon.Checked.L_kelly_hom_count n (Nat.card C) G K _ hk h
+
+/-- Total hom counts from a disconnected pattern on `Fin n` agree. -/
+theorem card_hom_eq_of_not_reachable {n : ℕ} (G K : SimpleGraph (Fin n))
+    (h : Recon.Hypomorphic G K) (F : SimpleGraph (Fin n)) (u v : Fin n)
+    (huv : ¬ F.Reachable u v) : Nat.card (F →g G) = Nat.card (F →g K) := by
+  classical
+  let C : Set (Fin n) := {w | F.Reachable u w}
+  have hC : ∀ a b, F.Adj a b → (a ∈ C ↔ b ∈ C) := by
+    intro a b hab
+    constructor
+    · intro ha
+      exact Reachable.trans ha hab.reachable
+    · intro hb
+      exact Reachable.trans hb hab.symm.reachable
+  have h1 : C ≠ Set.univ := by
+    intro hc
+    have : v ∈ C := by rw [hc]; trivial
+    exact huv this
+  have h2 : Cᶜ ≠ Set.univ := by
+    intro hc
+    have hu : u ∈ Cᶜ := by rw [hc]; trivial
+    exact hu (Reachable.refl u)
+  rw [card_hom_split F G C hC, card_hom_split F K C hC,
+    card_hom_piece_eq G K h F C h1, card_hom_piece_eq G K h F Cᶜ h2]
+
+/-- Injective hom counts from a disconnected pattern on `Fin n` agree. -/
+theorem card_inj_eq_of_not_reachable {n : ℕ} (G K : SimpleGraph (Fin n))
+    (h : Recon.Hypomorphic G K) (F : SimpleGraph (Fin n)) (u v : Fin n)
+    (huv : ¬ F.Reachable u v) :
+    Nat.card {f : F →g G // Function.Injective f} =
+      Nat.card {f : F →g K // Function.Injective f} := by
+  classical
+  have hsplit : ∀ X : SimpleGraph (Fin n), Nat.card (F →g X) =
+      Nat.card {f : F →g X // Function.Injective f} +
+        Nat.card {f : F →g X // ¬ Function.Injective f} := by
+    intro X
+    rw [← Nat.card_sum]
+    exact Nat.card_congr (Equiv.sumCompl (fun f : F →g X => Function.Injective f)).symm
+  have ht := card_hom_eq_of_not_reachable G K h F u v huv
+  rw [hsplit G, hsplit K, card_noninj_eq G K h F] at ht
+  exact Nat.add_right_cancel ht
+
+/-! ## C. Injective homs are `|Aut F|` times the spanning copies -/
+
+/-- Spanning copies of `F` in `G`: subgraphs of `G` on all of `Fin n` isomorphic to `F`. -/
+abbrev Copies {n : ℕ} (F G : SimpleGraph (Fin n)) :=
+  {H : SimpleGraph (Fin n) // H ≤ G ∧ Nonempty (H ≃g F)}
+
+noncomputable def injEquiv {n : ℕ} {F G : SimpleGraph (Fin n)}
+    (f : {f : F →g G // Function.Injective f}) : Fin n ≃ Fin n :=
+  Equiv.ofBijective f.1 ⟨f.2, Finite.injective_iff_surjective.mp f.2⟩
+
+noncomputable def copyOf {n : ℕ} {F G : SimpleGraph (Fin n)}
+    (f : {f : F →g G // Function.Injective f}) : Copies F G :=
+  ⟨F.map (injEquiv f), by
+    intro a b hab
+    rw [map_adj'] at hab
+    obtain ⟨_, u, v, huv, rfl, rfl⟩ := hab
+    exact f.1.map_rel huv, ⟨(Iso.map (injEquiv f) F).symm⟩⟩
+
+noncomputable def copyFiber {n : ℕ} (F G : SimpleGraph (Fin n)) (H : Copies F G) :
+    {f : {f : F →g G // Function.Injective f} // copyOf f = H} ≃ (F ≃g H.1) where
+  toFun f :=
+    { toEquiv := injEquiv f.1
+      map_rel_iff' := by
+        intro a b
+        have h := congrArg Subtype.val f.2
+        rw [← h]
+        exact (Iso.map (injEquiv f.1) F).map_rel_iff }
+  invFun i := ⟨⟨(Hom.ofLE H.2.1).comp i.toHom, i.injective⟩, by
+    apply Subtype.ext
+    change F.map _ = H.1
+    ext a b
+    rw [map_adj']
+    constructor
+    · rintro ⟨_, u, v, huv, rfl, rfl⟩
+      exact i.map_rel_iff.mpr huv
+    · intro hab
+      exact ⟨hab.ne, i.symm a, i.symm b, i.symm.map_rel_iff.mpr hab,
+        i.apply_symm_apply a, i.apply_symm_apply b⟩⟩
+  left_inv f := Subtype.ext (Subtype.ext (DFunLike.ext _ _ (fun x => rfl)))
+  right_inv i := DFunLike.ext _ _ (fun x => rfl)
+
+def isoPost {U V W : Type*} {F : SimpleGraph U} {H : SimpleGraph V} {H' : SimpleGraph W}
+    (j : H ≃g H') : (F ≃g H) ≃ (F ≃g H') where
+  toFun i := i.trans j
+  invFun a := a.trans j.symm
+  left_inv i := DFunLike.ext _ _ (fun x => j.symm_apply_apply (i x))
+  right_inv a := DFunLike.ext _ _ (fun x => j.apply_symm_apply (a x))
+
+theorem card_inj_eq_copies_mul {n : ℕ} (F G : SimpleGraph (Fin n)) :
+    Nat.card {f : F →g G // Function.Injective f} =
+      Nat.card (Copies F G) * Nat.card (F ≃g F) := by
+  classical
+  rw [← Nat.card_prod]
+  exact Nat.card_congr
+    (((Equiv.sigmaFiberEquiv (copyOf (F := F) (G := G))).symm.trans
+      (Equiv.sigmaCongrRight (fun H => (copyFiber F G H).trans (isoPost H.2.2.some)))).trans
+      (Equiv.sigmaEquivProd _ _))
+
+/-! ## D. The spanning-layer theorem -/
+
+theorem kocay_not_reachable {n : ℕ} (G K : SimpleGraph (Fin n)) (h : Recon.Hypomorphic G K)
+    (F : SimpleGraph (Fin n)) (u v : Fin n) (huv : ¬ F.Reachable u v) :
+    Nat.card (Copies F G) = Nat.card (Copies F K) := by
+  have hinj := card_inj_eq_of_not_reachable G K h F u v huv
+  rw [card_inj_eq_copies_mul, card_inj_eq_copies_mul] at hinj
+  have hfin : Finite (F ≃g F) := Finite.of_injective _ DFunLike.coe_injective
+  have hpos : 0 < Nat.card (F ≃g F) := Nat.card_pos_iff.mpr ⟨⟨Iso.refl⟩, hfin⟩
+  exact Nat.eq_of_mul_eq_mul_right hpos hinj
+
+/-- Kocay's spanning-layer theorem in copy-count form, for every `n`. -/
+theorem kocay_copies {n : ℕ} (G K : SimpleGraph (Fin n)) (h : Recon.Hypomorphic G K)
+    (F : SimpleGraph (Fin n)) (hF : ¬ F.Connected) :
+    Nat.card (Copies F G) = Nat.card (Copies F K) := by
+  by_cases hp : F.Preconnected
+  · have hne : ¬ Nonempty (Fin n) := fun hne => hF ((connected_iff F).mpr ⟨hp, hne⟩)
+    have hGK : G = K := by
+      ext a b
+      exact (hne ⟨a⟩).elim
+    rw [hGK]
+  · have hex : ∃ u v, ¬ F.Reachable u v := by
+      by_contra hcon
+      apply hp
+      intro u v
+      by_contra huv
+      exact hcon ⟨u, v, huv⟩
+    obtain ⟨u, v, huv⟩ := hex
+    exact kocay_not_reachable G K h F u v huv
+
+/-- Candidate root statement (standalone text: only `Recon.Basic` and Mathlib). -/
+def S_kocay : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G K : SimpleGraph (Fin n), Recon.Hypomorphic G K →
+    ∀ F : SimpleGraph (Fin n), ¬ F.Connected →
+      {H : SimpleGraph (Fin n) | H ≤ G ∧ Nonempty (H ≃g F)}.ncard =
+        {H : SimpleGraph (Fin n) | H ≤ K ∧ Nonempty (H ≃g F)}.ncard
+
+theorem kocay : S_kocay := by
+  intro n _ G K h F hF
+  rw [← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq]
+  exact kocay_copies G K h F hF
+
+/-! ## E. Corollaries: matching of disconnected spanning subgraphs, connected counts -/
+
+/-- Disconnected spanning subgraphs of `G`. -/
+abbrev Disc {n : ℕ} (G : SimpleGraph (Fin n)) :=
+  {H : SimpleGraph (Fin n) // H ≤ G ∧ ¬ H.Connected}
+
+lemma card_disc_iso {n : ℕ} (X F : SimpleGraph (Fin n)) (hF : ¬ F.Connected) :
+    Nat.card {A : Disc X // Nonempty (A.1 ≃g F)} = Nat.card (Copies F X) :=
+  Nat.card_congr
+    { toFun := fun A => ⟨A.1.1, A.1.2.1, A.2⟩
+      invFun := fun B => ⟨⟨B.1, B.2.1, fun hc => hF ((B.2.2.some).connected_iff.mp hc)⟩, B.2.2⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+
+/-- Hypomorphic graphs have isomorphism-matched families of disconnected spanning
+subgraphs. -/
+theorem disconnected_matching {n : ℕ} (G K : SimpleGraph (Fin n))
+    (h : Recon.Hypomorphic G K) :
+    ∃ e : Disc G ≃ Disc K, ∀ H, Nonempty (H.1 ≃g (e H).1) := by
+  classical
+  let r : Disc G → Disc G → Prop := fun A B => Nonempty (A.1 ≃g B.1)
+  let s : Disc G → Disc K → Prop := fun A B => Nonempty (A.1 ≃g B.1)
+  have hc : ∀ A, Nat.card {A' // r A' A} = Nat.card {B // s A B} := by
+    intro A
+    have e2 : {B : Disc K // Nonempty (B.1 ≃g A.1)} ≃ {B // s A B} :=
+      Equiv.subtypeEquivRight (fun B => ⟨fun ⟨j⟩ => ⟨j.symm⟩, fun ⟨j⟩ => ⟨j.symm⟩⟩)
+    exact (card_disc_iso G A.1 A.2.2).trans ((kocay_copies G K h A.1 A.2.2).trans
+      ((card_disc_iso K A.1 A.2.2).symm.trans (Nat.card_congr e2)))
+  have hs : ∀ B, ∃ A, s A B := by
+    intro B
+    have hpos : 0 < Nat.card (Copies B.1 K) :=
+      Nat.card_pos_iff.mpr ⟨⟨⟨B.1, B.2.1, ⟨Iso.refl⟩⟩⟩, inferInstance⟩
+    rw [← kocay_copies G K h B.1 B.2.2] at hpos
+    obtain ⟨A⟩ := (Nat.card_pos_iff.mp hpos).1
+    exact ⟨⟨A.1, A.2.1, fun hc => B.2.2 ((A.2.2.some).connected_iff.mp hc)⟩, A.2.2⟩
+  have hr : Equivalence r :=
+    ⟨fun _ => ⟨Iso.refl⟩, fun ⟨i⟩ => ⟨i.symm⟩, fun ⟨i⟩ ⟨j⟩ => ⟨i.trans j⟩⟩
+  have h1 : ∀ S S' T, s S T → s S' T → r S S' :=
+    fun _ _ _ ⟨i⟩ ⟨j⟩ => ⟨i.trans j.symm⟩
+  have h2 : ∀ S S' T, r S S' → s S' T → s S T :=
+    fun _ _ _ ⟨i⟩ ⟨j⟩ => ⟨i.trans j⟩
+  exact Recon.Checked.L_conj_kelly_ulam__disconnected__iso_of_component_counts.match_fibres
+    r s hr h1 h2 hs hc
+
+lemma edgeSet_fromEdgeSet_of_subset {V : Type*} (G : SimpleGraph V) (t : Set (Sym2 V))
+    (ht : t ⊆ G.edgeSet) : (fromEdgeSet t).edgeSet = t := by
+  ext e
+  induction e using Sym2.ind with
+  | _ a b =>
+    rw [mem_edgeSet, fromEdgeSet_adj]
+    constructor
+    · exact fun hab => hab.1
+    · intro hab
+      exact ⟨hab, G.ne_of_adj (ht hab)⟩
+
+/-- Spanning subgraphs with exactly `j` edges are counted by a binomial coefficient. -/
+lemma card_sub_edges {V : Type*} [Finite V] (G : SimpleGraph V) (j : ℕ) :
+    Nat.card {H : SimpleGraph V // H ≤ G ∧ H.edgeSet.ncard = j} =
+      (G.edgeSet.ncard).choose j := by
+  rw [← Set.ncard_powerset_ncard (Set.toFinite G.edgeSet) j, ← Nat.card_coe_set_eq]
+  exact Nat.card_congr
+    { toFun := fun H => ⟨H.1.edgeSet, edgeSet_subset_edgeSet.mpr H.2.1, H.2.2⟩
+      invFun := fun t => ⟨fromEdgeSet t.1,
+        edgeSet_subset_edgeSet.mp
+          (by rw [edgeSet_fromEdgeSet_of_subset G t.1 t.2.1]; exact t.2.1),
+        by rw [edgeSet_fromEdgeSet_of_subset G t.1 t.2.1]; exact t.2.2⟩
+      left_inv := fun H => Subtype.ext (fromEdgeSet_edgeSet H.1)
+      right_inv := fun t => Subtype.ext (edgeSet_fromEdgeSet_of_subset G t.1 t.2.1) }
+
+/-- Spanning subgraphs of `X` with exactly `j` edges. -/
+abbrev SubJ {n : ℕ} (X : SimpleGraph (Fin n)) (j : ℕ) :=
+  {H : SimpleGraph (Fin n) // H ≤ X ∧ H.edgeSet.ncard = j}
+
+lemma card_disc_edges {n : ℕ} (G K : SimpleGraph (Fin n)) (h : Recon.Hypomorphic G K)
+    (j : ℕ) :
+    Nat.card {H : SubJ G j // ¬ H.1.Connected} = Nat.card {H : SubJ K j // ¬ H.1.Connected} := by
+  obtain ⟨e, he⟩ := disconnected_matching G K h
+  have key : ∀ X : SimpleGraph (Fin n),
+      {H : SubJ X j // ¬ H.1.Connected} ≃ {D : Disc X // D.1.edgeSet.ncard = j} := fun X =>
+    { toFun := fun H => ⟨⟨H.1.1, H.1.2.1, H.2⟩, H.1.2.2⟩
+      invFun := fun D => ⟨⟨D.1.1, D.1.2.1, D.2⟩, D.1.2.2⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+  have mid : {D : Disc G // D.1.edgeSet.ncard = j} ≃ {D : Disc K // D.1.edgeSet.ncard = j} :=
+    e.subtypeEquiv (fun D => by
+      rw [Recon.Checked.L_kelly_edge_count.ncard_eq_of_iso (he D).some])
+  exact Nat.card_congr (((key G).trans mid).trans (key K).symm)
+
+/-- Hypomorphic graphs on at least 3 vertices have equally many connected spanning
+subgraphs with exactly `j` edges, for every `j`. -/
+theorem connected_spanning_count {n : ℕ} (hn : 3 ≤ n) (G K : SimpleGraph (Fin n))
+    (h : Recon.Hypomorphic G K) (j : ℕ) :
+    {H : SimpleGraph (Fin n) | H ≤ G ∧ H.Connected ∧ H.edgeSet.ncard = j}.ncard =
+      {H : SimpleGraph (Fin n) | H ≤ K ∧ H.Connected ∧ H.edgeSet.ncard = j}.ncard := by
+  classical
+  have hsplit : ∀ X : SimpleGraph (Fin n), Nat.card (SubJ X j) =
+      Nat.card {H : SubJ X j // H.1.Connected} + Nat.card {H : SubJ X j // ¬ H.1.Connected} := by
+    intro X
+    rw [← Nat.card_sum]
+    exact Nat.card_congr (Equiv.sumCompl (fun H : SubJ X j => H.1.Connected)).symm
+  have hset : ∀ X : SimpleGraph (Fin n),
+      {H : SimpleGraph (Fin n) | H ≤ X ∧ H.Connected ∧ H.edgeSet.ncard = j}.ncard =
+        Nat.card {H : SubJ X j // H.1.Connected} := by
+    intro X
+    rw [← Nat.card_coe_set_eq]
+    exact Nat.card_congr
+      { toFun := fun H => ⟨⟨H.1, H.2.1, H.2.2.2⟩, H.2.2.1⟩
+        invFun := fun H => ⟨H.1.1, H.1.2.1, H.2, H.1.2.2⟩
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl }
+  have htot : Nat.card (SubJ G j) = Nat.card (SubJ K j) := by
+    rw [card_sub_edges G j, card_sub_edges K j, Recon.Checked.L_kelly_edge_count n hn G K h]
+  rw [hsplit G, hsplit K, card_disc_edges G K h j] at htot
+  rw [hset G, hset K]
+  exact Nat.add_right_cancel htot
+
+/-- Hypomorphic graphs on at least 3 vertices have equally many spanning trees. -/
+theorem spanning_tree_count {n : ℕ} (hn : 3 ≤ n) (G K : SimpleGraph (Fin n))
+    (h : Recon.Hypomorphic G K) :
+    {H : SimpleGraph (Fin n) | H ≤ G ∧ H.IsTree}.ncard =
+      {H : SimpleGraph (Fin n) | H ≤ K ∧ H.IsTree}.ncard := by
+  have hset : ∀ X : SimpleGraph (Fin n), {H : SimpleGraph (Fin n) | H ≤ X ∧ H.IsTree} =
+      {H : SimpleGraph (Fin n) | H ≤ X ∧ H.Connected ∧ H.edgeSet.ncard = n - 1} := by
+    intro X
+    ext H
+    change (H ≤ X ∧ H.IsTree) ↔ (H ≤ X ∧ H.Connected ∧ H.edgeSet.ncard = n - 1)
+    rw [isTree_iff_connected_and_card, Nat.card_coe_set_eq, Nat.card_fin]
+    constructor
+    · rintro ⟨h1, h2, h3⟩
+      exact ⟨h1, h2, by omega⟩
+    · rintro ⟨h1, h2, h3⟩
+      exact ⟨h1, h2, by omega⟩
+  rw [hset G, hset K]
+  exact connected_spanning_count hn G K h (n - 1)
+
+/-- Hypomorphic graphs have equally many spanning subgraphs isomorphic to a fixed forest
+with at least two components (a special case of `kocay`). -/
+theorem spanning_forest_count {n : ℕ} (hn : 3 ≤ n) (G K : SimpleGraph (Fin n))
+    (h : Recon.Hypomorphic G K) (F : SimpleGraph (Fin n)) (_hF : F.IsAcyclic)
+    (hd : ¬ F.Connected) :
+    {H : SimpleGraph (Fin n) | H ≤ G ∧ Nonempty (H ≃g F)}.ncard =
+      {H : SimpleGraph (Fin n) | H ≤ K ∧ Nonempty (H ≃g F)}.ncard :=
+  kocay n hn G K h F hd
+
+/-! ## F. The top layer: what is left for connected patterns
+
+Everything below is a reformulation, not progress on the conjecture: it isolates the
+single quantity the deck does not obviously control. -/
+
+lemma card_hom_eq_inj_add {n : ℕ} (F X : SimpleGraph (Fin n)) :
+    Nat.card (F →g X) = Nat.card {f : F →g X // Function.Injective f} +
+      Nat.card {f : F →g X // ¬ Function.Injective f} := by
+  classical
+  rw [← Nat.card_sum]
+  exact Nat.card_congr (Equiv.sumCompl (fun f : F →g X => Function.Injective f)).symm
+
+/-- For EVERY pattern `F` on `Fin n` (connected or not), the difference of total hom counts
+of two hypomorphic graphs is `|Aut F|` times the difference of spanning copy counts. -/
+theorem top_layer_identity {n : ℕ} (G K : SimpleGraph (Fin n)) (h : Recon.Hypomorphic G K)
+    (F : SimpleGraph (Fin n)) :
+    Nat.card (F →g G) + Nat.card (Copies F K) * Nat.card (F ≃g F) =
+      Nat.card (F →g K) + Nat.card (Copies F G) * Nat.card (F ≃g F) := by
+  rw [card_hom_eq_inj_add F G, card_hom_eq_inj_add F K, card_noninj_eq G K h F,
+    ← card_inj_eq_copies_mul, ← card_inj_eq_copies_mul]
+  omega
+
+lemma eq_of_le_of_edge_card {n : ℕ} {H K : SimpleGraph (Fin n)} (hle : H ≤ K)
+    (hcard : H.edgeSet.ncard = K.edgeSet.ncard) : H = K :=
+  edgeSet_inj.mp (Set.eq_of_subset_of_ncard_le (edgeSet_subset_edgeSet.mpr hle) hcard.ge
+    (Set.toFinite _))
+
+/-- A single spanning copy of `G` inside a hypomorph `K` already forces `G ≃g K`. -/
+theorem iso_of_copy {n : ℕ} (hn : 3 ≤ n) (G K : SimpleGraph (Fin n))
+    (h : Recon.Hypomorphic G K) (c : Copies G K) : Nonempty (G ≃g K) := by
+  obtain ⟨H, hle, ⟨i⟩⟩ := c
+  have hcard : H.edgeSet.ncard = K.edgeSet.ncard := by
+    rw [Recon.Checked.L_kelly_edge_count.ncard_eq_of_iso i]
+    exact Recon.Checked.L_kelly_edge_count n hn G K h
+  have hHK : H = K := eq_of_le_of_edge_card hle hcard
+  rw [hHK] at i
+  exact ⟨i.symm⟩
+
+theorem card_copies_self {n : ℕ} (G : SimpleGraph (Fin n)) : Nat.card (Copies G G) = 1 := by
+  rw [Nat.card_eq_one_iff_unique]
+  refine ⟨⟨fun A B => Subtype.ext ?_⟩, ⟨⟨G, le_rfl, ⟨Iso.refl⟩⟩⟩⟩
+  have hA : A.1 = G := eq_of_le_of_edge_card A.2.1
+    (Recon.Checked.L_kelly_edge_count.ncard_eq_of_iso A.2.2.some)
+  have hB : B.1 = G := eq_of_le_of_edge_card B.2.1
+    (Recon.Checked.L_kelly_edge_count.ncard_eq_of_iso B.2.2.some)
+  rw [hA, hB]
+
+/-- Sanity consumer: disconnected graphs are reconstructible, re-derived from `kocay_copies`
+(already checked independently as `conj_kelly_ulam__disconnected`). -/
+theorem reconstructible_of_not_connected {n : ℕ} (hn : 3 ≤ n) (G : SimpleGraph (Fin n))
+    (hG : ¬ G.Connected) : Recon.Reconstructible G := by
+  intro K h
+  have hpos : 0 < Nat.card (Copies G K) := by
+    rw [← kocay_copies G K h G hG, card_copies_self]
+    exact Nat.one_pos
+  obtain ⟨c⟩ := (Nat.card_pos_iff.mp hpos).1
+  exact iso_of_copy hn G K h c
+
+/-- Hom deficit: a non-isomorphic hypomorph `K` of `G` receives exactly `|Aut G|` fewer
+homomorphisms from `G` than `G` itself does. -/
+theorem hom_deficit {n : ℕ} (hn : 3 ≤ n) (G K : SimpleGraph (Fin n))
+    (h : Recon.Hypomorphic G K) (hni : ¬ Nonempty (G ≃g K)) :
+    Nat.card (G →g K) + Nat.card (G ≃g G) = Nat.card (G →g G) := by
+  have ht := top_layer_identity G K h G
+  have h0 : Nat.card (Copies G K) = 0 := by
+    have hemp : IsEmpty (Copies G K) := ⟨fun c => hni (iso_of_copy hn G K h c)⟩
+    exact Nat.card_of_isEmpty
+  rw [card_copies_self, h0] at ht
+  simp only [zero_mul, one_mul, add_zero] at ht
+  omega
+
+lemma card_hom_congr_right {U V W : Type*} (F : SimpleGraph U) {G : SimpleGraph V}
+    {K : SimpleGraph W} (e : G ≃g K) : Nat.card (F →g G) = Nat.card (F →g K) := by
+  refine Nat.card_congr
+    { toFun := fun f => e.toHom.comp f
+      invFun := fun f => e.symm.toHom.comp f
+      left_inv := fun f => ?_
+      right_inv := fun f => ?_ }
+  · apply DFunLike.ext
+    intro x
+    exact e.symm_apply_apply (f x)
+  · apply DFunLike.ext
+    intro x
+    exact e.apply_symm_apply (f x)
+
+/-- For hypomorphic graphs on at least 3 vertices: isomorphic iff no hom deficit. -/
+theorem iso_iff_hom_le {n : ℕ} (hn : 3 ≤ n) (G K : SimpleGraph (Fin n))
+    (h : Recon.Hypomorphic G K) :
+    Nonempty (G ≃g K) ↔ Nat.card (G →g G) ≤ Nat.card (G →g K) := by
+  constructor
+  · rintro ⟨e⟩
+    exact (card_hom_congr_right G e).le
+  · intro hle
+    by_contra hni
+    have hd := hom_deficit hn G K h hni
+    have hfin : Finite (G ≃g G) := Finite.of_injective _ DFunLike.coe_injective
+    have hpos : 0 < Nat.card (G ≃g G) := Nat.card_pos_iff.mpr ⟨⟨Iso.refl⟩, hfin⟩
+    omega
+
+/-- Candidate reformulation of the open core (a Prop, not a theorem): connected graphs
+have no hom deficit towards their hypomorphs. -/
+def S_core_hom : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G K : SimpleGraph (Fin n), Recon.Hypomorphic G K → G.Connected →
+    Nat.card (G →g G) ≤ Nat.card (G →g K)
+
+/-- The reconstruction conjecture is equivalent to `S_core_hom`. This is an equivalence,
+so it removes no difficulty; it only names the top-layer quantity. -/
+theorem conj_iff_core_hom : Recon.ReconstructionConjecture ↔ S_core_hom := by
+  constructor
+  · intro hc n hn G K h _
+    exact (iso_iff_hom_le hn G K h).mp (hc n hn G K h)
+  · intro hcore n hn G K h
+    by_cases hG : G.Connected
+    · exact (iso_iff_hom_le hn G K h).mpr (hcore n hn G K h hG)
+    · exact reconstructible_of_not_connected hn G hG K h
+
+/-! ## G. Kocay cover counts: tuples of homs whose union is connected (hence spanning)
+
+The labelled form of Kocay's lemma combined with sections A to E: for patterns `B i`, each
+on fewer than `n` vertices, the number of tuples of homs `B i →g G` whose union graph is
+connected is counted by the deck. For `n ≥ 2` a connected union graph on `Fin n` covers
+every vertex, so these are exactly the connected spanning covers. -/
+
+section Cover
+
+variable {n k : ℕ} {m : Fin k → ℕ} (B : (i : Fin k) → SimpleGraph (Fin (m i)))
+
+/-- The union graph of a tuple of homs. -/
+abbrev unionGraph {X : SimpleGraph (Fin n)} (f : (i : Fin k) → (B i →g X)) :
+    SimpleGraph (Fin n) :=
+  ⨆ i, (B i).map (f i)
+
+lemma unionGraph_adj {X : SimpleGraph (Fin n)} (f : (i : Fin k) → (B i →g X)) (a b : Fin n) :
+    (unionGraph B f).Adj a b ↔ ∃ i u v, (B i).Adj u v ∧ f i u = a ∧ f i v = b := by
+  rw [iSup_adj]
+  constructor
+  · rintro ⟨i, hi⟩
+    rw [map_adj'] at hi
+    obtain ⟨_, u, v, huv, hu, hv⟩ := hi
+    exact ⟨i, u, v, huv, hu, hv⟩
+  · rintro ⟨i, u, v, huv, rfl, rfl⟩
+    exact ⟨i, (map_adj' _ _ _ _).mpr ⟨X.ne_of_adj ((f i).map_rel huv), u, v, huv, rfl, rfl⟩⟩
+
+lemma unionGraph_le {X : SimpleGraph (Fin n)} (f : (i : Fin k) → (B i →g X)) :
+    unionGraph B f ≤ X := by
+  intro a b hab
+  rw [unionGraph_adj] at hab
+  obtain ⟨i, u, v, huv, rfl, rfl⟩ := hab
+  exact (f i).map_rel huv
+
+lemma unionGraph_congr {X Y : SimpleGraph (Fin n)} (f : (i : Fin k) → (B i →g X))
+    (g : (i : Fin k) → (B i →g Y)) (hfg : ∀ i x, f i x = g i x) :
+    unionGraph B f = unionGraph B g := by
+  ext a b
+  simp only [unionGraph_adj, hfg]
+
+/-- Tuples of homs into `H` whose union graph is exactly `H`. -/
+abbrev Exact (H : SimpleGraph (Fin n)) :=
+  {g : (i : Fin k) → (B i →g H) // unionGraph B g = H}
+
+def exactMap {H H' : SimpleGraph (Fin n)} (e : H ≃g H') (g : Exact B H) : Exact B H' :=
+  ⟨fun i => e.toHom.comp (g.1 i), by
+    ext a b
+    rw [unionGraph_adj]
+    constructor
+    · rintro ⟨i, u, v, huv, rfl, rfl⟩
+      exact (e.toHom.comp (g.1 i)).map_rel huv
+    · intro hab
+      have h1 : H.Adj (e.symm a) (e.symm b) := e.symm.map_rel_iff.mpr hab
+      have h2 : (unionGraph B g.1).Adj (e.symm a) (e.symm b) := by
+        rw [g.2]
+        exact h1
+      rw [unionGraph_adj] at h2
+      obtain ⟨i, u, v, huv, hu, hv⟩ := h2
+      refine ⟨i, u, v, huv, ?_, ?_⟩
+      · change e (g.1 i u) = a
+        rw [hu]
+        exact e.apply_symm_apply a
+      · change e (g.1 i v) = b
+        rw [hv]
+        exact e.apply_symm_apply b⟩
+
+def exactEquiv {H H' : SimpleGraph (Fin n)} (e : H ≃g H') : Exact B H ≃ Exact B H' where
+  toFun := exactMap B e
+  invFun := exactMap B e.symm
+  left_inv g := Subtype.ext (funext fun i => DFunLike.ext _ _
+    fun x => e.symm_apply_apply (g.1 i x))
+  right_inv g := Subtype.ext (funext fun i => DFunLike.ext _ _
+    fun x => e.apply_symm_apply (g.1 i x))
+
+/-- Tuples of homs into `X` whose union graph is not connected. -/
+abbrev DiscTuples (X : SimpleGraph (Fin n)) :=
+  {f : (i : Fin k) → (B i →g X) // ¬ (unionGraph B f).Connected}
+
+def discOf (X : SimpleGraph (Fin n)) (f : DiscTuples B X) : Disc X :=
+  ⟨unionGraph B f.1, unionGraph_le B f.1, f.2⟩
+
+def discFiber (X : SimpleGraph (Fin n)) (D : Disc X) :
+    {f : DiscTuples B X // discOf B X f = D} ≃ Exact B D.1 where
+  toFun f := ⟨fun i => ⟨f.1.1 i, by
+      intro a b hab
+      have h : unionGraph B f.1.1 = D.1 := congrArg Subtype.val f.2
+      rw [← h, unionGraph_adj]
+      exact ⟨i, a, b, hab, rfl, rfl⟩⟩, by
+    have h : unionGraph B f.1.1 = D.1 := congrArg Subtype.val f.2
+    exact (unionGraph_congr B _ f.1.1 (fun i x => rfl)).trans h⟩
+  invFun g := ⟨⟨fun i => (Hom.ofLE D.2.1).comp (g.1 i), by
+      have h : unionGraph B (fun i => (Hom.ofLE D.2.1).comp (g.1 i)) = D.1 :=
+        (unionGraph_congr B _ _ (fun i x => rfl)).trans g.2
+      rw [h]
+      exact D.2.2⟩, Subtype.ext ((unionGraph_congr B _ _ (fun i x => rfl)).trans g.2)⟩
+  left_inv f := Subtype.ext (Subtype.ext (funext fun i => DFunLike.ext _ _ fun x => rfl))
+  right_inv g := Subtype.ext (funext fun i => DFunLike.ext _ _ fun x => rfl)
+
+theorem card_discTuples_eq (G K : SimpleGraph (Fin n)) (h : Recon.Hypomorphic G K) :
+    Nat.card (DiscTuples B G) = Nat.card (DiscTuples B K) := by
+  obtain ⟨e, he⟩ := disconnected_matching G K h
+  have dec : ∀ X : SimpleGraph (Fin n), DiscTuples B X ≃ Σ D : Disc X, Exact B D.1 :=
+    fun X => (Equiv.sigmaFiberEquiv (discOf B X)).symm.trans
+      (Equiv.sigmaCongrRight (discFiber B X))
+  exact Nat.card_congr (((dec G).trans
+    (Equiv.sigmaCongr e (fun D => exactEquiv B (he D).some))).trans (dec K).symm)
+
+/-- Kocay cover count: tuples of homs from patterns on fewer than `n` vertices whose union
+graph is connected are counted by the deck. -/
+theorem kocay_cover (hm : ∀ i, m i < n) (G K : SimpleGraph (Fin n))
+    (h : Recon.Hypomorphic G K) :
+    Nat.card {f : (i : Fin k) → (B i →g G) // (unionGraph B f).Connected} =
+      Nat.card {f : (i : Fin k) → (B i →g K) // (unionGraph B f).Connected} := by
+  classical
+  have hsplit : ∀ X : SimpleGraph (Fin n), Nat.card ((i : Fin k) → (B i →g X)) =
+      Nat.card {f : (i : Fin k) → (B i →g X) // (unionGraph B f).Connected} +
+        Nat.card (DiscTuples B X) := by
+    intro X
+    rw [← Nat.card_sum]
+    exact Nat.card_congr (Equiv.sumCompl
+      (fun f : (i : Fin k) → (B i →g X) => (unionGraph B f).Connected)).symm
+  have htot : Nat.card ((i : Fin k) → (B i →g G)) = Nat.card ((i : Fin k) → (B i →g K)) := by
+    rw [Nat.card_pi, Nat.card_pi]
+    exact Finset.prod_congr rfl
+      (fun i _ => Recon.Checked.L_kelly_hom_count n (m i) G K (B i) (hm i) h)
+  rw [hsplit G, hsplit K, card_discTuples_eq B G K h] at htot
+  exact Nat.add_right_cancel htot
+
+end Cover
+
+/-- Candidate root statement for the cover count (standalone text). -/
+def S_kocay_cover_count : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G K : SimpleGraph (Fin n), Recon.Hypomorphic G K → ∀ k : ℕ,
+    ∀ m : Fin k → ℕ, (∀ i, m i < n) → ∀ B : (i : Fin k) → SimpleGraph (Fin (m i)),
+      Nat.card {f : (i : Fin k) → (B i →g G) // (⨆ i, (B i).map (f i)).Connected} =
+        Nat.card {f : (i : Fin k) → (B i →g K) // (⨆ i, (B i).map (f i)).Connected}
+
+theorem kocay_cover_count : S_kocay_cover_count := by
+  intro n _ G K h k m hm B
+  exact kocay_cover B hm G K h
+
+end Recon.Scratch.Kocay

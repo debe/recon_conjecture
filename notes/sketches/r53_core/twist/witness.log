@@ -1,0 +1,19 @@
+seed 0: n = 21, tau-orbits = 12, rank(walk + degree) = 12  => H1 holds
+Q is a cut of M_tau: False
+s0: hypothesis h_sigma of twist_blind holds: True; s is an automorphism of G: False; fixed vertices: 17
+s1: hypothesis h_sigma of twist_blind holds: True; s is an automorphism of G: False; fixed vertices: 9
+every vertex is fixed by s0 or s1
+charpoly(K) == charpoly(G): True
+charpoly(compl K) == charpoly(compl G): True
+charpoly(K - v) == charpoly(G - v) for all v: True
+charpoly(compl(K - v)) == charpoly(compl(G - v)) for all v: True
+G isomorphic to K: False
+aligned cards G - v, K - v non-isomorphic at 21 of 21 vertices
+cards of G matched to isomorphic cards of K (deck comparison): 0 of 21 => hypomorphic: False
+closed-walk traces tr(A^k) equal for k <= 12: True
+smallest theta (order, a, b, c) with hom(Theta, G) != hom(Theta, K): None
+theta counts compared for 1 <= a <= b <= c <= 12 (orders up to 35 > n): all equal
+|N_k(K)| == |N_k(G)| entrywise for k <= 12: True ; sign pattern independent of k: True
+series of two digons-of-paths (a,b),(c,d) <= 4: smallest (order, a, b, c, d) with different hom count: None
+graph6 G: T`DCPGA?OA?OVyVtG?O_AO?OOAD??WX`brKB
+graph6 K: T`DCPGA?OA?OVyVtA?Q?AC?P?AD??WX`brKB
