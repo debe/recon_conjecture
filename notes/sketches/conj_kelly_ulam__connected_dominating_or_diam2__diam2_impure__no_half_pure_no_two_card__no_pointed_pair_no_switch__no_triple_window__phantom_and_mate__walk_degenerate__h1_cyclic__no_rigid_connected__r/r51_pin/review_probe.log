@@ -1,0 +1,17 @@
+borg schedule: J605 queued 2 CPU 8435 MiB
+borg schedule: J605 running 2 CPU 8435 MiB backend="affinity"
+'Recon.Scratch.R51Rev.pinX_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R51Rev.x_of_rest_pinX' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R51RevProbe.c1_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R51RevProbe.x_of_c2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R51RevProbe.red_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R51RevProbe.x_excludes_pin' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J605 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J605 finished status=0 wall_ms=13827
+EXIT 0
+borg schedule: J606 queued 2 CPU 8130 MiB
+borg schedule: J606 running 2 CPU 8130 MiB backend="affinity"
+'Recon.Scratch.R51RevR.red_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J606 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J606 finished status=0 wall_ms=4960
+EXIT 0

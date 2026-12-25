@@ -1,0 +1,21 @@
+borg schedule: J590 queued 2 CPU 8374 MiB
+borg schedule: J590 running 2 CPU 8374 MiB backend="affinity"
+'Recon.Scratch.R51.pinned_no_obstruction_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R51.pinned_orbit_parity_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R51.pinned_no_obstruction_reconstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R51.pinned_orbit_parity_reconstruction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R51.noObstruction_of_orbitCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R51.orbitCount_of_degreeParity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R51.pinX_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R51.pinW_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R51.pinX_of_pinW' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R51.pinW_of_pin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R51.split_pinX' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R51.x_of_rest_pinX' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R51.x_of_rest_pinW' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R51.pinned_of_p2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R51.starNormalPinnedX' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R51.starNormalPinnedW' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R51.starNormalPinned_iff_obs' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J590 I/O peak_dev_tps=unavailable stall_pct=0.69 accounted_requests=unavailable
+borg schedule: J590 finished status=0 wall_ms=87085

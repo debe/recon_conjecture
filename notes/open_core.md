@@ -135,6 +135,13 @@ StarConstant ⟺ reconstructibility of real-H1 graphs with one rigid orbit; gene
 (`cutAll_iff`), no localisation. Live target: `StarNormal` on `__x ∩ OneRigid` using ¬`__p`
 (p2 or p3 fails at u). See `notes/rounds/50.md`.
 
+## Round 51: PinX split of the cyclic remainders
+
+- D-cyc `…__r__x` and E-cyc `…__no_rgd_conn__r__x` each reduced to {`__pin_x`, `__rest`}; both
+  `__pin_x` children checked by the gate (p1 ∧ p2 ∧ p3x, p3x weaker than `__p`'s p3, strictly).
+- Live leaves: the two `__rest` children. Gain over `__x` unknown (no leaf member known).
+- Next formal obligation: the obstructed pinned case, using a second card at a vertex of J.
+
 ## Next target
 
 D-cyc, Lean-first (`docs/lean-first.md`): build directly against the open sub-cases of
