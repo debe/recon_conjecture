@@ -1,0 +1,12 @@
+#!/bin/bash
+# usage: build.sh -- assembles r66_room.lean from r65_avg.lean (lines 1-5676 verbatim, namespace renamed, #print block
+# dropped) + additions, and compiles
+set -e
+REPO=/home/db/repositories/recon_conjecture
+R=$(basename $(ls -d $REPO/notes/sketches/*__no_rigid_connected__r))
+D=$REPO/lean/Recon/Scratch/$R
+SP=/tmp/claude-1000/s/425738153279/scratchpad/r66room
+head -n 5676 $D/r65_avg.lean | sed 's/^namespace Recon.Scratch.R65A$/namespace Recon.Scratch.R66R/' > $D/r66_room.lean
+cat $SP/a*.lean >> $D/r66_room.lean
+cat $SP/tail.lean >> $D/r66_room.lean
+cd $REPO/lean && lake env lean Recon/Scratch/$R/r66_room.lean

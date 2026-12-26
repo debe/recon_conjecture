@@ -1,0 +1,26 @@
+command: cd lean && lake env lean Recon/Scratch/<R>/r66_room.lean   (run through: borg schedule run --label r66 -- build.sh)
+date: 2026-12-26T22:56:17+01:00
+sha256: 58689d787ff9a978a0869c038d74186d0e3182b1999c1af2a69bd2b57329f71e
+lines: 6501; ROUND 66 marker at line 5678; lines 1-5676 = r65_avg.lean lines 1-5676 verbatim except the namespace line (diff checked)
+occurrences of the word s-o-r-r-y in the file: 0
+errors: 0
+--- output (linter warnings omitted) ---
+'Recon.Scratch.R66R.pat_word_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R66R.pin_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R66R.hypo_wordTies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R66R.pinTies_of_wordTies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R66R.pin1_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R66R.pin2_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R66R.hub_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R66R.pin_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R66R.wd_pinCond' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R66R.hub_pinCond' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R66R.hub_le_pin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R66R.hub_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R66R.cheap_pinCond' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R66R.cheap_le_pin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R66R.reconstructible_of_le_local_or_pin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R66R.hub_cut_lin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R66R.hubLin_pinCond' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R66R.reconstructible_of_roomTarget66' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J1818 finished status=0 wall_ms=17089

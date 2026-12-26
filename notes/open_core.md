@@ -187,6 +187,9 @@ StarConstant ⟺ reconstructibility of real-H1 graphs with one rigid orbit; gene
 - Rounds 62–64 (local compiles): cheap transport `pm_cheap` (cost s₀ ≈ 4–5), `rh_diff`,
   `hypo_rooted_copy`, local rigidity form. The H1-cyclic leaf closes if a G-only rigidity
   counting statement holds for H1 graphs (`notes/rounds/64.md`).
+- Rounds 65–66: averaged and pinned forms (local); no uniform-average proof; the open
+  statement is `RoomTarget66` on the leaf: needs a bound on the spanning cost s₀ or a treatment
+  of Hadamard-type MG blocks (`notes/rounds/66.md`).
 
 ## Next target
 
