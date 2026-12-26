@@ -1,0 +1,4 @@
+witness_w3.py : pairs where [multiset equality] <=> [tie at the pair] FAILS: [] ; widow: W_K-u(a) == W_G-u(a): True (tie at hole pair: True ) ; fixed vertices have equal card series: True
+    CWS at the hole (card walk series separate tau-orbits): False ; number of mixed classes: 1
+witness_w5.py : pairs where [multiset equality] <=> [tie at the pair] FAILS: [] ; widow: W_K-u(a) == W_G-u(a): True (tie at hole pair: True ) ; fixed vertices have equal card series: True
+    CWS at the hole (card walk series separate tau-orbits): False ; number of mixed classes: 7

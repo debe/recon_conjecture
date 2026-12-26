@@ -1,0 +1,11 @@
+decoration: nfix=3 pblock=0.5 pfix=0.5 seed=0; n=19
+graph6 G: R?Ku]YiTTIJOe[XkQuBR_ooB?~@eEO
+graph6 K: R?Ku]YiTSqKoh[UkQuBR_ooB?~@eEO
+metric: diam G = 2  diam G^c = 2 ; diam K = 2  diam K^c = 2
+H1: rank = 11  orbits = 11 ; H1 for K: rank = 11
+Q is a cut of M: False ; diagonal tie (k <= 4*NP): True
+G ~ K: False
+cards with equal walk-label multisets: 19 of 19
+cards with equal 1-WL histograms: 3 of 19: [16, 17, 18] (fixed points are [16, 17, 18]); first separating rounds: [(2, 16)]
+cards with equal 2-WL histograms: 0 of 19: []
+isomorphic cards: 0 of 19: []

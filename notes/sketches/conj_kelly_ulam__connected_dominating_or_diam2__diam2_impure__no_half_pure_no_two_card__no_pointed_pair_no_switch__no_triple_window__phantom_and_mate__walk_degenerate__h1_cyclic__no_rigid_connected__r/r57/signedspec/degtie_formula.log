@@ -1,0 +1,6 @@
+4-cycles of M: 36 ; Q-odd: 16 ; no Q-odd shorter cycle (bipartite, girth 4)
+hole pair 0: D_i(., 4) = {}
+hole pair 3: D_i(., 4) = {}
+hole pair 4: D_i(., 4) = {}
+hole pair 7: D_i(., 4) = {}
+identity holds at every tested hole and every k <= l: True

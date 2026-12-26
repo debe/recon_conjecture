@@ -1,0 +1,22 @@
+== W2 (signedspec Hadamard K44, n = 19, graph6 R?Ku]YiTTIJOe[XkQuBR_ooB?~@eEO): n = 19, edges = 71
+   G, Gc connected: True True ; diam G = 2 ; diam Gc = 2
+   H1 rank 11 of 11 orbits: True
+   reps = 8, |E(M)| = 16, components(M) = 1, cycle rank = 9, non-zero classes = 511
+   non-cut classes with the full diagonal tie: 5  => notWD (for this tau): True
+   Q = [(2, 10), (2, 12), (4, 10), (4, 12)]: CR-separated cards 16 of 19; LP-infeasible cards 16 (same set as CR: True)
+   Q = [(2, 10), (2, 14), (6, 10), (6, 14)]: CR-separated cards 16 of 19; LP-infeasible cards 16 (same set as CR: True)
+   Q = [(4, 12), (4, 14), (6, 12), (6, 14)]: CR-separated cards 16 of 19; LP-infeasible cards 16 (same set as CR: True)
+   Q = [(2, 10), (2, 12), (4, 12), (4, 14), (6, 10), (6, 14)]: CR-separated cards 16 of 19; LP-infeasible cards 16 (same set as CR: True)
+   Q = [(2, 10), (2, 14), (4, 10), (4, 12), (6, 12), (6, 14)]: CR-separated cards 16 of 19; LP-infeasible cards 16 (same set as CR: True)
+   invariance under cut shifts (tie and separation): True
+   RESULT W2 (signedspec Hadamard K44, n = 19, graph6 R?Ku]YiTTIJOe[XkQuBR_ooB?~@eEO): tied non-cut classes surviving every card's fractional test = 0  => in WF via this tau: True
+== W6 (cardsign/witness_w6.py, n = 30): n = 30, edges = 188
+   G, Gc connected: True True ; diam G = 2 ; diam Gc = 2
+   H1 rank 17 of 17 orbits: True
+   reps = 13, |E(M)| = 26, components(M) = 1, cycle rank = 14, non-zero classes = 16383
+   non-cut classes with the full diagonal tie: 1  => notWD (for this tau): True
+   Q = [(13, 22), (13, 24), (15, 22), (15, 24), (17, 26), (24, 26), (26, 28)]: CR-separated cards 26 of 30; LP-infeasible cards 26 (same set as CR: True)
+   invariance under cut shifts (tie and separation): True
+   RESULT W6 (cardsign/witness_w6.py, n = 30): tied non-cut classes surviving every card's fractional test = 0  => in WF via this tau: True
+   W2: |Aut| = 2; involutions incl. id = 2: [(), (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)]
+   W6: |Aut| = 2; involutions incl. id = 2: [(), (0, 1, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 24, 25, 26, 27, 28, 29)]

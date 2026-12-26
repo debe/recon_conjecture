@@ -171,6 +171,8 @@ StarConstant ⟺ reconstructibility of real-H1 graphs with one rigid orbit; gene
 - Round 56: both `__r__x__rest__r` leaves reduced into `__walk_diag` (checked) and `__r`. The
   open H1-cyclic leaves are now `…__rest__r__r`: non-cut twists with equal signed closed-walk
   diagonals at every vertex (`notes/rounds/56.md`).
+- Round 57: further reduced into `__wf` (checked: walk-diagonal plus card fractional tie) and
+  `__r`; open H1-cyclic leaves are `…__rest__r__r__r` (`notes/rounds/57.md`).
 
 ## Next target
 

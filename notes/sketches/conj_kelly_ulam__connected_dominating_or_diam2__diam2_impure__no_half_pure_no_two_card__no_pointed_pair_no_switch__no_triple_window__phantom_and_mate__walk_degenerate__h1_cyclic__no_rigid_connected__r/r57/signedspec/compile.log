@@ -1,0 +1,37 @@
+== lake env lean Recon/Scratch/<R>/r57_signedspec.lean
+'Recon.Scratch.R57SS.inv_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57SS.frac_of_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57SS.fc_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57SS.h1_reconstructible_of_noFracTwin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57SS.hadamard_blind' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57SS.frac_card_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57SS.reduction_FC_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57SS.reduction_FC_E' depends on axioms: [propext, Classical.choice, Quot.sound]
+== exit 0
+== lake env lean Recon/Scratch/<R>/r57_signedspec_gate_test_D.lean
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__r__frac_card' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+== exit 0
+== lake env lean Recon/Scratch/<R>/r57_signedspec_gate_test_E.lean
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rgd_conn__r__x__rest__r__r__frac_card' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+== exit 0
+== lake env lean Recon/Scratch/<R>/r57_signedspec_wdfc.lean
+'Recon.Scratch.R57WF.wf_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57WF.wf_of_wd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57WF.wd_frac_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57WF.reduction_WF_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57WF.reduction_WF_E' depends on axioms: [propext, Classical.choice, Quot.sound]
+== exit 0
+== lake env lean Recon/Scratch/<R>/r57_signedspec_wdfc_gate_test_D.lean
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__r__wd_frac' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+== exit 0
+== lake env lean Recon/Scratch/<R>/r57_signedspec_wdfc_gate_test_E.lean
+'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rgd_conn__r__x__rest__r__r__wd_frac' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+== exit 0

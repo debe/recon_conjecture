@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""Assemble r57_cardsign_tie.lean = r56_pmplus.lean (verbatim) + part 1 (r57_cardsign.lean without
+its import lines) + the part-2 tail.  Reads Scratch files only; writes one Scratch file."""
+import sys, pathlib
+scratch = pathlib.Path(sys.argv[1]); here = pathlib.Path(sys.argv[2])
+r56 = (scratch / 'r56_pmplus.lean').read_text()
+p1 = (scratch / 'r57_cardsign.lean').read_text()
+p1 = '\n'.join(l for l in p1.splitlines() if not l.startswith('import ')) + '\n'
+tail = (here / 'r57_cardsign_tie_tail.lean.txt').read_text()
+(scratch / 'r57_cardsign_tie.lean').write_text(r56 + '\n' + p1 + tail)
+print('written', scratch / 'r57_cardsign_tie.lean')

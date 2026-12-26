@@ -1,0 +1,36 @@
+"""Read-only replica run of the gate's lexical and shape checks on the round-57 candidates.
+Imports tools/gate.py as a library; calls only lexical_check (no ledger write, no build)."""
+import sys, os
+ROOT = "/home/db/repositories/recon_conjecture/"
+sys.path.insert(0, ROOT + "tools")
+import gate  # noqa: E402
+
+SP = os.path.dirname(os.path.abspath(__file__)) + "/"
+D = "conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r"
+E = "conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rgd_conn__r"
+LEAF = {"D": D + "__x__rest__r__r", "E": E + "__x__rest__r__r"}
+for tag in "DE":
+    child = LEAF[tag] + "__frac_card"
+    rest = LEAF[tag] + "__r"
+    text = open(SP + f"L_candidate_{tag}.lean.txt").read()
+    try:
+        gate.lexical_check(text, "Recon.Checked.L_" + child, {"Recon.Statements.S_" + child})
+        print(tag, "L candidate: lexical + shape OK;", len(text.encode()), "bytes")
+    except gate.Rejected as ex:
+        print(tag, "L candidate REJECTED:", ex)
+    rtext = open(SP + f"R_candidate_{tag}.lean.txt").read()
+    for rx, what in gate.FORBIDDEN_RE:
+        mm = rx.search(rtext.split("\n\n", 1)[1])
+        if mm:
+            print(tag, "R candidate lint hit:", what, mm.group(0))
+            break
+    else:
+        print(tag, "R candidate: forbidden-pattern scan OK")
+    import re
+    stmt = open(SP + "child_frac_card.statement.txt").read().strip()
+    import desk
+    print(tag, "child statement: desk STATEMENT_FORBIDDEN hit:", bool(desk.STATEMENT_FORBIDDEN.search(stmt)),
+          "; chars", len(stmt), "of", desk.MAX_STATEMENT_CHARS,
+          "; ids", len(child), len(rest), "of", desk.MAX_ID_CHARS)
+    rs = open(SP + f"child_rest_{tag}.statement.txt").read().strip()
+    print(tag, "sibling statement: forbidden hit:", bool(desk.STATEMENT_FORBIDDEN.search(rs)), "; chars", len(rs))

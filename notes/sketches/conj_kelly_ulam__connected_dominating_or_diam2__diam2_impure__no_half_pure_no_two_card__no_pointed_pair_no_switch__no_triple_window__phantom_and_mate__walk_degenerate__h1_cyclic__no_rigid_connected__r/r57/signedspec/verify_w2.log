@@ -1,0 +1,4 @@
+a. cut Q (S = {1,4,6}): cards with equal 1-WL: 19 of 19 ; isomorphic cards: 19 of 19 ; G ~ K: True
+b. non-cut Q: cards where the doubly stochastic intertwiner exists (LP feasible): [16, 17, 18] ; fixed points: [16, 17, 18]
+   cut Q: LP feasible at 19 of 19 cards
+c. Q subset of E(M) (literal M): True ; literal diagonal tie for k <= 2n: True ; Q literal cut: False

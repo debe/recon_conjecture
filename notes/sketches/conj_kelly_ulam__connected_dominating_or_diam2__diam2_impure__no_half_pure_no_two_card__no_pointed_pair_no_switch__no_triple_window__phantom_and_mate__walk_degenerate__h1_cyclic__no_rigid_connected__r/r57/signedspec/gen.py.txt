@@ -1,0 +1,161 @@
+"""Round 57 generator (signedspec).  Reads the trusted leaf statements READ-ONLY and writes only
+Scratch drafts and scratchpad texts.  Nothing here is a gate or desk action."""
+import re, sys, os
+
+ROOT = "/home/db/repositories/recon_conjecture/"
+LEAN = ROOT + "lean/"
+SP = os.path.dirname(os.path.abspath(__file__)) + "/"
+D = "conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r"
+E = "conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rgd_conn__r"
+LEAF = {"D": D + "__x__rest__r__r", "E": E + "__x__rest__r__r"}
+SLUG_FC, SLUG_REST = "frac_card", "r"
+NF = "found_matching_twist_normal_form"
+SCR = LEAN + "Recon/Scratch/" + D + "/"
+STMT = LEAN + "Recon/" + "Statements" + "/"
+
+H1 = "(∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)"
+MGT = "(SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j))))"
+DQ = "((SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).comap (fun x : Fin n => min x (τ x)))"
+TWT = f"((G \\ {DQ}) ⊔ ({DQ} \\ G))"
+
+
+def delm(adj):
+    return f"(Matrix.of (fun a b : Fin n => if a = v ∨ b = v then (0 : ℚ) else if {adj} a b then 1 else 0))"
+
+
+FRAC = f"(∃ X : Matrix (Fin n) (Fin n) ℚ, (∀ a b : Fin n, 0 ≤ X a b) ∧ (∀ a : Fin n, a ≠ v → ∑ b : Fin n, X a b = 1) ∧ (∀ b : Fin n, b ≠ v → ∑ a : Fin n, X a b = 1) ∧ (∀ a : Fin n, X a v = 0 ∧ X v a = 0) ∧ {delm('G.Adj')} * X = X * {delm(TWT + '.Adj')})"
+FCT = f"(∀ Q : Finset (Sym2 (Fin n)), (Q : Set (Sym2 (Fin n))) ⊆ {MGT}.edgeSet → (∀ v : Fin n, {FRAC}) → ∃ S : Finset (Fin n), Q = ({MGT} ⊓ SimpleGraph.fromRel (fun i j : Fin n => i ∈ S ∧ j ∉ S)).edgeSet.toFinite.toFinset)"
+FCC = f"(by classical exact (∃ τ : Fin n ≃ Fin n, ({H1}) ∧ {FCT}))"
+CHILD_FC = f"Recon.ClassReconstructible (fun n G => {FCC})"
+
+
+def leaf_body(tag):
+    s = open(STMT + "S_" + LEAF[tag] + ".lean").read()
+    m = re.search(r"\n  Recon\.ClassReconstructible \(fun n G => (.*)\)\n\n/-- Negated twin", s, re.S)
+    b = m.group(1)
+    assert "\n" not in b
+    return b
+
+
+def child_rest(tag):
+    return f"Recon.ClassReconstructible (fun n G => ({leaf_body(tag)}) ∧ ¬ {FCC})"
+
+
+body = open(SP + "body.lean").read().replace("@@FCT@@", FCT)
+assert "sorry" not in body
+# the part of the body the gate-shaped candidate needs (everything before the obstruction Props)
+core = body.split("/-- **Typed obstruction")[0].rstrip() + "\n"
+
+dev = f'''import Mathlib
+import Recon.Statements.S_{NF}
+import Recon.Checked.L_{NF}
+import Recon.Statements.S_{LEAF["D"]}
+import Recon.Statements.S_{LEAF["E"]}
+
+/-! Round 57, line signedspec.  Scratch development file: NOT a checked result.
+Fractional-isomorphism card family, the engine behind it, the typed obstruction, and the
+Hadamard signed-matrix facts. -/
+
+namespace Recon.Scratch.R57SS
+
+open SimpleGraph
+
+{body}
+/-! ## Candidate statements (inline texts) and the reduction shape.
+`S_frac_card` is the exact Prop text of the candidate reduction child; it is closed below.
+`ChildRest_*` are the texts of the sibling children; they are candidate Props, NOT theorems. -/
+
+/-- Candidate child statement (inline text, as a generated statement file would carry it). -/
+def S_frac_card : Prop :=
+  {CHILD_FC}
+
+theorem frac_card_closed : S_frac_card := by
+  intro n hn G hG
+  exact fc_reconstructible n hn G hG
+
+/-- Sibling child text, D-line leaf (candidate Prop; open). -/
+def ChildRest_D : Prop :=
+  {child_rest("D")}
+
+/-- Sibling child text, E-line leaf (candidate Prop; open). -/
+def ChildRest_E : Prop :=
+  {child_rest("E")}
+
+/-- Reduction shape, D-line leaf. -/
+theorem reduction_FC_D : S_frac_card → ChildRest_D → Recon.Statements.S_{LEAF["D"]} := by
+  intro hP hX n hn G hG
+  exact (Classical.em _).elim (fun hh => hP n hn G hh) (fun hh => hX n hn G ⟨hG, hh⟩)
+
+/-- Reduction shape, E-line leaf. -/
+theorem reduction_FC_E : S_frac_card → ChildRest_E → Recon.Statements.S_{LEAF["E"]} := by
+  intro hP hX n hn G hG
+  exact (Classical.em _).elim (fun hh => hP n hn G hh) (fun hh => hX n hn G ⟨hG, hh⟩)
+
+end Recon.Scratch.R57SS
+
+#print axioms Recon.Scratch.R57SS.inv_reconstructible
+#print axioms Recon.Scratch.R57SS.frac_of_iso
+#print axioms Recon.Scratch.R57SS.fc_reconstructible
+#print axioms Recon.Scratch.R57SS.h1_reconstructible_of_noFracTwin
+#print axioms Recon.Scratch.R57SS.hadamard_blind
+#print axioms Recon.Scratch.R57SS.frac_card_closed
+#print axioms Recon.Scratch.R57SS.reduction_FC_D
+#print axioms Recon.Scratch.R57SS.reduction_FC_E
+'''
+open(SCR + "r57_signedspec.lean", "w").write(dev)
+open(SP + "child_frac_card.statement.txt", "w").write(CHILD_FC + "\n")
+for tag in "DE":
+    open(SP + f"child_rest_{tag}.statement.txt", "w").write(child_rest(tag) + "\n")
+print("child frac_card chars:", len(CHILD_FC), "; rest D:", len(child_rest("D")), "; rest E:", len(child_rest("E")))
+for tag in "DE":
+    print(tag, "child ids:", len(LEAF[tag] + "__" + SLUG_FC), len(LEAF[tag] + "__" + SLUG_REST))
+
+# ---- gate-shaped L candidate (mock statement def inside a test wrapper) and R candidate
+for tag in "DE":
+    child = LEAF[tag] + "__" + SLUG_FC
+    rest = LEAF[tag] + "__" + SLUG_REST
+    ns = "Recon.Checked.L_" + child
+    lbody = f'''namespace {ns}
+
+open SimpleGraph
+
+{core}
+end {ns}
+
+theorem {ns} : Recon.Statements.S_{child} := by
+  intro n hn G hG
+  exact {ns}.fc_reconstructible n hn G hG
+'''
+    lcand = f'''import Mathlib
+import Recon.Statements.S_{NF}
+import Recon.Checked.L_{NF}
+import Recon.Statements.S_{child}
+
+{lbody}'''
+    open(SP + f"L_candidate_{tag}.lean.txt", "w").write(lcand)
+    test = f'''import Mathlib
+import Recon.Statements.S_{NF}
+import Recon.Checked.L_{NF}
+
+/-! MOCK of the child statement module (the step does not exist until a reduction creates it). -/
+namespace Recon.Statements
+open SimpleGraph
+def S_{child} : Prop :=
+  {CHILD_FC}
+end Recon.Statements
+
+{lbody}
+#print axioms {ns}
+'''
+    open(SCR + f"r57_signedspec_gate_test_{tag}.lean", "w").write(test)
+    rcand = f'''import Mathlib
+import Recon.Statements.S_{LEAF[tag]}
+import Recon.Statements.S_{child}
+import Recon.Statements.S_{rest}
+
+theorem Recon.Checked.R_{LEAF[tag]}_r1 : Recon.Statements.S_{child} → Recon.Statements.S_{rest} → Recon.Statements.S_{LEAF[tag]} := by
+  intro hP hX n hn G hG
+  exact (Classical.em _).elim (fun hh => hP n hn G hh) (fun hh => hX n hn G ⟨hG, hh⟩)
+'''
+    open(SP + f"R_candidate_{tag}.lean.txt", "w").write(rcand)
+print("written")

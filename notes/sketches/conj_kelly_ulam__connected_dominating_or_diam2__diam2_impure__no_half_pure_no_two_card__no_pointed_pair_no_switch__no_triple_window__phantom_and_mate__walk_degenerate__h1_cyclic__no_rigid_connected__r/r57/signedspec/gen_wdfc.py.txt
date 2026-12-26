@@ -1,0 +1,166 @@
+"""Round 57 generator, option B (walk-diagonal AND fractional cards, one Q).  Reads the trusted leaf
+statements and the archived round-56 body READ-ONLY; writes only Scratch drafts and scratchpad texts."""
+import os, re
+exec(open(os.path.dirname(os.path.abspath(__file__)) + "/gen.py").read().split("body = open")[0])
+
+R56 = ROOT + "notes/sketches/" + D + "/r56_pmplus/body.lean.txt"
+r56 = open(R56).read()
+mine = open(SP + "body.lean").read()
+frac = mine[mine.index("/-- Fractional isomorphism of the two cards at `v`"):mine.index("/-- Condition FC (G-only)")]
+SLUG_B = "wd_frac"
+
+BS = "(if a < τ a ∧ b < τ b then (if G.Adj a b then (1 : ℤ) else 0) - (if G.Adj a (τ b) then (1 : ℤ) else 0) else 0)"
+TIE = f"(∀ (k : ℕ) (i : Fin n), ((Matrix.of (fun a b : Fin n => (if s(a, b) ∈ Q then (-1 : ℤ) else 1) * {BS})) ^ k) i i = ((Matrix.of (fun a b : Fin n => {BS[1:-1]})) ^ k) i i)"
+BLT = f"(∀ Q : Finset (Sym2 (Fin n)), (Q : Set (Sym2 (Fin n))) ⊆ {MGT}.edgeSet → {TIE} → (∀ v : Fin n, {FRAC}) → ∃ S : Finset (Fin n), Q = ({MGT} ⊓ SimpleGraph.fromRel (fun i j : Fin n => i ∈ S ∧ j ∉ S)).edgeSet.toFinite.toFinset)"
+BLC = f"(by classical exact (∃ τ : Fin n ≃ Fin n, ({H1}) ∧ {BLT}))"
+CHILD_B = f"Recon.ClassReconstructible (fun n G => {BLC})"
+
+
+def child_rest_b(tag):
+    return f"Recon.ClassReconstructible (fun n G => ({leaf_body(tag)}) ∧ ¬ {BLC})"
+
+
+extra = f'''
+/-! ## Round 57: fractional isomorphism of cards, combined with the signed closed-walk tie -/
+
+{frac}
+/-- Condition WF (G-only): every set `Q` of matching edges whose twisted signed matrix has the same
+diagonal of every power AND whose twist has, at every vertex, a card fractionally isomorphic to the
+card of `G`, is a cut of the matching graph. -/
+def WFCond (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) : Prop :=
+  by classical exact {BLT}
+
+/-- The family WF: integral H1 for some involution, and `WFCond` for it. -/
+def WFClass : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => ∃ τ : Fin n ≃ Fin n, H1 G τ ∧ WFCond G τ
+
+/-- The walk-diagonal family is inside the family WF. -/
+theorem wf_of_wd (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h : WDCond G τ) : WFCond G τ :=
+  fun Q hQ htie _ => h Q hQ htie
+
+/-- Every graph of the family WF is reconstructible. -/
+theorem wf_reconstructible : Recon.ClassReconstructible WFClass := by
+  intro n hn G hG H hhyp
+  obtain ⟨τ, h1, hc⟩ := hG
+  obtain ⟨σ, hσ⟩ := hhyp
+  have NF := Recon.Checked.L_found_matching_twist_normal_form n hn G τ h1.1 h1.2.1 h1.2.2
+  have hcK : ∀ x, Nonempty (Recon.card G x ≃g Recon.card (H.comap σ) x) := fun x =>
+    ⟨(hσ x).some.trans (cardTransport H σ x).symm⟩
+  obtain ⟨Q, hQM, hKQ⟩ := NF.1 (H.comap σ) hcK
+  have hKQ' : H.comap σ = TW G τ Q := hKQ
+  have hcards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card (TW G τ Q) v) := by
+    rw [← hKQ']
+    exact hcK
+  have hKQ2 : ∀ a b, a < τ a → b < τ b →
+      ((TW G τ Q).Adj a b ↔ ((G.Adj a b ∧ s(a, b) ∉ Q) ∨ (s(a, b) ∈ Q ∧ ¬ G.Adj a b))) := by
+    intro a b ha hb
+    change (G.Adj a b ∧ ¬ (SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).Adj
+        (min a (τ a)) (min b (τ b))) ∨
+      ((SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).Adj (min a (τ a)) (min b (τ b)) ∧
+        ¬ G.Adj a b) ↔ _
+    rw [min_eq_left ha.le, min_eq_left hb.le, SimpleGraph.fromEdgeSet_adj, Finset.mem_coe]
+    have hne : s(a, b) ∈ Q → a ≠ b := fun h => (show (MG G τ).Adj a b from hQM h).ne
+    tauto
+  have htie := signed_tie hn G (TW G τ Q) τ h1 Q hQM (fun x => (hcards x).some) hKQ2
+  obtain ⟨S, hS⟩ := hc Q hQM htie (fun v => frac_of_iso n G (TW G τ Q) v (hcards v) _ _)
+  have hS' : Q = CUTS G τ S := hS
+  have e' : Nonempty (G ≃g TW G τ (CUTS G τ S)) := (NF.2.1 S).2
+  obtain ⟨e⟩ := e'
+  rw [← hS', ← hKQ'] at e
+  exact ⟨e.trans (comapIso H σ)⟩
+'''
+assert "sorry" not in r56 + extra
+
+dev = f'''import Mathlib
+import Recon.Statements.S_{NF}
+import Recon.Checked.L_{NF}
+import Recon.Statements.S_{LEAF["D"]}
+import Recon.Statements.S_{LEAF["E"]}
+
+/-! Round 57, line signedspec, option B.  Scratch development file: NOT a checked result.
+The round-56 body (verbatim) followed by the fractional-card relation and the combined family. -/
+
+namespace Recon.Scratch.R57WF
+
+{r56}
+{extra}
+/-- Candidate child statement (inline text). -/
+def S_wd_frac : Prop :=
+  {CHILD_B}
+
+theorem wd_frac_closed : S_wd_frac := by
+  intro n hn G hG
+  exact wf_reconstructible n hn G hG
+
+/-- Sibling child text, D-line leaf (candidate Prop; open). -/
+def ChildBlind_D : Prop :=
+  {child_rest_b("D")}
+
+/-- Sibling child text, E-line leaf (candidate Prop; open). -/
+def ChildBlind_E : Prop :=
+  {child_rest_b("E")}
+
+theorem reduction_WF_D : S_wd_frac → ChildBlind_D → Recon.Statements.S_{LEAF["D"]} := by
+  intro hP hX n hn G hG
+  exact (Classical.em _).elim (fun hh => hP n hn G hh) (fun hh => hX n hn G ⟨hG, hh⟩)
+
+theorem reduction_WF_E : S_wd_frac → ChildBlind_E → Recon.Statements.S_{LEAF["E"]} := by
+  intro hP hX n hn G hG
+  exact (Classical.em _).elim (fun hh => hP n hn G hh) (fun hh => hX n hn G ⟨hG, hh⟩)
+
+end Recon.Scratch.R57WF
+
+#print axioms Recon.Scratch.R57WF.wf_reconstructible
+#print axioms Recon.Scratch.R57WF.wf_of_wd
+#print axioms Recon.Scratch.R57WF.wd_frac_closed
+#print axioms Recon.Scratch.R57WF.reduction_WF_D
+#print axioms Recon.Scratch.R57WF.reduction_WF_E
+'''
+open(SCR + "r57_signedspec_wdfc.lean", "w").write(dev)
+open(SP + "child_wd_frac.statement.txt", "w").write(CHILD_B + "\n")
+for tag in "DE":
+    open(SP + f"child_blind_{tag}.statement.txt", "w").write(child_rest_b(tag) + "\n")
+    child = LEAF[tag] + "__" + SLUG_B
+    rest = LEAF[tag] + "__" + SLUG_REST
+    ns = "Recon.Checked.L_" + child
+    lbody = f'''namespace {ns}
+
+{r56}
+{extra}
+end {ns}
+
+theorem {ns} : Recon.Statements.S_{child} := by
+  intro n hn G hG
+  exact {ns}.wf_reconstructible n hn G hG
+'''
+    open(SP + f"L_candidate_B_{tag}.lean.txt", "w").write(f'''import Mathlib
+import Recon.Statements.S_{NF}
+import Recon.Checked.L_{NF}
+import Recon.Statements.S_{child}
+
+{lbody}''')
+    open(SCR + f"r57_signedspec_wdfc_gate_test_{tag}.lean", "w").write(f'''import Mathlib
+import Recon.Statements.S_{NF}
+import Recon.Checked.L_{NF}
+
+/-! MOCK of the child statement module (the step does not exist until a reduction creates it). -/
+namespace Recon.Statements
+open SimpleGraph
+def S_{child} : Prop :=
+  {CHILD_B}
+end Recon.Statements
+
+{lbody}
+#print axioms {ns}
+''')
+    open(SP + f"R_candidate_B_{tag}.lean.txt", "w").write(f'''import Mathlib
+import Recon.Statements.S_{LEAF[tag]}
+import Recon.Statements.S_{child}
+import Recon.Statements.S_{rest}
+
+theorem Recon.Checked.R_{LEAF[tag]}_r1 : Recon.Statements.S_{child} → Recon.Statements.S_{rest} → Recon.Statements.S_{LEAF[tag]} := by
+  intro hP hX n hn G hG
+  exact (Classical.em _).elim (fun hh => hP n hn G hh) (fun hh => hX n hn G ⟨hG, hh⟩)
+''')
+    print(tag, "ids:", len(child), len(rest), "; child chars:", len(CHILD_B), "; sibling chars:", len(child_rest_b(tag)))
+print("written")

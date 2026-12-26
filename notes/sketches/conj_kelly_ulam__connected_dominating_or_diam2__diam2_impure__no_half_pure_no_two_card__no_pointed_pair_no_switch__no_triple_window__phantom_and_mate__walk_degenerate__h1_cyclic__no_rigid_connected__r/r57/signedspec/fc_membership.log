@@ -1,0 +1,12 @@
+== W2 Hadamard K44 (seed 0, nfix 3, pblock 0.5, pfix 0.5): n = 19, pairs = 8, |E(M)| = 16
+   diam G = 2  diam G^c = 2 ; H1 rank = 11 of 11 orbits; tau automorphism: True ; M_tau as intended: True
+   cycle-space dimension = 9; non-zero classes of Q modulo cuts = 511
+   classes with the signed diagonal tie (k <= 18): 5   => notWD: True
+   classes with ALL cards fractionally isomorphic (FracTwin): 0   => FC: True
+   among diagonal-tied classes: earliest separating 1-WL round histogram [(2, 5)]; number of separated cards histogram [(16, 5)] (fixed points: 3)
+== W0 necklace l=3 (round-53/54 witness): n = 21, pairs = 9, |E(M)| = 12
+   diam G = 3  diam G^c = 2 ; H1 rank = 12 of 12 orbits; tau automorphism: True ; M_tau as intended: True
+   cycle-space dimension = 4; non-zero classes of Q modulo cuts = 15
+   classes with the signed diagonal tie (k <= 20): 1   => notWD: True
+   classes with ALL cards fractionally isomorphic (FracTwin): 0   => FC: True
+   among diagonal-tied classes: earliest separating 1-WL round histogram [(3, 1)]; number of separated cards histogram [(18, 1)] (fixed points: 3)

@@ -1,0 +1,114 @@
+
+/-! # Round 57, line `cardsign`, part 2: the walk-blind remainder seen from its card maps.
+
+Uses round 56 (`signed_tie`, `tie_dichotomy`, above) and part 1 (`transversal`, `local_T_closed`).
+Compiler artifact only; the `def`s below are CANDIDATE Props, not theorems. -/
+
+namespace Recon.Scratch.R57CardSignTie
+
+open SimpleGraph
+open Recon.Scratch.R56
+
+variable {n : ℕ}
+
+/-- The twist agrees with the `Q`-flip on representatives (as in round 56's `wd_cut`). -/
+theorem tw_rep (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (Q : Finset (Sym2 (Fin n)))
+    (hQM : (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet) :
+    ∀ a b, a < τ a → b < τ b →
+      ((TW G τ Q).Adj a b ↔ ((G.Adj a b ∧ s(a, b) ∉ Q) ∨ (s(a, b) ∈ Q ∧ ¬ G.Adj a b))) := by
+  intro a b ha hb
+  change (G.Adj a b ∧ ¬ (SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).Adj
+      (min a (τ a)) (min b (τ b))) ∨
+    ((SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).Adj (min a (τ a)) (min b (τ b)) ∧
+      ¬ G.Adj a b) ↔ _
+  rw [min_eq_left ha.le, min_eq_left hb.le, SimpleGraph.fromEdgeSet_adj, Finset.mem_coe]
+  have hne : s(a, b) ∈ Q → a ≠ b := fun h => (show (MG G τ).Adj a b from hQM h).ne
+  tauto
+
+/-- **Profile of a card-aligned non-cut twist (the walk-blind remainder), card-map side.**
+Under integral H1, let `K = G^Q` be identically card-aligned with `G` and `Q` not a cut.  Then
+there is a cycle `p` of the matching graph with an odd number of `Q`-edges such that
+* EVERY card map `f : K - x → G - x` at EVERY vertex `x` moves the orbit of some vertex of `p`;
+* every vertex `v` of `p` lies on two `Q`-odd cycles `a`, `b` of the length of `p` and of
+  different sign, and every card map at every vertex moves an orbit on `a` and an orbit on `b`. -/
+theorem walkblind_profile (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (Q : Finset (Sym2 (Fin n))) (hQM : (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet)
+    (hcards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card (TW G τ Q) v))
+    (hncut : ¬ ∃ S : Finset (Fin n), Q = CUTS G τ S) :
+    by classical exact (∃ (j : Fin n) (p : (MG G τ).Walk j j), p.IsCycle ∧ dp (fun a b : Fin n => if s(a, b) ∈ Q then (-1 : ℤ) else 1) p = -1 ∧ (∀ (x : Fin n) (f : Recon.card (TW G τ Q) x ≃g Recon.card G x), ∃ v ∈ p.support, ¬ Recon.Scratch.R57CardSign.OrbAt τ f v) ∧ ∀ v ∈ p.support, ∃ (a b : (MG G τ).Walk v v), a.IsCycle ∧ b.IsCycle ∧ a.length = p.length ∧ b.length = p.length ∧ dp (fun a b : Fin n => if s(a, b) ∈ Q then (-1 : ℤ) else 1) a = -1 ∧ dp (fun a b : Fin n => if s(a, b) ∈ Q then (-1 : ℤ) else 1) b = -1 ∧ dp (fun a b : Fin n => if G.Adj a b then (1 : ℤ) else -1) a ≠ dp (fun a b : Fin n => if G.Adj a b then (1 : ℤ) else -1) b ∧ ∀ (x : Fin n) (f : Recon.card (TW G τ Q) x ≃g Recon.card G x), (∃ w ∈ a.support, ¬ Recon.Scratch.R57CardSign.OrbAt τ f w) ∧ (∃ w ∈ b.support, ¬ Recon.Scratch.R57CardSign.OrbAt τ f w)) := by
+  classical
+  have htie := signed_tie hn G (TW G τ Q) τ h1 Q hQM (fun x => (hcards x).some) (tw_rep G τ Q hQM)
+  rcases tie_dichotomy G τ h1.1 h1.2.1 Q hQM htie with h | ⟨j, p, hp, hqp, hall⟩
+  · exact absurd h hncut
+  · have T := fun (x : Fin n) (f : Recon.card (TW G τ Q) x ≃g Recon.card G x) =>
+      Recon.Scratch.R57CardSign.transversal G τ h1.1 h1.2.1 Q hQM x f
+    refine ⟨j, p, hp, hqp, fun x f => T x f j p hqp, fun v hv => ?_⟩
+    obtain ⟨a, b, ha, hb, hla, hlb, hqa, hqb, hne⟩ := hall v hv
+    exact ⟨a, b, ha, hb, hla, hlb, hqa, hqb, hne, fun x f => ⟨T x f v a hqa, T x f v b hqb⟩⟩
+
+/-- The cut conclusion on a class `C` (the body of round 40's `CutBlocker`, class as a
+parameter).  CANDIDATE Prop; for `C` the leaf class it is equivalent to the leaf. -/
+def CutBlockerOn (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G : SimpleGraph (Fin n), C n G → ∀ τ : Fin n ≃ Fin n, H1 G τ →
+    ∀ Q : Finset (Sym2 (Fin n)), (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet →
+      (∀ v, Nonempty (Recon.card G v ≃g Recon.card (TW G τ Q) v)) →
+      ∃ S : Finset (Fin n), Q = CUTS G τ S
+
+/-- CANDIDATE (a), NOT a theorem: lemma ML in its one-lifted-cycle form.  For a card-aligned
+non-cut twist some card map at some vertex is orbitwise on the lift of one `Q`-odd closed walk.
+(The hole may or may not lie on the lift.) -/
+def CycleOrbitwiseOn (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) : Prop :=
+  by classical exact (∀ n : ℕ, 3 ≤ n → ∀ G : SimpleGraph (Fin n), C n G → ∀ τ : Fin n ≃ Fin n, H1 G τ → ∀ Q : Finset (Sym2 (Fin n)), (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet → (∀ v, Nonempty (Recon.card G v ≃g Recon.card (TW G τ Q) v)) → (¬ ∃ S : Finset (Fin n), Q = CUTS G τ S) → ∃ (j : Fin n) (p : (MG G τ).Walk j j), dp (fun a b : Fin n => if s(a, b) ∈ Q then (-1 : ℤ) else 1) p = -1 ∧ ∃ (x : Fin n) (f : Recon.card (TW G τ Q) x ≃g Recon.card G x), ∀ v ∈ p.support, Recon.Scratch.R57CardSign.OrbAt τ f v)
+
+/-- Consumer of candidate (a): ML at one lifted cycle closes the class (cycle-local Lemma T). -/
+theorem cutBlockerOn_of_cycleOrbitwise (C : (n : ℕ) → SimpleGraph (Fin n) → Prop)
+    (h : CycleOrbitwiseOn C) : CutBlockerOn C := by
+  classical
+  intro n hn G hG τ h1 Q hQM hcards
+  by_contra hncut
+  obtain ⟨j, p, hqp, x, f, horb⟩ := h n hn G hG τ h1 Q hQM hcards hncut
+  have h2 := Recon.Scratch.R57CardSign.local_T_closed G τ h1.1 h1.2.1 Q hQM x f j p horb
+  have h3 : dp (fun a b : Fin n => if s(a, b) ∈ Q then (-1 : ℤ) else 1) p = 1 := h2
+  rw [hqp] at h3
+  norm_num at h3
+
+/-- The converse is vacuous: candidate (a) is exactly as strong as the cut statement. -/
+theorem cycleOrbitwise_of_cutBlockerOn (C : (n : ℕ) → SimpleGraph (Fin n) → Prop)
+    (h : CutBlockerOn C) : CycleOrbitwiseOn C := by
+  classical
+  intro n hn G hG τ h1 Q hQM hcards hncut
+  exact absurd (h n hn G hG τ h1 Q hQM hcards) hncut
+
+/-- CANDIDATE, NOT a theorem, UNTESTED inside the leaf class: ONE card at a moved vertex,
+together with the G-only signed closed-walk diagonal tie of `Q`, forces a cut.  Stronger than
+the cut statement (`cutBlockerOn_of_singleCardTie`).  Without the tie clause the statement is
+false on diameter-2 H1 graphs (script witness W3, not compiled); every recorded blind hole card
+(C1.8, t5 §2.6, W3) violates the tie, and W5 has the tie and a blind hole card but not H1. -/
+def SingleCardTieOn (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) : Prop :=
+  by classical exact (∀ n : ℕ, 3 ≤ n → ∀ G : SimpleGraph (Fin n), C n G → ∀ τ : Fin n ≃ Fin n, H1 G τ → ∀ Q : Finset (Sym2 (Fin n)), (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet → (∀ (k : ℕ) (i : Fin n), ((Matrix.of (fun a b : Fin n => (if s(a, b) ∈ Q then (-1 : ℤ) else 1) * (if a < τ a ∧ b < τ b then (if G.Adj a b then (1 : ℤ) else 0) - (if G.Adj a (τ b) then (1 : ℤ) else 0) else 0))) ^ k) i i = ((Matrix.of (fun a b : Fin n => if a < τ a ∧ b < τ b then (if G.Adj a b then (1 : ℤ) else 0) - (if G.Adj a (τ b) then (1 : ℤ) else 0) else 0)) ^ k) i i) → ∀ x : Fin n, τ x ≠ x → Nonempty (Recon.card G x ≃g Recon.card (TW G τ Q) x) → ∃ S : Finset (Fin n), Q = CUTS G τ S)
+
+/-- The single-card-plus-tie candidate implies the cut statement on the class (the tie is
+supplied by round 56's `signed_tie`). -/
+theorem cutBlockerOn_of_singleCardTie (C : (n : ℕ) → SimpleGraph (Fin n) → Prop)
+    (h : SingleCardTieOn C) : CutBlockerOn C := by
+  classical
+  intro n hn G hG τ h1 Q hQM hcards
+  have htie := signed_tie hn G (TW G τ Q) τ h1 Q hQM (fun x => (hcards x).some) (tw_rep G τ Q hQM)
+  by_cases hx : ∃ x, τ x ≠ x
+  · obtain ⟨x, hx⟩ := hx
+    exact h n hn G hG τ h1 Q hQM htie x hx (hcards x)
+  · refine cut_of_labels (MG G τ) Q hQM (fun _ => False) fun a b hab => ?_
+    exfalso
+    obtain ⟨ha, -, -⟩ := mg_adj G τ h1.1 h1.2.1 a b hab
+    have hfix : τ a = a := by
+      by_contra hne
+      exact hx ⟨a, hne⟩
+    rw [hfix] at ha
+    exact lt_irrefl a ha
+
+end Recon.Scratch.R57CardSignTie
+
+#print axioms Recon.Scratch.R57CardSignTie.walkblind_profile
+#print axioms Recon.Scratch.R57CardSignTie.cutBlockerOn_of_cycleOrbitwise
+#print axioms Recon.Scratch.R57CardSignTie.cycleOrbitwise_of_cutBlockerOn
+#print axioms Recon.Scratch.R57CardSignTie.cutBlockerOn_of_singleCardTie

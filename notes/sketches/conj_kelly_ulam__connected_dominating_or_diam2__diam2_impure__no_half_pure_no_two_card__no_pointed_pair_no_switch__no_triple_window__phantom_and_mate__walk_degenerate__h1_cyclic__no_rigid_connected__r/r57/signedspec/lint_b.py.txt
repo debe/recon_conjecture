@@ -1,0 +1,24 @@
+"""Read-only replica run of the gate's lexical and shape checks on the option-B candidates."""
+import sys, os
+ROOT = "/home/db/repositories/recon_conjecture/"
+sys.path.insert(0, ROOT + "tools")
+import gate, desk  # noqa: E402
+SP = os.path.dirname(os.path.abspath(__file__)) + "/"
+D = "conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r"
+E = "conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rgd_conn__r"
+LEAF = {"D": D + "__x__rest__r__r", "E": E + "__x__rest__r__r"}
+for tag in "DE":
+    child = LEAF[tag] + "__wd_frac"
+    text = open(SP + f"L_candidate_B_{tag}.lean.txt").read()
+    try:
+        gate.lexical_check(text, "Recon.Checked.L_" + child, {"Recon.Statements.S_" + child})
+        print(tag, "L candidate B: lexical + shape OK;", len(text.encode()), "bytes")
+    except gate.Rejected as ex:
+        print(tag, "L candidate B REJECTED:", ex)
+    stmt = open(SP + "child_wd_frac.statement.txt").read().strip()
+    rs = open(SP + f"child_blind_{tag}.statement.txt").read().strip()
+    print(tag, "statements: forbidden hits:", bool(desk.STATEMENT_FORBIDDEN.search(stmt)), bool(desk.STATEMENT_FORBIDDEN.search(rs)),
+          "; chars", len(stmt), len(rs), "of", desk.MAX_STATEMENT_CHARS, "; ids", len(child), len(LEAF[tag] + "__r"), "of", desk.MAX_ID_CHARS)
+    for sid in (LEAF[tag],):
+        p = desk.step_path(sid)
+        print(tag, "leaf record exists in working tree:", p.exists())
