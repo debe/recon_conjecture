@@ -1,0 +1,18 @@
+command: cd lean && borg schedule run --label r61 -- lake env lean Recon/Scratch/<R>/r61_pm_leaf.lean
+date: 2026-12-26T18:46:54Z
+sha256: ac92c802f73723c651e7f2694b181f36bb7b87ede2488eb7c08517199a1b8c8c
+lines: 2367
+errors: 0; sorry/admit/native_decide occurrences in source: 0
+borg schedule: J1755 queued 2 CPU 8328 MiB
+borg schedule: J1755 running 2 CPU 9354 MiB backend="affinity"
+'Recon.Scratch.R61.h1_dim_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R61.pin_ceiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R61.regime_facts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R61.len_tie_iff_no_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R61.regime_reconstructible_of_stage1Cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R61.pm_stage1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R61.deg_ind_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J1755 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1755 finished status=0 wall_ms=8170
+exit=0
+(warnings only: linter notes inherited from the round-58/60 part)
