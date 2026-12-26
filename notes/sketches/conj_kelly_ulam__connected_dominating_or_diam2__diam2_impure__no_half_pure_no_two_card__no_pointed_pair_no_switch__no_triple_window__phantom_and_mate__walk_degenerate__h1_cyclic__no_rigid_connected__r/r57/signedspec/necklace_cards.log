@@ -1,0 +1,7 @@
+n = 21
+0. diam G = 3  diam G^c = 2  diam K = 3  diam K^c = 2  (None = disconnected)
+1. H1: rank(walk + degree vectors) = 12  number of tau-orbits = 12
+2. cards with equal walk-label multisets (walks + closed walks, k <= 42): 21 of 21
+3. cards with equal 1-WL histograms in every round: 3 of 21; first separating round (per separated card): [(3, 12), (4, 6)]
+4. cards with equal 2-WL histograms: 0 of 21
+5. isomorphic cards: 0 of 21

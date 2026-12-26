@@ -1,0 +1,325 @@
+import Mathlib
+import Recon.Basic
+
+/-! Round 57 thinker draft, line `cardsign`: what ONE card map of a matching twist must do.
+Compiler artifact only; nothing here is a gate verdict.
+
+Setting: `τ` an involutive automorphism of `G`, `Q` a set of edges of the matching graph
+`MG G τ`, `K = TW G τ Q` the matching twist, `x` ANY vertex, `f : K - x ≃g G - x` an actual card
+isomorphism.  No H1, no alignment at other vertices, no class hypothesis.
+
+* `OrbAt τ f k`: `f` keeps every vertex of the `τ`-orbit of `k` (other than the hole) inside its
+  orbit.  `Sw τ f k`: `f` exchanges the orbit of `k` (some vertex of it is not fixed).
+* `edge_rule`: on a matching edge `ij` with `f` orbitwise at both ends,
+  `ij ∈ Q ↔ (Sw i xor Sw j)`.
+* `rel_lemma_T`: one set `S` (the swap set of `f`) cuts `Q` on all matching edges whose two
+  ends are not moved by `f`.  This is Lemma T of round 16 relative to the moved set.
+* `local_T` / `local_T_closed` / `transversal`: along any walk of the matching graph on which `f`
+  is orbitwise the `Q`-parity is the coboundary of `Sw`; a closed such walk is `Q`-even; every
+  `Q`-odd closed walk passes through an orbit that `f` moves.  This is the cycle-local Lemma T
+  (t4 §4.2) and the formal content of the remark of t2 §5.5 (the hole may lie on the walk).
+* `cut_of_orbAt_all`: full support recovers round 41's `cut_of_orbitwise_card`.
+* `widow_fixed`: where `f` is orbitwise at the orbit of the hole, it fixes the partner of the hole.
+-/
+
+namespace Recon.Scratch.R57CardSign
+
+open SimpleGraph
+
+variable {n : ℕ}
+
+/-- The matching graph of `τ` (verbatim from the frozen statements). -/
+abbrev MG (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) : SimpleGraph (Fin n) :=
+  SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))
+
+/-- The matching twist `G^Q` (verbatim from the frozen statements). -/
+abbrev TW (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (Q : Finset (Sym2 (Fin n))) :
+    SimpleGraph (Fin n) :=
+  let D := (SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).comap (fun x : Fin n => min x (τ x))
+  (G \ D) ⊔ (D \ G)
+
+/-- The cut of `S` in the matching graph. -/
+noncomputable abbrev CUTS (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (S : Finset (Fin n)) :
+    Finset (Sym2 (Fin n)) :=
+  (MG G τ ⊓ SimpleGraph.fromRel (fun i j : Fin n => i ∈ S ∧ j ∉ S)).edgeSet.toFinite.toFinset
+
+/-- The card map `f` at the hole `x` keeps every vertex of the `τ`-orbit of `k` in its orbit. -/
+def OrbAt (τ : Fin n ≃ Fin n) {x : Fin n} {K G : SimpleGraph (Fin n)}
+    (f : Recon.card K x ≃g Recon.card G x) (k : Fin n) : Prop :=
+  ∀ (a : Fin n) (h : a ≠ x), (a = k ∨ a = τ k) → (f ⟨a, h⟩).1 = a ∨ (f ⟨a, h⟩).1 = τ a
+
+/-- The swap bit of `f` at the orbit of `k`: some vertex of the orbit is not fixed. -/
+def Sw (τ : Fin n ≃ Fin n) {x : Fin n} {K G : SimpleGraph (Fin n)}
+    (f : Recon.card K x ≃g Recon.card G x) (k : Fin n) : Prop :=
+  ∃ (a : Fin n) (h : a ≠ x), (a = k ∨ a = τ k) ∧ (f ⟨a, h⟩).1 ≠ a
+
+theorem tw_aux (p q K D N : Prop) (hK : K ↔ ((p ∧ ¬ (D ∧ N)) ∨ ((D ∧ N) ∧ ¬ p))) (hN : D → N)
+    (hpq : ¬ (p ↔ q)) : ((p ↔ K) → ¬ D) ∧ ((q ↔ K) → D) := by
+  tauto
+
+/-- A matching block stays a matching block for every choice of orbit members. -/
+theorem matching_orbit (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hinv : ∀ x, τ (τ x) = x) (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (i j : Fin n) (hmat : ¬ (G.Adj i j ↔ G.Adj i (τ j))) (a b : Fin n)
+    (ha : a = i ∨ a = τ i) (hb : b = j ∨ b = τ j) : ¬ (G.Adj a b ↔ G.Adj a (τ b)) := by
+  have h1 : G.Adj (τ i) j ↔ G.Adj i (τ j) := by
+    have h3 := haut i (τ j)
+    rw [hinv] at h3
+    exact h3
+  have h2 : G.Adj (τ i) (τ j) ↔ G.Adj i j := haut i j
+  rcases ha with ha | ha <;> rcases hb with hb | hb <;> rw [ha, hb]
+  · exact hmat
+  · rw [hinv]; tauto
+  · tauto
+  · rw [hinv]; tauto
+
+/-- Edges of the matching graph join representatives with a perfect-matching block. -/
+theorem mg_adj (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (hinv : ∀ x, τ (τ x) = x)
+    (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) (a b : Fin n) (h : (MG G τ).Adj a b) :
+    a < τ a ∧ b < τ b ∧ ¬ (G.Adj a b ↔ G.Adj a (τ b)) := by
+  obtain ⟨_, h | h⟩ := h
+  · exact h
+  · refine ⟨h.2.1, h.1, ?_⟩
+    have e : G.Adj b (τ a) ↔ G.Adj a (τ b) := by
+      have := haut b (τ a)
+      rw [hinv] at this
+      rw [← this, G.adj_comm]
+    have h3 := h.2.2
+    rw [G.adj_comm b a, e] at h3
+    exact h3
+
+/-- The one-block computation: two vertices in a matching block, each kept in its orbit by the
+card map.  The block is twisted iff exactly one of the two vertices is exchanged. -/
+theorem core (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hinv : ∀ x, τ (τ x) = x) (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQM : (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet)
+    (x : Fin n) (f : Recon.card (TW G τ Q) x ≃g Recon.card G x)
+    (a b : Fin n) (ha : a ≠ x) (hb : b ≠ x) (hne : ¬ (G.Adj a b ↔ G.Adj a (τ b)))
+    (oa : (f ⟨a, ha⟩).1 = a ∨ (f ⟨a, ha⟩).1 = τ a)
+    (ob : (f ⟨b, hb⟩).1 = b ∨ (f ⟨b, hb⟩).1 = τ b) :
+    (s(min a (τ a), min b (τ b)) ∈ Q ↔ ¬ ((f ⟨a, ha⟩).1 ≠ a ↔ (f ⟨b, hb⟩).1 ≠ b)) := by
+  have hK : (TW G τ Q).Adj a b ↔
+      ((G.Adj a b ∧ ¬ (s(min a (τ a), min b (τ b)) ∈ Q ∧ min a (τ a) ≠ min b (τ b))) ∨
+        ((s(min a (τ a), min b (τ b)) ∈ Q ∧ min a (τ a) ≠ min b (τ b)) ∧ ¬ G.Adj a b)) := by
+    change (G.Adj a b ∧ ¬ (SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).Adj
+        (min a (τ a)) (min b (τ b))) ∨
+      ((SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).Adj (min a (τ a)) (min b (τ b)) ∧
+        ¬ G.Adj a b) ↔ _
+    rw [SimpleGraph.fromEdgeSet_adj, Finset.mem_coe]
+  have hta : τ a ≠ a := by
+    intro h
+    apply hne
+    have h3 := haut a b
+    rw [h] at h3
+    exact h3.symm
+  have htb : τ b ≠ b := by
+    intro h
+    apply hne
+    rw [h]
+  have e : G.Adj (f ⟨a, ha⟩).1 (f ⟨b, hb⟩).1 ↔ (TW G τ Q).Adj a b :=
+    f.map_rel_iff (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)
+  have hne' : s(min a (τ a), min b (τ b)) ∈ Q → min a (τ a) ≠ min b (τ b) := fun hq =>
+    (MG G τ).ne_of_adj (hQM (Finset.mem_coe.mpr hq))
+  have h1 : G.Adj (τ a) b ↔ G.Adj a (τ b) := by
+    have h3 := haut a (τ b)
+    rw [hinv] at h3
+    exact h3
+  have h2 : G.Adj (τ a) (τ b) ↔ G.Adj a b := haut a b
+  rcases oa with ea | ea <;> rcases ob with eb | eb
+  · rw [ea, eb] at e
+    have fa : ¬ ((f ⟨a, ha⟩).1 ≠ a) := fun h => h ea
+    have fb : ¬ ((f ⟨b, hb⟩).1 ≠ b) := fun h => h eb
+    have nd := (tw_aux _ _ _ _ _ hK hne' hne).1 e
+    exact ⟨fun h => absurd h nd, fun h => absurd (iff_of_false fa fb) h⟩
+  · rw [ea, eb] at e
+    have fa : ¬ ((f ⟨a, ha⟩).1 ≠ a) := fun h => h ea
+    have fb : (f ⟨b, hb⟩).1 ≠ b := by rw [eb]; exact htb
+    have hd := (tw_aux _ _ _ _ _ hK hne' hne).2 e
+    exact ⟨fun _ h => fa (h.mpr fb), fun _ => hd⟩
+  · rw [ea, eb, h1] at e
+    have fa : (f ⟨a, ha⟩).1 ≠ a := by rw [ea]; exact hta
+    have fb : ¬ ((f ⟨b, hb⟩).1 ≠ b) := fun h => h eb
+    have hd := (tw_aux _ _ _ _ _ hK hne' hne).2 e
+    exact ⟨fun _ h => fb (h.mp fa), fun _ => hd⟩
+  · rw [ea, eb, h2] at e
+    have fa : (f ⟨a, ha⟩).1 ≠ a := by rw [ea]; exact hta
+    have fb : (f ⟨b, hb⟩).1 ≠ b := by rw [eb]; exact htb
+    have nd := (tw_aux _ _ _ _ _ hK hne' hne).1 e
+    exact ⟨fun h => absurd h nd, fun h => absurd (iff_of_true fa fb) h⟩
+
+/-- On an orbit where `f` is orbitwise, the swap bit is read off at any member of the orbit
+that is still in the card. -/
+theorem sw_iff (τ : Fin n ≃ Fin n) (hinv : ∀ x, τ (τ x) = x) {x : Fin n}
+    {K G : SimpleGraph (Fin n)} (f : Recon.card K x ≃g Recon.card G x) (k : Fin n)
+    (ok : OrbAt τ f k) (a : Fin n) (ha : a ≠ x) (hak : a = k ∨ a = τ k) (hta : τ a ≠ a) :
+    Sw τ f k ↔ (f ⟨a, ha⟩).1 ≠ a := by
+  constructor
+  · rintro ⟨a', ha', hak', hne⟩ heq
+    by_cases haa : a' = a
+    · subst haa
+      exact hne heq
+    · have hτ : a' = τ a := by
+        rcases hak with h | h <;> rcases hak' with h' | h'
+        · exact absurd (h'.trans h.symm) haa
+        · rw [h', h]
+        · rw [h', h, hinv]
+        · exact absurd (h'.trans h.symm) haa
+      rcases ok a' ha' hak' with e | e
+      · exact hne e
+      · have e' : (f ⟨a', ha'⟩).1 = a := by rw [e, hτ, hinv]
+        have h4 : f ⟨a', ha'⟩ = f ⟨a, ha⟩ := Subtype.ext (e'.trans heq.symm)
+        exact haa (congrArg Subtype.val (f.injective h4))
+  · exact fun h => ⟨a, ha, hak, h⟩
+
+/-- A representative `k < τ k` has an orbit member in the card, moved by `τ`, with
+representative `k`. -/
+theorem pick (τ : Fin n ≃ Fin n) (hinv : ∀ x, τ (τ x) = x) (x k : Fin n) (hk : k < τ k) :
+    ∃ a, a ≠ x ∧ (a = k ∨ a = τ k) ∧ min a (τ a) = k ∧ τ a ≠ a := by
+  by_cases h : k = x
+  · refine ⟨τ k, ?_, Or.inr rfl, ?_, ?_⟩
+    · rw [← h]
+      exact ne_of_gt hk
+    · rw [hinv, min_comm]
+      exact min_eq_left (le_of_lt hk)
+    · rw [hinv]
+      exact ne_of_lt hk
+  · exact ⟨k, h, Or.inl rfl, min_eq_left (le_of_lt hk), ne_of_gt hk⟩
+
+/-- **Edge rule.**  On a matching edge `ij` at both of whose orbits the card map is orbitwise:
+`ij ∈ Q` iff exactly one of the two orbits is exchanged. -/
+theorem edge_rule (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hinv : ∀ x, τ (τ x) = x) (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQM : (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet)
+    (x : Fin n) (f : Recon.card (TW G τ Q) x ≃g Recon.card G x)
+    (i j : Fin n) (hM : (MG G τ).Adj i j) (oi : OrbAt τ f i) (oj : OrbAt τ f j) :
+    (s(i, j) ∈ Q ↔ ¬ (Sw τ f i ↔ Sw τ f j)) := by
+  obtain ⟨hi, hj, hmat⟩ := mg_adj G τ hinv haut i j hM
+  obtain ⟨a, ha, hai, hra, hta⟩ := pick τ hinv x i hi
+  obtain ⟨b, hb, hbj, hrb, htb⟩ := pick τ hinv x j hj
+  have hm := matching_orbit G τ hinv haut i j hmat a b hai hbj
+  have h1 := core G τ hinv haut Q hQM x f a b ha hb hm (oi a ha hai) (oj b hb hbj)
+  rw [hra, hrb] at h1
+  rw [h1, sw_iff τ hinv f i oi a ha hai hta, sw_iff τ hinv f j oj b hb hbj htb]
+
+/-- **Lemma T relative to the moved set.**  For ANY card map `f` of a matching twist at ANY
+vertex there is one vertex set `S` (the orbits exchanged by `f`) such that on every matching edge
+whose two orbits are not moved by `f`, membership in `Q` is membership in the cut of `S`.
+So `Q` differs from a cut only on matching edges incident with an orbit that `f` moves. -/
+theorem rel_lemma_T (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hinv : ∀ x, τ (τ x) = x) (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQM : (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet)
+    (x : Fin n) (f : Recon.card (TW G τ Q) x ≃g Recon.card G x) :
+    ∃ S : Finset (Fin n), ∀ i j : Fin n, (MG G τ).Adj i j → OrbAt τ f i → OrbAt τ f j →
+      (s(i, j) ∈ Q ↔ ¬ (i ∈ S ↔ j ∈ S)) := by
+  classical
+  refine ⟨Finset.univ.filter (fun k => Sw τ f k), fun i j hM oi oj => ?_⟩
+  rw [edge_rule G τ hinv haut Q hQM x f i j hM oi oj]
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+
+/-- **Cycle-local Lemma T, walk form.**  Along a walk of the matching graph at all of whose
+vertices the card map is orbitwise, the `Q`-parity of the walk is the coboundary of the swap
+bit of its two ends. -/
+theorem local_T (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hinv : ∀ x, τ (τ x) = x) (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQM : (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet)
+    (x : Fin n) (f : Recon.card (TW G τ Q) x ≃g Recon.card G x) :
+    by classical exact (∀ (i j : Fin n) (p : (MG G τ).Walk i j), (∀ v ∈ p.support, OrbAt τ f v) → (p.darts.map (fun d => if s(d.fst, d.snd) ∈ Q then (-1 : ℤ) else 1)).prod = (if Sw τ f i then (-1 : ℤ) else 1) * (if Sw τ f j then (-1 : ℤ) else 1)) := by
+  classical
+  intro i j p
+  induction p with
+  | nil =>
+    intro _
+    rw [Walk.darts_nil, List.map_nil, List.prod_nil]
+    split_ifs <;> norm_num
+  | @cons u v w h p ih =>
+    intro hp
+    have hpv : ∀ z ∈ p.support, OrbAt τ f z := fun z hz =>
+      hp z (by rw [Walk.support_cons]; exact List.mem_cons_of_mem _ hz)
+    have hu : OrbAt τ f u := hp u (by rw [Walk.support_cons]; exact List.mem_cons_self)
+    have hv : OrbAt τ f v := hpv v p.start_mem_support
+    have e := edge_rule G τ hinv haut Q hQM x f u v h hu hv
+    rw [Walk.darts_cons, List.map_cons, List.prod_cons, ih hpv]
+    change (if s(u, v) ∈ Q then (-1 : ℤ) else 1) * _ = _
+    by_cases h1 : s(u, v) ∈ Q <;> by_cases h2 : Sw τ f u <;> by_cases h3 : Sw τ f v <;>
+      by_cases h4 : Sw τ f w <;>
+      first
+        | (exfalso; tauto)
+        | (simp only [h1, h2, h3, h4, ite_true, ite_false]; norm_num)
+
+/-- **Cycle-local Lemma T.**  A closed walk of the matching graph at all of whose vertices the
+card map is orbitwise has an even number of `Q`-edges (its `Q`-product is `1`).  The hole may lie
+on the lift of the walk: this is the remark of t2 §5.5 made exact. -/
+theorem local_T_closed (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hinv : ∀ x, τ (τ x) = x) (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQM : (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet)
+    (x : Fin n) (f : Recon.card (TW G τ Q) x ≃g Recon.card G x) :
+    by classical exact (∀ (i : Fin n) (p : (MG G τ).Walk i i), (∀ v ∈ p.support, OrbAt τ f v) → (p.darts.map (fun d => if s(d.fst, d.snd) ∈ Q then (-1 : ℤ) else 1)).prod = 1) := by
+  classical
+  intro i p hp
+  rw [local_T G τ hinv haut Q hQM x f i i p hp]
+  split_ifs <;> norm_num
+
+/-- **Transversal form.**  Every closed walk of the matching graph with an odd number of
+`Q`-edges passes through an orbit that the card map moves. -/
+theorem transversal (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hinv : ∀ x, τ (τ x) = x) (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQM : (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet)
+    (x : Fin n) (f : Recon.card (TW G τ Q) x ≃g Recon.card G x) :
+    by classical exact (∀ (i : Fin n) (p : (MG G τ).Walk i i), (p.darts.map (fun d => if s(d.fst, d.snd) ∈ Q then (-1 : ℤ) else 1)).prod = -1 → ∃ v ∈ p.support, ¬ OrbAt τ f v) := by
+  classical
+  intro i p hodd
+  by_contra hcon
+  have hall : ∀ v ∈ p.support, OrbAt τ f v := fun v hv => by
+    by_contra hv'
+    exact hcon ⟨v, hv, hv'⟩
+  have h1 := local_T_closed G τ hinv haut Q hQM x f i p hall
+  rw [hodd] at h1
+  norm_num at h1
+
+/-- Full support: an everywhere orbitwise card map makes `Q` a cut (round 41's
+`cut_of_orbitwise_card`, recovered from the relative form). -/
+theorem cut_of_orbAt_all (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hinv : ∀ x, τ (τ x) = x) (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQM : (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet)
+    (x : Fin n) (f : Recon.card (TW G τ Q) x ≃g Recon.card G x)
+    (hall : ∀ k, OrbAt τ f k) : ∃ S : Finset (Fin n), Q = CUTS G τ S := by
+  classical
+  obtain ⟨S, hS⟩ := rel_lemma_T G τ hinv haut Q hQM x f
+  refine ⟨S, ?_⟩
+  ext e
+  induction e using Sym2.ind with
+  | _ i j =>
+    have hcut : s(i, j) ∈ CUTS G τ S ↔
+        ((MG G τ).Adj i j ∧ (i ≠ j ∧ ((i ∈ S ∧ j ∉ S) ∨ (j ∈ S ∧ i ∉ S)))) := by
+      simp only [CUTS, Set.Finite.mem_toFinset, SimpleGraph.mem_edgeSet, inf_adj, fromRel_adj]
+    rw [hcut]
+    by_cases hM : (MG G τ).Adj i j
+    · have h1 := hS i j hM (hall i) (hall j)
+      have hne := (MG G τ).ne_of_adj hM
+      rw [h1]
+      tauto
+    · constructor
+      · intro h
+        exact absurd (hQM (Finset.mem_coe.mpr h)) hM
+      · intro h
+        exact absurd h.1 hM
+
+/-- Where the card map is orbitwise at the orbit of the hole, it fixes the partner of the hole
+(the widow). -/
+theorem widow_fixed (τ : Fin n ≃ Fin n) {x : Fin n} {K G : SimpleGraph (Fin n)}
+    (f : Recon.card K x ≃g Recon.card G x) (hx : τ x ≠ x) (ox : OrbAt τ f x) (hinv : ∀ x, τ (τ x) = x) :
+    (f ⟨τ x, hx⟩).1 = τ x := by
+  rcases ox (τ x) hx (Or.inr rfl) with e | e
+  · exact e
+  · rw [hinv] at e
+    exact absurd e (f ⟨τ x, hx⟩).2
+
+end Recon.Scratch.R57CardSign
+
+#print axioms Recon.Scratch.R57CardSign.edge_rule
+#print axioms Recon.Scratch.R57CardSign.rel_lemma_T
+#print axioms Recon.Scratch.R57CardSign.local_T
+#print axioms Recon.Scratch.R57CardSign.local_T_closed
+#print axioms Recon.Scratch.R57CardSign.transversal
+#print axioms Recon.Scratch.R57CardSign.cut_of_orbAt_all
+#print axioms Recon.Scratch.R57CardSign.widow_fixed

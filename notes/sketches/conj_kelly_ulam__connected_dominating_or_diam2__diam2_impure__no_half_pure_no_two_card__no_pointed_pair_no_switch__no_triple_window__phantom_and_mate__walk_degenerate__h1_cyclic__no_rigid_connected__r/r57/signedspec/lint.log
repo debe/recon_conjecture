@@ -1,0 +1,8 @@
+D L candidate: lexical + shape OK; 11695 bytes
+D R candidate: forbidden-pattern scan OK
+D child statement: desk STATEMENT_FORBIDDEN hit: False ; chars 1460 of 32000 ; ids 226 218 of 236
+D sibling statement: forbidden hit: False ; chars 22006
+E L candidate: lexical + shape OK; 11713 bytes
+E R candidate: forbidden-pattern scan OK
+E child statement: desk STATEMENT_FORBIDDEN hit: False ; chars 1460 of 32000 ; ids 229 221 of 236
+E sibling statement: forbidden hit: False ; chars 22034

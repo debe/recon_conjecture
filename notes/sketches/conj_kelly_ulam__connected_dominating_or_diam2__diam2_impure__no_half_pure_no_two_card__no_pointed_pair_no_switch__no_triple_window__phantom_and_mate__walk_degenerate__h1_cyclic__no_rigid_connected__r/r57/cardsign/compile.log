@@ -1,0 +1,67 @@
+# compile.log, round 57 line cardsign (local compiler output; NOT a gate verdict, nothing checked)
+# pinned toolchain of the repository (Lean v4.36.0, Mathlib v4.36.0)
+
+## part 1: cd lean && borg schedule run --label r57 -- lake env lean Recon/Scratch/<R>/r57_cardsign.lean   (exit 0)
+sha256 ae747736273552fb2ebdc3a174aead9f262ebaa1aa5c7a4cd2557bc9615f7240  r57_cardsign.lean (archive: r57_cardsign.lean.txt)
+borg schedule: J1650 queued 2 CPU 8230 MiB
+borg schedule: J1650 running 2 CPU 8230 MiB backend="affinity"
+'Recon.Scratch.R57CardSign.edge_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57CardSign.rel_lemma_T' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57CardSign.local_T' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57CardSign.local_T_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57CardSign.transversal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57CardSign.cut_of_orbAt_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57CardSign.widow_fixed' depends on axioms: [propext, Quot.sound]
+borg schedule: J1650 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1650 finished status=0 wall_ms=6815
+
+## part 2: cd lean && borg schedule run --label r57 -- lake env lean Recon/Scratch/<R>/r57_cardsign_tie.lean   (exit 0)
+## assembled by: python3 gen.py.txt lean/Recon/Scratch/<R> notes/sketches/<R>/r57/cardsign
+##   = r56_pmplus.lean (verbatim) + r57_cardsign.lean (imports stripped) + r57_cardsign_tie_tail.lean.txt
+sha256 8a2e5696081f4a9cfdd09866ac2e3c9f5689d1360bebbab5cc63a1e08973a7bc  r57_cardsign_tie.lean
+sha256 7726c38fa162284abba41be760d637cfc5d8df598a4dd5680d3d5e60467187df  r56_pmplus.lean (input, round 56, unchanged)
+sha256 840e515e3d2ec638e4f1fc5efeebe30f425491e32bb15176de42ab4761cad5ad  r57_cardsign_tie_tail.lean.txt
+borg schedule: J1654 queued 2 CPU 1024 MiB
+borg schedule: J1654 running 2 CPU 1024 MiB backend="affinity"
+'Recon.Scratch.R56.no_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.labels_of_no_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.closed_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.pmplus_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.pmplus_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.signed_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.least_bad_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.odd_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.tie_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.wd_of_pure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.wd_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.wd_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.walk_diag_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.reduction_B_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.reduction_B_E' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.twin_of_rest_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.pmpure_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.pm_plus_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.pm_plus_paper_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.reduction_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.reduction_E' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57CardSign.edge_rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57CardSign.rel_lemma_T' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57CardSign.local_T' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57CardSign.local_T_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57CardSign.transversal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57CardSign.cut_of_orbAt_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57CardSign.widow_fixed' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R57CardSignTie.walkblind_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57CardSignTie.cutBlockerOn_of_cycleOrbitwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57CardSignTie.cycleOrbitwise_of_cutBlockerOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R57CardSignTie.cutBlockerOn_of_singleCardTie' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J1654 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1654 finished status=0 wall_ms=12975
+
+## placeholders: grep -c 'sorry|admit|native_decide' -> 0 in both files; no error or warning lines in either output
+
+## scripts (python3, one explicit graph each)
+sha256 989a8418db1e7ffc32f977458a0cb6dcde682ea0bef02957b039ec841eedd69b  witness_w3.py -> witness_w3.log: ALL CHECKS PASSED
+sha256 2ce76ef4a481e701812d8b7796341604be8f8e4504f37a197e07997f85d7cc16  witness_w5.py -> witness_w5.log: ALL CHECKS PASSED (H1 fails by design: see (2))
+sha256 715da58cdf11926010d2206dd8dac17aa109551082fdc9d9c0f3fbe6776140b3  witness_w6.py -> witness_w6.log: ALL CHECKS PASSED
+sha256 641b3683ea51c1caf9c66960c496979cb85f4cc9f2a4f66f65ccfc458cd7ff4a  check_cw.py -> check_cw.log:     CWS at the hole (card walk series separate tau-orbits): False ; number of mixed classe

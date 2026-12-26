@@ -1,0 +1,195 @@
+import Mathlib
+import Recon.Statements.S_found_matching_twist_normal_form
+import Recon.Checked.L_found_matching_twist_normal_form
+import Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rgd_conn__r__x__rest__r__r__frac_card
+
+namespace Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rgd_conn__r__x__rest__r__r__frac_card
+
+open SimpleGraph
+
+/-- Integral H1 for the involution (verbatim from the frozen statements). -/
+abbrev H1 {n : ℕ} (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) : Prop :=
+  (∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)
+
+/-- The matching graph of the involution. -/
+abbrev MG {n : ℕ} (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) : SimpleGraph (Fin n) :=
+  SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))
+
+/-- The matching twist. -/
+abbrev TW {n : ℕ} (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (Q : Finset (Sym2 (Fin n))) :
+    SimpleGraph (Fin n) :=
+  (G \ ((SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).comap (fun x : Fin n => min x (τ x)))) ⊔ (((SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).comap (fun x : Fin n => min x (τ x))) \ G)
+
+/-- The cut of a vertex set in the matching graph. -/
+noncomputable abbrev CUTS {n : ℕ} (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (S : Finset (Fin n)) :
+    Finset (Sym2 (Fin n)) :=
+  (MG G τ ⊓ SimpleGraph.fromRel (fun i j : Fin n => i ∈ S ∧ j ∉ S)).edgeSet.toFinite.toFinset
+
+def cardTransport {n : ℕ} (H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n)) (x : Fin n) :
+    Recon.card (H.comap σ) x ≃g Recon.card H (σ x) where
+  toEquiv := σ.subtypeEquiv (fun a => by simp)
+  map_rel_iff' := by
+    intro a b
+    rfl
+
+def comapIso {n : ℕ} (H : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n)) : H.comap σ ≃g H where
+  toEquiv := σ
+  map_rel_iff' := by
+    intro a b
+    rfl
+
+/-- **Engine.**  Let `Rel n G K v` be any relation between two graphs at a vertex that holds
+whenever the two vertex-deleted subgraphs at `v` are isomorphic.  Then the family of graphs with an
+integral-H1 involution for which every matching twist `Rel`-related to `G` at every vertex is a
+cut twist is reconstructible.  (The transport is the trivial one: an invariant of the single card.) -/
+theorem inv_reconstructible
+    (Rel : ∀ n : ℕ, SimpleGraph (Fin n) → SimpleGraph (Fin n) → Fin n → Prop)
+    (hrel : ∀ (n : ℕ) (G K : SimpleGraph (Fin n)) (v : Fin n),
+      Nonempty (Recon.card G v ≃g Recon.card K v) → Rel n G K v) :
+    Recon.ClassReconstructible (fun n G => ∃ τ : Fin n ≃ Fin n, H1 G τ ∧
+      ∀ Q : Finset (Sym2 (Fin n)), (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet →
+        (∀ v : Fin n, Rel n G (TW G τ Q) v) → ∃ S : Finset (Fin n), Q = CUTS G τ S) := by
+  intro n hn G hG H hhyp
+  obtain ⟨τ, h1, hc⟩ := hG
+  obtain ⟨σ, hσ⟩ := hhyp
+  have NF := Recon.Checked.L_found_matching_twist_normal_form n hn G τ h1.1 h1.2.1 h1.2.2
+  have hcK : ∀ x, Nonempty (Recon.card G x ≃g Recon.card (H.comap σ) x) := fun x =>
+    ⟨(hσ x).some.trans (cardTransport H σ x).symm⟩
+  obtain ⟨Q, hQM, hKQ⟩ := NF.1 (H.comap σ) hcK
+  have hKQ' : H.comap σ = TW G τ Q := hKQ
+  obtain ⟨S, hS⟩ := hc Q hQM (fun v => hrel n G (TW G τ Q) v (by rw [← hKQ']; exact hcK v))
+  have e' : Nonempty (G ≃g TW G τ (CUTS G τ S)) := (NF.2.1 S).2
+  obtain ⟨e⟩ := e'
+  rw [← hS, ← hKQ'] at e
+  exact ⟨e.trans (comapIso H σ)⟩
+
+/-- Fractional isomorphism of the two cards at `v`, written on `Fin n` and for arbitrary
+decidability data: a nonnegative rational matrix, zero on the row and the column of `v`, with all
+other row and column sums `1`, that intertwines the two adjacency matrices with the row and the
+column of `v` set to zero. -/
+def FracRel (n : ℕ) (G K : SimpleGraph (Fin n)) (v : Fin n) : Prop :=
+  ∀ (dG : DecidableRel G.Adj) (dK : DecidableRel K.Adj),
+    ∃ X : Matrix (Fin n) (Fin n) ℚ, (∀ a b : Fin n, 0 ≤ X a b) ∧
+      (∀ a : Fin n, a ≠ v → ∑ b : Fin n, X a b = 1) ∧
+      (∀ b : Fin n, b ≠ v → ∑ a : Fin n, X a b = 1) ∧ (∀ a : Fin n, X a v = 0 ∧ X v a = 0) ∧
+      (Matrix.of (fun a b : Fin n =>
+          if a = v ∨ b = v then (0 : ℚ) else @ite ℚ (G.Adj a b) (dG a b) 1 0)) * X =
+        X * (Matrix.of (fun a b : Fin n =>
+          if a = v ∨ b = v then (0 : ℚ) else @ite ℚ (K.Adj a b) (dK a b) 1 0))
+
+/-- Isomorphic cards are fractionally isomorphic (take the permutation matrix). -/
+theorem frac_of_iso (n : ℕ) (G K : SimpleGraph (Fin n)) (v : Fin n)
+    (he : Nonempty (Recon.card G v ≃g Recon.card K v)) : FracRel n G K v := by
+  classical
+  intro dG dK
+  obtain ⟨e⟩ := he
+  let π : Equiv.Perm (Fin n) :=
+    Equiv.Perm.ofSubtype (p := fun x : Fin n => x ∈ ({v}ᶜ : Set (Fin n))) e.toEquiv
+  have hmem : ∀ a : Fin n, a ≠ v → a ∈ ({v}ᶜ : Set (Fin n)) := fun a ha => by simpa using ha
+  have hπv : π v = v :=
+    Equiv.Perm.ofSubtype_apply_of_not_mem (p := fun x : Fin n => x ∈ ({v}ᶜ : Set (Fin n)))
+      e.toEquiv (by simp)
+  have hπ : ∀ (a : Fin n) (ha : a ≠ v), π a = (e ⟨a, hmem a ha⟩ : Fin n) := fun a ha =>
+    Equiv.Perm.ofSubtype_apply_of_mem (p := fun x : Fin n => x ∈ ({v}ᶜ : Set (Fin n)))
+      e.toEquiv (hmem a ha)
+  have hπne : ∀ a : Fin n, a ≠ v → π a ≠ v := by
+    intro a ha h
+    rw [← hπv] at h
+    exact ha (π.injective h)
+  have hsne : ∀ c : Fin n, c ≠ v → π.symm c ≠ v := by
+    intro c hc h
+    apply hc
+    have := congrArg π h
+    rw [Equiv.apply_symm_apply, hπv] at this
+    exact this
+  have hadj : ∀ a b : Fin n, a ≠ v → b ≠ v → (K.Adj (π a) (π b) ↔ G.Adj a b) := by
+    intro a b ha hb
+    rw [hπ a ha, hπ b hb]
+    exact e.map_rel_iff (a := ⟨a, hmem a ha⟩) (b := ⟨b, hmem b hb⟩)
+  refine ⟨Matrix.of (fun a b : Fin n => if a ≠ v ∧ π a = b then (1 : ℚ) else 0), ?_, ?_, ?_, ?_, ?_⟩
+  · intro a b
+    simp only [Matrix.of_apply]
+    split_ifs <;> norm_num
+  · intro a ha
+    simp only [Matrix.of_apply]
+    rw [Finset.sum_eq_single (π a)]
+    · simp [ha]
+    · intro b _ hb
+      have hX : ¬ (a ≠ v ∧ π a = b) := fun h => hb h.2.symm
+      simp only [hX, ↓reduceIte]
+    · intro h
+      exact absurd (Finset.mem_univ _) h
+  · intro b hb
+    simp only [Matrix.of_apply]
+    rw [Finset.sum_eq_single (π.symm b)]
+    · simp [hsne b hb]
+    · intro a _ ha
+      have hX : ¬ (a ≠ v ∧ π a = b) := by
+        rintro ⟨_, h⟩
+        apply ha
+        rw [← h, Equiv.symm_apply_apply]
+      simp only [hX, ↓reduceIte]
+    · intro h
+      exact absurd (Finset.mem_univ _) h
+  · intro a
+    constructor
+    · have hX : ¬ (a ≠ v ∧ π a = v) := fun h => hπne a h.1 h.2
+      simp only [Matrix.of_apply, hX, ↓reduceIte]
+    · have hX : ¬ (v ≠ v ∧ π v = a) := fun h => h.1 rfl
+      simp only [Matrix.of_apply, hX, ↓reduceIte]
+  · ext a c
+    rw [Matrix.mul_apply, Matrix.mul_apply]
+    simp only [Matrix.of_apply]
+    rw [Finset.sum_eq_single (π.symm c), Finset.sum_eq_single (π a)]
+    · by_cases ha : a = v
+      · subst ha
+        simp
+      · by_cases hc : c = v
+        · subst hc
+          have h1 : π.symm c = c := by
+            rw [Equiv.symm_apply_eq, hπv]
+          simp [h1]
+        · have hs := hsne c hc
+          have hp := hπne a ha
+          have key := hadj a (π.symm c) ha hs
+          rw [Equiv.apply_symm_apply] at key
+          by_cases hG : G.Adj a (π.symm c)
+          · have hK := key.mpr hG
+            simp [ha, hs, hp, hc, hG, hK]
+          · have hK : ¬ K.Adj (π a) c := fun h => hG (key.mp h)
+            simp [ha, hs, hp, hc, hG, hK]
+    · intro b _ hb
+      have hX : ¬ (a ≠ v ∧ π a = b) := fun h => hb h.2.symm
+      simp only [hX, ↓reduceIte, zero_mul]
+    · intro h
+      exact absurd (Finset.mem_univ _) h
+    · intro b _ hb
+      have hX : ¬ (b ≠ v ∧ π b = c) := by
+        rintro ⟨_, h⟩
+        apply hb
+        rw [← h, Equiv.symm_apply_apply]
+      simp only [hX, ↓reduceIte, mul_zero]
+    · intro h
+      exact absurd (Finset.mem_univ _) h
+
+/-- Condition FC (G-only): every matching twist all of whose cards are fractionally isomorphic to
+the cards of `G` (same vertex) is the twist along a cut of the matching graph. -/
+def FCCond {n : ℕ} (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) : Prop :=
+  by classical exact (∀ Q : Finset (Sym2 (Fin n)), (Q : Set (Sym2 (Fin n))) ⊆ (SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))).edgeSet → (∀ v : Fin n, (∃ X : Matrix (Fin n) (Fin n) ℚ, (∀ a b : Fin n, 0 ≤ X a b) ∧ (∀ a : Fin n, a ≠ v → ∑ b : Fin n, X a b = 1) ∧ (∀ b : Fin n, b ≠ v → ∑ a : Fin n, X a b = 1) ∧ (∀ a : Fin n, X a v = 0 ∧ X v a = 0) ∧ (Matrix.of (fun a b : Fin n => if a = v ∨ b = v then (0 : ℚ) else if G.Adj a b then 1 else 0)) * X = X * (Matrix.of (fun a b : Fin n => if a = v ∨ b = v then (0 : ℚ) else if ((G \ ((SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).comap (fun x : Fin n => min x (τ x)))) ⊔ (((SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).comap (fun x : Fin n => min x (τ x))) \ G)).Adj a b then 1 else 0)))) → ∃ S : Finset (Fin n), Q = ((SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))) ⊓ SimpleGraph.fromRel (fun i j : Fin n => i ∈ S ∧ j ∉ S)).edgeSet.toFinite.toFinset)
+
+/-- The family FC: integral H1 for some involution, and `FCCond` for it. -/
+def FCClass : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => ∃ τ : Fin n ≃ Fin n, H1 G τ ∧ FCCond G τ
+
+/-- Every graph of the family FC is reconstructible. -/
+theorem fc_reconstructible : Recon.ClassReconstructible FCClass := by
+  intro n hn G hG
+  obtain ⟨τ, h1, hc⟩ := hG
+  exact inv_reconstructible FracRel frac_of_iso n hn G
+    ⟨τ, h1, fun Q hQ hr => hc Q hQ (fun v => hr v _ _)⟩
+
+end Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rgd_conn__r__x__rest__r__r__frac_card
+
+theorem Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rgd_conn__r__x__rest__r__r__frac_card : Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rgd_conn__r__x__rest__r__r__frac_card := by
+  intro n hn G hG
+  exact Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rgd_conn__r__x__rest__r__r__frac_card.fc_reconstructible n hn G hG

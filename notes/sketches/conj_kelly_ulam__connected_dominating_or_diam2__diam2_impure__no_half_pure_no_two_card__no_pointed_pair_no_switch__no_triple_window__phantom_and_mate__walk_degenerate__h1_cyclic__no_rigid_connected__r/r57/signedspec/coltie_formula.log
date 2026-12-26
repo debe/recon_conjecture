@@ -1,0 +1,10 @@
+hole pair 0: number of degree words with a non-zero difference: 56
+   matrix form at i = 0: degree triples (a, b, c) where the coloured diagonal entry changes: 16
+hole pair 3: number of degree words with a non-zero difference: 0
+   matrix form at i = 3: degree triples (a, b, c) where the coloured diagonal entry changes: 0
+hole pair 4: number of degree words with a non-zero difference: 40
+   matrix form at i = 4: degree triples (a, b, c) where the coloured diagonal entry changes: 14
+hole pair 7: number of degree words with a non-zero difference: 40
+   matrix form at i = 7: degree triples (a, b, c) where the coloured diagonal entry changes: 14
+identity holds at every tested hole: True
+orbit degrees: [8, 7, 8, 10, 9, 5, 8, 6]

@@ -1,0 +1,13 @@
+n = 30  edges: 188
+(1) tau involutive automorphism: ok; fixed vertices: [2, 3, 12, 21]
+(2) rank(walk, degree classes) = 17  dim Fix(tau) = 17  => H1 holds
+(3) G, G^c connected; diam G = 2 , diam G^c = 2
+(4) |E(M)| = 26  Q = [(0, 4), (0, 6)]  Q is a cut: False
+(5) diagonal tie (B^Q)^k_ii = B^k_ii for all reps i and k <= 26 (= 2 * #reps; the difference of the two diagonal sequences obeys a recurrence of order <= 2 * #reps): True
+(6) Q-odd 3-cycles: 0
+(6) Q-odd 4-cycles: 4
+    (+,-) counts through each rep on one: {0: (2, 2), 4: (1, 1), 6: (1, 1), 13: (1, 1), 15: (1, 1), 22: (2, 2)}
+(7) K isomorphic to G: False
+(8) same-index cards of K and G that agree: []  (of 30)
+    decks equal as multisets: False
+ALL CHECKS PASSED

@@ -18,6 +18,7 @@ Checked here, on this single graph:
       every M-edge ij off D_f has (ij in Q) <-> (i in S_f xor j in S_f); every Q-odd triangle meets D_f.
   (9) the signed closed-walk diagonal tie (B^Q)^k_ii = B^k_ii: at which representatives and k it fails.
  (10) which same-index cards of K and G agree.
+ (11) ALL isomorphisms K - u -> G - u (this one pair of cards) and whether any is orbitwise.
 
 Nothing here is a result about the conjecture.  K is NOT a hypomorph of G.
 """
@@ -184,4 +185,12 @@ print('(9) diagonal tie fails at (rep: first k):', {i: ks[0] for i, ks in fails.
 # (10)
 agree = [v for v in V if nx.is_isomorphic(K.subgraph([p for p in V if p != v]), G.subgraph([p for p in V if p != v]))]
 print('(10) same-index cards that agree:', agree)
+
+# (11) every card map at the hole
+from networkx.algorithms.isomorphism import GraphMatcher
+Ku, Gu = K.subgraph(card).copy(), G.subgraph(card).copy()
+maps = [dict(mm) for mm in GraphMatcher(Ku, Gu).isomorphisms_iter()]
+print('(11) number of isomorphisms K - u -> G - u:', len(maps), '; orbitwise ones:',
+      sum(all(g[v] in (v, tau[v]) for v in card) for g in maps), '; fixing a:', sum(g[A_] == A_ for g in maps))
+assert f in maps and not any(all(g[v] in (v, tau[v]) for v in card) for g in maps)
 print('ALL CHECKS PASSED')

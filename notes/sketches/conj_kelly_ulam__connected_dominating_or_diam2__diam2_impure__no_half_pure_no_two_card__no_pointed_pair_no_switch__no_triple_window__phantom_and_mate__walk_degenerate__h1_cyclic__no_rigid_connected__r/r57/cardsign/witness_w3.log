@@ -20,4 +20,5 @@ tau: [1, 0, 2, 4, 3, 6, 5, 8, 7, 10, 9]
     every Q-odd triangle meets D_f: True
 (9) diagonal tie fails at (rep: first k): {7: 3, 9: 3, 5: 4} ; holds for all k <= 22 at reps: [0, 3]
 (10) same-index cards that agree: [0, 1]
+(11) number of isomorphisms K - u -> G - u: 1 ; orbitwise ones: 0 ; fixing a: 1
 ALL CHECKS PASSED

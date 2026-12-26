@@ -1,0 +1,6 @@
+D L candidate B: lexical + shape OK; 58721 bytes
+D statements: forbidden hits: False False ; chars 1835 22381 of 32000 ; ids 224 218 of 236
+D leaf record exists in working tree: True
+E L candidate B: lexical + shape OK; 58739 bytes
+E statements: forbidden hits: False False ; chars 1835 22409 of 32000 ; ids 227 221 of 236
+E leaf record exists in working tree: True
