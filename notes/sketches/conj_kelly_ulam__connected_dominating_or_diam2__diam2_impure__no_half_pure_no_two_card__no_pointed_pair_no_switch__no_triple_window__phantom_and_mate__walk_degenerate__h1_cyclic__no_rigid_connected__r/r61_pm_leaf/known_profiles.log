@@ -1,0 +1,24 @@
+== W2: n=19 p=8 fixed=3 orbits=11 rankW=11 H1=True
+   metric (conn G, conn Gc, diam G, diam Gc) = (True, True, 2, 2)
+   D=6 degrees=[5, 6, 7, 8, 9, 10]  r=11 (Krylov dim 11)  M=max(r,D)=11  k=n-M=8
+   stage-1 regime 1+3D+max(r,D)<=n: 30 <= 19: False;  deg_ind_tie word length cap L <= 1
+   pinned (generator-word) cap: (L+1)*M+1<=n  ->  L <= 0
+   |E(MG)|=16, cycle basis lengths [4, 4, 4, 4, 4, 4, 4, 4, 4]
+   Q=[(2, 10), (2, 12), (4, 10), (4, 12)]: cut=False odd girth=4 first diag-tie failure k=None cards CR-separated=16/19
+      degree-indicator words of length 1 (in deg_ind_tie range): 0 of 6 words separate TW from G index-wise
+      degree-indicator words of length 2 (outside range): 0 of 36 words separate TW from G index-wise
+      degree-indicator words of length 3 (outside range): 52 of 216 words separate TW from G index-wise
+   Q=[(2, 10), (2, 12), (4, 12), (4, 14), (6, 10), (6, 14)]: cut=False odd girth=4 first diag-tie failure k=None cards CR-separated=16/19
+      degree-indicator words of length 1 (in deg_ind_tie range): 0 of 6 words separate TW from G index-wise
+      degree-indicator words of length 2 (outside range): 0 of 36 words separate TW from G index-wise
+      degree-indicator words of length 3 (outside range): 60 of 216 words separate TW from G index-wise
+== W6: n=30 p=13 fixed=4 orbits=17 rankW=17 H1=True
+   metric (conn G, conn Gc, diam G, diam Gc) = (True, True, 2, 2)
+   D=9 degrees=[9, 10, 11, 12, 13, 14, 15, 18, 19]  r=17 (Krylov dim 17)  M=max(r,D)=17  k=n-M=13
+   stage-1 regime 1+3D+max(r,D)<=n: 45 <= 30: False;  deg_ind_tie word length cap L <= 1
+   pinned (generator-word) cap: (L+1)*M+1<=n  ->  L <= 0
+   |E(MG)|=26, cycle basis lengths [3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 6]
+   Q=[(13, 22), (13, 24), (15, 22), (15, 24), (17, 26), (24, 26), (26, 28)]: cut=False odd girth=4 first diag-tie failure k=None cards CR-separated=26/30
+      degree-indicator words of length 1 (in deg_ind_tie range): 0 of 9 words separate TW from G index-wise
+      degree-indicator words of length 2 (outside range): 0 of 81 words separate TW from G index-wise
+      degree-indicator words of length 3 (outside range): 24 of 729 words separate TW from G index-wise

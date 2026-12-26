@@ -182,6 +182,8 @@ StarConstant ⟺ reconstructibility of real-H1 graphs with one rigid orbit; gene
 - Round 60: pairing method (local compile): under H1, Kelly ties transport rooted counts in a
   regime (k + max(r, D) ≤ n); ColHagosTarget ⇔ GlobalTieTarget, whose open part is hom counts of
   patterns on ≥ n vertices (`notes/rounds/60.md`).
+- Round 61: pairing method does not close the leaf (`pin_ceiling`: pinned words L ≤ 2;
+  witness W7); exact blocker the Prop `Stage1Cut` (`notes/rounds/61.md`).
 
 ## Next target
 

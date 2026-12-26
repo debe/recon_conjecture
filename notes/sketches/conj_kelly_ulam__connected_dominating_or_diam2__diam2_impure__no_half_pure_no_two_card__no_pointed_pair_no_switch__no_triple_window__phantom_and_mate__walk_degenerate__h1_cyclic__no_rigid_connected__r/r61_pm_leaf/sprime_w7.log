@@ -1,0 +1,5 @@
+connected rooted patterns on <= 1 vertices: span rank 1 (target orbits = 12)
+connected rooted patterns on <= 2 vertices: span rank 2 (target orbits = 12)
+connected rooted patterns on <= 3 vertices: span rank 4 (target orbits = 12)
+connected rooted patterns on <= 4 vertices: span rank 12 (target orbits = 12)
+s' = 4 ; stage-2 range for a pinned L-cycle: L * s' <= n - 1 = 19  ->  L <= 4 ; s' + M <= n: True

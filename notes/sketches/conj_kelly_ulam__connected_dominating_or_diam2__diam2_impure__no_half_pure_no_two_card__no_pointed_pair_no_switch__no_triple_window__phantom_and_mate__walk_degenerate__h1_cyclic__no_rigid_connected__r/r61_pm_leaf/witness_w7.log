@@ -1,0 +1,89 @@
+W7: n = 20  edges = 94
+edge list: [(0, 4), (0, 5), (0, 6), (0, 7), (0, 8), (0, 10), (0, 12), (0, 14), (0, 18), (1, 4), (1, 5), (1, 6), (1, 7), (1, 9), (1, 11), (1, 13), (1, 15), (1, 18), (2, 4), (2, 5), (2, 8), (2, 10), (2, 13), (2, 15), (2, 16), (2, 17), (2, 19), (3, 4), (3, 5), (3, 9), (3, 11), (3, 12), (3, 14), (3, 16), (3, 17), (3, 19), (4, 8), (4, 11), (4, 12), (4, 15), (4, 18), (5, 9), (5, 10), (5, 13), (5, 14), (5, 18), (6, 8), (6, 11), (6, 13), (6, 14), (6, 17), (6, 18), (6, 19), (7, 9), (7, 10), (7, 12), (7, 15), (7, 17), (7, 18), (7, 19), (8, 12), (8, 13), (8, 14), (8, 15), (8, 16), (8, 17), (9, 12), (9, 13), (9, 14), (9, 15), (9, 16), (9, 17), (10, 14), (10, 15), (10, 16), (10, 17), (10, 18), (10, 19), (11, 14), (11, 15), (11, 16), (11, 17), (11, 18), (11, 19), (12, 14), (12, 15), (12, 16), (12, 19), (13, 14), (13, 15), (13, 16), (13, 19), (16, 17), (18, 19)]
+(1) tau involutive automorphism: ok; fixed vertices [16, 17, 18, 19] ; p = 8
+(2) H1 part 3 (exact nullspace, dim 8 ): True ; rank W = 12 = orbits 12
+(3) degrees [9, 10], D = 2; Krylov dim 12, least r with KrylovBound = 12; M = 12
+    regime 1+3D+r <= n: 19 <= 20: True;  1+4D <= n: True;  k = n-M = 8
+    deg_ind_tie range: word length L <= (n-1-M)/D = 3;  pinned generator words: (L+1)M+1 <= n -> L <= 0
+(4) (conn G, conn Gc, diam G, diam Gc) = (True, True, 2, 2)
+    |Aut G| = 2 ; MG edges 16 cycle basis lengths [4, 4, 4, 4, 4, 4, 4, 4, 4]
+    non-cut classes of E(MG) mod cuts: 511; with the full diagonal tie: 5  => WDCond fails for tau: True
+-- Q = [(2, 10), (2, 12), (4, 10), (4, 12)]
+(5) Q inside E(MG): True; cut: False ; shortest Q-odd cycle: 4 ; TW isomorphic to G: False
+(6) first k <= 2n+2 with diag((B^Q)^k) != diag(B^k): None (None = WD hypothesis holds; Q not a cut => WDCond FAILS for tau)
+(7) degree-indicator words of length 1 (IN deg_ind_tie range): 0 of 2 separate TW from G
+(7) degree-indicator words of length 2 (IN deg_ind_tie range): 0 of 4 separate TW from G
+(7) degree-indicator words of length 3 (IN deg_ind_tie range): 0 of 8 separate TW from G
+(7) degree-indicator words of length 4 (beyond deg_ind_tie range): 0 of 16 separate TW from G
+(7) degree-indicator words of length 5 (beyond deg_ind_tie range): 0 of 32 separate TW from G
+(7) degree-indicator words of length 6 (beyond deg_ind_tie range): 0 of 64 separate TW from G
+(8) same-index cards NOT fractionally isomorphic: 16 of 20  => this Q fails the WF hypothesis
+(9a) walk-vector words [wv_j..] with pattern size 1+L+sum j <= 8 (stage-1 range): 0 of 127 separate TW from G; first None
+     beyond the range, length 3, j < 4: first separating word (2, 3, 2) (pattern size 11)
+     4-cliques through each vertex, G : [6, 6, 5, 5, 5, 5, 4, 4, 9, 9, 5, 5, 6, 6, 7, 7, 6, 4, 6, 2]
+     4-cliques through each vertex, TW: [5, 5, 5, 5, 4, 4, 4, 4, 8, 8, 4, 4, 6, 6, 7, 7, 6, 4, 6, 2]
+(9b) connected rooted patterns on <= 4 vertices (all inside stage-1 range) separating TW from G index-wise (|V|,|E|,root): [(4, 6, 0)]
+-- Q = [(2, 10), (2, 14), (6, 10), (6, 14)]
+(5) Q inside E(MG): True; cut: False ; shortest Q-odd cycle: 4 ; TW isomorphic to G: False
+(6) first k <= 2n+2 with diag((B^Q)^k) != diag(B^k): None (None = WD hypothesis holds; Q not a cut => WDCond FAILS for tau)
+(7) degree-indicator words of length 1 (IN deg_ind_tie range): 0 of 2 separate TW from G
+(7) degree-indicator words of length 2 (IN deg_ind_tie range): 0 of 4 separate TW from G
+(7) degree-indicator words of length 3 (IN deg_ind_tie range): 0 of 8 separate TW from G
+(7) degree-indicator words of length 4 (beyond deg_ind_tie range): 0 of 16 separate TW from G
+(7) degree-indicator words of length 5 (beyond deg_ind_tie range): 0 of 32 separate TW from G
+(7) degree-indicator words of length 6 (beyond deg_ind_tie range): 0 of 64 separate TW from G
+(8) same-index cards NOT fractionally isomorphic: 16 of 20  => this Q fails the WF hypothesis
+(9a) walk-vector words [wv_j..] with pattern size 1+L+sum j <= 8 (stage-1 range): 0 of 127 separate TW from G; first None
+     beyond the range, length 3, j < 4: first separating word None (pattern size -)
+     4-cliques through each vertex, G : [6, 6, 5, 5, 5, 5, 4, 4, 9, 9, 5, 5, 6, 6, 7, 7, 6, 4, 6, 2]
+     4-cliques through each vertex, TW: [6, 6, 5, 5, 5, 5, 4, 4, 7, 7, 5, 5, 8, 8, 7, 7, 6, 4, 6, 2]
+(9b) connected rooted patterns on <= 4 vertices (all inside stage-1 range) separating TW from G index-wise (|V|,|E|,root): [(4, 6, 0)]
+-- Q = [(4, 12), (4, 14), (6, 12), (6, 14)]
+(5) Q inside E(MG): True; cut: False ; shortest Q-odd cycle: 4 ; TW isomorphic to G: False
+(6) first k <= 2n+2 with diag((B^Q)^k) != diag(B^k): None (None = WD hypothesis holds; Q not a cut => WDCond FAILS for tau)
+(7) degree-indicator words of length 1 (IN deg_ind_tie range): 0 of 2 separate TW from G
+(7) degree-indicator words of length 2 (IN deg_ind_tie range): 0 of 4 separate TW from G
+(7) degree-indicator words of length 3 (IN deg_ind_tie range): 0 of 8 separate TW from G
+(7) degree-indicator words of length 4 (beyond deg_ind_tie range): 0 of 16 separate TW from G
+(7) degree-indicator words of length 5 (beyond deg_ind_tie range): 0 of 32 separate TW from G
+(7) degree-indicator words of length 6 (beyond deg_ind_tie range): 0 of 64 separate TW from G
+(8) same-index cards NOT fractionally isomorphic: 16 of 20  => this Q fails the WF hypothesis
+(9a) walk-vector words [wv_j..] with pattern size 1+L+sum j <= 8 (stage-1 range): 0 of 127 separate TW from G; first None
+     beyond the range, length 3, j < 4: first separating word (2, 3, 2) (pattern size 11)
+     4-cliques through each vertex, G : [6, 6, 5, 5, 5, 5, 4, 4, 9, 9, 5, 5, 6, 6, 7, 7, 6, 4, 6, 2]
+     4-cliques through each vertex, TW: [6, 6, 6, 6, 5, 5, 5, 5, 9, 9, 6, 6, 7, 7, 7, 7, 6, 4, 6, 2]
+(9b) connected rooted patterns on <= 4 vertices (all inside stage-1 range) separating TW from G index-wise (|V|,|E|,root): [(4, 6, 0)]
+-- Q = [(2, 10), (2, 12), (4, 12), (4, 14), (6, 10), (6, 14)]
+(5) Q inside E(MG): True; cut: False ; shortest Q-odd cycle: 4 ; TW isomorphic to G: False
+(6) first k <= 2n+2 with diag((B^Q)^k) != diag(B^k): None (None = WD hypothesis holds; Q not a cut => WDCond FAILS for tau)
+(7) degree-indicator words of length 1 (IN deg_ind_tie range): 0 of 2 separate TW from G
+(7) degree-indicator words of length 2 (IN deg_ind_tie range): 0 of 4 separate TW from G
+(7) degree-indicator words of length 3 (IN deg_ind_tie range): 0 of 8 separate TW from G
+(7) degree-indicator words of length 4 (beyond deg_ind_tie range): 0 of 16 separate TW from G
+(7) degree-indicator words of length 5 (beyond deg_ind_tie range): 0 of 32 separate TW from G
+(7) degree-indicator words of length 6 (beyond deg_ind_tie range): 0 of 64 separate TW from G
+(8) same-index cards NOT fractionally isomorphic: 16 of 20  => this Q fails the WF hypothesis
+(9a) walk-vector words [wv_j..] with pattern size 1+L+sum j <= 8 (stage-1 range): 0 of 127 separate TW from G; first None
+     beyond the range, length 3, j < 4: first separating word (2, 3, 2) (pattern size 11)
+     4-cliques through each vertex, G : [6, 6, 5, 5, 5, 5, 4, 4, 9, 9, 5, 5, 6, 6, 7, 7, 6, 4, 6, 2]
+     4-cliques through each vertex, TW: [5, 5, 5, 5, 4, 4, 4, 4, 7, 7, 4, 4, 7, 7, 7, 7, 6, 4, 6, 2]
+(9b) connected rooted patterns on <= 4 vertices (all inside stage-1 range) separating TW from G index-wise (|V|,|E|,root): [(4, 6, 0)]
+-- Q = [(2, 10), (2, 14), (4, 10), (4, 12), (6, 12), (6, 14)]
+(5) Q inside E(MG): True; cut: False ; shortest Q-odd cycle: 4 ; TW isomorphic to G: False
+(6) first k <= 2n+2 with diag((B^Q)^k) != diag(B^k): None (None = WD hypothesis holds; Q not a cut => WDCond FAILS for tau)
+(7) degree-indicator words of length 1 (IN deg_ind_tie range): 0 of 2 separate TW from G
+(7) degree-indicator words of length 2 (IN deg_ind_tie range): 0 of 4 separate TW from G
+(7) degree-indicator words of length 3 (IN deg_ind_tie range): 0 of 8 separate TW from G
+(7) degree-indicator words of length 4 (beyond deg_ind_tie range): 0 of 16 separate TW from G
+(7) degree-indicator words of length 5 (beyond deg_ind_tie range): 0 of 32 separate TW from G
+(7) degree-indicator words of length 6 (beyond deg_ind_tie range): 0 of 64 separate TW from G
+(8) same-index cards NOT fractionally isomorphic: 16 of 20  => this Q fails the WF hypothesis
+(9a) walk-vector words [wv_j..] with pattern size 1+L+sum j <= 8 (stage-1 range): 0 of 127 separate TW from G; first None
+     beyond the range, length 3, j < 4: first separating word (2, 3, 2) (pattern size 11)
+     4-cliques through each vertex, G : [6, 6, 5, 5, 5, 5, 4, 4, 9, 9, 5, 5, 6, 6, 7, 7, 6, 4, 6, 2]
+     4-cliques through each vertex, TW: [6, 6, 6, 6, 5, 5, 5, 5, 8, 8, 6, 6, 8, 8, 7, 7, 6, 4, 6, 2]
+(9b) connected rooted patterns on <= 4 vertices (all inside stage-1 range) separating TW from G index-wise (|V|,|E|,root): [(4, 6, 0)]
+
+real	1m24,837s
+user	1m26,369s
+sys	0m0,062s
