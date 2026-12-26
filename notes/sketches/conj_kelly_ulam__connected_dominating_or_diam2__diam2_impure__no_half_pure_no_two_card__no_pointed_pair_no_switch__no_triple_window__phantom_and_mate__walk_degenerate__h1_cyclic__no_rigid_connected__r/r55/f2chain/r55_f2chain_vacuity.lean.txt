@@ -1,0 +1,583 @@
+import Mathlib
+
+/-!
+# Round 55, line f2chain (fields_menu §6.1): the chain-level naturality identity is vacuous
+
+Scratch artifact, nothing here is checked.  Kill certificate for the sketch
+`Φ := Σ_x (f_x)_#  ⇒  Φ̄^*[σ] = [σ] + [Q]  ⇒  Q(Z) = Σ_x σ(defect of f_x on Z̃)`.
+
+Setting: vertices `Fin n`, `τ` a fixed-point-free involution, `sheet τ` the sheet function
+`ρ` of the double cover `Fin n → Fin n / τ` (0 on the representative `min x (τ x)` used by
+`twist`/`M` in `r40_blocker.lean`).  1-chains over `ZMod 2` are functions on `Sym2 (Fin n)`.
+`vol ρ w = Σ_e w e · (ρ a + ρ b)` is `σ_G(π_# w)`, the pairing of the projected chain with the
+voltage cocycle of the cover.
+
+Compiled content:
+* `vol_eq_pair_bd` : `vol ρ w = ⟨ρ, ∂w⟩`  (π^*σ = δρ: the class dies upstairs).
+* `naturality_vertex_only` : for ANY 1-chain assignment `Φ1` whose boundary is `Φ0 u + Φ0 v` on
+  the edges of an ARBITRARY graph `K`, with `Φ0` τ-equivariant of odd degree,
+  `vol (Φ1 uv) = (ρ u + ρ v) + (γ u + γ v)` with `γ` τ-invariant.  This is
+  `Φ̄^# σ_G = σ_K + δγ̄`; no property of `Φ1` beyond its boundary enters, and `G`, `Q`, the card
+  property do not occur.
+* `glue0_equiv`, `glue0_deg`, `glue1_chain` : the sketch's glued map `Σ_x (f_x)_# + corrections`
+  satisfies these hypotheses for an arbitrary family of FUNCTIONS `f x : Fin n → Fin n` with
+  `f (τ x) (τ v) = τ (f x v)` (no homomorphism, injectivity or card property).
+* `sketch_identity_any_family`, `cycle_identity` : hence the identity for every such family.
+* `identity_vacuous` : for connected `G` and any `K`, any such family extends to chain data
+  supported on `G`, and the identity holds.  The identity family `f x v = v` is an instance
+  (`identity_family_instance`).
+* `hole_term_endpoints`, `hole_pair_cancel` : the per-hole term of a hole pair off the cycle is 0
+  for arbitrary functions; it does not measure fibre defects.
+-/
+
+namespace Recon.Scratch.R55F2
+
+open Finset
+
+variable {n : ℕ}
+
+lemma two_zmod (a : ZMod 2) : a + a = 0 := CharTwo.add_self_eq_zero a
+
+/-- Sheet function of the double cover (0 on the representative `min v (τ v)`). -/
+def sheet (τ : Fin n ≃ Fin n) (v : Fin n) : ZMod 2 := if v < τ v then 0 else 1
+
+lemma sheet_tau (τ : Fin n ≃ Fin n) (hinv : ∀ v, τ (τ v) = v) (hfree : ∀ v, τ v ≠ v)
+    (v : Fin n) : sheet τ (τ v) = sheet τ v + 1 := by
+  unfold sheet
+  rw [hinv]
+  rcases lt_trichotomy v (τ v) with h | h | h
+  · simp [h, not_lt.mpr h.le]
+  · exact absurd h.symm (hfree v)
+  · have h11 : (1 : ZMod 2) + 1 = 0 := by decide
+    simp [h, not_lt.mpr h.le, h11]
+
+/-- Boundary of a 1-chain over `ZMod 2` (diagonal cells contribute nothing). -/
+def bd (w : Sym2 (Fin n) → ZMod 2) (v : Fin n) : ZMod 2 :=
+  ∑ e : Sym2 (Fin n), if v ∈ e ∧ ¬ e.IsDiag then w e else 0
+
+/-- Voltage of a cell with respect to a sheet function. -/
+def cellVol (ρ : Fin n → ZMod 2) : Sym2 (Fin n) → ZMod 2 :=
+  Sym2.lift ⟨fun a b => ρ a + ρ b, fun _ _ => add_comm _ _⟩
+
+lemma cellVol_mk (ρ : Fin n → ZMod 2) (a b : Fin n) : cellVol ρ s(a, b) = ρ a + ρ b := rfl
+
+/-- The voltage functional `σ(π_# w)` on 1-chains of the total space. -/
+def vol (ρ : Fin n → ZMod 2) (w : Sym2 (Fin n) → ZMod 2) : ZMod 2 :=
+  ∑ e : Sym2 (Fin n), w e * cellVol ρ e
+
+lemma inner_sum (ρ : Fin n → ZMod 2) (c : ZMod 2) (e : Sym2 (Fin n)) :
+    ∑ v, ρ v * (if v ∈ e ∧ ¬ e.IsDiag then c else 0) = c * cellVol ρ e := by
+  induction e using Sym2.ind with
+  | _ a b =>
+    rw [cellVol_mk ρ a b]
+    by_cases hab : a = b
+    · subst hab
+      simp [two_zmod]
+    · have key : ∀ v, ρ v * (if v ∈ s(a, b) ∧ ¬ s(a, b).IsDiag then c else 0) =
+          (if v = a then ρ a * c else 0) + (if v = b then ρ b * c else 0) := by
+        intro v
+        by_cases h1 : v = a
+        · subst h1; simp [hab]
+        · by_cases h2 : v = b
+          · subst h2; simp [h1, hab]
+          · simp [h1, h2]
+      simp only [key, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+      ring
+
+/-- `π^* σ = δρ`: the voltage functional only sees the boundary. -/
+theorem vol_eq_pair_bd (ρ : Fin n → ZMod 2) (w : Sym2 (Fin n) → ZMod 2) :
+    vol ρ w = ∑ v, ρ v * bd w v := by
+  unfold vol bd
+  simp_rw [Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  exact (inner_sum ρ (w e) e).symm
+
+/-- **Naturality needs only the vertex part.**  `K` is an arbitrary graph, `Φ1` an arbitrary
+assignment of 1-chains whose boundary is `Φ0 u + Φ0 v` on the edges of `K`. -/
+theorem naturality_vertex_only (τ : Fin n ≃ Fin n) (hinv : ∀ v, τ (τ v) = v)
+    (hfree : ∀ v, τ v ≠ v) (K : SimpleGraph (Fin n))
+    (Φ0 : Fin n → Fin n → ZMod 2) (Φ1 : Sym2 (Fin n) → Sym2 (Fin n) → ZMod 2)
+    (hchain : ∀ u v, K.Adj u v → ∀ a, bd (Φ1 s(u, v)) a = Φ0 u a + Φ0 v a)
+    (hequiv : ∀ v a, Φ0 (τ v) (τ a) = Φ0 v a)
+    (hdeg : ∀ v, ∑ a, Φ0 v a = 1) :
+    ∃ γ : Fin n → ZMod 2, (∀ v, γ (τ v) = γ v) ∧
+      ∀ u v, K.Adj u v →
+        vol (sheet τ) (Φ1 s(u, v)) = (sheet τ u + sheet τ v) + (γ u + γ v) := by
+  refine ⟨fun v => sheet τ v + ∑ a, sheet τ a * Φ0 v a, ?_, ?_⟩
+  · intro v
+    have h : ∑ a, sheet τ a * Φ0 (τ v) a = ∑ a, sheet τ a * Φ0 v a + 1 := by
+      rw [← Equiv.sum_comp τ (fun a => sheet τ a * Φ0 (τ v) a)]
+      simp only [hequiv, sheet_tau τ hinv hfree, add_mul, one_mul, Finset.sum_add_distrib, hdeg]
+    simp only [h, sheet_tau τ hinv hfree]
+    have h2 := two_zmod (1 : ZMod 2)
+    linear_combination h2
+  · intro u v huv
+    rw [vol_eq_pair_bd]
+    simp only [hchain u v huv, mul_add, Finset.sum_add_distrib]
+    have h1 := two_zmod (sheet τ u)
+    have h2 := two_zmod (sheet τ v)
+    linear_combination -h1 - h2
+
+/-- Telescoping: the voltage of the image of a walk under ANY vertex function depends only on
+the images of the end points. -/
+theorem hole_term_endpoints (h : Fin n → ZMod 2) (K : SimpleGraph (Fin n)) {a b : Fin n}
+    (p : K.Walk a b) :
+    (p.darts.map (fun d => h d.fst + h d.snd)).sum = h a + h b := by
+  induction p with
+  | nil => simp [two_zmod]
+  | cons hadj p ih =>
+    simp only [SimpleGraph.Walk.darts_cons, List.map_cons, List.sum_cons, ih]
+    rename_i u v w
+    have h2 := two_zmod (h v)
+    linear_combination h2
+
+/-- The two holes `x`, `τ x` of a pair contribute `0` to the voltage of a `τ`-odd lift, for an
+arbitrary equivariant family of functions. -/
+theorem hole_pair_cancel (τ : Fin n ≃ Fin n) (hinv : ∀ v, τ (τ v) = v) (hfree : ∀ v, τ v ≠ v)
+    (f : Fin n → Fin n → Fin n) (hf : ∀ x v, f (τ x) (τ v) = τ (f x v)) (x a : Fin n) :
+    (sheet τ (f x a) + sheet τ (f x (τ a))) +
+      (sheet τ (f (τ x) a) + sheet τ (f (τ x) (τ a))) = 0 := by
+  have e1 : f (τ x) a = τ (f x (τ a)) := by rw [← hf, hinv]
+  rw [e1, hf, sheet_tau τ hinv hfree, sheet_tau τ hinv hfree]
+  have h1 := two_zmod (sheet τ (f x a))
+  have h2 := two_zmod (sheet τ (f x (τ a)))
+  have h3 := two_zmod (1 : ZMod 2)
+  linear_combination h1 + h2 + h3
+
+/-- Cycle form of naturality: along a walk of `K` from `a` to `a` or `τ a`, the voltages of the
+image chains sum to `ρ a + ρ b`, i.e. to `σ_K` of the projected closed walk. -/
+theorem cycle_identity (τ : Fin n ≃ Fin n) (hinv : ∀ v, τ (τ v) = v)
+    (hfree : ∀ v, τ v ≠ v) (K : SimpleGraph (Fin n))
+    (Φ0 : Fin n → Fin n → ZMod 2) (Φ1 : Sym2 (Fin n) → Sym2 (Fin n) → ZMod 2)
+    (hchain : ∀ u v, K.Adj u v → ∀ a, bd (Φ1 s(u, v)) a = Φ0 u a + Φ0 v a)
+    (hequiv : ∀ v a, Φ0 (τ v) (τ a) = Φ0 v a)
+    (hdeg : ∀ v, ∑ a, Φ0 v a = 1) {a b : Fin n} (p : K.Walk a b) (hb : b = a ∨ b = τ a) :
+    (p.darts.map (fun d => vol (sheet τ) (Φ1 s(d.fst, d.snd)))).sum =
+      sheet τ a + sheet τ b := by
+  obtain ⟨γ, hγ, hvol⟩ := naturality_vertex_only τ hinv hfree K Φ0 Φ1 hchain hequiv hdeg
+  have hmap : p.darts.map (fun d => vol (sheet τ) (Φ1 s(d.fst, d.snd))) =
+      p.darts.map (fun d => (sheet τ d.fst + γ d.fst) + (sheet τ d.snd + γ d.snd)) := by
+    refine List.map_congr_left fun d _ => ?_
+    rw [hvol d.fst d.snd d.adj]
+    ring
+  rw [hmap, hole_term_endpoints (fun v => sheet τ v + γ v) K p]
+  have hg : γ b = γ a := by
+    rcases hb with rfl | rfl
+    · rfl
+    · exact hγ a
+  rw [hg]
+  have h2 := two_zmod (γ a)
+  linear_combination h2
+
+/-! ## The sketch's glued map, for an arbitrary family of functions -/
+
+/-- Vertex part of `Σ_x (f_x)_#`, extended by zero at the hole: `Φ0 v = Σ_{x ≠ v} δ_{f x v}`. -/
+def glue0 (f : Fin n → Fin n → Fin n) (v a : Fin n) : ZMod 2 :=
+  ∑ x : Fin n, if x ≠ v ∧ f x v = a then 1 else 0
+
+lemma glue0_equiv (τ : Fin n ≃ Fin n) (f : Fin n → Fin n → Fin n)
+    (hf : ∀ x v, f (τ x) (τ v) = τ (f x v)) (v a : Fin n) :
+    glue0 f (τ v) (τ a) = glue0 f v a := by
+  unfold glue0
+  rw [← Equiv.sum_comp τ (fun x => if x ≠ τ v ∧ f x (τ v) = τ a then (1 : ZMod 2) else 0)]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  simp only [hf, ne_eq, EmbeddingLike.apply_eq_iff_eq]
+
+lemma glue0_deg (hn : Even n) (f : Fin n → Fin n → Fin n) (v : Fin n) :
+    ∑ a, glue0 f v a = 1 := by
+  unfold glue0
+  rw [Finset.sum_comm]
+  have key : ∀ x : Fin n, (∑ a : Fin n, if x ≠ v ∧ f x v = a then (1 : ZMod 2) else 0) =
+      1 + (if x = v then 1 else 0) := by
+    intro x
+    by_cases hx : x = v
+    · simp [hx, two_zmod]
+    · simp [hx]
+  simp only [key, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
+    Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
+  rw [(ZMod.natCast_eq_zero_iff_even).mpr hn, zero_add]
+
+/-- The elementary 1-chain of a cell. -/
+def single (d : Sym2 (Fin n)) : Sym2 (Fin n) → ZMod 2 := fun e => if e = d then 1 else 0
+
+lemma bd_single (p q a : Fin n) :
+    bd (single s(p, q)) a = (if a = p then 1 else 0) + (if a = q then 1 else 0) := by
+  unfold bd single
+  have key : ∀ e : Sym2 (Fin n),
+      (if a ∈ e ∧ ¬ e.IsDiag then (if e = s(p, q) then (1 : ZMod 2) else 0) else 0) =
+      if e = s(p, q) then (if a ∈ s(p, q) ∧ ¬ s(p, q).IsDiag then 1 else 0) else 0 := by
+    intro e
+    by_cases he : e = s(p, q)
+    · subst he; simp
+    · simp [he]
+  simp only [key, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  by_cases hpq : p = q
+  · subst hpq; simp [two_zmod]
+  · by_cases h1 : a = p
+    · subst h1; simp [hpq]
+    · by_cases h2 : a = q
+      · subst h2; simp [h1, hpq]
+      · simp [h1, h2]
+
+lemma bd_add (w1 w2 : Sym2 (Fin n) → ZMod 2) (a : Fin n) :
+    bd (fun e => w1 e + w2 e) a = bd w1 a + bd w2 a := by
+  unfold bd
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  split_ifs <;> simp
+
+lemma bd_sum {ι : Type*} (s : Finset ι) (W : ι → Sym2 (Fin n) → ZMod 2) (a : Fin n) :
+    bd (fun e => ∑ i ∈ s, W i e) a = ∑ i ∈ s, bd (W i) a := by
+  unfold bd
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  split_ifs <;> simp
+
+lemma bd_ite (P : Prop) [Decidable P] (w : Sym2 (Fin n) → ZMod 2) (a : Fin n) :
+    bd (fun e => if P then w e else 0) a = if P then bd w a else 0 := by
+  by_cases hP : P
+  · simp [hP]
+  · simp [hP, bd]
+
+lemma bd_smul (c : ZMod 2) (w : Sym2 (Fin n) → ZMod 2) (a : Fin n) :
+    bd (fun e => c * w e) a = c * bd w a := by
+  unfold bd
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun e _ => ?_
+  split_ifs <;> simp
+
+/-- The sketch's edge part: `Φ1 e = Σ_{x ∉ e} δ_{f_x(e)} + c e`, with `c` the correction. -/
+def glue1 (f : Fin n → Fin n → Fin n) (c : Sym2 (Fin n) → Sym2 (Fin n) → ZMod 2)
+    (e d : Sym2 (Fin n)) : ZMod 2 :=
+  (∑ x : Fin n, if x ∉ e then single (e.map (f x)) d else 0) + c e d
+
+/-- With corrections of boundary `f_v(u) + f_u(v)`, the glued assignment has boundary
+`Φ0 u + Φ0 v` on every pair `u ≠ v`, for an arbitrary family of functions. -/
+lemma glue1_chain (f : Fin n → Fin n → Fin n) (c : Sym2 (Fin n) → Sym2 (Fin n) → ZMod 2)
+    (u v : Fin n) (huv : u ≠ v)
+    (hc : ∀ a, bd (c s(u, v)) a = (if a = f v u then 1 else 0) + (if a = f u v then 1 else 0))
+    (a : Fin n) : bd (glue1 f c s(u, v)) a = glue0 f u a + glue0 f v a := by
+  have h1 : bd (glue1 f c s(u, v)) a =
+      (∑ x : Fin n, if x ∉ s(u, v) then
+        ((if a = f x u then (1 : ZMod 2) else 0) + (if a = f x v then 1 else 0)) else 0) +
+      ((if a = f v u then 1 else 0) + (if a = f u v then 1 else 0)) := by
+    unfold glue1
+    rw [bd_add, bd_sum, hc]
+    congr 1
+    refine Finset.sum_congr rfl fun x _ => ?_
+    rw [bd_ite, Sym2.map_mk, bd_single]
+  rw [h1]
+  unfold glue0
+  have key : ∀ x : Fin n,
+      (if x ≠ u ∧ f x u = a then (1 : ZMod 2) else 0) + (if x ≠ v ∧ f x v = a then 1 else 0) =
+      (if x ∉ s(u, v) then
+        ((if a = f x u then (1 : ZMod 2) else 0) + (if a = f x v then 1 else 0)) else 0) +
+      ((if x = v then (if a = f v u then 1 else 0) else 0) +
+        (if x = u then (if a = f u v then 1 else 0) else 0)) := by
+    intro x
+    by_cases hxu : x = u
+    · subst hxu
+      simp [huv, eq_comm]
+    · by_cases hxv : x = v
+      · subst hxv
+        simp [hxu, eq_comm]
+      · simp [hxu, hxv, eq_comm]
+  rw [← Finset.sum_add_distrib]
+  simp only [key, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+
+/-- **The sketch's identity holds for every equivariant family of functions.**  `K` arbitrary,
+`f` arbitrary functions (not card maps, not homomorphisms), corrections arbitrary chains with the
+required boundary. -/
+theorem sketch_identity_any_family (τ : Fin n ≃ Fin n) (hinv : ∀ v, τ (τ v) = v)
+    (hfree : ∀ v, τ v ≠ v) (hn : Even n) (K : SimpleGraph (Fin n))
+    (f : Fin n → Fin n → Fin n) (hf : ∀ x v, f (τ x) (τ v) = τ (f x v))
+    (c : Sym2 (Fin n) → Sym2 (Fin n) → ZMod 2)
+    (hc : ∀ u v, K.Adj u v → ∀ a,
+      bd (c s(u, v)) a = (if a = f v u then 1 else 0) + (if a = f u v then 1 else 0)) :
+    ∃ γ : Fin n → ZMod 2, (∀ v, γ (τ v) = γ v) ∧
+      ∀ u v, K.Adj u v →
+        vol (sheet τ) (glue1 f c s(u, v)) = (sheet τ u + sheet τ v) + (γ u + γ v) :=
+  naturality_vertex_only τ hinv hfree K (glue0 f) (glue1 f c)
+    (fun u v huv a => glue1_chain f c u v huv.ne (hc u v huv) a)
+    (glue0_equiv τ f hf) (glue0_deg hn f)
+
+/-! ## Existence of chain data on a connected `G` for arbitrary families -/
+
+lemma exists_chain_walk (G : SimpleGraph (Fin n)) {p q : Fin n} (W : G.Walk p q) :
+    ∃ w : Sym2 (Fin n) → ZMod 2, (∀ e, w e ≠ 0 → e ∈ G.edgeSet) ∧
+      ∀ a, bd w a = (if a = p then 1 else 0) + (if a = q then 1 else 0) := by
+  induction W with
+  | nil => exact ⟨fun _ => 0, by simp, fun a => by simp [bd, two_zmod]⟩
+  | cons hadj _ ih =>
+    rename_i u v t _
+    obtain ⟨w, hw, hb⟩ := ih
+    refine ⟨fun e => single s(u, v) e + w e, ?_, ?_⟩
+    · intro e he
+      by_cases h1 : e = s(u, v)
+      · rw [h1]; exact (SimpleGraph.mem_edgeSet G).mpr hadj
+      · apply hw
+        intro h0
+        apply he
+        simp [single, h1, h0]
+    · intro a
+      rw [bd_add, bd_single, hb]
+      have h2 := two_zmod (if a = v then (1 : ZMod 2) else 0)
+      linear_combination h2
+
+/-- On a connected graph every 0-chain of even degree is a boundary of a chain on the edges. -/
+lemma exists_chain_bd (G : SimpleGraph (Fin n)) (hG : G.Connected) (A : Fin n → ZMod 2)
+    (hA : ∑ a, A a = 0) :
+    ∃ w : Sym2 (Fin n) → ZMod 2, (∀ e, w e ≠ 0 → e ∈ G.edgeSet) ∧ ∀ a, bd w a = A a := by
+  obtain ⟨o⟩ := hG.nonempty
+  have hex : ∀ b : Fin n, ∃ w : Sym2 (Fin n) → ZMod 2, (∀ e, w e ≠ 0 → e ∈ G.edgeSet) ∧
+      ∀ a, bd w a = (if a = o then 1 else 0) + (if a = b then 1 else 0) := by
+    intro b
+    obtain ⟨W⟩ := hG.preconnected o b
+    exact exists_chain_walk G W
+  choose W hW hbW using hex
+  refine ⟨fun e => ∑ b, A b * W b e, ?_, ?_⟩
+  · intro e he
+    obtain ⟨b, -, hb⟩ := Finset.exists_ne_zero_of_sum_ne_zero he
+    exact hW b e (right_ne_zero_of_mul hb)
+  · intro a
+    rw [bd_sum]
+    simp only [bd_smul, hbW, mul_add, Finset.sum_add_distrib, mul_ite, mul_one, mul_zero,
+      Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+    by_cases hao : a = o
+    · simp [hao, hA]
+    · simp [hao]
+
+/-- **Vacuity.**  For a connected `G`, an ARBITRARY graph `K` on the same vertices and an
+ARBITRARY `τ`-equivariant family of vertex functions, chain data on the edges of `G` with vertex
+part `Σ_x (f_x)_#` exist, and they satisfy the naturality identity.  Neither `τ ∈ Aut`, nor a
+twist relation between `K` and `G`, nor any card property is assumed. -/
+theorem identity_vacuous (G K : SimpleGraph (Fin n)) (hG : G.Connected)
+    (τ : Fin n ≃ Fin n) (hinv : ∀ v, τ (τ v) = v) (hfree : ∀ v, τ v ≠ v) (hn : Even n)
+    (f : Fin n → Fin n → Fin n) (hf : ∀ x v, f (τ x) (τ v) = τ (f x v)) :
+    ∃ Φ1 : Sym2 (Fin n) → Sym2 (Fin n) → ZMod 2,
+      (∀ e d, Φ1 e d ≠ 0 → d ∈ G.edgeSet) ∧
+      (∀ u v, K.Adj u v → ∀ a, bd (Φ1 s(u, v)) a = glue0 f u a + glue0 f v a) ∧
+      ∃ γ : Fin n → ZMod 2, (∀ v, γ (τ v) = γ v) ∧
+        ∀ u v, K.Adj u v →
+          vol (sheet τ) (Φ1 s(u, v)) = (sheet τ u + sheet τ v) + (γ u + γ v) := by
+  have hex : ∀ e : Sym2 (Fin n), ∃ w : Sym2 (Fin n) → ZMod 2,
+      (∀ d, w d ≠ 0 → d ∈ G.edgeSet) ∧
+      ∀ u v, e = s(u, v) → ∀ a, bd w a = glue0 f u a + glue0 f v a := by
+    intro e
+    induction e using Sym2.ind with
+    | _ p q =>
+      have h11 : (1 : ZMod 2) + 1 = 0 := by decide
+      obtain ⟨w, hw, hb⟩ := exists_chain_bd G hG (fun a => glue0 f p a + glue0 f q a) (by
+        rw [Finset.sum_add_distrib, glue0_deg hn, glue0_deg hn]; exact h11)
+      refine ⟨w, hw, ?_⟩
+      intro u v huv a
+      rw [hb]
+      rcases Sym2.eq_iff.mp huv with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · rfl
+      · exact add_comm _ _
+  choose Φ1 hsupp hbd using hex
+  refine ⟨Φ1, hsupp, fun u v _ a => hbd _ u v rfl a, ?_⟩
+  exact naturality_vertex_only τ hinv hfree K (glue0 f) Φ1 (fun u v _ a => hbd _ u v rfl a)
+    (glue0_equiv τ f hf) (glue0_deg hn f)
+
+/-- For the identity family `f x v = v` the vertex part is the identity map. -/
+lemma glue0_id (hn : Even n) (v a : Fin n) :
+    glue0 (fun _ w : Fin n => w) v a = if v = a then 1 else 0 := by
+  unfold glue0
+  by_cases hva : v = a
+  · subst hva
+    have key : ∀ x : Fin n, (if x ≠ v ∧ v = v then (1 : ZMod 2) else 0) =
+        1 + (if x = v then 1 else 0) := by
+      intro x
+      by_cases hx : x = v
+      · simp [hx, two_zmod]
+      · simp [hx]
+    rw [Finset.sum_congr rfl (fun x _ => key x)]
+    simp only [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
+      Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
+    rw [(ZMod.natCast_eq_zero_iff_even).mpr hn, zero_add]
+  · simp [hva]
+
+/-- For the identity family the image part `Σ_{x ∉ e} δ_{f_x(e)}` has even multiplicity `n - 2`
+and vanishes: the glued edge map consists of the corrections alone.  (So the expected main term
+`id` of `Φ̄_*` is not produced by the images of the card maps.) -/
+lemma glue1_id (hn : Even n) (c : Sym2 (Fin n) → Sym2 (Fin n) → ZMod 2) (u v : Fin n)
+    (huv : u ≠ v) (d : Sym2 (Fin n)) :
+    glue1 (fun _ w : Fin n => w) c s(u, v) d = c s(u, v) d := by
+  unfold glue1
+  have key : ∀ x : Fin n,
+      (if x ∉ s(u, v) then single (Sym2.map (fun w : Fin n => w) s(u, v)) d else 0) =
+      single s(u, v) d + ((if x = u then single s(u, v) d else 0) +
+        (if x = v then single s(u, v) d else 0)) := by
+    intro x
+    rw [Sym2.map_mk]
+    by_cases hxu : x = u
+    · subst hxu
+      simp [huv, two_zmod]
+    · by_cases hxv : x = v
+      · subst hxv
+        simp [hxu, two_zmod]
+      · simp [hxu, hxv]
+  rw [Finset.sum_congr rfl (fun x _ => key x)]
+  simp only [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
+    Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  rw [(ZMod.natCast_eq_zero_iff_even).mpr hn, zero_mul, zero_add, two_zmod, zero_add]
+
+/-- The explicit fake: all `f x` equal to the identity (never card maps unless `K = G`). -/
+theorem identity_family_instance (G K : SimpleGraph (Fin n)) (hG : G.Connected)
+    (τ : Fin n ≃ Fin n) (hinv : ∀ v, τ (τ v) = v) (hfree : ∀ v, τ v ≠ v) (hn : Even n) :
+    ∃ Φ1 : Sym2 (Fin n) → Sym2 (Fin n) → ZMod 2,
+      (∀ e d, Φ1 e d ≠ 0 → d ∈ G.edgeSet) ∧
+      (∀ u v, K.Adj u v → ∀ a,
+        bd (Φ1 s(u, v)) a = (if u = a then 1 else 0) + (if v = a then 1 else 0)) ∧
+      ∃ γ : Fin n → ZMod 2, (∀ v, γ (τ v) = γ v) ∧
+        ∀ u v, K.Adj u v →
+          vol (sheet τ) (Φ1 s(u, v)) = (sheet τ u + sheet τ v) + (γ u + γ v) := by
+  obtain ⟨Φ1, h1, h2, h3⟩ :=
+    identity_vacuous G K hG τ hinv hfree hn (fun _ w => w) (fun _ _ => rfl)
+  refine ⟨Φ1, h1, ?_, h3⟩
+  intro u v huv a
+  rw [h2 u v huv a, glue0_id hn, glue0_id hn]
+
+/-! ## The `Q` form, with the `twist`/`M` of `r40_blocker.lean` -/
+
+/-- Representative of a pair, as in `CutBlocker`. -/
+def rep (τ : Fin n ≃ Fin n) (x : Fin n) : Fin n := min x (τ x)
+
+/-- Matching graph, as in `CutBlocker`. -/
+def M (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) : SimpleGraph (Fin n) :=
+  SimpleGraph.fromRel
+    (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))
+
+/-- Matching twist, as in `CutBlocker`. -/
+def twist (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (Q : Finset (Sym2 (Fin n))) :
+    SimpleGraph (Fin n) :=
+  let D := (SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).comap (rep τ)
+  (G \ D) ⊔ (D \ G)
+
+lemma rep_cases (τ : Fin n ≃ Fin n) (x : Fin n) : rep τ x = x ∨ rep τ x = τ x := by
+  unfold rep
+  rcases le_total x (τ x) with h | h
+  · left; exact min_eq_left h
+  · right; exact min_eq_right h
+
+/-- In a matching block the type is the same seen from any of the four vertex choices. -/
+lemma block_flip (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hinv : ∀ v, τ (τ v) = v) (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (a b u v : Fin n) (hu : a = u ∨ a = τ u) (hv : b = v ∨ b = τ v)
+    (hblock : ¬ (G.Adj a b ↔ G.Adj a (τ b))) : ¬ (G.Adj u v ↔ G.Adj u (τ v)) := by
+  have e1 : G.Adj (τ u) v ↔ G.Adj u (τ v) := by
+    rw [← haut u (τ v), hinv]
+  have e2 : G.Adj (τ u) (τ v) ↔ G.Adj u v := haut u v
+  rcases hu with rfl | rfl <;> rcases hv with rfl | rfl
+  · exact hblock
+  · rw [hinv] at hblock
+    exact fun h' => hblock h'.symm
+  · rw [e1, e2] at hblock
+    exact fun h' => hblock h'.symm
+  · rw [hinv, e2, e1] at hblock
+    exact hblock
+
+/-- A twisted edge `uv` of `K = G^Q` lies under the `G`-edge `u v'`, `v' = τ^{Q(uv)} v`, so
+`σ_K(uv) + σ_G(uv) = Q(uv)` at the level of voltages. -/
+theorem twist_edge_voltage (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hinv : ∀ v, τ (τ v) = v) (hfree : ∀ v, τ v ≠ v)
+    (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set (Sym2 (Fin n))) ⊆ (M G τ).edgeSet)
+    (u v : Fin n) (huv : (twist G τ Q).Adj u v) :
+    G.Adj u (if s(rep τ u, rep τ v) ∈ Q then τ v else v) ∧
+      (sheet τ u + sheet τ v) +
+        (sheet τ u + sheet τ (if s(rep τ u, rep τ v) ∈ Q then τ v else v)) =
+        if s(rep τ u, rep τ v) ∈ Q then 1 else 0 := by
+  have hK : (G.Adj u v ∧ ¬ (s(rep τ u, rep τ v) ∈ Q ∧ rep τ u ≠ rep τ v)) ∨
+      ((s(rep τ u, rep τ v) ∈ Q ∧ rep τ u ≠ rep τ v) ∧ ¬ G.Adj u v) := by
+    simpa [twist, SimpleGraph.sdiff_adj, SimpleGraph.fromEdgeSet_adj] using huv
+  by_cases hq : s(rep τ u, rep τ v) ∈ Q
+  · have hM : (M G τ).Adj (rep τ u) (rep τ v) := hQ hq
+    have hne : rep τ u ≠ rep τ v := hM.ne
+    have hblock : ¬ (G.Adj (rep τ u) (rep τ v) ↔ G.Adj (rep τ u) (τ (rep τ v))) := by
+      rcases hM with ⟨-, h | h⟩
+      · exact h.2.2
+      · have h' := block_flip G τ hinv haut (rep τ v) (rep τ u) (rep τ v) (rep τ u)
+          (Or.inl rfl) (Or.inl rfl) h.2.2
+        intro hiff
+        apply h'
+        have e1 : G.Adj (rep τ v) (τ (rep τ u)) ↔ G.Adj (rep τ u) (τ (rep τ v)) := by
+          rw [← haut (rep τ v) (τ (rep τ u)), hinv]
+          exact ⟨fun h'' => h''.symm, fun h'' => h''.symm⟩
+        rw [e1, ← hiff]
+        exact ⟨fun h'' => h''.symm, fun h'' => h''.symm⟩
+    have hG : ¬ G.Adj u v := by
+      rcases hK with h | h
+      · exact absurd ⟨hq, hne⟩ h.2
+      · exact h.2
+    have hflip : ¬ (G.Adj u v ↔ G.Adj u (τ v)) :=
+      block_flip G τ hinv haut (rep τ u) (rep τ v) u v (rep_cases τ u) (rep_cases τ v) hblock
+    have hadj : G.Adj u (τ v) := by
+      by_contra hcon
+      exact hflip ⟨fun h' => absurd h' hG, fun h' => absurd h' hcon⟩
+    simp only [hq, ite_true]
+    refine ⟨hadj, ?_⟩
+    rw [sheet_tau τ hinv hfree]
+    have h1 := two_zmod (sheet τ u)
+    have h2 := two_zmod (sheet τ v)
+    linear_combination h1 + h2
+  · have hG : G.Adj u v := by
+      rcases hK with h | h
+      · exact h.1
+      · exact absurd h.1.1 hq
+    simp only [hq, ite_false]
+    refine ⟨hG, ?_⟩
+    have h1 := two_zmod (sheet τ u + sheet τ v)
+    linear_combination h1
+
+/-- **`Q` form of the sketch's identity, for an arbitrary family of functions.**
+With `K = G^Q` and `N e := Φ̄ e + e`, `σ_G(N e) = Q(e) + δγ̄(e)` on every edge, hence
+`σ_G(N Z) = Q(Z)` on every cycle of the quotient.  `f` is NOT assumed to consist of card maps. -/
+theorem Q_form_any_family (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hinv : ∀ v, τ (τ v) = v) (hfree : ∀ v, τ v ≠ v) (hn : Even n)
+    (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set (Sym2 (Fin n))) ⊆ (M G τ).edgeSet)
+    (f : Fin n → Fin n → Fin n) (hf : ∀ x v, f (τ x) (τ v) = τ (f x v))
+    (c : Sym2 (Fin n) → Sym2 (Fin n) → ZMod 2)
+    (hc : ∀ u v, (twist G τ Q).Adj u v → ∀ a,
+      bd (c s(u, v)) a = (if a = f v u then 1 else 0) + (if a = f u v then 1 else 0)) :
+    ∃ γ : Fin n → ZMod 2, (∀ v, γ (τ v) = γ v) ∧
+      ∀ u v, (twist G τ Q).Adj u v →
+        G.Adj u (if s(rep τ u, rep τ v) ∈ Q then τ v else v) ∧
+        vol (sheet τ) (glue1 f c s(u, v)) +
+          (sheet τ u + sheet τ (if s(rep τ u, rep τ v) ∈ Q then τ v else v)) =
+          (if s(rep τ u, rep τ v) ∈ Q then 1 else 0) + (γ u + γ v) := by
+  obtain ⟨γ, hγ, hvol⟩ :=
+    sketch_identity_any_family τ hinv hfree hn (twist G τ Q) f hf c hc
+  refine ⟨γ, hγ, fun u v huv => ?_⟩
+  obtain ⟨hadj, hval⟩ := twist_edge_voltage G τ hinv hfree haut Q hQ u v huv
+  refine ⟨hadj, ?_⟩
+  rw [hvol u v huv, ← hval]
+  ring
+
+/-- No sheet function exists when `τ` has a fixed point: the construction needs `F = ∅`. -/
+theorem no_sheet_of_fixed (τ : Fin n ≃ Fin n) (x : Fin n) (hx : τ x = x) :
+    ¬ ∃ ρ : Fin n → ZMod 2, ∀ v, ρ (τ v) = ρ v + 1 := by
+  rintro ⟨ρ, hρ⟩
+  have h := hρ x
+  rw [hx] at h
+  have h01 : (0 : ZMod 2) ≠ 1 := by decide
+  apply h01
+  linear_combination h
+
+end Recon.Scratch.R55F2
+
+#print axioms Recon.Scratch.R55F2.vol_eq_pair_bd
+#print axioms Recon.Scratch.R55F2.naturality_vertex_only
+#print axioms Recon.Scratch.R55F2.cycle_identity
+#print axioms Recon.Scratch.R55F2.hole_term_endpoints
+#print axioms Recon.Scratch.R55F2.hole_pair_cancel
+#print axioms Recon.Scratch.R55F2.sketch_identity_any_family
+#print axioms Recon.Scratch.R55F2.identity_vacuous
+#print axioms Recon.Scratch.R55F2.identity_family_instance
+#print axioms Recon.Scratch.R55F2.glue1_id
+#print axioms Recon.Scratch.R55F2.twist_edge_voltage
+#print axioms Recon.Scratch.R55F2.Q_form_any_family
+#print axioms Recon.Scratch.R55F2.no_sheet_of_fixed

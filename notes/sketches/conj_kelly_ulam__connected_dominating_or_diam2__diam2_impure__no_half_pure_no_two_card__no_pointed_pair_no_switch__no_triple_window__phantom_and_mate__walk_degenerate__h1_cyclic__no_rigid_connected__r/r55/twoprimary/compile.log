@@ -1,0 +1,29 @@
+== lake env lean Recon/Scratch/<R>/r55_twoprimary_group.lean
+'Recon.Scratch.R55TwoPrimary.conj_or_klein' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R55TwoPrimary.equivariant_or_klein' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R55TwoPrimary.klein_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R55TwoPrimary.sha_abelian' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J1584 finished status=0 wall_ms=8267
+exit=0
+70ad70870803b01999d32c6b54120ac858637f28e0df2d6b75defdcf8249cc56  Recon/Scratch/<R>/r55_twoprimary_group.lean
+== lake env lean Recon/Scratch/<R>/r55_twoprimary_leaf.lean
+'Recon.Scratch.R55TwoPrimaryLeaf.twoPrimaryCandidate_of_cutBlocker' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Scratch.R55TwoPrimaryLeaf.pinned_no_odd_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R55TwoPrimaryLeaf.rbody_odd_kappa' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J1585 finished status=0 wall_ms=5911
+exit=0
+268e9e63f2cf6fa20ff50620c0791e5ec1332b5f947eb97ffbd503f59cd24c96  Recon/Scratch/<R>/r55_twoprimary_leaf.lean
+== python3 witness_c18.py
+(1) |Aut(X)| = 6 element orders [1, 2, 2, 2, 3, 3]
+(2) dim span(walk, degree classes) = 6  dim Fix(tau) = 6
+(3) decorated quotient automorphisms of X: 1
+(4) M edges: [(0, 1), (0, 2), (0, 3), (0, 4), (1, 3), (1, 4), (2, 3), (3, 4)]  Q is a cut: False
+(5) f = kappa^-1 + (a->a) is an isomorphism K-u -> G-u; orbitwise: False
+(6) K isomorphic to G: False
+(7) |Aut(G-u)| = 1 element orders [1]
+(8) elements of Aut(X) whose square is conjugate to tau: 0 ; elements of order 4 in Aut(X): 0 ; in Aut(G-u): 0
+    same-index cards that agree: [('a', 0), ('u', 0)]
+ALL CHECKS PASSED
+exit=0

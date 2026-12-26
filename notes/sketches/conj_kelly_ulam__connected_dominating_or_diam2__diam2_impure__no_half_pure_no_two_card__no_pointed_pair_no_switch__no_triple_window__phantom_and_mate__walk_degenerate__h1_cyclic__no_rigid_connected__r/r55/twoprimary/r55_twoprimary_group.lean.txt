@@ -1,0 +1,226 @@
+import Mathlib
+
+/-! Round 55 thinker, line `twoprimary` (fields_menu.md section 7.1).  Scratch draft, compiler
+artifact only; nothing here is a gate verdict.
+
+Part A: the abstract dihedral 2-reduction.  For two involutions `τ θ` of a group whose product
+has finite order, either `θ` is conjugate to `τ`, or there is an involution `w ≠ τ` commuting
+with `τ` that is conjugate to `θ` or to `τ`.  So the obstruction to conjugating a transported
+involution back onto `τ` is always a Klein four-group `{1, τ, w, τw}`; no cyclic subgroup of
+order 4 is needed for it (Part C is a toy witness with an automorphism group of exponent 2).
+
+Part B: the graph form (the third part of the checked Lemma S without its hypothesis CO).
+
+Part E: the abelian kernel computation of section 7.1 (c). -/
+
+namespace Recon.Scratch.R55TwoPrimary
+
+open SimpleGraph
+
+section Group
+
+variable {Λ : Type*} [Group Λ]
+
+lemma swap_pow (τ ρ : Λ) (h1 : ρ * τ = τ * ρ⁻¹) (k : ℕ) : ρ ^ k * τ = τ * (ρ ^ k)⁻¹ := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    calc ρ ^ (k + 1) * τ = ρ ^ k * (ρ * τ) := by rw [pow_succ, mul_assoc]
+      _ = ρ ^ k * τ * ρ⁻¹ := by rw [h1, mul_assoc]
+      _ = τ * ((ρ ^ k)⁻¹ * ρ⁻¹) := by rw [ih, mul_assoc]
+      _ = τ * (ρ ^ (k + 1))⁻¹ := by rw [pow_succ', mul_inv_rev]
+
+lemma conj_pow (τ ρ : Λ) (h1 : ρ * τ = τ * ρ⁻¹) (b s : ℕ) (h : ρ ^ (b + s + b) = ρ) :
+    ρ ^ b * (τ * ρ) * (ρ ^ b)⁻¹ = τ * ρ ^ s := by
+  have hsw := swap_pow τ ρ h1 b
+  have e : (ρ ^ b)⁻¹ * (ρ ^ b * ρ ^ s * ρ ^ b) * (ρ ^ b)⁻¹ = ρ ^ s := by group
+  rw [← pow_add, ← pow_add, h] at e
+  calc ρ ^ b * (τ * ρ) * (ρ ^ b)⁻¹ = (ρ ^ b * τ) * ρ * (ρ ^ b)⁻¹ := by group
+    _ = τ * ((ρ ^ b)⁻¹ * ρ * (ρ ^ b)⁻¹) := by rw [hsw]; group
+    _ = τ * ρ ^ s := by rw [e]
+
+/-- **Dihedral 2-reduction** (paper: quotient_descent C1.6 (c)).  The conjugators are powers of
+`τ * θ`. -/
+theorem conj_or_klein (τ θ : Λ) (hτ : τ * τ = 1) (hθ : θ * θ = 1)
+    (hfin : IsOfFinOrder (τ * θ)) :
+    (∃ g : Λ, g * θ * g⁻¹ = τ) ∨
+    (∃ w : Λ, w * w = 1 ∧ w ≠ τ ∧ w * τ = τ * w ∧
+      ((∃ g : Λ, g * θ * g⁻¹ = w) ∨ (∃ g : Λ, g * τ * g⁻¹ = w))) := by
+  obtain ⟨ρ, hρ⟩ : ∃ ρ, ρ = τ * θ := ⟨_, rfl⟩
+  have hτi : τ⁻¹ = τ := inv_eq_of_mul_eq_one_right hτ
+  have hθi : θ⁻¹ = θ := inv_eq_of_mul_eq_one_right hθ
+  have hθρ : θ = τ * ρ := by rw [hρ, ← mul_assoc, hτ, one_mul]
+  have h1 : ρ * τ = τ * ρ⁻¹ := by rw [hρ, mul_inv_rev, hτi, hθi, mul_assoc]
+  have hr := pow_orderOf_eq_one ρ
+  have hpos : 0 < orderOf ρ := by rw [hρ]; exact hfin.orderOf_pos
+  rcases Nat.even_or_odd' (orderOf ρ) with ⟨c, hc | hc⟩
+  · right
+    have hc0 : 0 < c := by omega
+    have hz2 : ρ ^ c * ρ ^ c = 1 := by rw [← pow_add, ← two_mul, ← hc, hr]
+    have hzi : (ρ ^ c)⁻¹ = ρ ^ c := inv_eq_of_mul_eq_one_right hz2
+    have hz1 : ρ ^ c ≠ 1 := pow_ne_one_of_lt_orderOf hc0.ne' (by omega)
+    have hsw := swap_pow τ ρ h1 c
+    rw [hzi] at hsw
+    refine ⟨τ * ρ ^ c, ?_, ?_, ?_, ?_⟩
+    · calc τ * ρ ^ c * (τ * ρ ^ c) = τ * (ρ ^ c * τ) * ρ ^ c := by group
+        _ = 1 := by rw [hsw, ← mul_assoc, hτ, one_mul, hz2]
+    · intro h
+      exact hz1 (mul_left_cancel (h.trans (mul_one τ).symm))
+    · rw [mul_assoc, hsw]
+    · rcases Nat.even_or_odd' c with ⟨d, hd | hd⟩
+      · right
+        refine ⟨ρ ^ d, ?_⟩
+        have hswd := swap_pow τ ρ h1 d
+        calc ρ ^ d * τ * (ρ ^ d)⁻¹ = τ * ((ρ ^ d)⁻¹ * (ρ ^ d)⁻¹) := by rw [hswd, mul_assoc]
+          _ = τ * (ρ ^ c)⁻¹ := by rw [← mul_inv_rev, ← pow_add, hd, two_mul]
+          _ = τ * ρ ^ c := by rw [hzi]
+      · left
+        refine ⟨ρ ^ (d + 1), ?_⟩
+        rw [hθρ]
+        apply conj_pow τ ρ h1
+        have : d + 1 + c + (d + 1) = orderOf ρ + 1 := by omega
+        rw [this, pow_succ, hr, one_mul]
+  · left
+    refine ⟨ρ ^ (c + 1), ?_⟩
+    rw [hθρ]
+    have h0 := conj_pow τ ρ h1 (c + 1) 0 (by
+      have : c + 1 + 0 + (c + 1) = orderOf ρ + 1 := by omega
+      rw [this, pow_succ, hr, one_mul])
+    simpa using h0
+
+end Group
+
+/-! ## B. Graph form: Lemma S (3) without CO -/
+
+lemma fixed_count {A B : Type} (e : A ≃ B) {f : A → A} {g : B → B}
+    (h : ∀ a, e (f a) = g (e a)) : {a | f a = a}.ncard = {b | g b = b}.ncard := by
+  apply Set.ncard_congr' (e.subtypeEquiv _)
+  intro a
+  change f a = a ↔ g (e a) = e a
+  rw [← h, e.injective.eq_iff]
+
+/-- Any isomorphism `φ : (X, σ) → Y` of a graph with involution onto a graph with involution
+`τ` can be corrected to an intertwining one, **or** `Aut Y` contains an involution `w ≠ τ`
+commuting with `τ` whose fixed-point count is that of `σ` or that of `τ`.  No hypothesis on
+`Y` (the checked Lemma S assumes CO). -/
+theorem equivariant_or_klein {V W : Type} [Finite V] (Y : SimpleGraph V) (X : SimpleGraph W)
+    (τ : Y ≃g Y) (hτ : Function.Involutive τ) (σ : X ≃g X) (hσ : Function.Involutive σ)
+    (φ : X ≃g Y) :
+    (∃ g : Y ≃g Y, ∀ w : W, g (φ (σ w)) = τ (g (φ w))) ∨
+    (∃ w : Y ≃g Y, Function.Involutive w ∧ w ≠ τ ∧ (∀ v, w (τ v) = τ (w v)) ∧
+      ({v : V | w v = v}.ncard = {x : W | σ x = x}.ncard ∨
+       {v : V | w v = v}.ncard = {v : V | τ v = v}.ncard)) := by
+  classical
+  have : Finite (Y ≃g Y) := Finite.of_injective (fun g : Y ≃g Y => (g : V → V))
+    (fun _ _ h => RelIso.ext (congrFun h))
+  let θ : Y ≃g Y := (φ.symm.trans σ).trans φ
+  have hθapp : ∀ x, θ (φ x) = φ (σ x) := by
+    intro x
+    change φ (σ (φ.symm (φ x))) = φ (σ x)
+    rw [RelIso.symm_apply_apply]
+  have hθ : θ * θ = 1 := RelIso.ext (fun x => by
+    change φ (σ (φ.symm (φ (σ (φ.symm x))))) = x
+    rw [RelIso.symm_apply_apply, hσ, RelIso.apply_symm_apply])
+  have hτ' : τ * τ = 1 := RelIso.ext hτ
+  rcases conj_or_klein τ θ hτ' hθ (isOfFinOrder_of_finite _) with
+    ⟨g, hg⟩ | ⟨w, hw2, hwτ, hcomm, hconj⟩
+  · left
+    have h2 : g * θ = τ * g := by rw [← hg]; group
+    refine ⟨g, fun x => ?_⟩
+    have h3 := congrArg (fun k : Y ≃g Y => k (φ x)) h2
+    simp only [RelIso.mul_apply] at h3
+    rw [hθapp] at h3
+    exact h3
+  · right
+    refine ⟨w, fun v => ?_, hwτ, fun v => ?_, ?_⟩
+    · have h3 := congrArg (fun k : Y ≃g Y => k v) hw2
+      simpa [RelIso.mul_apply] using h3
+    · have h3 := congrArg (fun k : Y ≃g Y => k v) hcomm
+      simpa [RelIso.mul_apply] using h3
+    · rcases hconj with ⟨g, hg⟩ | ⟨g, hg⟩
+      · left
+        have h2 : g * θ = w * g := by rw [← hg]; group
+        have inter : ∀ x, (φ.trans g) (σ x) = w ((φ.trans g) x) := by
+          intro x
+          have h3 := congrArg (fun k : Y ≃g Y => k (φ x)) h2
+          simp only [RelIso.mul_apply] at h3
+          rw [hθapp] at h3
+          exact h3
+        exact (fixed_count (φ.trans g).toEquiv inter).symm
+      · right
+        have h2 : g * τ = w * g := by rw [← hg]; group
+        have inter : ∀ v, g (τ v) = w (g v) := by
+          intro v
+          have h3 := congrArg (fun k : Y ≃g Y => k v) h2
+          simpa [RelIso.mul_apply] using h3
+        exact (fixed_count g.toEquiv inter).symm
+
+/-! ## C. Toy witness: the second alternative of B occurs with `Aut Y` of exponent 2 -/
+
+/-- `K₂ ⊔ 2K₁` on `Fin 4`: the edge `0 – 1`, isolated vertices `2, 3`. -/
+def Y4 : SimpleGraph (Fin 4) where
+  Adj a b := (a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 0)
+  symm := ⟨fun a b h => by tauto⟩
+  loopless := ⟨by decide⟩
+
+instance : DecidableRel Y4.Adj := fun a b => by
+  unfold Y4
+  exact inferInstanceAs (Decidable ((a = 0 ∧ b = 1) ∨ (a = 1 ∧ b = 0)))
+
+/-- In `Y4`, `τ = (0 1)` and `θ = (2 3)` are involutive automorphisms with the same number of
+fixed points; every automorphism squares to the identity (so there is no element of order 4);
+and no automorphism intertwines `θ` with `τ`. -/
+theorem klein_witness :
+    (∀ x y, Y4.Adj (Equiv.swap (0 : Fin 4) 1 x) (Equiv.swap (0 : Fin 4) 1 y) ↔ Y4.Adj x y) ∧
+    (∀ x y, Y4.Adj (Equiv.swap (2 : Fin 4) 3 x) (Equiv.swap (2 : Fin 4) 3 y) ↔ Y4.Adj x y) ∧
+    (Finset.univ.filter (fun v : Fin 4 => Equiv.swap (0 : Fin 4) 1 v = v)).card =
+      (Finset.univ.filter (fun v : Fin 4 => Equiv.swap (2 : Fin 4) 3 v = v)).card ∧
+    (∀ g : Equiv.Perm (Fin 4), (∀ x y, Y4.Adj (g x) (g y) ↔ Y4.Adj x y) → g * g = 1) ∧
+    ¬ ∃ g : Equiv.Perm (Fin 4), (∀ x y, Y4.Adj (g x) (g y) ↔ Y4.Adj x y) ∧
+      g * Equiv.swap (2 : Fin 4) 3 = Equiv.swap (0 : Fin 4) 1 * g := by
+  refine ⟨by decide, by decide, by decide, by decide, by decide⟩
+
+/-! ## E. The abelian kernel of section 7.1 (c) -/
+
+lemma cut_parity_walk {V : Type*} (M : SimpleGraph V) (Q : Set (Sym2 V)) [DecidablePred (· ∈ Q)]
+    (S : Set V) (i : V)
+    (hS : ∀ a b, a ≠ i → b ≠ i → M.Adj a b → (s(a, b) ∈ Q ↔ ¬ (a ∈ S ↔ b ∈ S))) :
+    ∀ {a b : V} (p : M.Walk a b), i ∉ p.support →
+      (Even (p.edges.countP (· ∈ Q)) ↔ (a ∈ S ↔ b ∈ S)) := by
+  intro a b p
+  induction p with
+  | nil => intro _; simp
+  | @cons u v w h p ih =>
+    intro hi
+    rw [SimpleGraph.Walk.support_cons, List.mem_cons, not_or] at hi
+    have hp := ih hi.2
+    have hu : u ≠ i := fun e => hi.1 e.symm
+    have hv : v ≠ i := fun e => hi.2 (e ▸ p.start_mem_support)
+    have hq := hS u v hu hv h
+    rw [SimpleGraph.Walk.edges_cons, List.countP_cons]
+    by_cases hQ : s(u, v) ∈ Q
+    · simp only [hQ, decide_true, ite_true, Nat.even_add_one]
+      have := hq.1 hQ
+      tauto
+    · simp only [hQ, decide_false, Bool.false_eq_true, ite_false, add_zero]
+      have := fun h' => hQ (hq.2 h')
+      tauto
+
+/-- **Abelian kernel.**  If for every vertex `i` the set `Q` restricted to `M − i` is a cut of
+`M − i`, then every closed walk of `M` with an odd number of `Q`-edges visits every vertex.
+(So the kernel of `H¹(M) → ∏ᵢ H¹(M − i)` is zero unless every `Q`-odd cycle is Hamiltonian.) -/
+theorem sha_abelian {V : Type*} (M : SimpleGraph V) (Q : Set (Sym2 V)) [DecidablePred (· ∈ Q)]
+    (h : ∀ i : V, ∃ S : Set V, ∀ a b, a ≠ i → b ≠ i → M.Adj a b →
+      (s(a, b) ∈ Q ↔ ¬ (a ∈ S ↔ b ∈ S)))
+    {v : V} (c : M.Walk v v) (hodd : Odd (c.edges.countP (· ∈ Q))) (i : V) : i ∈ c.support := by
+  by_contra hi
+  obtain ⟨S, hS⟩ := h i
+  have := (cut_parity_walk M Q S i hS c hi).2 Iff.rfl
+  exact (Nat.not_even_iff_odd.2 hodd) this
+
+end Recon.Scratch.R55TwoPrimary
+
+#print axioms Recon.Scratch.R55TwoPrimary.conj_or_klein
+#print axioms Recon.Scratch.R55TwoPrimary.equivariant_or_klein
+#print axioms Recon.Scratch.R55TwoPrimary.klein_witness
+#print axioms Recon.Scratch.R55TwoPrimary.sha_abelian

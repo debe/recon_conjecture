@@ -1,0 +1,31 @@
+import sys, re
+ROOT = '/home/db/repositories/recon_conjecture/lean/Recon'
+P = 'conj_kelly_ulam__connected_dominating_or_diam2'
+W = P + '__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate'
+R = W + '__h1_cyclic__no_rigid_connected__r'
+src = open(f'{ROOT}/Scratch/{R}/r41_free.lean').read()
+lines = src.split('\n')
+imp = [l for l in lines if l.startswith('import ')]
+rest = [l for l in lines if not l.startswith('import ')]
+extra = ['import Recon.Statements.S_found_pinned_degree_parity_cut',
+         'import Recon.Checked.L_found_pinned_degree_parity_cut']
+NS = 'Recon.Scratch.R55TwoPrimaryLeaf'
+body = '\n'.join(rest).replace('Recon.Scratch.R41', NS)
+endline = 'end ' + NS
+assert body.rstrip().endswith(endline)
+body = body.rstrip()[:-len(endline)]
+# the checked statement, with its degree-parity hypothesis replaced by "kappa = 1"
+st = open(f'{ROOT}/Statements/S_found_pinned_degree_parity_cut.lean').read()
+m = re.search(r'def S_found_pinned_degree_parity_cut : Prop :=\n  by\n  classical\n  exact (.*?)\n\n/-- Negated twin', st, re.S)
+stmt = m.group(1)
+old = '∀ x : ↥(U : Set _), G.degree (κ x).val % 2 = G.degree x.val % 2) →'
+assert stmt.count(old) == 1
+stmt = stmt.replace(old, 'κ = 1) →')
+tail = open(sys.argv[1]).read()
+assert tail.count('«PINNED_NO_ODD_STATEMENT»') == 1
+tail = tail.replace('«PINNED_NO_ODD_STATEMENT»', stmt)
+pr = '\n'.join(f'#print axioms {NS}.{d}' for d in
+               ['twoPrimaryCandidate_of_cutBlocker', 'pinned_no_odd_cut', 'rbody_odd_kappa'])
+out = '\n'.join(imp + extra) + '\n' + body + tail + '\n' + endline + '\n\n' + pr + '\n'
+open(sys.argv[2], 'w').write(out)
+print('wrote', sys.argv[2], len(out.split('\n')), 'lines')

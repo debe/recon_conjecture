@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""Round 55, line twoprimary: ONE explicit witness, no enumeration of graphs.
+
+The graph is the n = 11 graph of pinned_pair_sep/notebook.md C1.8 (hand-built there).
+This script re-checks, by brute force on this single graph, the facts used in the kill of
+fields_menu.md section 7.1:
+
+  (1) tau, kappa are automorphisms of X = G - {a,u}; Aut(X) has order 6 (S3):
+      element orders are {1,2,3}; no element of order 4; Sylow 2-subgroup = <tau> (order 2).
+  (2) H1: walk vectors and degree-class indicators span Fix(tau) (dimension 6).
+  (3) (QA): the unsigned decorated quotient of X (orbit sizes + all block counts) is asymmetric.
+  (4) K = G^Q with Q = {iC} (flip the matching between {a,u} and {c1,c2}); Q is not a cut of M.
+  (5) f = kappa^-1 on X, f(a) = a is an isomorphism K - u -> G - u (pinned card map), and it is
+      not orbitwise.
+  (6) K is not isomorphic to G.
+  (7) Aut(G - u) (the card itself): order and element orders.
+  (8) no element g of Aut(X) or Aut(G-u) has g^2 conjugate to tau (in fact no g has order 4).
+
+Nothing here is a result about the conjecture: K is NOT hypomorphic to G (other cards differ).
+"""
+import itertools
+from fractions import Fraction
+import networkx as nx
+from networkx.algorithms.isomorphism import GraphMatcher
+
+Z3 = range(3)
+c = lambda k: ('c', k % 3)
+x = lambda k: ('x', k % 3)
+y = lambda k: ('y', k % 3)
+a, u = ('a', 0), ('u', 0)
+
+def build():
+    G = nx.Graph()
+    for k in Z3:
+        G.add_edge(x(k), x(k + 1)); G.add_edge(y(k), y(k + 1))
+        G.add_edge(c(k), x(k)); G.add_edge(c(k), y(k))
+        G.add_edge(x(k), y(k + 1))
+        G.add_edge(a, x(k)); G.add_edge(u, y(k))
+    G.add_edge(a, c(1)); G.add_edge(u, c(2))
+    return G
+
+G = build()
+assert G.number_of_nodes() == 11 and G.number_of_edges() == 23
+
+def tau(v):
+    t, k = v
+    if t == 'c': return c(-k)
+    if t == 'x': return y(-k)
+    if t == 'y': return x(-k)
+    return u if v == a else a
+
+def kappa(v):
+    t, k = v
+    return v if t in 'au' else (t, (k + 1) % 3)
+
+def is_iso_map(H1, H2, f):
+    return set(H1.nodes) == set(f) and set(map(f.get, H1.nodes)) == set(H2.nodes) and \
+        all(H2.has_edge(f[p], f[q]) == H1.has_edge(p, q) for p in H1 for q in H1 if p != q)
+
+V = list(G.nodes)
+assert is_iso_map(G, G, {v: tau(v) for v in V}), 'tau not an automorphism of G'
+X = G.subgraph([v for v in V if v not in (a, u)]).copy()
+VX = list(X.nodes)
+assert is_iso_map(X, X, {v: kappa(v) for v in VX}), 'kappa not an automorphism of X'
+assert all(tau(kappa(tau(v))) == kappa(kappa(v)) for v in VX), 'tau kappa tau != kappa^-1'
+
+def auts(H):
+    return [dict(m) for m in GraphMatcher(H, H).isomorphisms_iter()]
+
+def order(g):
+    k, cur = 1, dict(g)
+    while any(cur[v] != v for v in cur):
+        cur = {v: g[cur[v]] for v in cur}; k += 1
+    return k
+
+AX = auts(X)
+ordsX = sorted(order(g) for g in AX)
+print('(1) |Aut(X)| =', len(AX), 'element orders', ordsX)
+assert len(AX) == 6 and ordsX == [1, 2, 2, 2, 3, 3]
+
+# (2) H1 by exact rational rank
+idx = {v: n for n, v in enumerate(V)}
+def walk_vectors():
+    w = [Fraction(1)] * 11
+    out = [w]
+    for _ in range(11):
+        w = [sum(w[idx[q]] for q in G[p]) for p in V]
+        out.append(w)
+    return out
+degs = sorted(set(d for _, d in G.degree))
+vecs = walk_vectors() + [[Fraction(int(G.degree[p] == d)) for p in V] for d in degs]
+def rank(rows):
+    rows = [r[:] for r in rows]; rk = 0
+    for col in range(len(rows[0])):
+        piv = next((r for r in range(rk, len(rows)) if rows[r][col] != 0), None)
+        if piv is None: continue
+        rows[rk], rows[piv] = rows[piv], rows[rk]
+        for r in range(len(rows)):
+            if r != rk and rows[r][col] != 0:
+                fac = rows[r][col] / rows[rk][col]
+                rows[r] = [p - fac * q for p, q in zip(rows[r], rows[rk])]
+        rk += 1
+    return rk
+orbits = sorted({frozenset((v, tau(v))) for v in V}, key=sorted)
+assert all(vec[idx[v]] == vec[idx[tau(v)]] for vec in vecs for v in V)
+print('(2) dim span(walk, degree classes) =', rank(vecs), ' dim Fix(tau) =', len(orbits))
+assert rank(vecs) == len(orbits) == 6
+
+# (3) (QA): asymmetric decorated quotient of X
+orbX = [o for o in orbits if a not in o]
+def block(P, R):
+    return sum(1 for p in P for q in R if G.has_edge(p, q))
+B = [[block(P, R) for R in orbX] for P in orbX]
+sym = [pi for pi in itertools.permutations(range(len(orbX)))
+       if all(len(orbX[i]) == len(orbX[pi[i]]) for i in range(len(orbX)))
+       and all(B[i][j] == B[pi[i]][pi[j]] for i in range(len(orbX)) for j in range(len(orbX)))]
+print('(3) decorated quotient automorphisms of X:', len(sym))
+assert len(sym) == 1
+
+# (4) the twist at the apex pair i = {a,u}, J = {C}, C = {c1,c2}
+K = G.copy()
+K.remove_edge(a, c(1)); K.remove_edge(u, c(2)); K.add_edge(a, c(2)); K.add_edge(u, c(1))
+pairs = [o for o in orbits if len(o) == 2]
+def matching(P, R):
+    return P != R and block(P, R) == 2 and all(sum(G.has_edge(p, q) for q in R) == 1 for p in P)
+M = nx.Graph(); M.add_nodes_from(range(len(pairs)))
+for s, t in itertools.combinations(range(len(pairs)), 2):
+    if matching(pairs[s], pairs[t]): M.add_edge(s, t)
+ii = pairs.index(frozenset((a, u))); cc = pairs.index(frozenset((c(1), c(2))))
+assert M.has_edge(ii, cc)
+Q = {frozenset((ii, cc))}
+is_cut = any({frozenset(e) for e in M.edges if (e[0] in S) != (e[1] in S)} == Q
+             for r in range(len(pairs) + 1) for S in map(set, itertools.combinations(range(len(pairs)), r)))
+print('(4) M edges:', sorted(M.edges), ' Q is a cut:', is_cut)
+assert not is_cut
+
+# (5) pinned card map
+kinv = {v: kappa(kappa(v)) for v in VX}
+f = dict(kinv); f[a] = a
+Ku, Gu = K.subgraph([v for v in V if v != u]), G.subgraph([v for v in V if v != u])
+assert is_iso_map(Ku, Gu, f)
+print('(5) f = kappa^-1 + (a->a) is an isomorphism K-u -> G-u; orbitwise:',
+      all(f[v] in (v, tau(v)) for v in f))
+
+# (6)
+print('(6) K isomorphic to G:', nx.is_isomorphic(K, G))
+assert not nx.is_isomorphic(K, G)
+
+# (7), (8)
+AG = auts(Gu)
+print('(7) |Aut(G-u)| =', len(AG), 'element orders', sorted(order(g) for g in AG))
+tauX = {v: tau(v) for v in VX}
+def comp(g, h): return {v: g[h[v]] for v in h}
+def inv(g): return {g[v]: v for v in g}
+conj_tau = [comp(comp(g, tauX), inv(g)) for g in AX]
+roots = [g for g in AX if comp(g, g) in conj_tau]
+print('(8) elements of Aut(X) whose square is conjugate to tau:', len(roots),
+      '; elements of order 4 in Aut(X):', sum(order(g) == 4 for g in AX),
+      '; in Aut(G-u):', sum(order(g) == 4 for g in AG))
+assert not roots
+# how many cards of K and G agree (K is not a hypomorph; recorded, not used)
+agree = [v for v in V if nx.is_isomorphic(K.subgraph([p for p in V if p != v]), G.subgraph([p for p in V if p != v]))]
+print('    same-index cards that agree:', sorted(agree))
+print('ALL CHECKS PASSED')

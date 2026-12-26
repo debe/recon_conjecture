@@ -1,0 +1,17 @@
+command: cd lean && borg schedule run --label r55 -- lake env lean Recon/Scratch/<R>/r55_asym.lean
+borg schedule: J1591 queued 2 CPU 8184 MiB
+borg schedule: J1591 running 2 CPU 8184 MiB backend="affinity"
+'Recon.Scratch.R55Asym.co_of_rigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R55Asym.beta_of_co' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R55Asym.quot_rigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R55Asym.glue_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R55Asym.orbitwise_of_two_beta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R55Asym.star_cut_of_two_beta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R55Asym.agree_of_doubleCO' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R55Asym.cuts_of_two_co' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J1591 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1591 finished status=0 wall_ms=3757
+exit=0
+sha256 r55_asym.lean: e298172f1bd31be0cd4399050cc8214757b5461d04c93755077180672bb0e1db
+lines: 403
+sorry count: 0

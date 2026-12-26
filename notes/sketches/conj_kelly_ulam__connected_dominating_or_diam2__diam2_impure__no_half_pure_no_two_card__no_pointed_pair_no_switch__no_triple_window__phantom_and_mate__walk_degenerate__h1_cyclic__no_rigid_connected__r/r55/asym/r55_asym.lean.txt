@@ -1,0 +1,403 @@
+import Mathlib
+import Recon.Checked.L_found_pair_deletion_descent
+import Recon.Checked.L_found_orbit_deletion_separation
+
+/-! Round 55 thinker probe, line `asym` (fields_menu §7.2: asymmetric graphs whose deletions are
+symmetric).  Compiler artifact only; nothing here is a gate verdict.
+
+Part A: the exact formal profile of line R1 in the vocabulary of the checked
+`found_pair_deletion_descent` (three tiers `RigidAt → COAt → BetaAt`).
+Part B: the first gluing step (notebook C1.10 (b)) compiled: two orbit-deletion maps that agree
+off both deleted orbits and fix each other's orbit are orbitwise, hence both star complements
+of `Q` are cuts.
+Part C: candidate Props (statements only).  `ProfileEmptyCandidate` is contradicted by the
+script witness W1 (`r55/asym/witness_w1.py`); it is recorded so that nobody re-proposes it. -/
+
+namespace Recon.Scratch.R55Asym
+
+open SimpleGraph
+open Recon.Checked.L_found_pair_deletion_descent
+
+variable {n : ℕ} {t : Equiv.Perm (Fin n)}
+
+/-! ## Part A: the profile tiers -/
+
+/-- Unsigned rigidity of the decorated quotient with the orbit `i` deleted (hypothesis of the
+checked descent, part (b)). -/
+abbrev RigidAt (t : Equiv.Perm (Fin n)) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (i : O t) : Prop :=
+  ∀ d : D t i ≃ D t i, (∀ p, p.val.val.card = (d p).val.val.card) →
+    (∀ p q, block t G p.val q.val = block t G (d p).val (d q).val) → ∀ p, d p = p
+
+/-- Signed asymmetry of the orbit deletion, "CO at `i`" (hypothesis of the checked descent,
+part (a)): every `t`-equivariant automorphism of `G - i` is orbitwise. -/
+abbrev COAt (t : Equiv.Perm (Fin n)) (G : SimpleGraph (Fin n)) (i : O t) : Prop :=
+  ∀ e : G.induce (U t i : Set _) ≃g G.induce (U t i : Set _), Com (t := t) e →
+    ∀ x, atO t (e x).val = atO t x.val
+
+/-- Branch (β) of the profile at `i`: a `t`-equivariant isomorphism `K - i → G - i` (it covers
+the twist-carrying automorphism of the quotient deletion). -/
+abbrev BetaAt (t : Equiv.Perm (Fin n)) (G K : SimpleGraph (Fin n)) (i : O t) : Prop :=
+  ∃ e : K.induce (U t i : Set _) ≃g G.induce (U t i : Set _), Com (t := t) e
+
+/-- Unsigned rigidity implies signed asymmetry. -/
+theorem co_of_rigid (ht : Function.Involutive t) {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+    {i : O t} (h : RigidAt t G i) : COAt t G i := by
+  intro e he x
+  obtain ⟨a, ha, hs, hb⟩ := descend ht e he
+  exact (ha x).symm.trans (congrArg Subtype.val (h a hs hb _))
+
+/-- The exact content of "an aligned twist forces a twist-carrying deletion map": it needs CO.
+Wrapper of the checked `found_pair_deletion_descent` (a). -/
+theorem beta_of_co {G K : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+    (ht : Function.Involutive t) (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y)
+    (hk : ∀ x y, K.Adj (t x) (t y) ↔ K.Adj x y)
+    (hspan : ∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0)))
+    {Q : O t → O t → Prop} (qs : ∀ p q, Q p q → Q q p)
+    (qm : ∀ x y, Q (atO t x) (atO t y) →
+      atO t x ≠ atO t y ∧ t x ≠ x ∧ t y ≠ y ∧ ¬(G.Adj x y ↔ G.Adj x (t y)))
+    (tw : Tw (G := G) (K := K) Q)
+    (cards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card K v))
+    (i : O t) (hi : i.val.card = 2) (co : COAt t G i) : BetaAt t G K i :=
+  (Recon.Checked.L_found_pair_deletion_descent n G K t ht hg hk hspan Q qs qm tw cards i hi).1 co
+
+/-! ## Part B: gluing two deletion maps -/
+
+/-- Under H1 the full decorated quotient is rigid (from the checked
+`found_orbit_deletion_separation`). -/
+theorem quot_rigid {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+    (ht : Function.Involutive t) (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y)
+    (hspan : ∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0)))
+    (d : Equiv.Perm (O t)) (hs : ∀ p, p.val.card = (d p).val.card)
+    (hb : ∀ p q, block t G p q = block t G (d p) (d q)) (p : O t) : d p = p := by
+  have sep := Recon.Checked.L_found_orbit_deletion_separation n G t ht hg hspan
+  let e : D t p ≃ D t (d p) := d.subtypeEquiv (fun q => (d.injective.ne_iff).symm)
+  exact (sep p (d p) e (fun q => hs q.val) (fun q r => hb q.val r.val)).symm
+
+/-- **Gluing at the quotient level** (notebook C1.10 (b)).  Two block-preserving permutations
+of the quotient deletions at `i ≠ j` that fix each other's deleted orbit and agree elsewhere
+are both trivial at `i`'s side. -/
+theorem glue_two {G : SimpleGraph (Fin n)} [DecidableRel G.Adj]
+    (ht : Function.Involutive t) (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y)
+    (hspan : ∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0)))
+    {i j : O t} (hij : i ≠ j)
+    (ai : D t i ≃ D t i) (aj : D t j ≃ D t j)
+    (hsi : ∀ p, p.val.val.card = (ai p).val.val.card)
+    (hbi : ∀ p q, block t G p.val q.val = block t G (ai p).val (ai q).val)
+    (hbj : ∀ p q, block t G p.val q.val = block t G (aj p).val (aj q).val)
+    (hfj : (ai ⟨j, hij.symm⟩).val = j) (hfi : (aj ⟨i, hij⟩).val = i)
+    (agree : ∀ (p : O t) (hpi : p ≠ i) (hpj : p ≠ j), (ai ⟨p, hpi⟩).val = (aj ⟨p, hpj⟩).val)
+    (p : D t i) : ai p = p := by
+  classical
+  let d : Equiv.Perm (O t) := Equiv.Perm.ofSubtype ai
+  have dmem (q : O t) (hq : q ≠ i) : d q = (ai ⟨q, hq⟩).val := Equiv.Perm.ofSubtype_apply_of_mem ai hq
+  have dnot : d i = i := Equiv.Perm.ofSubtype_apply_of_not_mem ai (fun h => h rfl)
+  -- the block between `i` and `q ≠ i` is preserved
+  have key (q : O t) (hq : q ≠ i) :
+      block t G i q = block t G i (ai ⟨q, hq⟩).val ∧ block t G q i = block t G (ai ⟨q, hq⟩).val i := by
+    by_cases hqj : q = j
+    · subst hqj
+      rw [hfj]; exact ⟨rfl, rfl⟩
+    · have h1 := hbj ⟨i, hij⟩ ⟨q, hqj⟩
+      have h2 := hbj ⟨q, hqj⟩ ⟨i, hij⟩
+      rw [hfi, ← agree q hq hqj] at h1 h2
+      exact ⟨h1, h2⟩
+  have hs : ∀ q, q.val.card = (d q).val.card := by
+    intro q
+    by_cases hq : q = i
+    · subst hq; rw [dnot]
+    · rw [dmem q hq]; exact hsi ⟨q, hq⟩
+  have hb : ∀ q r, block t G q r = block t G (d q) (d r) := by
+    intro q r
+    by_cases hq : q = i <;> by_cases hr : r = i
+    · subst hq; subst hr; rw [dnot]
+    · subst hq; rw [dnot, dmem r hr]; exact (key r hr).1
+    · subst hr; rw [dnot, dmem q hq]; exact (key q hq).2
+    · rw [dmem q hq, dmem r hr]; exact hbi ⟨q, hq⟩ ⟨r, hr⟩
+  have h := quot_rigid ht hg hspan d hs hb p.val
+  rw [dmem p.val p.property] at h
+  exact Subtype.ext h
+
+/-- **Gluing at the cover level.**  `e_i : K - i → G - i` and `e_j : K - j → G - j` are
+`t`-equivariant, each maps the other deleted orbit to itself, and they agree up to orbits off
+`i ∪ j`.  Then `e_i` is orbitwise. -/
+theorem orbitwise_of_two_beta {G K : SimpleGraph (Fin n)} [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (ht : Function.Involutive t) (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y)
+    (hspan : ∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0)))
+    {Q : O t → O t → Prop} (tw : Tw (G := G) (K := K) Q)
+    {i j : O t} (hij : i ≠ j)
+    (ei : K.induce (U t i : Set _) ≃g G.induce (U t i : Set _)) (hei : Com (t := t) ei)
+    (ej : K.induce (U t j : Set _) ≃g G.induce (U t j : Set _)) (hej : Com (t := t) ej)
+    (h1 : ∀ x : V (U t i), atO t x.val = j → atO t (ei x).val = j)
+    (h2 : ∀ x : V (U t j), atO t x.val = i → atO t (ej x).val = i)
+    (h3 : ∀ (x : Fin n) (hxi : x ∈ U t i) (hxj : x ∈ U t j),
+      atO t (ei ⟨x, hxi⟩).val = atO t (ej ⟨x, hxj⟩).val)
+    (x : V (U t i)) : atO t (ei x).val = atO t x.val := by
+  classical
+  obtain ⟨ai, hai, hsi, hbi⟩ := descend ht ei hei
+  obtain ⟨aj, haj, _, hbj⟩ := descend ht ej hej
+  have blk := blockTwist ht (G := G) (K := K) (Q := Q) tw
+  have rep (p : O t) : ∃ z : Fin n, atO t z = p := by
+    obtain ⟨z, hz⟩ := p.property
+    exact ⟨z, Subtype.ext hz⟩
+  have hfj : (ai ⟨j, hij.symm⟩).val = j := by
+    obtain ⟨z, hz⟩ := rep j
+    have hzU : z ∈ U t i := (memU ht).2 (hz ▸ hij.symm)
+    have := hai ⟨z, hzU⟩
+    simp only [hz] at this
+    exact this.trans (h1 ⟨z, hzU⟩ hz)
+  have hfi : (aj ⟨i, hij⟩).val = i := by
+    obtain ⟨z, hz⟩ := rep i
+    have hzU : z ∈ U t j := (memU ht).2 (hz ▸ hij)
+    have := haj ⟨z, hzU⟩
+    simp only [hz] at this
+    exact this.trans (h2 ⟨z, hzU⟩ hz)
+  have agree : ∀ (p : O t) (hpi : p ≠ i) (hpj : p ≠ j), (ai ⟨p, hpi⟩).val = (aj ⟨p, hpj⟩).val := by
+    intro p hpi hpj
+    obtain ⟨z, hz⟩ := rep p
+    have hzi : z ∈ U t i := (memU ht).2 (hz ▸ hpi)
+    have hzj : z ∈ U t j := (memU ht).2 (hz ▸ hpj)
+    have e1 := hai ⟨z, hzi⟩
+    have e2 := haj ⟨z, hzj⟩
+    simp only [hz] at e1 e2
+    exact e1.trans ((h3 z hzi hzj).trans e2.symm)
+  have hid := glue_two ht hg hspan hij ai aj hsi
+    (fun p q => (blk _ _).symm.trans (hbi p q)) (fun p q => (blk _ _).symm.trans (hbj p q))
+    hfj hfi agree
+  exact (hai x).symm.trans (congrArg Subtype.val (hid _))
+
+/-- Consequence: under the hypotheses of `orbitwise_of_two_beta`, `Q` restricted to the
+matching graph minus the orbit `i` is a cut (the conclusion of the checked descent (b), without
+unsigned rigidity at `i`). -/
+theorem star_cut_of_two_beta {G K : SimpleGraph (Fin n)} [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (ht : Function.Involutive t) (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y)
+    (hspan : ∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0)))
+    {Q : O t → O t → Prop} (tw : Tw (G := G) (K := K) Q)
+    {i j : O t} (hij : i ≠ j)
+    (ei : K.induce (U t i : Set _) ≃g G.induce (U t i : Set _)) (hei : Com (t := t) ei)
+    (ej : K.induce (U t j : Set _) ≃g G.induce (U t j : Set _)) (hej : Com (t := t) ej)
+    (h1 : ∀ x : V (U t i), atO t x.val = j → atO t (ei x).val = j)
+    (h2 : ∀ x : V (U t j), atO t x.val = i → atO t (ej x).val = i)
+    (h3 : ∀ (x : Fin n) (hxi : x ∈ U t i) (hxj : x ∈ U t j),
+      atO t (ei ⟨x, hxi⟩).val = atO t (ej ⟨x, hxj⟩).val) :
+    ∃ B : Set (O t), ∀ x y, atO t x ≠ i → atO t y ≠ i →
+      (atO t x ≠ atO t y ∧ t x ≠ x ∧ t y ≠ y ∧ ¬(G.Adj x y ↔ G.Adj x (t y))) →
+      (Q (atO t x) (atO t y) ↔ ¬ (atO t x ∈ B ↔ atO t y ∈ B)) :=
+  cutOfOrbitMap ht hg tw ei hei (orbitwise_of_two_beta ht hg hspan tw hij ei hei ej hej h1 h2 h3)
+
+/-! ## Part B2: a G-only hypothesis that supplies the agreement -/
+
+/-- Restriction of an isomorphism of induced subgraphs to smaller vertex sets. -/
+def restrictIso {J G : SimpleGraph (Fin n)} {A B A' B' : Finset (Fin n)}
+    (e : J.induce (A : Set (Fin n)) ≃g G.induce (B : Set (Fin n))) (hA : A' ⊆ A) (hB : B' ⊆ B)
+    (h : ∀ x : V A, x.val ∈ A' ↔ (e x).val ∈ B') :
+    J.induce (A' : Set (Fin n)) ≃g G.induce (B' : Set (Fin n)) where
+  toFun x := ⟨(e ⟨x.val, hA x.property⟩).val, (h _).1 x.property⟩
+  invFun y := ⟨(e.symm ⟨y.val, hB y.property⟩).val,
+    (h _).2 (by rw [RelIso.apply_symm_apply]; exact y.property)⟩
+  left_inv x := by
+    apply Subtype.ext
+    show (e.symm ⟨(e ⟨x.val, hA x.property⟩).val, _⟩).val = x.val
+    rw [Subtype.coe_eta, RelIso.symm_apply_apply]
+  right_inv y := by
+    apply Subtype.ext
+    show (e ⟨(e.symm ⟨y.val, hB y.property⟩).val, _⟩).val = y.val
+    rw [Subtype.coe_eta, RelIso.apply_symm_apply]
+  map_rel_iff' := by
+    intro a b
+    exact e.map_rel_iff (a := ⟨a.val, hA a.property⟩) (b := ⟨b.val, hA b.property⟩)
+
+/-- **Signed rigidity and uniqueness of the double deletion** (G-only): every `t`-equivariant
+isomorphism from `G` minus the orbits `i, j'` onto `G` minus the orbits `j, i'` is orbitwise.
+(Notebook C1.10 (c): "(U) and `Aut(𝔾 − {v, w}) = 1`", in cover form.) -/
+abbrev DoubleCO (t : Equiv.Perm (Fin n)) (G : SimpleGraph (Fin n)) (i j : O t) : Prop :=
+  ∀ (j' i' : O t)
+    (φ : G.induce (((i.val ∪ j'.val)ᶜ : Finset (Fin n)) : Set (Fin n)) ≃g
+         G.induce (((j.val ∪ i'.val)ᶜ : Finset (Fin n)) : Set (Fin n))),
+    Com (t := t) φ → ∀ x, atO t (φ x).val = atO t x.val
+
+/-- Under `DoubleCO i j`, any two equivariant deletion maps at `i` and `j` satisfy the
+agreement hypotheses of `orbitwise_of_two_beta` (the composite `e_j ∘ e_i⁻¹` is the test map). -/
+theorem agree_of_doubleCO {G K : SimpleGraph (Fin n)} [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (ht : Function.Involutive t) {i j : O t} (hij : i ≠ j) (dco : DoubleCO t G i j)
+    (ei : K.induce (U t i : Set _) ≃g G.induce (U t i : Set _)) (hei : Com (t := t) ei)
+    (ej : K.induce (U t j : Set _) ≃g G.induce (U t j : Set _)) (hej : Com (t := t) ej) :
+    (∀ x : V (U t i), atO t x.val = j → atO t (ei x).val = j) ∧
+    (∀ x : V (U t j), atO t x.val = i → atO t (ej x).val = i) ∧
+    (∀ (x : Fin n) (hxi : x ∈ U t i) (hxj : x ∈ U t j),
+      atO t (ei ⟨x, hxi⟩).val = atO t (ej ⟨x, hxj⟩).val) := by
+  classical
+  obtain ⟨ai, hai, -, -⟩ := descend ht ei hei
+  obtain ⟨aj, haj, -, -⟩ := descend ht ej hej
+  obtain ⟨j', hj'⟩ : ∃ j' : O t, (ai ⟨j, hij.symm⟩).val = j' := ⟨_, rfl⟩
+  obtain ⟨i', hi'⟩ : ∃ i' : O t, (aj ⟨i, hij⟩).val = i' := ⟨_, rfl⟩
+  have oi_j (y : V (U t i)) : atO t (ei y).val = j' ↔ atO t y.val = j := by
+    rw [← hai y, ← hj']
+    constructor
+    · intro h
+      exact congrArg Subtype.val (ai.injective (Subtype.ext h))
+    · intro h
+      exact congrArg (fun p => (ai p).val) (Subtype.ext h)
+  have oj_i (y : V (U t j)) : atO t (ej y).val = i' ↔ atO t y.val = i := by
+    rw [← haj y, ← hi']
+    constructor
+    · intro h
+      exact congrArg Subtype.val (aj.injective (Subtype.ext h))
+    · intro h
+      exact congrArg (fun p => (aj p).val) (Subtype.ext h)
+  have mem2 (a b : O t) (x : Fin n) : x ∈ (a.val ∪ b.val)ᶜ ↔ atO t x ≠ a ∧ atO t x ≠ b := by
+    simp only [Finset.mem_compl, Finset.mem_union, memOrb ht, not_or]
+  have sub1 (a b : O t) : (a.val ∪ b.val)ᶜ ⊆ U t a := fun x hx => (memU ht).2 ((mem2 a b x).1 hx).1
+  have sub2 (a b : O t) : (a.val ∪ b.val)ᶜ ⊆ U t b := fun x hx => (memU ht).2 ((mem2 a b x).1 hx).2
+  -- the two restrictions to `K - i - j`
+  let ri : K.induce (((i.val ∪ j.val)ᶜ : Finset (Fin n)) : Set (Fin n)) ≃g
+      G.induce (((i.val ∪ j'.val)ᶜ : Finset (Fin n)) : Set (Fin n)) :=
+    restrictIso ei (sub1 i j) (sub1 i j') (by
+      intro x
+      rw [mem2, mem2]
+      have hx := (memU ht).1 x.property
+      have hy := (memU ht).1 (ei x).property
+      have key : atO t (ei x).val ≠ j' ↔ atO t x.val ≠ j := not_congr (oi_j x)
+      exact ⟨fun h => ⟨hy, key.2 h.2⟩, fun h => ⟨hx, key.1 h.2⟩⟩)
+  let rj : K.induce (((i.val ∪ j.val)ᶜ : Finset (Fin n)) : Set (Fin n)) ≃g
+      G.induce (((j.val ∪ i'.val)ᶜ : Finset (Fin n)) : Set (Fin n)) :=
+    restrictIso ej (sub2 i j) (sub1 j i') (by
+      intro x
+      rw [mem2, mem2]
+      have hx := (memU ht).1 x.property
+      have hy := (memU ht).1 (ej x).property
+      have key : atO t (ej x).val ≠ i' ↔ atO t x.val ≠ i := not_congr (oj_i x)
+      exact ⟨fun h => ⟨hy, key.2 h.1⟩, fun h => ⟨key.1 h.2, hx⟩⟩)
+  have ri_val (x : V ((i.val ∪ j.val)ᶜ)) : (ri x).val = (ei ⟨x.val, sub1 i j x.property⟩).val := rfl
+  have rj_val (x : V ((i.val ∪ j.val)ᶜ)) : (rj x).val = (ej ⟨x.val, sub2 i j x.property⟩).val := rfl
+  let φ := ri.symm.trans rj
+  have hφri (x : V ((i.val ∪ j.val)ᶜ)) : φ (ri x) = rj x := by
+    show rj (ri.symm (ri x)) = rj x
+    rw [RelIso.symm_apply_apply]
+  have inv (x : Fin n) : t x ∈ (i.val ∪ j.val)ᶜ ↔ x ∈ (i.val ∪ j.val)ᶜ := by
+    rw [mem2, mem2, ot ht]
+  have comφ : Com (t := t) φ := by
+    intro x y hxy
+    let a := ri.symm x
+    let c : V ((i.val ∪ j.val)ᶜ) := ⟨t a.val, (inv a.val).2 a.property⟩
+    have h1 : t (ri a).val = (ri c).val := hei ⟨a.val, sub1 i j a.property⟩ ⟨c.val, sub1 i j c.property⟩ rfl
+    have h2 : ri c = y := by
+      apply Subtype.ext
+      rw [← h1, ← hxy]
+      show t (ri (ri.symm x)).val = t x.val
+      rw [RelIso.apply_symm_apply]
+    have h3 : t (rj a).val = (rj c).val := hej ⟨a.val, sub2 i j a.property⟩ ⟨c.val, sub2 i j c.property⟩ rfl
+    have h4 : φ y = rj c := by rw [← h2]; exact hφri c
+    show t (rj (ri.symm x)).val = (φ y).val
+    rw [h4]; exact h3
+  have hφ := dco j' i' φ comφ
+  have rep (p : O t) : ∃ z : Fin n, atO t z = p := by
+    obtain ⟨z, hz⟩ := p.property
+    exact ⟨z, Subtype.ext hz⟩
+  have hjj : j' = j := by
+    by_contra hne
+    obtain ⟨z, hz⟩ := rep j
+    have hz1 : z ∈ (i.val ∪ j'.val)ᶜ := (mem2 i j' z).2 ⟨hz ▸ hij.symm, hz ▸ (Ne.symm hne)⟩
+    have h := hφ ⟨z, hz1⟩
+    have hm := ((mem2 j i' _).1 (φ ⟨z, hz1⟩).property).1
+    exact hm (h.trans hz)
+  have hii : i' = i := by
+    by_contra hne
+    obtain ⟨z, hz⟩ := rep i
+    have hz2 : z ∈ (j.val ∪ i'.val)ᶜ := (mem2 j i' z).2 ⟨hz ▸ hij, hz ▸ (Ne.symm hne)⟩
+    let x := φ.symm ⟨z, hz2⟩
+    have h := hφ x
+    have hx : φ x = ⟨z, hz2⟩ := RelIso.apply_symm_apply φ _
+    rw [hx] at h
+    exact ((mem2 i j' _).1 x.property).1 (h.symm.trans hz)
+  refine ⟨fun x hx => ((oi_j x).2 hx).trans hjj, fun x hx => ((oj_i x).2 hx).trans hii, ?_⟩
+  intro x hxi hxj
+  have hx : x ∈ (i.val ∪ j.val)ᶜ := (mem2 i j x).2 ⟨(memU ht).1 hxi, (memU ht).1 hxj⟩
+  have h := hφ (ri ⟨x, hx⟩)
+  rw [hφri] at h
+  exact h.symm
+
+/-- **Signed two-orbit descent.**  For an aligned twist, signed asymmetry at two orbits `i ≠ j`
+together with `DoubleCO i j` forces `Q` to be a cut off `i` and off `j` (the conclusions of the
+checked descent (b) at both orbits, with no unsigned rigidity assumed). -/
+theorem cuts_of_two_co {G K : SimpleGraph (Fin n)} [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (ht : Function.Involutive t) (hg : ∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y)
+    (hk : ∀ x y, K.Adj (t x) (t y) ↔ K.Adj x y)
+    (hspan : ∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0)))
+    {Q : O t → O t → Prop} (qs : ∀ p q, Q p q → Q q p)
+    (qm : ∀ x y, Q (atO t x) (atO t y) →
+      atO t x ≠ atO t y ∧ t x ≠ x ∧ t y ≠ y ∧ ¬(G.Adj x y ↔ G.Adj x (t y)))
+    (tw : Tw (G := G) (K := K) Q)
+    (cards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card K v))
+    {i j : O t} (hij : i ≠ j) (hi : i.val.card = 2) (hj : j.val.card = 2)
+    (coi : COAt t G i) (coj : COAt t G j) (dco : DoubleCO t G i j) :
+    (∃ B : Set (O t), ∀ x y, atO t x ≠ i → atO t y ≠ i →
+      (atO t x ≠ atO t y ∧ t x ≠ x ∧ t y ≠ y ∧ ¬(G.Adj x y ↔ G.Adj x (t y))) →
+      (Q (atO t x) (atO t y) ↔ ¬ (atO t x ∈ B ↔ atO t y ∈ B))) ∧
+    (∃ B : Set (O t), ∀ x y, atO t x ≠ j → atO t y ≠ j →
+      (atO t x ≠ atO t y ∧ t x ≠ x ∧ t y ≠ y ∧ ¬(G.Adj x y ↔ G.Adj x (t y))) →
+      (Q (atO t x) (atO t y) ↔ ¬ (atO t x ∈ B ↔ atO t y ∈ B))) := by
+  obtain ⟨ei, hei⟩ := beta_of_co ht hg hk hspan qs qm tw cards i hi coi
+  obtain ⟨ej, hej⟩ := beta_of_co ht hg hk hspan qs qm tw cards j hj coj
+  obtain ⟨h1, h2, h3⟩ := agree_of_doubleCO ht hij dco ei hei ej hej
+  refine ⟨star_cut_of_two_beta ht hg hspan tw hij ei hei ej hej h1 h2 h3,
+    star_cut_of_two_beta ht hg hspan tw hij.symm ej hej ei hei h2 h1 (fun x hxj hxi => (h3 x hxi hxj).symm)⟩
+
+/-! ## Part C: candidate Props (statements only; NOT theorems) -/
+
+/-- The G-only lemma proposed for this line, in its weakest useful form: an H1 graph with a
+cyclic matching graph has a two-element orbit whose deletion is signed-asymmetric.
+**Contradicted by the script witness W1** (bipartite double cover of the minimal asymmetric
+graph X1, n = 12): do not use.  Recorded as a killed candidate. -/
+def ProfileEmptyCandidate : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (t : Equiv.Perm (Fin n)),
+    Function.Involutive t → (∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y) →
+    (∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0))) →
+    ¬ (SimpleGraph.fromRel (fun a b : Fin n =>
+        a < t a ∧ b < t b ∧ ¬ (G.Adj a b ↔ G.Adj a (t b)))).IsAcyclic →
+    ∃ i : O t, i.val.card = 2 ∧ COAt t G i
+
+/-- The residual question of the line (R1's open gluing problem in this vocabulary): for an
+aligned twist with signed asymmetry at every two-element orbit, `Q` is a global cut.
+Truth unknown.  It is a special case of the leaf statement, not a reduction of it. -/
+def BetaGlueResidual : Prop :=
+  ∀ (n : ℕ) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj] (t : Equiv.Perm (Fin n)),
+    Function.Involutive t → (∀ x y, G.Adj (t x) (t y) ↔ G.Adj x y) →
+    (∀ x y, K.Adj (t x) (t y) ↔ K.Adj x y) →
+    (∀ f : Fin n → ℝ, (∀ x, f (t x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ)^k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0))) →
+    ∀ Q : O t → O t → Prop, (∀ p q, Q p q → Q q p) →
+    (∀ x y, Q (atO t x) (atO t y) →
+      atO t x ≠ atO t y ∧ t x ≠ x ∧ t y ≠ y ∧ ¬(G.Adj x y ↔ G.Adj x (t y))) →
+    Tw (G := G) (K := K) Q →
+    (∀ v, Nonempty (Recon.card G v ≃g Recon.card K v)) →
+    (∀ i : O t, i.val.card = 2 → COAt t G i) →
+    ∃ S : Set (O t), ∀ x y, Q (atO t x) (atO t y) ↔
+      ((atO t x ≠ atO t y ∧ t x ≠ x ∧ t y ≠ y ∧ ¬(G.Adj x y ↔ G.Adj x (t y))) ∧
+        ¬ (atO t x ∈ S ↔ atO t y ∈ S))
+
+end Recon.Scratch.R55Asym
+
+#print axioms Recon.Scratch.R55Asym.co_of_rigid
+#print axioms Recon.Scratch.R55Asym.beta_of_co
+#print axioms Recon.Scratch.R55Asym.quot_rigid
+#print axioms Recon.Scratch.R55Asym.glue_two
+#print axioms Recon.Scratch.R55Asym.orbitwise_of_two_beta
+#print axioms Recon.Scratch.R55Asym.star_cut_of_two_beta
+#print axioms Recon.Scratch.R55Asym.agree_of_doubleCO
+#print axioms Recon.Scratch.R55Asym.cuts_of_two_co

@@ -164,6 +164,14 @@ StarConstant ⟺ reconstructibility of real-H1 graphs with one rigid orbit; gene
   family; on CFI necklaces with ℓ gadgets that family is empty below ℓ. Dead end recorded on both
   `__rest__r` leaves. The H1-cyclic line is paused; open: nested decks, Laplacian spectra.
 
+## Rounds 55–56: shortlist lines; walk-diagonal reduction
+
+- Round 55: §6.1 𝔽₂ chain gluing dead; §7.1 2-primary mechanism dead; §7.2 asymmetry open in
+  D2H1 only (`notes/rounds/55.md`).
+- Round 56: both `__r__x__rest__r` leaves reduced into `__walk_diag` (checked) and `__r`. The
+  open H1-cyclic leaves are now `…__rest__r__r`: non-cut twists with equal signed closed-walk
+  diagonals at every vertex (`notes/rounds/56.md`).
+
 ## Next target
 
 D-cyc, Lean-first (`docs/lean-first.md`): build directly against the open sub-cases of
