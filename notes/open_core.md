@@ -175,6 +175,13 @@ StarConstant ⟺ reconstructibility of real-H1 graphs with one rigid orbit; gene
   `__r`; open H1-cyclic leaves are `…__rest__r__r__r` (`notes/rounds/57.md`).
 - Round 58: marked pair-card rigidity PR (checked, G-only) split off all four leaves. Open:
   `…__no_h1__no_pair_rigid` (D, E) and `…__rest__r__r__r__r` (D, E) (`notes/rounds/58.md`).
+  Round 59: that split is empty on all four leaves (¬PR follows from PC+); PR⁺ is tautological
+  at its top. Audit: the earlier side splits pin_x, y, walk_diag, wf are undecided (neither
+  shown empty nor shown to remove a member); ¬DWC1 is implied by H1C (compiled, local)
+  (`notes/rounds/59.md`).
+- Round 60: pairing method (local compile): under H1, Kelly ties transport rooted counts in a
+  regime (k + max(r, D) ≤ n); ColHagosTarget ⇔ GlobalTieTarget, whose open part is hom counts of
+  patterns on ≥ n vertices (`notes/rounds/60.md`).
 
 ## Next target
 

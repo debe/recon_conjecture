@@ -1,0 +1,109 @@
+import Mathlib
+@IMPORTS@
+
+/-! Round-59 audit (red team): the negated `walk_degree_corank_one` (DWC1) conjunct carries no
+information on the H1-cyclic line.  It follows from the H1C conjunct (some integral-H1
+involution exists and every one has a cyclic matching graph), which every parent of the
+side children `pin_x`, `y`, `walk_diag`, `wf` (D and E lines) contains.  Development file;
+nothing here is checked.  `H1C` and `NotDWC1` are cut verbatim from the desk statement texts. -/
+
+open SimpleGraph
+
+namespace Recon.Scratch.AuditR59
+
+/-- The H1C conjunct of `…__h1_cyclic` (verbatim). -/
+def H1C (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  @H1C@
+
+/-- The negated DWC1 conjunct of `…__walk_degenerate` (verbatim). -/
+def NotDWC1 (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  @DW@
+
+theorem notDWC1_of_h1c (n : ℕ) (G : SimpleGraph (Fin n)) (h : H1C n G) : NotDWC1 n G := by
+  classical
+  obtain ⟨⟨τ, hinv, haut, hH1⟩, hcyc⟩ := h
+  have hc := hcyc τ ⟨hinv, haut, hH1⟩
+  have hedge : ∃ a b : Fin n, a < τ a ∧ b < τ b ∧ a ≠ b := by
+    by_contra hne
+    push_neg at hne
+    apply hc
+    have hbot : (SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧
+        ¬ (G.Adj i j ↔ G.Adj i (τ j)))) = ⊥ := by
+      ext a b
+      simp only [SimpleGraph.fromRel_adj, SimpleGraph.bot_adj, iff_false]
+      rintro ⟨hab, h1 | h1⟩
+      · exact hab (hne a b h1.1 h1.2.1)
+      · exact hab (hne b a h1.1 h1.2.1).symm
+    rw [hbot]
+    exact SimpleGraph.isAcyclic_bot
+  obtain ⟨a, b, ha, hb, hab⟩ := hedge
+  have hta : a ≠ τ a := ne_of_lt ha
+  have htb : b ≠ τ b := ne_of_lt hb
+  have hbta : b ≠ τ a := by
+    intro e
+    have e2 : τ b = a := by rw [e, hinv]
+    rw [e2] at hb
+    rw [← e] at ha
+    exact lt_asymm ha hb
+  have hatb : a ≠ τ b := by
+    intro e
+    apply hbta
+    rw [e, hinv]
+  intro hD
+  let w : ℕ → Fin n → ℤ := fun k => Nat.rec (fun _ => (1 : ℤ))
+    (fun _ wk x => ∑ y : Fin n, Set.indicator (G.neighborSet x) wk y) k
+  have hw0 : ∀ x : Fin n, w 0 x = 1 := fun _ => rfl
+  have hws : ∀ k : ℕ, ∀ x : Fin n, w (k + 1) x =
+      ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y := fun _ _ => rfl
+  have winv : ∀ k x, w k (τ x) = w k x := by
+    intro k
+    induction k with
+    | zero => intro x; rfl
+    | succ k ih =>
+      intro x
+      rw [hws, hws, ← Equiv.sum_comp τ (fun y => Set.indicator (G.neighborSet (τ x)) (w k) y)]
+      apply Finset.sum_congr rfl
+      intro y _
+      simp only [Set.indicator_apply, SimpleGraph.mem_neighborSet, haut, ih]
+  have degeq : ∀ x, (G.neighborSet (τ x)).ncard = (G.neighborSet x).ncard := by
+    intro x
+    have e : G.neighborSet (τ x) = τ '' G.neighborSet x := by
+      ext y
+      simp only [Set.mem_image, SimpleGraph.mem_neighborSet]
+      constructor
+      · intro hy
+        refine ⟨τ.symm y, ?_, by simp⟩
+        rw [← haut]
+        simpa using hy
+      · rintro ⟨z, hz, rfl⟩
+        exact (haut x z).2 hz
+    rw [e, Set.ncard_image_of_injective _ τ.injective]
+  have orthw : ∀ c : Fin n, ∀ k : ℕ, ∑ x : Fin n,
+      ((if x = c then (1 : ℤ) else 0) - (if x = τ c then 1 else 0)) * w k x = 0 := by
+    intro c k
+    simp only [sub_mul, ite_mul, one_mul, zero_mul, Finset.sum_sub_distrib,
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true, winv, sub_self]
+  have orthd : ∀ c : Fin n, ∀ j : ℕ, ∑ x : Fin n, Set.indicator
+      {x : Fin n | (G.neighborSet x).ncard = j}
+      (fun x => (if x = c then (1 : ℤ) else 0) - (if x = τ c then 1 else 0)) x = 0 := by
+    intro c j
+    have key : ∀ x, Set.indicator {x : Fin n | (G.neighborSet x).ncard = j}
+        (fun x => (if x = c then (1 : ℤ) else 0) - (if x = τ c then 1 else 0)) x =
+        (if (G.neighborSet x).ncard = j then (1 : ℤ) else 0) *
+          ((if x = c then (1 : ℤ) else 0) - (if x = τ c then 1 else 0)) := by
+      intro x
+      by_cases hx : (G.neighborSet x).ncard = j <;>
+        simp only [Set.indicator_apply, Set.mem_setOf_eq, hx, ite_true, ite_false, one_mul, zero_mul]
+    rw [Finset.sum_congr rfl (fun x _ => key x)]
+    simp only [mul_sub, mul_ite, mul_one, mul_zero, Finset.sum_sub_distrib,
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true, degeq, sub_self]
+  obtain ⟨p, q, hpq, hlin⟩ := hD w hw0 hws _ _ (orthw a) (orthd a) (orthw b) (orthd b)
+  have h1 := hlin a
+  have h2 := hlin b
+  simp only [ite_true, hta, hab, hatb, ite_false, hab.symm, hbta, htb] at h1 h2
+  simp at h1 h2
+  rcases hpq with h | h
+  · exact h h1
+  · exact h h2
+@PROBES@
+end Recon.Scratch.AuditR59

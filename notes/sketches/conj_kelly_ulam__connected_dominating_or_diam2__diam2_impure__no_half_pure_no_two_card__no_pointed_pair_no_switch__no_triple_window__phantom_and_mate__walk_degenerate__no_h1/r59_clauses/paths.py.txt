@@ -1,0 +1,45 @@
+import json,re
+S='/tmp/claude-1000/s/425738153279/scratchpad'
+T=json.load(open(S+'/texts.json'))
+def body(k):
+    d=json.load(open(f'{S}/st_{k}.json'))
+    L=d['statement_lean']
+    pre="Recon.ClassReconstructible (fun n G => "
+    assert L.startswith(pre) and L.endswith(")")
+    return d['id'],L[len(pre):-1]
+def strip(b):
+    b=b.strip()
+    while b.startswith('('):
+        d=0
+        for k,c in enumerate(b):
+            if c=='(':d+=1
+            if c==')':
+                d-=1
+                if d==0: break
+        if k==len(b)-1: b=b[1:-1].strip()
+        else: break
+    return b
+def split2(b):
+    if b.startswith(('∀','∃','¬ ∃','¬ ∀')): return None
+    depth=0
+    for k,c in enumerate(b):
+        if c in '([{': depth+=1
+        if c in ')]}': depth-=1
+        if depth==0 and b[k:k+3]==' ∧ ':
+            return b[:k], b[k+3:]
+    return None
+def find(b,target,path=''):
+    b=strip(b)
+    if b==strip(target): return path
+    s=split2(b)
+    if s is None: return None
+    return find(s[0],target,path+'.1') or find(s[1],target,path+'.2')
+out={}
+for k in ['D_nopr','E_nopr','D_h1_r','E_h1_r','D_nopr_parent','E_nopr_parent','D_h1_parent','E_h1_parent']:
+    i,b=body(k)
+    p11=find(b,T['notPC']); p16=find(b,T['notPR'])
+    print(k,len(b),'path11',p11,'path16',p16, 'count11',b.count(T['notPC']),'count16',b.count(T['notPR']))
+    out[k]={'id':i,'path11':p11,'path16':p16,'body':b}
+for c,p in [('D_nopr','D_nopr_parent'),('E_nopr','E_nopr_parent'),('D_h1_r','D_h1_parent'),('E_h1_r','E_h1_parent')]:
+    print(c, out[c]['body']=="("+out[p]['body']+") ∧ "+T['notPR'])
+json.dump(out,open(S+'/leaves.json','w'),ensure_ascii=False)

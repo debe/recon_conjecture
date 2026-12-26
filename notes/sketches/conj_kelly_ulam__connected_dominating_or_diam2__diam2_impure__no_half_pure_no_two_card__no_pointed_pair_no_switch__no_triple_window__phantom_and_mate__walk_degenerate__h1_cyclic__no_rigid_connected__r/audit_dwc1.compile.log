@@ -1,0 +1,32 @@
+cd lean && borg schedule run --label audit --cpu 1 --wait-seconds 5400 -- lake env lean Recon/Scratch/<R>/audit_dwc1.lean
+1a6a3d7c9b6cb15ac03f9517132090b1bcdee8c76c28b486591132e17e9835aa
+borg schedule: J1733 queued 1 CPU 8267 MiB
+borg schedule: waiting for the scheduler queue
+borg schedule: waiting for the scheduler queue
+borg schedule: J1733 running 1 CPU 9330 MiB backend="affinity"
+audit_dwc1.lean:35:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+audit_dwc1.lean:103:40: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+audit_dwc1.lean:103:40: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+'Recon.Scratch.AuditR59.notDWC1_of_h1c' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.AuditR59.redundant_D_X' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.AuditR59.redundant_D_rest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.AuditR59.redundant_D_restr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.AuditR59.redundant_D_restrr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.AuditR59.redundant_E_X' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.AuditR59.redundant_E_rest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.AuditR59.redundant_E_restr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.AuditR59.redundant_E_restrr' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J1733 I/O peak_dev_tps=unavailable stall_pct=0.02 accounted_requests=unavailable
+borg schedule: J1733 finished status=0 wall_ms=4008

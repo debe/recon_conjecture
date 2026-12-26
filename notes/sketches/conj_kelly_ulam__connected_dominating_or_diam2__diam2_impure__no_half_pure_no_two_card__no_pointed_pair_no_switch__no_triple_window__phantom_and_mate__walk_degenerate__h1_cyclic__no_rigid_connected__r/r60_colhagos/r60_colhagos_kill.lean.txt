@@ -1,0 +1,246 @@
+import Mathlib
+import Recon.Basic
+
+/-! Round 60, line colhagos, kill test.  Scratch: NOT a checked result.
+
+The smallest inner-coloured instance of the coloured Hagos tie, stated WITHOUT H1 (identically
+card-aligned graphs with index-wise equal degrees), is false.  Witness: a graph on 8 vertices with a
+pair of pseudo-similar vertices `2`, `5` (the cards at `2` and at `5` are isomorphic, no automorphism
+maps `2` to `5`); `K8` is `G8` with the names `2` and `5` exchanged.  `K8` is isomorphic to `G8`
+and identically card-aligned with it, but the degree-coloured closed walks at `2` differ. -/
+
+namespace Recon.Scratch.R60K
+
+open SimpleGraph
+
+variable {n : ℕ}
+
+/-- Verbatim the round-58 coloured product: `cw M [x₁, …, x_m] = M * diag x₁ * M * ⋯ * diag x_m * M`. -/
+def cw {R : Type*} [CommRing R] (M : Matrix (Fin n) (Fin n) R) :
+    List (Fin n → R) → Matrix (Fin n) (Fin n) R
+  | [] => M
+  | x :: xs => M * Matrix.diagonal x * cw M xs
+
+lemma cw_cons_apply {R : Type*} [CommRing R] (M : Matrix (Fin n) (Fin n) R) (x : Fin n → R)
+    (xs : List (Fin n → R)) (i j : Fin n) :
+    cw M (x :: xs) i j = ∑ u, M i u * x u * cw M xs u j := by
+  change (M * Matrix.diagonal x * cw M xs) i j = _
+  rw [Matrix.mul_apply]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  rw [Matrix.mul_diagonal]
+
+/-- The degree-class indicator of `G` (the generator colour of the round-58 `IsGen`). -/
+noncomputable def ind (G : SimpleGraph (Fin n)) (j : ℕ) : Fin n → ℤ :=
+  Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} (fun _ => (1 : ℤ))
+
+/-- **Unrestricted triangle form (a Prop).**  Identically card-aligned graphs with index-wise equal
+degrees have the same degree-coloured closed 3-walk counts at every vertex. -/
+def GenTriTie : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj] [DecidableRel K.Adj],
+    (∀ v : Fin n, Nonempty (Recon.card G v ≃g Recon.card K v)) →
+    (∀ v : Fin n, (G.neighborSet v).ncard = (K.neighborSet v).ncard) →
+    ∀ (a b : ℕ) (v : Fin n),
+      cw (K.adjMatrix ℤ) [ind G a, ind G b] v v = cw (G.adjMatrix ℤ) [ind G a, ind G b] v v
+
+/-- **Unrestricted smallest inner instance (a Prop; task step 3).**  Identically card-aligned graphs
+with index-wise equal degrees have the same counts of closed 4-walks `v, x, y, z, v` with
+`deg x = a`, `deg y = c`, `deg z = b`, at every vertex. -/
+def GenInnerTie : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj] [DecidableRel K.Adj],
+    (∀ v : Fin n, Nonempty (Recon.card G v ≃g Recon.card K v)) →
+    (∀ v : Fin n, (G.neighborSet v).ncard = (K.neighborSet v).ncard) →
+    ∀ (a c b : ℕ) (v : Fin n),
+      cw (K.adjMatrix ℤ) [ind G a, ind G c, ind G b] v v
+        = cw (G.adjMatrix ℤ) [ind G a, ind G c, ind G b] v v
+
+/-! ## The witness -/
+
+def eG : List (Fin 8 × Fin 8) :=
+  [(0, 2), (0, 4), (1, 5), (1, 6), (2, 4), (2, 7), (3, 5), (3, 7), (5, 7)]
+
+def eK : List (Fin 8 × Fin 8) :=
+  [(0, 5), (0, 4), (1, 2), (1, 6), (5, 4), (5, 7), (3, 2), (3, 7), (2, 7)]
+
+/-- Two triangles `0 2 4`, `3 5 7` joined by the edge `2 7`, with the tail `5 1 6`. -/
+def G8 : SimpleGraph (Fin 8) where
+  Adj a b := ((a, b) ∈ eG ∨ (b, a) ∈ eG)
+  symm := ⟨fun _ _ h => h.symm⟩
+  loopless := ⟨by decide⟩
+
+/-- `G8` with the names `2` and `5` exchanged. -/
+def K8 : SimpleGraph (Fin 8) where
+  Adj a b := ((a, b) ∈ eK ∨ (b, a) ∈ eK)
+  symm := ⟨fun _ _ h => h.symm⟩
+  loopless := ⟨by decide⟩
+
+instance : DecidableRel G8.Adj := fun a b =>
+  inferInstanceAs (Decidable ((a, b) ∈ eG ∨ (b, a) ∈ eG))
+
+instance : DecidableRel K8.Adj := fun a b =>
+  inferInstanceAs (Decidable ((a, b) ∈ eK ∨ (b, a) ∈ eK))
+
+/-- A permutation fixing the hole and carrying adjacency off the hole gives an isomorphism of the
+cards. -/
+lemma cardIso_of_perm (G K : SimpleGraph (Fin n)) (w : Fin n) (p : Equiv.Perm (Fin n))
+    (hw : p w = w) (h : ∀ a b, a ≠ w → b ≠ w → (K.Adj (p a) (p b) ↔ G.Adj a b)) :
+    Nonempty (Recon.card G w ≃g Recon.card K w) := by
+  have hmem : ∀ a : Fin n, a ∈ ({w}ᶜ : Set (Fin n)) ↔ p a ∈ ({w}ᶜ : Set (Fin n)) := by
+    intro a
+    simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+    constructor
+    · intro ha h'
+      exact ha (p.injective (h'.trans hw.symm))
+    · intro ha h'
+      exact ha (h' ▸ hw)
+  refine ⟨{ toEquiv := p.subtypeEquiv hmem, map_rel_iff' := ?_ }⟩
+  rintro ⟨a, ha⟩ ⟨b, hb⟩
+  exact h a b ha hb
+
+/-- `K8` is the image of `G8` under the transposition of `2` and `5`. -/
+theorem K8_iso : Nonempty (G8 ≃g K8) :=
+  ⟨{ toEquiv := Equiv.swap 2 5, map_rel_iff' := by decide }⟩
+
+def p2 : Equiv.Perm (Fin 8) where
+  toFun := ![1, 7, 2, 0, 6, 5, 3, 4]
+  invFun := ![3, 0, 2, 6, 7, 5, 4, 1]
+  left_inv := by decide
+  right_inv := by decide
+
+def p5 : Equiv.Perm (Fin 8) where
+  toFun := ![3, 0, 2, 6, 7, 5, 4, 1]
+  invFun := ![1, 7, 2, 0, 6, 5, 3, 4]
+  left_inv := by decide
+  right_inv := by decide
+
+/-- `G8` and `K8` are identically card-aligned. -/
+theorem cards8 : ∀ v : Fin 8, Nonempty (Recon.card G8 v ≃g Recon.card K8 v) := by
+  have hall : ∀ a b : Fin 8, K8.Adj (Equiv.swap 2 5 a) (Equiv.swap 2 5 b) ↔ G8.Adj a b := by decide
+  have hsw : ∀ w : Fin 8, w ≠ 2 → w ≠ 5 → Nonempty (Recon.card G8 w ≃g Recon.card K8 w) := by
+    intro w h2 h5
+    exact cardIso_of_perm G8 K8 w (Equiv.swap 2 5) (Equiv.swap_apply_of_ne_of_ne h2 h5)
+      (fun a b _ _ => hall a b)
+  intro v
+  by_cases h2 : v = 2
+  · subst h2
+    exact cardIso_of_perm G8 K8 2 p2 (by decide) (by decide)
+  by_cases h5 : v = 5
+  · subst h5
+    exact cardIso_of_perm G8 K8 5 p5 (by decide) (by decide)
+  exact hsw v h2 h5
+
+def dG : Fin 8 → ℕ := ![2, 2, 3, 2, 2, 3, 1, 3]
+
+lemma ncard_eq_degree (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (v : Fin n) :
+    (G.neighborSet v).ncard = G.degree v := by
+  rw [← SimpleGraph.card_neighborSet_eq_degree, Set.ncard_eq_toFinset_card']
+  exact (Set.toFinset_card _)
+
+lemma degG (v : Fin 8) : (G8.neighborSet v).ncard = dG v := by
+  rw [ncard_eq_degree]
+  revert v
+  decide
+
+lemma degK (v : Fin 8) : (K8.neighborSet v).ncard = dG v := by
+  rw [ncard_eq_degree]
+  revert v
+  decide
+
+lemma ind_G8 (j : ℕ) (y : Fin 8) : ind G8 j y = if dG y = j then 1 else 0 := by
+  by_cases h : dG y = j
+  · have hm : y ∈ {y : Fin 8 | (G8.neighborSet y).ncard = j} := (degG y).trans h
+    simp only [ind, Set.indicator_of_mem hm, h, if_true]
+  · have hm : y ∉ {y : Fin 8 | (G8.neighborSet y).ncard = j} := fun h' =>
+      h ((degG y).symm.trans h')
+    simp only [ind, Set.indicator_of_notMem hm, h, if_false]
+
+lemma ind_nonneg (G : SimpleGraph (Fin n)) (j : ℕ) (y : Fin n) : 0 ≤ ind G j y := by
+  unfold ind
+  exact Set.indicator_nonneg (fun _ _ => zero_le_one) y
+
+lemma adj_nonneg (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (a b : Fin n) :
+    0 ≤ G.adjMatrix ℤ a b := by
+  rw [SimpleGraph.adjMatrix_apply]
+  split_ifs <;> norm_num
+
+lemma cw2_apply (M : Matrix (Fin n) (Fin n) ℤ) (x y : Fin n → ℤ) (i j : Fin n) :
+    cw M [x, y] i j = ∑ p, ∑ q, M i p * x p * (M p q * y q * M q j) := by
+  rw [cw_cons_apply]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  rw [cw_cons_apply, Finset.mul_sum]
+  rfl
+
+lemma cw3_apply (M : Matrix (Fin n) (Fin n) ℤ) (x y z : Fin n → ℤ) (i j : Fin n) :
+    cw M [x, y, z] i j
+      = ∑ p, ∑ q, ∑ r, M i p * x p * (M p q * y q * (M q r * z r * M r j)) := by
+  rw [cw_cons_apply]
+  refine Finset.sum_congr rfl fun p _ => ?_
+  rw [cw2_apply, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun q _ => ?_
+  rw [Finset.mul_sum]
+
+/-- **The unrestricted triangle form is false.**  At the vertex `2`, `G8` has no closed 3-walk
+`2, x, y, 2` with `deg x = 2`, `deg y = 3`; `K8` has `2, 3, 7, 2`. -/
+theorem not_genTriTie : ¬ GenTriTie := by
+  intro h
+  have key := h 8 (by norm_num) G8 K8 cards8 (fun v => (degG v).trans (degK v).symm) 2 3 2
+  rw [cw2_apply, cw2_apply] at key
+  have hG : ∑ p, ∑ q, G8.adjMatrix ℤ 2 p * ind G8 2 p *
+      (G8.adjMatrix ℤ p q * ind G8 3 q * G8.adjMatrix ℤ q 2) = 0 := by
+    refine Finset.sum_eq_zero fun p _ => Finset.sum_eq_zero fun q _ => ?_
+    simp only [ind_G8, SimpleGraph.adjMatrix_apply]
+    revert p q
+    decide
+  rw [hG] at key
+  have hnn : ∀ p q : Fin 8, 0 ≤ K8.adjMatrix ℤ 2 p * ind G8 2 p *
+      (K8.adjMatrix ℤ p q * ind G8 3 q * K8.adjMatrix ℤ q 2) := fun p q =>
+    mul_nonneg (mul_nonneg (adj_nonneg _ _ _) (ind_nonneg _ _ _))
+      (mul_nonneg (mul_nonneg (adj_nonneg _ _ _) (ind_nonneg _ _ _)) (adj_nonneg _ _ _))
+  have h1 := (Finset.sum_eq_zero_iff_of_nonneg (fun p _ => Finset.sum_nonneg fun q _ => hnn p q)).mp
+    key 3 (Finset.mem_univ _)
+  have h2 := (Finset.sum_eq_zero_iff_of_nonneg (fun q _ => hnn 3 q)).mp h1 7 (Finset.mem_univ _)
+  simp only [ind_G8, SimpleGraph.adjMatrix_apply] at h2
+  revert h2
+  decide
+
+/-- **The unrestricted smallest inner instance is false.**  At the vertex `2`, `G8` has no closed
+4-walk `2, x, y, z, 2` with `deg x = 2`, `deg y = 1`, `deg z = 2`; `K8` has `2, 1, 6, 1, 2`. -/
+theorem not_genInnerTie : ¬ GenInnerTie := by
+  intro h
+  have key := h 8 (by norm_num) G8 K8 cards8 (fun v => (degG v).trans (degK v).symm) 2 1 2 2
+  rw [cw3_apply, cw3_apply] at key
+  have hG : ∑ p, ∑ q, ∑ r, G8.adjMatrix ℤ 2 p * ind G8 2 p *
+      (G8.adjMatrix ℤ p q * ind G8 1 q * (G8.adjMatrix ℤ q r * ind G8 2 r * G8.adjMatrix ℤ r 2))
+      = 0 := by
+    refine Finset.sum_eq_zero fun p _ => Finset.sum_eq_zero fun q _ =>
+      Finset.sum_eq_zero fun r _ => ?_
+    have hpq : G8.adjMatrix ℤ 2 p * (G8.adjMatrix ℤ p q * ind G8 1 q) = 0 := by
+      simp only [ind_G8, SimpleGraph.adjMatrix_apply]
+      revert p q
+      decide
+    calc G8.adjMatrix ℤ 2 p * ind G8 2 p *
+          (G8.adjMatrix ℤ p q * ind G8 1 q * (G8.adjMatrix ℤ q r * ind G8 2 r * G8.adjMatrix ℤ r 2))
+        = (G8.adjMatrix ℤ 2 p * (G8.adjMatrix ℤ p q * ind G8 1 q)) *
+          (ind G8 2 p * (G8.adjMatrix ℤ q r * ind G8 2 r * G8.adjMatrix ℤ r 2)) := by ring
+      _ = 0 := by rw [hpq, zero_mul]
+  rw [hG] at key
+  have hnn : ∀ p q r : Fin 8, 0 ≤ K8.adjMatrix ℤ 2 p * ind G8 2 p *
+      (K8.adjMatrix ℤ p q * ind G8 1 q * (K8.adjMatrix ℤ q r * ind G8 2 r * K8.adjMatrix ℤ r 2)) :=
+    fun p q r =>
+    mul_nonneg (mul_nonneg (adj_nonneg _ _ _) (ind_nonneg _ _ _))
+      (mul_nonneg (mul_nonneg (adj_nonneg _ _ _) (ind_nonneg _ _ _))
+        (mul_nonneg (mul_nonneg (adj_nonneg _ _ _) (ind_nonneg _ _ _)) (adj_nonneg _ _ _)))
+  have h1 := (Finset.sum_eq_zero_iff_of_nonneg (fun p _ => Finset.sum_nonneg fun q _ =>
+    Finset.sum_nonneg fun r _ => hnn p q r)).mp key 1 (Finset.mem_univ _)
+  have h2 := (Finset.sum_eq_zero_iff_of_nonneg (fun q _ => Finset.sum_nonneg fun r _ =>
+    hnn 1 q r)).mp h1 6 (Finset.mem_univ _)
+  have h3 := (Finset.sum_eq_zero_iff_of_nonneg (fun r _ => hnn 1 6 r)).mp h2 1 (Finset.mem_univ _)
+  simp only [ind_G8, SimpleGraph.adjMatrix_apply] at h3
+  revert h3
+  decide
+
+#print axioms K8_iso
+#print axioms cards8
+#print axioms not_genTriTie
+#print axioms not_genInnerTie
+
+end Recon.Scratch.R60K

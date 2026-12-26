@@ -1,0 +1,51 @@
+# r60_colhagos compile log, 2026-12-26 (local Scratch compilation; not a gate verdict)
+# command (from lean/): borg schedule run --label r60 --cpu 1 -- lake env lean Recon/Scratch/<R>/<file>
+# shown: errors (none), axiom lines, exit code, number of warning lines (linter/deprecation only)
+
+## r60_colhagos_kill.lean
+'Recon.Scratch.R60K.K8_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R60K.cards8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R60K.not_genTriTie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R60K.not_genInnerTie' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+warning lines: 2
+
+## r60_colhagos_graded.lean
+'Recon.Scratch.R60G.tail_bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R60G.deg_ind_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R60G.deg_inner_instance_ind' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R60G.star_bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R60G.pm_stage1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R60G.degword_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R60G.degword_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R60G.deg_inner_instance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R60G.colHagos_iff_globalTie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R60G.pm_principle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R60G.colHagos_word_iff_global' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R60G.tie_extend_len' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R60G.no_bad_of_gen_tie_len' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R60G.even_of_colHagosLen' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+warning lines: 15
+
+## r60_colhagos_bridge.lean
+'Recon.Scratch.R60B.degword_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R60B.degword_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R60B.tail_bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R60B.star_bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+warning lines: 15
+
+## r60_colhagos_ind.lean
+'Recon.Scratch.R60I.tie_span' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R60I.ind_tie_of_pow_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R60I.ps_list' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R60I.sum_succ_le' depends on axioms: [propext, Quot.sound]
+exit 0
+warning lines: 0
+
+## sha256 of the compiled sources
+f7cd9aaaa4c2f622999aa0291fce4c4eef89f85257169c7b890f40a705f8e45d  r60_colhagos_kill.lean
+168bb7b5366843aff89d21c5e064587e871045ce9abfc9d59ed6512f8a1e8b5c  r60_colhagos_graded.lean
+70607aa2aea5a8583a6f10adf0dd82885447f80def9da6a8a4fae4d6ad604f5d  r60_colhagos_bridge.lean
+f484946affd89475eea297199e690a019d8e55d329baf9d525e40fd0c13acd00  r60_colhagos_ind.lean

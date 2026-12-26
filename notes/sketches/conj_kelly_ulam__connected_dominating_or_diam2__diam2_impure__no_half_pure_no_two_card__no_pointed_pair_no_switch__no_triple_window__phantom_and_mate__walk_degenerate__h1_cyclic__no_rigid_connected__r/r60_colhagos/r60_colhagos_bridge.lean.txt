@@ -1,0 +1,557 @@
+import Mathlib
+
+/-!
+# Round 60 (Scratch): the two counting bridges of the pairing method
+
+Self-contained development file for the bridge block that is also appended to
+`r60_colhagos_graded.lean`.  Patterns are built by adding one pendant vertex at a time (`pend`):
+`tailPat F ρ j` is `F` with a path of `j` new vertices at the root (the root moves to the end of
+the path), `starPat F ρ m` is `F` with `m` pendant vertices at the root.  Nothing here is checked.
+-/
+
+namespace Recon.Scratch.R60B
+
+open SimpleGraph
+
+variable {n : ℕ}
+
+/-- The walk-count vectors of `G` (copy of round 58's definition). -/
+noncomputable def wv (G : SimpleGraph (Fin n)) : ℕ → Fin n → ℤ
+  | 0 => fun _ => 1
+  | k + 1 => fun x => ∑ y, Set.indicator (G.neighborSet x) (wv G k) y
+
+/-- Rooted homomorphism count. -/
+noncomputable def rh {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (X : SimpleGraph (Fin n))
+    (x : Fin n) : ℤ := (Nat.card {φ : F →g X // φ ρ = x} : ℤ)
+
+lemma wv_succ_adj (X : SimpleGraph (Fin n)) [DecidableRel X.Adj] (j : ℕ) (x : Fin n) :
+    wv X (j + 1) x = ∑ y, X.adjMatrix ℤ x y * wv X j y := by
+  show ∑ y, Set.indicator (X.neighborSet x) (wv X j) y = _
+  refine Finset.sum_congr rfl fun y _ => ?_
+  rw [SimpleGraph.adjMatrix_apply]
+  by_cases h : X.Adj x y
+  · have h' : y ∈ X.neighborSet x := h
+    rw [Set.indicator_of_mem h']
+    simp [h]
+  · have h' : y ∉ X.neighborSet x := h
+    rw [Set.indicator_of_notMem h']
+    simp [h]
+
+lemma wv_one (X : SimpleGraph (Fin n)) (x : Fin n) :
+    wv X 1 x = (((X.neighborSet x).ncard : ℕ) : ℤ) := by
+  classical
+  show ∑ y, Set.indicator (X.neighborSet x) (fun _ => (1 : ℤ)) y = _
+  have h : ∀ y, Set.indicator (X.neighborSet x) (fun _ => (1 : ℤ)) y
+      = if y ∈ X.neighborSet x then 1 else 0 := fun y => Set.indicator_apply _ _ _
+  simp only [h, Finset.sum_boole]
+  rw [Set.ncard_eq_toFinset_card']
+  congr 2
+  ext y
+  simp
+
+/-! ### BRIDGE BLOCK (appended verbatim to the graded file) -/
+
+/-- `F` with one new vertex `Fin.last k` joined to the root. -/
+def pend {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) : SimpleGraph (Fin (k + 1)) :=
+  SimpleGraph.fromRel fun a b : Fin (k + 1) =>
+    (∃ (ha : a.val < k) (hb : b.val < k), F.Adj ⟨a.val, ha⟩ ⟨b.val, hb⟩) ∨
+    (a.val = ρ.val ∧ b.val = k)
+
+lemma pend_cast {k : ℕ} (F : SimpleGraph (Fin k)) (ρ a b : Fin k) :
+    (pend F ρ).Adj (Fin.castSucc a) (Fin.castSucc b) ↔ F.Adj a b := by
+  unfold pend
+  rw [SimpleGraph.fromRel_adj]
+  constructor
+  · rintro ⟨-, (⟨ha, hb, h⟩ | ⟨-, h⟩) | (⟨ha, hb, h⟩ | ⟨-, h⟩)⟩
+    · exact h
+    · exact absurd h (Nat.ne_of_lt b.isLt)
+    · exact h.symm
+    · exact absurd h (Nat.ne_of_lt a.isLt)
+  · intro h
+    exact ⟨fun e => F.ne_of_adj h (Fin.castSucc_injective _ e),
+      Or.inl (Or.inl ⟨a.isLt, b.isLt, h⟩)⟩
+
+lemma pend_last {k : ℕ} (F : SimpleGraph (Fin k)) (ρ a : Fin k) :
+    (pend F ρ).Adj (Fin.castSucc a) (Fin.last k) ↔ a = ρ := by
+  unfold pend
+  rw [SimpleGraph.fromRel_adj]
+  constructor
+  · rintro ⟨-, (⟨ha, hb, h⟩ | ⟨h, -⟩) | (⟨ha, hb, h⟩ | ⟨h, -⟩)⟩
+    · exact absurd hb (lt_irrefl k)
+    · exact Fin.ext h
+    · exact absurd ha (lt_irrefl k)
+    · exact absurd h (Nat.ne_of_gt ρ.isLt)
+  · rintro rfl
+    exact ⟨(Fin.castSucc_lt_last a).ne, Or.inl (Or.inr ⟨rfl, rfl⟩)⟩
+
+/-- Restriction of a homomorphism of `pend F ρ` to `F`. -/
+def restr {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (X : SimpleGraph (Fin n))
+    (ψ : pend F ρ →g X) : F →g X :=
+  ⟨fun a => ψ (Fin.castSucc a), fun {a b} h => ψ.map_adj ((pend_cast F ρ a b).2 h)⟩
+
+/-- Extension of a homomorphism of `F` by a neighbour of the image of the root. -/
+def ext1 {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (X : SimpleGraph (Fin n))
+    (φ : F →g X) (y : Fin n) (hy : X.Adj (φ ρ) y) : pend F ρ →g X :=
+  ⟨fun a => Fin.lastCases y (fun a => φ a) a, by
+    intro a b h
+    induction a using Fin.lastCases with
+    | last =>
+      induction b using Fin.lastCases with
+      | last => exact (h.ne rfl).elim
+      | cast b =>
+        have hb : b = ρ := (pend_last F ρ b).1 h.symm
+        subst hb
+        simp only [Fin.lastCases_last, Fin.lastCases_castSucc]
+        exact hy.symm
+    | cast a =>
+      induction b using Fin.lastCases with
+      | last =>
+        have ha : a = ρ := (pend_last F ρ a).1 h
+        subst ha
+        simp only [Fin.lastCases_last, Fin.lastCases_castSucc]
+        exact hy
+      | cast b =>
+        simp only [Fin.lastCases_castSucc]
+        exact φ.map_adj ((pend_cast F ρ a b).1 h)⟩
+
+lemma ext1_last {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (X : SimpleGraph (Fin n))
+    (φ : F →g X) (y : Fin n) (hy : X.Adj (φ ρ) y) : ext1 F ρ X φ y hy (Fin.last k) = y := by
+  show Fin.lastCases y (fun a => φ a) (Fin.last k) = y
+  simp only [Fin.lastCases_last]
+
+lemma ext1_cast {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (X : SimpleGraph (Fin n))
+    (φ : F →g X) (y : Fin n) (hy : X.Adj (φ ρ) y) (a : Fin k) :
+    ext1 F ρ X φ y hy (Fin.castSucc a) = φ a := by
+  show Fin.lastCases y (fun a => φ a) (Fin.castSucc a) = φ a
+  simp only [Fin.lastCases_castSucc]
+
+/-- Homomorphisms of `pend F ρ` are pairs (homomorphism of `F`, neighbour of the root image). -/
+def pendEquiv {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (X : SimpleGraph (Fin n)) :
+    (pend F ρ →g X) ≃ {p : (F →g X) × Fin n // X.Adj (p.1 ρ) p.2} where
+  toFun ψ := ⟨(restr F ρ X ψ, ψ (Fin.last k)), ψ.map_adj ((pend_last F ρ ρ).2 rfl)⟩
+  invFun p := ext1 F ρ X p.1.1 p.1.2 p.2
+  left_inv ψ := by
+    refine DFunLike.ext _ _ fun a => ?_
+    induction a using Fin.lastCases with
+    | last => exact ext1_last F ρ X (restr F ρ X ψ) (ψ (Fin.last k)) _
+    | cast a => exact ext1_cast F ρ X (restr F ρ X ψ) (ψ (Fin.last k)) _ a
+  right_inv p := by
+    refine Subtype.ext (Prod.ext ?_ ?_)
+    · exact DFunLike.ext _ _ fun a => ext1_cast F ρ X p.1.1 p.1.2 p.2 a
+    · exact ext1_last F ρ X p.1.1 p.1.2 p.2
+
+lemma hom_finite {m : ℕ} (P : SimpleGraph (Fin m)) (X : SimpleGraph (Fin n)) : Finite (P →g X) :=
+  Finite.of_injective (fun φ : P →g X => (φ : Fin m → Fin n)) DFunLike.coe_injective
+
+lemma pend_sum {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (X : SimpleGraph (Fin n))
+    [DecidableRel X.Adj] [Fintype (F →g X)] [Fintype (pend F ρ →g X)]
+    (w : (F →g X) → Fin n → ℤ) :
+    ∑ ψ : pend F ρ →g X, w (restr F ρ X ψ) (ψ (Fin.last k))
+      = ∑ φ : F →g X, ∑ y, X.adjMatrix ℤ (φ ρ) y * w φ y := by
+  classical
+  have e1 : ∑ ψ : pend F ρ →g X, w (restr F ρ X ψ) (ψ (Fin.last k))
+      = ∑ p : {p : (F →g X) × Fin n // X.Adj (p.1 ρ) p.2}, w p.1.1 p.1.2 :=
+    Equiv.sum_comp (pendEquiv F ρ X) (fun p => w p.1.1 p.1.2)
+  have e2 : ∑ p : {p : (F →g X) × Fin n // X.Adj (p.1 ρ) p.2}, w p.1.1 p.1.2
+      = ∑ p ∈ (Finset.univ.filter fun p : (F →g X) × Fin n => X.Adj (p.1 ρ) p.2), w p.1 p.2 :=
+    (Finset.sum_subtype _ (fun p => by simp) (fun p : (F →g X) × Fin n => w p.1 p.2)).symm
+  rw [e1, e2, Finset.sum_filter, Fintype.sum_prod_type]
+  refine Finset.sum_congr rfl fun φ _ => Finset.sum_congr rfl fun y _ => ?_
+  show (if X.Adj (φ ρ) y then w φ y else 0) = X.adjMatrix ℤ (φ ρ) y * w φ y
+  by_cases h : X.Adj (φ ρ) y <;> simp [SimpleGraph.adjMatrix_apply, h]
+
+lemma rh_sum {k : ℕ} (F : SimpleGraph (Fin k)) (σ : Fin k) (X : SimpleGraph (Fin n))
+    [Fintype (F →g X)] (g : Fin n → ℤ) :
+    ∑ x, rh F σ X x * g x = ∑ φ : F →g X, g (φ σ) := by
+  classical
+  have h : ∀ x, rh F σ X x = ∑ φ : F →g X, if φ σ = x then (1 : ℤ) else 0 := by
+    intro x
+    unfold rh
+    rw [Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.sum_boole]
+  simp only [h, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun φ _ => ?_
+  simp
+
+lemma card_rh {m : ℕ} (P : SimpleGraph (Fin m)) (σ : Fin m) (X : SimpleGraph (Fin n)) :
+    (Nat.card (P →g X) : ℤ) = ∑ x, rh P σ X x := by
+  classical
+  haveI : Fintype (P →g X) := @Fintype.ofFinite _ (hom_finite P X)
+  have h := rh_sum P σ X (fun _ => (1 : ℤ))
+  simp only [mul_one] at h
+  rw [h, Nat.card_eq_fintype_card]
+  simp
+
+lemma pend_rh_last {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (X : SimpleGraph (Fin n))
+    [DecidableRel X.Adj] (g : Fin n → ℤ) :
+    ∑ y, rh (pend F ρ) (Fin.last k) X y * g y
+      = ∑ x, rh F ρ X x * ∑ y, X.adjMatrix ℤ x y * g y := by
+  haveI : Fintype (F →g X) := @Fintype.ofFinite _ (hom_finite F X)
+  haveI : Fintype ((pend F ρ) →g X) := @Fintype.ofFinite _ (hom_finite (pend F ρ) X)
+  rw [rh_sum (pend F ρ) (Fin.last k) X g, rh_sum F ρ X (fun x => ∑ y, X.adjMatrix ℤ x y * g y)]
+  exact pend_sum F ρ X (fun _ y => g y)
+
+lemma pend_rh_cast {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (X : SimpleGraph (Fin n))
+    [DecidableRel X.Adj] (g : Fin n → ℤ) :
+    ∑ x, rh (pend F ρ) (Fin.castSucc ρ) X x * g x
+      = ∑ x, rh F ρ X x * ((∑ y, X.adjMatrix ℤ x y) * g x) := by
+  haveI : Fintype (F →g X) := @Fintype.ofFinite _ (hom_finite F X)
+  haveI : Fintype ((pend F ρ) →g X) := @Fintype.ofFinite _ (hom_finite (pend F ρ) X)
+  rw [rh_sum (pend F ρ) (Fin.castSucc ρ) X g,
+    rh_sum F ρ X (fun x => (∑ y, X.adjMatrix ℤ x y) * g x)]
+  refine (pend_sum F ρ X (fun φ _ => g (φ ρ))).trans (Finset.sum_congr rfl fun φ _ => ?_)
+  rw [Finset.sum_mul]
+
+/-- `F` with a path of `j` new vertices attached at the root; the new root is the end of the
+path. -/
+def tailPat {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) :
+    (j : ℕ) → SimpleGraph (Fin (k + j)) × Fin (k + j)
+  | 0 => (F, ρ)
+  | j + 1 => (pend (tailPat F ρ j).1 (tailPat F ρ j).2, Fin.last (k + j))
+
+/-- `F` with `m` new pendant vertices attached at the root; the root stays. -/
+def starPat {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) :
+    (m : ℕ) → SimpleGraph (Fin (k + m)) × Fin (k + m)
+  | 0 => (F, ρ)
+  | m + 1 => (pend (starPat F ρ m).1 (starPat F ρ m).2, Fin.castSucc (starPat F ρ m).2)
+
+lemma tail_sum {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (X : SimpleGraph (Fin n))
+    [DecidableRel X.Adj] :
+    ∀ j i : ℕ, ∑ y, rh (tailPat F ρ j).1 (tailPat F ρ j).2 X y * wv X i y
+      = ∑ x, rh F ρ X x * wv X (i + j) x := by
+  intro j
+  induction j with
+  | zero => intro i; rfl
+  | succ j ih =>
+    intro i
+    show ∑ y, rh (pend (tailPat F ρ j).1 (tailPat F ρ j).2) (Fin.last (k + j)) X y * wv X i y
+      = ∑ x, rh F ρ X x * wv X (i + (j + 1)) x
+    rw [pend_rh_last]
+    have e : ∀ x, ∑ y, X.adjMatrix ℤ x y * wv X i y = wv X (i + 1) x := fun x =>
+      (wv_succ_adj X i x).symm
+    simp only [e]
+    rw [ih (i + 1)]
+    have hij : i + 1 + j = i + (j + 1) := by omega
+    rw [hij]
+
+lemma star_sum {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (X : SimpleGraph (Fin n))
+    [DecidableRel X.Adj] :
+    ∀ (m : ℕ) (g : Fin n → ℤ), ∑ x, rh (starPat F ρ m).1 (starPat F ρ m).2 X x * g x
+      = ∑ x, rh F ρ X x * ((∑ y, X.adjMatrix ℤ x y) ^ m * g x) := by
+  intro m
+  induction m with
+  | zero =>
+    intro g
+    show ∑ x, rh F ρ X x * g x = _
+    refine Finset.sum_congr rfl fun x _ => ?_
+    rw [pow_zero, one_mul]
+  | succ m ih =>
+    intro g
+    show ∑ x, rh (pend (starPat F ρ m).1 (starPat F ρ m).2)
+        (Fin.castSucc (starPat F ρ m).2) X x * g x = _
+    rw [pend_rh_cast, ih]
+    refine Finset.sum_congr rfl fun x _ => ?_
+    ring
+
+/-- **Bridge 1.**  Homomorphisms of the pattern with a tail of length `j`: a rooted homomorphism
+of `F` and a walk of length `j` from the image of the root. -/
+theorem tail_bridge {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (X : SimpleGraph (Fin n))
+    (j : ℕ) :
+    (Nat.card ((tailPat F ρ j).1 →g X) : ℤ) = ∑ x, rh F ρ X x * wv X j x := by
+  classical
+  have h := tail_sum F ρ X j 0
+  rw [Nat.zero_add] at h
+  rw [card_rh (tailPat F ρ j).1 (tailPat F ρ j).2 X, ← h]
+  refine Finset.sum_congr rfl fun y _ => ?_
+  show _ = _ * (1 : ℤ)
+  rw [mul_one]
+
+/-- **Bridge 2.**  Homomorphisms of the pattern with `m` pendant edges at the root: a rooted
+homomorphism of `F` and `m` neighbours of the image of the root. -/
+theorem star_bridge {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (X : SimpleGraph (Fin n))
+    (m : ℕ) :
+    (Nat.card ((starPat F ρ m).1 →g X) : ℤ)
+      = ∑ x, rh F ρ X x * (((X.neighborSet x).ncard : ℕ) : ℤ) ^ m := by
+  classical
+  have h := star_sum F ρ X m (fun _ => 1)
+  have e1 : ∑ x, rh (starPat F ρ m).1 (starPat F ρ m).2 X x
+      = ∑ x, rh (starPat F ρ m).1 (starPat F ρ m).2 X x * (fun _ : Fin n => (1 : ℤ)) x :=
+    Finset.sum_congr rfl fun x _ => (mul_one _).symm
+  rw [card_rh (starPat F ρ m).1 (starPat F ρ m).2 X, e1, h]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  have hd : ∑ y, X.adjMatrix ℤ x y = (((X.neighborSet x).ncard : ℕ) : ℤ) := by
+    rw [← wv_one X x]
+    refine ((wv_succ_adj X 0 x).trans (Finset.sum_congr rfl fun y _ => ?_)).symm
+    show _ * (1 : ℤ) = _
+    rw [mul_one]
+  rw [hd, mul_one]
+
+/-! ### DEGREE WORD BLOCK: degree-power coloured closed walks are rooted homomorphism counts -/
+
+/-- Round 58's coloured product: `cw M [x₁, …, x_m] = M * diag x₁ * M * ⋯ * diag x_m * M`. -/
+def cw {R : Type*} [CommRing R] (M : Matrix (Fin n) (Fin n) R) :
+    List (Fin n → R) → Matrix (Fin n) (Fin n) R
+  | [] => M
+  | x :: xs => M * Matrix.diagonal x * cw M xs
+
+lemma cw_cons_apply {R : Type*} [CommRing R] (M : Matrix (Fin n) (Fin n) R) (x : Fin n → R)
+    (xs : List (Fin n → R)) (i j : Fin n) :
+    cw M (x :: xs) i j = ∑ u, M i u * x u * cw M xs u j := by
+  change (M * Matrix.diagonal x * cw M xs) i j = _
+  rw [Matrix.mul_apply]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  rw [Matrix.mul_diagonal]
+
+/-! #### (start of the part appended to the graded file) -/
+
+/-- The degree as a row sum of the adjacency matrix. -/
+def dA (X : SimpleGraph (Fin n)) [DecidableRel X.Adj] (z : Fin n) : ℤ := ∑ w, X.adjMatrix ℤ z w
+
+lemma dA_ncard (X : SimpleGraph (Fin n)) [DecidableRel X.Adj] (x : Fin n) :
+    dA X x = (((X.neighborSet x).ncard : ℕ) : ℤ) := by
+  rw [← wv_one X x]
+  refine ((wv_succ_adj X 0 x).trans (Finset.sum_congr rfl fun y _ => ?_)).symm
+  show _ * (1 : ℤ) = _
+  rw [mul_one]
+
+/-- Doubly rooted homomorphism count. -/
+noncomputable def rh2 {k : ℕ} (F : SimpleGraph (Fin k)) (α β : Fin k) (X : SimpleGraph (Fin n))
+    (x y : Fin n) : ℤ := (Nat.card {φ : F →g X // φ α = x ∧ φ β = y} : ℤ)
+
+lemma rh2_sum {k : ℕ} (F : SimpleGraph (Fin k)) (α β : Fin k) (X : SimpleGraph (Fin n))
+    [Fintype (F →g X)] (u : Fin n → Fin n → ℤ) :
+    ∑ x, ∑ y, rh2 F α β X x y * u x y = ∑ φ : F →g X, u (φ α) (φ β) := by
+  classical
+  have h : ∀ x y, rh2 F α β X x y
+      = ∑ φ : F →g X, if (φ α = x ∧ φ β = y) then (1 : ℤ) else 0 := by
+    intro x y
+    unfold rh2
+    rw [Nat.card_eq_fintype_card, Fintype.card_subtype, Finset.sum_boole]
+  have h2 : ∀ x, ∑ y, rh2 F α β X x y * u x y
+      = ∑ φ : F →g X, if φ α = x then u x (φ β) else 0 := by
+    intro x
+    simp only [h, Finset.sum_mul]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun φ _ => ?_
+    by_cases hx : φ α = x
+    · simp [hx]
+    · simp [hx]
+  simp only [h2]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun φ _ => ?_
+  simp
+
+lemma step_sum {k : ℕ} (F : SimpleGraph (Fin k)) (α β : Fin k) (X : SimpleGraph (Fin n))
+    [DecidableRel X.Adj] (u : Fin n → Fin n → ℤ) :
+    ∑ x, ∑ y, rh2 (pend F β) (Fin.castSucc α) (Fin.last k) X x y * u x y
+      = ∑ x, ∑ z, rh2 F α β X x z * ∑ y, X.adjMatrix ℤ z y * u x y := by
+  haveI : Fintype (F →g X) := @Fintype.ofFinite _ (hom_finite F X)
+  haveI : Fintype ((pend F β) →g X) := @Fintype.ofFinite _ (hom_finite (pend F β) X)
+  rw [rh2_sum (pend F β) (Fin.castSucc α) (Fin.last k) X u,
+    rh2_sum F α β X (fun x z => ∑ y, X.adjMatrix ℤ z y * u x y)]
+  exact pend_sum F β X (fun φ y => u (φ α) y)
+
+lemma dec_sum {k : ℕ} (F : SimpleGraph (Fin k)) (α β : Fin k) (X : SimpleGraph (Fin n))
+    [DecidableRel X.Adj] (u : Fin n → Fin n → ℤ) :
+    ∑ x, ∑ y, rh2 (pend F β) (Fin.castSucc α) (Fin.castSucc β) X x y * u x y
+      = ∑ x, ∑ y, rh2 F α β X x y * (dA X y * u x y) := by
+  haveI : Fintype (F →g X) := @Fintype.ofFinite _ (hom_finite F X)
+  haveI : Fintype ((pend F β) →g X) := @Fintype.ofFinite _ (hom_finite (pend F β) X)
+  rw [rh2_sum (pend F β) (Fin.castSucc α) (Fin.castSucc β) X u,
+    rh2_sum F α β X (fun x y => dA X y * u x y)]
+  refine (pend_sum F β X (fun φ _ => u (φ α) (φ β))).trans (Finset.sum_congr rfl fun φ _ => ?_)
+  show _ = (∑ z, X.adjMatrix ℤ (φ β) z) * u (φ α) (φ β)
+  rw [Finset.sum_mul]
+
+/-- Homomorphisms of `F` plus the edge `αβ` are the homomorphisms of `F` that map `α`, `β` to
+adjacent vertices. -/
+def closeEquiv {k : ℕ} (F : SimpleGraph (Fin k)) (α β : Fin k) (hαβ : α ≠ β)
+    (X : SimpleGraph (Fin n)) :
+    ((F ⊔ SimpleGraph.edge α β) →g X) ≃ {φ : F →g X // X.Adj (φ α) (φ β)} where
+  toFun ψ := ⟨⟨fun a => ψ a, fun {a b} h =>
+      ψ.map_adj ((SimpleGraph.sup_adj _ _ _ _).2 (Or.inl h))⟩,
+    ψ.map_adj ((SimpleGraph.sup_adj _ _ _ _).2
+      (Or.inr ((SimpleGraph.edge_adj α β α β).2 ⟨Or.inl ⟨rfl, rfl⟩, hαβ⟩)))⟩
+  invFun p := ⟨fun a => p.1 a, by
+    intro a b h
+    rcases (SimpleGraph.sup_adj _ _ _ _).1 h with h | h
+    · exact p.1.map_adj h
+    · rcases (SimpleGraph.edge_adj α β a b).1 h with ⟨(⟨ha, hb⟩ | ⟨ha, hb⟩), -⟩
+      · rw [ha, hb]
+        exact p.2
+      · rw [ha, hb]
+        exact p.2.symm⟩
+  left_inv ψ := DFunLike.ext _ _ fun _ => rfl
+  right_inv p := Subtype.ext (DFunLike.ext _ _ fun _ => rfl)
+
+lemma close_sum {k : ℕ} (F : SimpleGraph (Fin k)) (α β : Fin k) (hαβ : α ≠ β)
+    (X : SimpleGraph (Fin n)) [DecidableRel X.Adj] (g : Fin n → ℤ) :
+    ∑ x, rh (F ⊔ SimpleGraph.edge α β) α X x * g x
+      = ∑ x, ∑ y, rh2 F α β X x y * (X.adjMatrix ℤ y x * g x) := by
+  classical
+  haveI : Fintype (F →g X) := @Fintype.ofFinite _ (hom_finite F X)
+  haveI : Fintype ((F ⊔ SimpleGraph.edge α β) →g X) := @Fintype.ofFinite _ (hom_finite (F ⊔ SimpleGraph.edge α β) X)
+  rw [rh_sum (F ⊔ SimpleGraph.edge α β) α X g,
+    rh2_sum F α β X (fun x y => X.adjMatrix ℤ y x * g x)]
+  have e1 : ∑ ψ : (F ⊔ SimpleGraph.edge α β) →g X, g (ψ α)
+      = ∑ p : {φ : F →g X // X.Adj (φ α) (φ β)}, g (p.1 α) :=
+    Equiv.sum_comp (closeEquiv F α β hαβ X) (fun p => g (p.1 α))
+  have e2 : ∑ p : {φ : F →g X // X.Adj (φ α) (φ β)}, g (p.1 α)
+      = ∑ φ ∈ (Finset.univ.filter fun φ : F →g X => X.Adj (φ α) (φ β)), g (φ α) :=
+    (Finset.sum_subtype _ (fun p => by simp) (fun φ : F →g X => g (φ α))).symm
+  rw [e1, e2, Finset.sum_filter]
+  refine Finset.sum_congr rfl fun φ _ => ?_
+  by_cases h : X.Adj (φ α) (φ β)
+  · have h' : X.Adj (φ β) (φ α) := h.symm
+    simp [SimpleGraph.adjMatrix_apply, h, h']
+  · have h' : ¬ X.Adj (φ β) (φ α) := fun h2 => h h2.symm
+    simp [SimpleGraph.adjMatrix_apply, h, h']
+
+/-- Homomorphisms of the one-vertex graph are the vertices. -/
+def botEquiv (X : SimpleGraph (Fin n)) : ((⊥ : SimpleGraph (Fin 1)) →g X) ≃ Fin n where
+  toFun φ := φ 0
+  invFun x := ⟨fun _ => x, fun {a b} h => by simp at h⟩
+  left_inv φ := DFunLike.ext _ _ fun a => by
+    show φ 0 = φ a
+    rw [Subsingleton.elim a 0]
+  right_inv _ := rfl
+
+lemma base_sum (X : SimpleGraph (Fin n)) (u : Fin n → Fin n → ℤ) :
+    ∑ x, ∑ z, rh2 (⊥ : SimpleGraph (Fin 1)) 0 0 X x z * u x z = ∑ x, u x x := by
+  classical
+  haveI : Fintype ((⊥ : SimpleGraph (Fin 1)) →g X) := @Fintype.ofFinite _ (hom_finite (⊥ : SimpleGraph (Fin 1)) X)
+  rw [rh2_sum]
+  exact Equiv.sum_comp (botEquiv X) (fun x => u x x)
+
+/-- Doubly rooted patterns: number of vertices, graph, first root, second root. -/
+abbrev Pat := Σ N : ℕ, SimpleGraph (Fin N) × Fin N × Fin N
+
+/-- Rooted patterns: number of vertices, graph, root. -/
+abbrev Pat1 := Σ N : ℕ, SimpleGraph (Fin N) × Fin N
+
+/-- One vertex, both roots on it. -/
+def p0 : Pat := ⟨1, ⊥, 0, 0⟩
+
+/-- A new vertex joined to the second root; it becomes the second root. -/
+def stepP (p : Pat) : Pat := ⟨p.1 + 1, pend p.2.1 p.2.2.2, Fin.castSucc p.2.2.1, Fin.last p.1⟩
+
+/-- A new pendant vertex at the second root; the roots stay. -/
+def decP (p : Pat) : Pat :=
+  ⟨p.1 + 1, pend p.2.1 p.2.2.2, Fin.castSucc p.2.2.1, Fin.castSucc p.2.2.2⟩
+
+def decN (p : Pat) : ℕ → Pat
+  | 0 => p
+  | m + 1 => decP (decN p m)
+
+/-- Join the two roots by an edge; keep the first root. -/
+def closeP (p : Pat) : Pat1 := ⟨p.1, p.2.1 ⊔ SimpleGraph.edge p.2.2.1 p.2.2.2, p.2.2.1⟩
+
+/-- The pattern of a closed walk whose inner vertices carry `m₁, m₂, …` pendant vertices,
+continued from the doubly rooted pattern `p`. -/
+def build : Pat → List ℕ → Pat1
+  | p, [] => closeP p
+  | p, m :: ms => build (decN (stepP p) m) ms
+
+lemma good_step (p : Pat) : (stepP p).2.2.1 ≠ (stepP p).2.2.2 :=
+  (Fin.castSucc_lt_last p.2.2.1).ne
+
+lemma good_dec (p : Pat) (h : p.2.2.1 ≠ p.2.2.2) : (decP p).2.2.1 ≠ (decP p).2.2.2 :=
+  fun e => h (Fin.castSucc_injective _ e)
+
+lemma good_decN (p : Pat) (h : p.2.2.1 ≠ p.2.2.2) : ∀ m, (decN p m).2.2.1 ≠ (decN p m).2.2.2
+  | 0 => h
+  | m + 1 => good_dec _ (good_decN p h m)
+
+lemma decN_size (p : Pat) : ∀ m, (decN p m).1 = p.1 + m
+  | 0 => rfl
+  | m + 1 => by
+    show (decN p m).1 + 1 = p.1 + (m + 1)
+    rw [decN_size p m]
+    rfl
+
+lemma build_size : ∀ (ms : List ℕ) (p : Pat),
+    (build p ms).1 = p.1 + (ms.map fun m => m + 1).sum
+  | [], p => rfl
+  | m :: ms, p => by
+    show (build (decN (stepP p) m) ms).1 = _
+    rw [build_size ms, decN_size, List.map_cons, List.sum_cons]
+    show p.1 + 1 + m + (List.map (fun m => m + 1) ms).sum
+      = p.1 + (m + 1 + (List.map (fun m => m + 1) ms).sum)
+    omega
+
+lemma decN_sum (X : SimpleGraph (Fin n)) [DecidableRel X.Adj] (p : Pat) :
+    ∀ (m : ℕ) (u : Fin n → Fin n → ℤ),
+      ∑ x, ∑ y, rh2 (decN p m).2.1 (decN p m).2.2.1 (decN p m).2.2.2 X x y * u x y
+        = ∑ x, ∑ y, rh2 p.2.1 p.2.2.1 p.2.2.2 X x y * (dA X y ^ m * u x y) := by
+  intro m
+  induction m with
+  | zero =>
+    intro u
+    show ∑ x, ∑ y, rh2 p.2.1 p.2.2.1 p.2.2.2 X x y * u x y = _
+    refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
+    rw [pow_zero, one_mul]
+  | succ m ih =>
+    intro u
+    refine (dec_sum (decN p m).2.1 (decN p m).2.2.1 (decN p m).2.2.2 X u).trans
+      ((ih _).trans ?_)
+    refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
+    ring
+
+lemma build_sum (X : SimpleGraph (Fin n)) [DecidableRel X.Adj] :
+    ∀ (ms : List ℕ) (p : Pat), p.2.2.1 ≠ p.2.2.2 → ∀ g : Fin n → ℤ,
+      ∑ x, rh (build p ms).2.1 (build p ms).2.2 X x * g x
+        = ∑ x, ∑ y, rh2 p.2.1 p.2.2.1 p.2.2.2 X x y *
+            (cw (X.adjMatrix ℤ) (ms.map fun m z => dA X z ^ m) y x * g x)
+  | [], p, hp, g => close_sum p.2.1 p.2.2.1 p.2.2.2 hp X g
+  | m :: ms, p, hp, g => by
+    have ih := build_sum X ms (decN (stepP p) m) (good_decN _ (good_step p) m) g
+    refine ih.trans ((decN_sum X (stepP p) m _).trans
+      ((step_sum p.2.1 p.2.2.1 p.2.2.2 X _).trans ?_))
+    refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
+    congr 1
+    rw [List.map_cons, cw_cons_apply, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun z _ => ?_
+    beta_reduce
+    ring
+
+/-- The number of vertices of the pattern of the word `m :: ms`. -/
+lemma degword_size (m : ℕ) (ms : List ℕ) :
+    (build (decN (stepP p0) m) ms).1 = 2 + m + (ms.map fun m => m + 1).sum := by
+  rw [build_size, decN_size]
+  rfl
+
+/-- **Degree-power coloured closed walks are rooted homomorphism counts.**  The closed walks
+`x₀, y₁, …, y_L, x₀` weighted by `∏ deg(y_i) ^ m_i` are the homomorphisms, rooted at `x₀`, of the
+cycle with `m_i` pendant vertices at its `i`-th vertex; the pattern does not depend on the graph. -/
+theorem degword_count (X : SimpleGraph (Fin n)) [DecidableRel X.Adj] (m : ℕ) (ms : List ℕ)
+    (x0 : Fin n) :
+    rh (build (decN (stepP p0) m) ms).2.1 (build (decN (stepP p0) m) ms).2.2 X x0
+      = cw (X.adjMatrix ℤ) ((m :: ms).map fun m z => dA X z ^ m) x0 x0 := by
+  classical
+  have h := build_sum X ms (decN (stepP p0) m) (good_decN _ (good_step p0) m)
+    (fun x => if x = x0 then 1 else 0)
+  have hl : ∑ x, rh (build (decN (stepP p0) m) ms).2.1 (build (decN (stepP p0) m) ms).2.2 X x
+        * (if x = x0 then (1 : ℤ) else 0)
+      = rh (build (decN (stepP p0) m) ms).2.1 (build (decN (stepP p0) m) ms).2.2 X x0 := by
+    simp
+  refine hl.symm.trans (h.trans ((decN_sum X (stepP p0) m _).trans
+    ((step_sum p0.2.1 p0.2.2.1 p0.2.2.2 X _).trans ((base_sum X _).trans ?_))))
+  rw [List.map_cons, cw_cons_apply, Finset.sum_eq_single x0]
+  · refine Finset.sum_congr rfl fun y _ => ?_
+    have e : (if x0 = x0 then (1 : ℤ) else 0) = 1 := by simp
+    beta_reduce
+    rw [e, mul_one]
+    ring
+  · intro b _ hb
+    beta_reduce
+    simp [hb]
+  · intro hx
+    exact absurd (Finset.mem_univ _) hx
+
+#print axioms degword_count
+#print axioms degword_size
+
+#print axioms tail_bridge
+#print axioms star_bridge
+
+end Recon.Scratch.R60B

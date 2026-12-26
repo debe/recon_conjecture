@@ -1,0 +1,4 @@
+lift identity verified in 600 instances (r = 2, 3, 4; a_i <= 4) on W2 and its twist
+symmetric parts P_k equal for W2 and its twist (k <= 5): True
+4-point product on the matching 4-cycle 1-5-0-4: W2 1  twist -1  (pattern C_4 with 4 roots; in range iff 4 s' <= n - 1 = 18; s'(W2) = 4)
+hub entries (B^a)(1,0), a <= 5 (all zero: the 3-point hub argument does not apply to W2): [0, 0, 0, 0, 0]
