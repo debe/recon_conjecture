@@ -1,0 +1,78 @@
+=== python3 calib.py   (named graphs; PR via the r58 reviewer's encoding, PR-plus via calib.prplus)
+Petersen minus an edge: graph6 IoCQPOePO n=10 m=14 degrees=[2, 2, 3, 3, 3, 3, 3, 3, 3, 3]
+   diam(G), diam(G^c) = (4, 2)  C0=False  noH1=True
+   PR (r58, marked, target or source) = False
+   PR-plus = True  target pairs (s,z): 46  source pairs (r,z): 78  bad (z,s,r,A) total: 136  first target: [(1, 0), (2, 0), (3, 0)]
+Petersen plus an edge: graph6 IxeA@GUAo n=10 m=16 degrees=[3, 3, 3, 3, 3, 3, 3, 3, 4, 4]
+   diam(G), diam(G^c) = (2, 2)  C0=True  noH1=True
+   PR (r58, marked, target or source) = True
+   PR-plus = True  target pairs (s,z): 70  source pairs (r,z): 84  bad (z,s,r,A) total: 76  first target: [(1, 0), (2, 0), (3, 0)]
+K3xK3 (Paley 9) minus an edge: graph6 HwS{aSf n=9 m=17 degrees=[3, 3, 4, 4, 4, 4, 4, 4, 4]
+   diam(G), diam(G^c) = (2, 2)  C0=True  noH1=True
+   PR (r58, marked, target or source) = True
+   PR-plus = True  target pairs (s,z): 42  source pairs (r,z): 62  bad (z,s,r,A) total: 74  first target: [(1, 0), (2, 0), (3, 0)]
+T(5) minus an edge: graph6 IEX|}vh|G n=10 m=29 degrees=[5, 5, 6, 6, 6, 6, 6, 6, 6, 6]
+   diam(G), diam(G^c) = (2, 2)  C0=True  noH1=True
+   PR (r58, marked, target or source) = True
+   PR-plus = True  target pairs (s,z): 70  source pairs (r,z): 84  bad (z,s,r,A) total: 76  first target: [(1, 0), (2, 0), (3, 0)]
+wheel W5: graph6 E|fG n=6 m=10 degrees=[3, 3, 3, 3, 3, 5]
+   diam(G), diam(G^c) = None  C0=False  noH1=True
+   PR (r58, marked, target or source) = True
+   PR-plus = True  target pairs (s,z): 30  source pairs (r,z): 30  bad (z,s,r,A) total: 0  first target: [(1, 0), (2, 0), (3, 0)]
+C7^2 minus an edge: graph6 FZM]W n=7 m=13 degrees=[3, 3, 4, 4, 4, 4, 4]
+   diam(G), diam(G^c) = (2, 3)  C0=False  noH1=False
+   PR (r58, marked, target or source) = True
+   PR-plus = True  target pairs (s,z): 38  source pairs (r,z): 30  bad (z,s,r,A) total: 12  first target: [(2, 0), (3, 0), (4, 0)]
+r58 witness I_NtmP]ug: graph6 I_NtmP]ug n=10 m=25 degrees=[3, 3, 5, 5, 5, 5, 6, 6, 6, 6]
+   diam(G), diam(G^c) = (2, 2)  C0=True  noH1=True
+   PR (r58, marked, target or source) = True
+   PR-plus = True  target pairs (s,z): 90  source pairs (r,z): 90  bad (z,s,r,A) total: 0  first target: [(1, 0), (2, 0), (3, 0)]
+r58 witness H^ooXKN: graph6 H^ooXKN n=9 m=18 degrees=[3, 3, 4, 4, 4, 4, 4, 5, 5]
+   diam(G), diam(G^c) = (2, 2)  C0=True  noH1=True
+   PR (r58, marked, target or source) = True
+   PR-plus = True  target pairs (s,z): 58  source pairs (r,z): 57  bad (z,s,r,A) total: 23  first target: [(2, 0), (3, 0), (4, 0)]
+=== python3 calib2.py paley9
+K3xK3 (Paley 9) minus a vertex: graph6 Gd[ci[ n=8 m=14 degrees=[3, 3, 3, 3, 4, 4, 4, 4]
+   diam(G), diam(G^c) = (2, 2)  C0=True  noH1=True
+   PR (r58, marked, target or source) = False
+   PR-plus = True  target pairs (s,z): 56  source pairs (r,z): 56  bad (z,s,r,A) total: 0  first target: [(1, 0), (2, 0), (3, 0)]
+=== python3 calib2.py paley13
+Paley 13 minus a vertex: graph6 KlthgsL`mEkL n=12 m=33 degrees=[5, 5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 6]
+   diam(G), diam(G^c) = (2, 2)  C0=True  noH1=True
+   PR (r58, marked, target or source) = False
+   PR-plus = True  target pairs (s,z): 132  source pairs (r,z): 132  bad (z,s,r,A) total: 0  first target: [(1, 0), (2, 0), (3, 0)]
+=== python3 calib2.py clebsch
+Clebsch minus a vertex: graph6 NWdPWEDQP`eGQH`D?PW n=15 m=35 degrees=[4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
+   diam(G), diam(G^c) = (2, 2)  C0=True  noH1=True
+   PR (r58, marked, target or source) = False
+   PR-plus = True  target pairs (s,z): 210  source pairs (r,z): 210  bad (z,s,r,A) total: 0  first target: [(1, 0), (2, 0), (3, 0)]
+=== python3 verify_witness.py   (independent literal check of Gd[ci[)
+graph6 Gd[ci[ n 8 m 14 degrees [3, 3, 3, 3, 4, 4, 4, 4]
+connected True co-connected True diam 2 co-diam 2
+isolated degree values: []
+PR-plus target form holds (literal brute force) at pairs: [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (0, 6)] of the first 6 pairs tested
+not PR: every one of the 56 ordered pairs has an explicit violation in target AND source form
+example: s=0 z=1 r=0 v=1 f={2: 2, 4: 3, 3: 4, 5: 5, 7: 6, 6: 7} w=4: v~f(w) is False, z~w is True
+WITNESS OK: C0, not PR, PR-plus
+=== python3 crosscheck.py 6   (self-test of calib.prplus against the literal Lean binders)
+calib.prplus agrees with the literal binders on 205 graphs; 62 of them have a bad triple
+=== python3 anchor.py 7   (stops at the first graph outside PR-plus; prints 'done None None' if there is none)
+done None None
+=== r44 eval_leaf.evaluate on Gd[ci[ (evidence only; conjunct value False = graph lies in that checked sibling family)
+_aut 8
+C0 (True, 'diam=2 codiam=2')
+P (True, '')
+D (True, '')
+N (False, 'degrees_narrow=True same_degree_same_card=True nonextending_card_iso=True')
+GLUE (True, '0 unique 2-cards, none factorises')
+PP (True, '')
+SW (False, '(u,v)=(0,2) |S1|=8 |S2|=16')
+AB (False, "a=3 b=2 u'=0 shift=0 nonsingular")
+CR1 (True, 'rank H1 = 6 (walk+degree rank 2)')
+WR (True, 'every vertex has a nonzero admissible δ')
+BS4 (None, '|allowed|=28 of 28; no decision procedure (not SRG-derived or no mate list)')
+TW (False, '(u,v,w)=(0, 1, 2) |T1|=0 |T2|=16')
+PH (False, '2-type of (0, 1) (class size 2): no K among 0 H1-candidates')
+H1 (False, 'rank U = 2 < n/2: no involution can have Sym(τ) ⊆ U')
+_time 0.0
+({'D-noH1': 'no', 'D-cyc': 'no'}, ['N', 'SW', 'AB', 'TW', 'PH'], ['BS4'])

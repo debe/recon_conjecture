@@ -1,0 +1,79 @@
+/-! Round 59: PR-plus = reconstruction from two degree-associated cards (one of them pinned).
+`H` ranges over the graphs that agree with `G` off `z` (a re-wiring of the one vertex `z`);
+`τ` is a degree-preserving relabelling that fixes `z`.  Every hypomorph of `G` has this shape
+after pulling it back along the card map at `z` (`pull`). -/
+
+/-- Degree is an isomorphism invariant (`ncard` form). -/
+lemma ncard_nbr_iso {V W : Type*} {K : SimpleGraph V} {L : SimpleGraph W} (e : K ≃g L) (x : V) :
+    (L.neighborSet (e x)).ncard = (K.neighborSet x).ncard := by
+  rw [← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq]
+  exact (Nat.card_congr (e.mapNeighborSet x)).symm
+
+/-- Pull-back along one filled card map.  `φz` is a card isomorphism at `z`, `σ` any relabelling:
+the graph `H = p⁻¹(H₀)` (`p` = `φz` filled by `z ↦ σ z`) is isomorphic to `H₀`, agrees with `G`
+off `z`, and `τ = p⁻¹ ∘ σ` fixes `z` and carries degrees and cards of `H₀` over to `H`.
+No deck is used. -/
+lemma pullCore {n : ℕ} {G H₀ : SimpleGraph (Fin n)} {z : Fin n} (σ : Fin n ≃ Fin n)
+    (φz : Recon.card G z ≃g Recon.card H₀ (σ z)) :
+    ∃ H : SimpleGraph (Fin n), ∃ τ : Fin n ≃ Fin n, Nonempty (H ≃g H₀) ∧
+      (∀ a b : Fin n, a ≠ z → b ≠ z → (H.Adj a b ↔ G.Adj a b)) ∧ τ z = z ∧
+      (∀ u : Fin n, (H.neighborSet (τ u)).ncard = (H₀.neighborSet (σ u)).ncard) ∧
+      (∀ t : Fin n, Nonempty (H₀.induce ({σ t}ᶜ : Set (Fin n)) ≃g
+        H.induce ({τ t}ᶜ : Set (Fin n)))) := by
+  classical
+  let p : Fin n ≃ Fin n := extE φz
+  have hpz : p z = σ z := extE_a φz
+  let e : H₀.comap p ≃g H₀ := { toEquiv := p, map_rel_iff' := Iff.rfl }
+  refine ⟨H₀.comap p, σ.trans p.symm, ⟨e⟩, ?_, ?_, ?_, ?_⟩
+  · intro a b ha hb
+    exact extE_adj φz a b ha hb
+  · show p.symm (σ z) = z
+    rw [← hpz]
+    exact p.symm_apply_apply z
+  · intro u
+    have h1 := ncard_nbr_iso e (p.symm (σ u))
+    have h2 : e (p.symm (σ u)) = σ u := p.apply_symm_apply (σ u)
+    rw [h2] at h1
+    exact h1.symm
+  · intro t
+    have hCD : ∀ x : Fin n, x ∈ ({p.symm (σ t)}ᶜ : Set (Fin n)) ↔ p x ∈ ({σ t}ᶜ : Set (Fin n)) := by
+      intro x
+      simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+      rw [Equiv.eq_symm_apply]
+    exact ⟨(isoOn (G := H₀.comap p) (H := H₀) p _ _ hCD (fun x y _ _ => Iff.rfl)).symm⟩
+
+/-- The pull-back of a hypomorph along the filled card map at `z`: a graph `H ≅ H₀` that
+agrees with `G` off `z`, with a relabelling `τ` fixing `z` that matches every card and every
+degree. -/
+lemma pull {n : ℕ} (hn : 3 ≤ n) {G H₀ : SimpleGraph (Fin n)} (hGH : Recon.Hypomorphic G H₀)
+    (z : Fin n) :
+    ∃ H : SimpleGraph (Fin n), ∃ τ : Fin n ≃ Fin n, Nonempty (H ≃g H₀) ∧
+      (∀ a b : Fin n, a ≠ z → b ≠ z → (H.Adj a b ↔ G.Adj a b)) ∧ τ z = z ∧
+      (∀ u : Fin n, (H.neighborSet (τ u)).ncard = (G.neighborSet u).ncard) ∧
+      (∀ t : Fin n, Nonempty (G.induce ({t}ᶜ : Set (Fin n)) ≃g H.induce ({τ t}ᶜ : Set (Fin n)))) := by
+  have hGH' := hGH
+  obtain ⟨σ, hσ⟩ := hGH
+  obtain ⟨H, τ, he, hoff, hτz, hdeg, hcard⟩ := pullCore σ (hσ z).some
+  refine ⟨H, τ, he, hoff, hτz, fun u => ?_, fun t => ?_⟩
+  · rw [hdeg u]
+    exact deg_T0 hn hGH' (hσ u).some.symm
+  · obtain ⟨c⟩ := hcard t
+    exact ⟨(hσ t).some.trans c⟩
+
+/-- Target form: the two cards `G - z`, `G - s` with the degree sequence determine `G`. -/
+theorem prplusS_reconstructible : Recon.ClassReconstructible (fun n G => PRPS) := by
+  intro n hn G hG H₀ hGH
+  obtain ⟨s, z, _, hrig⟩ := hG
+  obtain ⟨H, τ, ⟨e⟩, hoff, hτz, hdeg, hcard⟩ := pull hn hGH z
+  obtain ⟨e2⟩ := hrig H hoff τ hτz hdeg (hcard s)
+  exact ⟨e2.trans e⟩
+
+/-- Source form: the second card is the one that lands on the fixed vertex `r`. -/
+theorem prplusR_reconstructible : Recon.ClassReconstructible (fun n G => PRPR) := by
+  intro n hn G hG H₀ hGH
+  obtain ⟨r, z, _, hrig⟩ := hG
+  obtain ⟨H, τ, ⟨e⟩, hoff, hτz, hdeg, hcard⟩ := pull hn hGH z
+  have h := hcard (τ.symm r)
+  rw [Equiv.apply_symm_apply] at h
+  obtain ⟨e2⟩ := hrig H hoff τ hτz hdeg h
+  exact ⟨e2.trans e⟩

@@ -1,0 +1,268 @@
+"""Round 58 generator (gap-rigid and marked pair-rigid side families of the no-H1 leaves).
+Reads the trusted leaf statement files, step records and the gate's lint tables READ-ONLY and
+writes only Scratch drafts and scratchpad texts.  Nothing here is a gate or desk action."""
+import json, re, sys, os
+
+ROOT = "/home/db/repositories/recon_conjecture/"
+LEAN = ROOT + "lean/"
+SP = "/tmp/claude-1000/s/425738153279/scratchpad/r58/"
+C = "no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate"
+P = "conj_kelly_ulam__connected_dominating_or_diam2__"
+LEAF = {"D": P + "diam2_impure__" + C + "__no_h1", "E": P + "dominating_edge_impure__" + C + "__no_h1"}
+SLUGS = {"A": ("gap_rigid", "no_gap_rigid"), "B": ("pair_rigid", "no_pair_rigid")}
+PPS = P + "diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric"
+DEPS = ["kelly_edge_count", "kelly_card_edges_add_degree", PPS]
+SCR = LEAN + "Recon/Scratch/" + LEAF["D"] + "/"
+STMT_DIR = LEAN + "Recon/" + "Statements" + "/"
+STEP_DIR = ROOT + "ledger" + "/steps/"
+
+SET_Z = "({x, y, z}ᶜ : Set (Fin n))"
+SET_V = "({x, y, v}ᶜ : Set (Fin n))"
+SET_ZR = "({z, r}ᶜ : Set (Fin n))"
+SET_VS = "({v, s}ᶜ : Set (Fin n))"
+
+
+def DEG(a):
+    return f"(G.neighborSet {a}).ncard"
+
+
+def ISO(a):
+    return f"(∀ u : Fin n, {DEG('u')} ≠ {DEG(a)} + 1 ∧ {DEG('u')} + 1 ≠ {DEG(a)})"
+
+
+# ---- family A: the gap-rigid family (r35 Theorem 8-prime with the coloured rigidity of r38 O3a)
+GAP = f"(∀ w : Fin n, w ≠ x → w ≠ y → {DEG('w')} ≠ {DEG('x')} ∧ {DEG('w')} + 1 ≠ {DEG('x')} ∧ {DEG('w')} ≠ {DEG('x')} + 1)"
+MARK = f"((∀ w : {SET_Z}, G.Adj y (f w).1 ↔ G.Adj y w.1) ∨ (∀ w : {SET_Z}, G.Adj x (f w).1 ↔ G.Adj y w.1))"
+RIG = f"∀ v : Fin n, v ≠ x → v ≠ y → ∀ f : G.induce {SET_Z} ≃g G.induce {SET_V}, {MARK} → ∀ w : {SET_Z}, G.Adj v (f w).1 ↔ G.Adj z w.1"
+GR = f"(∃ x y z : Fin n, x ≠ y ∧ z ≠ x ∧ z ≠ y ∧ {DEG('x')} = {DEG('y')} ∧ {GAP} ∧ {RIG})"
+
+# ---- family B: marked pair-card rigidity, target form (fixed s) or source form (fixed r)
+WIN1 = f"(G.Adj z r → {DEG('r')} = {DEG('s')} ∨ {DEG('r')} = {DEG('s')} + 1)"
+WIN2 = f"(¬ G.Adj z r → {DEG('r')} = {DEG('s')} ∨ {DEG('r')} + 1 = {DEG('s')})"
+MARKB = f"(∀ w : {SET_ZR}, {ISO('w.1')} → {DEG('(f w).1')} = {DEG('w.1')})"
+RIGBODY = (f"{WIN1} → {WIN2} → ∀ f : G.induce {SET_ZR} ≃g G.induce {SET_VS}, {MARKB} → "
+           f"∀ w : {SET_ZR}, ¬ {ISO('w.1')} → (G.Adj v (f w).1 ↔ G.Adj z w.1)")
+MPRS = f"(∃ s z : Fin n, s ≠ z ∧ ∀ r v : Fin n, r ≠ z → v ≠ s → {RIGBODY})"
+MPRR = f"(∃ r z : Fin n, r ≠ z ∧ ∀ s v : Fin n, s ≠ z → v ≠ s → {RIGBODY})"
+PAIRRIGID = (f"(∃ s z : Fin n, s ≠ z ∧ ∀ r v : Fin n, r ≠ z → v ≠ s → ∀ f : G.induce {SET_ZR} ≃g "
+             f"G.induce {SET_VS}, ∀ w : {SET_ZR}, G.Adj v (f w).1 ↔ G.Adj z w.1)")
+PR = f"({MPRS} ∨ {MPRR})"
+# the paper family: repeated card, degree gap, (J; C) card-rigid at z (colour-preserving maps only)
+PAPERO3A = (f"(∃ x y z : Fin n, x ≠ y ∧ z ≠ x ∧ z ≠ y ∧ Nonempty (G.induce ({{x}}ᶜ : Set (Fin n)) ≃g "
+            f"G.induce ({{y}}ᶜ : Set (Fin n))) ∧ {GAP} ∧ ∀ v : Fin n, v ≠ x → v ≠ y → ∀ f : G.induce {SET_Z} ≃g "
+            f"G.induce {SET_V}, (∀ w : {SET_Z}, G.Adj y (f w).1 ↔ G.Adj y w.1) → ∀ w : {SET_Z}, "
+            f"G.Adj v (f w).1 ↔ G.Adj z w.1)")
+SIDE = {"A": GR, "B": PR}
+CHILD = {o: f"Recon.ClassReconstructible (fun n G => {SIDE[o]})" for o in "AB"}
+CHILD_PLAIN = f"Recon.ClassReconstructible (fun n G => {PAIRRIGID})"
+
+
+def subst(t):
+    for k, val in (("MPRS", MPRS), ("MPRR", MPRR), ("PAIRRIGID", PAIRRIGID), ("RIGBODY", RIGBODY),
+                   ("GAPRIGID", GR), ("PAPERO3A", PAPERO3A)):
+        t = re.sub(r"\b" + k + r"\b", lambda _m: val, t)
+    return t
+
+
+TITLE = {
+    "A": ("Degree-gap pair with one marked rigid card of the rest is reconstructible",
+          "No-H1 residual outside the gap-rigid family"),
+    "B": ("Graphs with a marked rigid pair of two-vertex deletions are reconstructible",
+          "No-H1 residual outside the marked pair-rigid family"),
+}
+EN = {
+    "A": ("Every graph G on at least 3 vertices is reconstructible if it has distinct vertices x, y, z with "
+          "deg x = deg y, no other vertex of degree deg x - 1, deg x or deg x + 1 (degree gap), and, writing "
+          "J = G - x - y: for every vertex v of J, every isomorphism f from J - z to J - v that carries the "
+          "neighbours of y onto the neighbours of y, or onto the neighbours of x, also carries the neighbours "
+          "of z onto the neighbours of v (f extended by z to v is an automorphism of J). This is r35 Theorem "
+          "8-prime with the coloured rigidity of r38 O3(a); the repeated card G - x isomorphic to G - y is "
+          "not assumed. (No source found; attribution UNVERIFIED.)",
+          "Every graph in the family of the parent leaf (every conjunct copied verbatim) that has no triple "
+          "x, y, z as in the sibling child (equal degrees with a degree gap, and the marked card rigidity of "
+          "G - x - y at z) is reconstructible."),
+    "B": ("Every graph G on at least 3 vertices is reconstructible if it has distinct vertices h, z of one of "
+          "two kinds. Call a degree value isolated if no vertex of G has degree one more or one less. Target "
+          "form (h = s fixed): for all vertices r other than z and v other than s with "
+          "deg r - [z adjacent r] equal to deg s - 1 or deg s, every isomorphism f from G - {z, r} to "
+          "G - {v, s} that preserves the G-degree of every vertex whose degree value is isolated satisfies "
+          "f(w) adjacent v iff w adjacent z, for every vertex w of G - {z, r} whose degree value is not "
+          "isolated. Source form (h = r fixed): the same for all s other than z and v other than s. With "
+          "no isolated degree value this is plain pair-card rigidity: every isomorphism of the two-vertex "
+          "deletions carries N(z) onto N(v). Contains the degree-gap family of r35 Theorem 8-prime and r38 "
+          "O3(a). (No source found; attribution UNVERIFIED.)",
+          "Every graph in the family of the parent leaf (every conjunct copied verbatim) that has no pair "
+          "of vertices with the marked pair-card rigidity of the sibling child, in the target form or in "
+          "the source form, is reconstructible."),
+}
+
+
+def leaf_body(tag):
+    s = open(STMT_DIR + "S_" + LEAF[tag] + ".lean").read()
+    m = re.search(r"\n  Recon\.ClassReconstructible \(fun n G => (.*)\)\n\n?/-- Negated twin", s, re.S)
+    b = m.group(1)
+    assert "\n" not in b
+    return b
+
+
+def child_rest(opt, tag):
+    return f"Recon.ClassReconstructible (fun n G => ({leaf_body(tag)}) ∧ ¬ {SIDE[opt]})"
+
+
+def status(sid):
+    return json.load(open(STEP_DIR + sid + ".json"))["status"]
+
+
+BODY = {"A": subst(open(SP + "body.lean").read()), "B": subst(open(SP + "extra.lean").read())}
+INCL = subst(open(SP + "incl.lean").read())
+FIN = {"A": "intro n hn G hG\n  exact {d}.gapRigid_reconstructible n hn G hG",
+       "B": "intro n hn G hG\n  exact hG.elim ({d}.mprS_reconstructible n hn G) ({d}.mprR_reconstructible n hn G)"}
+for t in list(BODY.values()) + [INCL]:
+    assert "sorry" not in t
+OPEN = f"open Recon.Checked.L_{PPS} (extE extE_a extE_ne extE_adj deg_extE deg_T0 ncard_sum)\n"
+
+RED = '''  intro hP hX n hn G hG
+  exact (Classical.em _).elim (fun hh => hP n hn G hh) (fun hh => hX n hn G ⟨hG, hh⟩)'''
+dev_tail = f'''
+/-! ## Candidate statements (inline texts) and the reduction shapes.
+`S_gap_rigid` (option A) and `S_pair_rigid` (option B) are the exact Prop texts proposed for
+the reduction child; both are closed below.  `ChildRest*` are the texts of the sibling children;
+they are candidate Props, NOT theorems. -/
+
+/-- Option A child (inline text, as a generated statement file would carry it). -/
+def S_gap_rigid : Prop :=
+  {CHILD["A"]}
+
+theorem gap_rigid_closed : S_gap_rigid := by
+  intro n hn G hG
+  exact gapRigid_reconstructible n hn G hG
+
+/-- Option B child (inline text): target form or source form of marked pair-card rigidity. -/
+def S_pair_rigid : Prop :=
+  {CHILD["B"]}
+
+theorem pair_rigid_closed : S_pair_rigid := by
+  intro n hn G hG
+  exact hG.elim (mprS_reconstructible n hn G) (mprR_reconstructible n hn G)
+
+/-- Option A sibling, D-line leaf (candidate Prop; open). -/
+def ChildRestA_D : Prop :=
+  {child_rest("A", "D")}
+
+/-- Option A sibling, E-line leaf (candidate Prop; open). -/
+def ChildRestA_E : Prop :=
+  {child_rest("A", "E")}
+
+/-- Option B sibling, D-line leaf (candidate Prop; open). -/
+def ChildRestB_D : Prop :=
+  {child_rest("B", "D")}
+
+/-- Option B sibling, E-line leaf (candidate Prop; open). -/
+def ChildRestB_E : Prop :=
+  {child_rest("B", "E")}
+
+theorem reduction_A_D : S_gap_rigid → ChildRestA_D → Recon.Statements.S_{LEAF["D"]} := by
+{RED}
+
+theorem reduction_A_E : S_gap_rigid → ChildRestA_E → Recon.Statements.S_{LEAF["E"]} := by
+{RED}
+
+theorem reduction_B_D : S_pair_rigid → ChildRestB_D → Recon.Statements.S_{LEAF["D"]} := by
+{RED}
+
+theorem reduction_B_E : S_pair_rigid → ChildRestB_E → Recon.Statements.S_{LEAF["E"]} := by
+{RED}
+
+/-- Option B leaves at most what option A leaves (family B contains family A). -/
+theorem restB_of_restA_D : ChildRestA_D → ChildRestB_D := by
+  intro h n hn G hG
+  exact h n hn G ⟨hG.1, fun hp => hG.2 (Or.inr (gapRigid_sub_mprR G hp))⟩
+
+theorem restB_of_restA_E : ChildRestA_E → ChildRestB_E := by
+  intro h n hn G hG
+  exact h n hn G ⟨hG.1, fun hp => hG.2 (Or.inr (gapRigid_sub_mprR G hp))⟩
+
+/-- With the side child closed, each leaf follows from its sibling child alone. -/
+theorem leaf_D_of_restB : ChildRestB_D → Recon.Statements.S_{LEAF["D"]} :=
+  reduction_B_D pair_rigid_closed
+
+theorem leaf_E_of_restB : ChildRestB_E → Recon.Statements.S_{LEAF["E"]} :=
+  reduction_B_E pair_rigid_closed
+'''
+NAMES = ["key", "gapRigid_reconstructible", "coreIso", "mainB", "mprS_reconstructible",
+         "mprR_reconstructible", "pairRigid_reconstructible", "gapRigid_sub_mprR", "paperO3a_sub_gapRigid", "gap_rigid_closed",
+         "pair_rigid_closed", "reduction_A_D", "reduction_A_E", "reduction_B_D", "reduction_B_E",
+         "restB_of_restA_D", "restB_of_restA_E", "leaf_D_of_restB", "leaf_E_of_restB"]
+dev = f'''import Mathlib
+{"".join(f"import Recon.Checked.L_{d}" + chr(10) for d in DEPS)}import Recon.Statements.S_{LEAF["D"]}
+import Recon.Statements.S_{LEAF["E"]}
+
+/-! Round 58 thinker draft: side families of the no-H1 leaves closed by one filled card map.
+Part A: the gap-rigid family (r35 Theorem 8-prime, r38 O3(a)).  Part B: marked pair-card
+rigidity.  Compiler artifact only; nothing here is a gate verdict.  Generated by `gen.py`. -/
+
+namespace Recon.Scratch.R58
+{OPEN}{BODY["A"]}
+{BODY["B"]}
+{INCL}
+{dev_tail}
+end Recon.Scratch.R58
+
+{"".join(f"#print axioms Recon.Scratch.R58.{nm}" + chr(10) for nm in NAMES)}'''
+os.makedirs(SCR, exist_ok=True)
+open(SCR + "r58_side.lean", "w").write(dev)
+open(SP + "child_gap_rigid.statement.txt", "w").write(CHILD["A"] + "\n")
+open(SP + "child_pair_rigid.statement.txt", "w").write(CHILD["B"] + "\n")
+open(SP + "aux_plain_pair_rigid.statement.txt", "w").write(CHILD_PLAIN + "\n")
+open(SP + "aux_paper_o3a.pred.txt", "w").write("fun n G => " + PAPERO3A + "\n")
+print("dev lines", len(dev.splitlines()))
+for opt in "AB":
+    print(opt, "side chars", len(CHILD[opt]))
+    for tag in "DE":
+        open(SP + f"child_rest_{opt}_{tag}.statement.txt", "w").write(child_rest(opt, tag) + "\n")
+        print(opt, tag, "rest chars", len(child_rest(opt, tag)), "id lens",
+              [len(LEAF[tag] + "__" + s) for s in SLUGS[opt]])
+for d in DEPS + [LEAF["D"], LEAF["E"]]:
+    print("status", status(d), d[-70:])
+
+# ---------------------------------------------------------------- gate-shaped candidates
+sys.dont_write_bytecode = True
+sys.path.insert(0, ROOT + "tools")
+import gate  # read-only use of the lint tables and the shape check
+
+for opt in "AB":
+    s1, s2 = SLUGS[opt]
+    for tag in "DE":
+        tgt = LEAF[tag] + "__" + s1
+        rest = LEAF[tag] + "__" + s2
+        decl = "Recon.Checked.L_" + tgt
+        imports = ["Mathlib"] + [f"Recon.Checked.L_{d}" for d in DEPS]
+        tail = (f"\nnamespace {decl}\n{OPEN}{BODY[opt]}\nend {decl}\n\n"
+                f"theorem {decl} : Recon.Statements.S_{tgt} := by\n  {FIN[opt].format(d=decl)}\n")
+        real = "".join(f"import {m}\n" for m in imports + [f"Recon.Statements.S_{tgt}"]) + tail
+        for rx, what in gate.FORBIDDEN_RE:
+            mm = rx.search(tail)
+            assert not mm, (what, mm.group(0), tail[: mm.start()].count("\n"))
+        assert "\t" not in real and "\r" not in real
+        gate.shape_check(tail, decl)
+        assert len(real.encode()) < gate.MAX_BYTES
+        open(SP + f"L_candidate_{opt}_{tag}.lean.txt", "w").write(real)
+        mock = ("".join(f"import {m}\n" for m in imports)
+                + f"\nnamespace Recon.Statements\nopen SimpleGraph\ndef S_{tgt} : Prop :=\n  {CHILD[opt]}\n"
+                  f"end Recon.Statements\n" + tail + f"\n#print axioms {decl}\n")
+        open(SCR + f"r58_side_gate_test_{opt}_{tag}.lean", "w").write(mock)
+        print("lint+shape ok", opt, tag, len(real.encode()), "bytes")
+        rfile = (f"import Mathlib\nimport Recon.Statements.S_{LEAF[tag]}\nimport Recon.Statements.S_{tgt}\n"
+                 f"import Recon.Statements.S_{rest}\n\ntheorem Recon.Checked.R_{LEAF[tag]}_r1 : "
+                 f"Recon.Statements.S_{tgt} → Recon.Statements.S_{rest} → Recon.Statements.S_{LEAF[tag]} := by\n"
+                 f"{RED}\n")
+        open(SP + f"R_candidate_{opt}_{tag}.lean.txt", "w").write(rfile)
+        bundle = {"parent": LEAF[tag], "by": "<reducer label>",
+                  "proof_file": f"lean/Recon/Scratch/{LEAF[tag]}/reduction.lean",
+                  "children": [
+                      {"slug": s1, "title": TITLE[opt][0], "statement_en": EN[opt][0],
+                       "statement_lean": CHILD[opt]},
+                      {"slug": s2, "title": TITLE[opt][1], "statement_en": EN[opt][1],
+                       "statement_lean": child_rest(opt, tag)}]}
+        open(SP + f"reduction_draft_{opt}_{tag}.json.txt", "w").write(
+            json.dumps(bundle, ensure_ascii=False, indent=1))

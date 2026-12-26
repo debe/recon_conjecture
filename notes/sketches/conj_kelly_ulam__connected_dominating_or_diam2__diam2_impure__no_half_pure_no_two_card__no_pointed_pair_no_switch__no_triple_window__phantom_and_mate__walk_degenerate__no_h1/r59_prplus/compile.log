@@ -1,0 +1,85 @@
+=== cd lean && lake env lean Recon/Scratch/<N>/r59_prplus.lean
+'Recon.Scratch.R59.ncard_nbr_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.deg_off' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.pullCore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.pull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.prplusS_iff_two_cards' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.regular_sub_prplus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.uniform_refuter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.not_prplus_of_not_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.prplusS_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.prplusR_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.coreIso' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R59.mainP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.pr_sub_prplus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.PRk_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.PRk_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.prplus_sub_PRk_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.PRk_top' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.PRplus_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.pr_sub_prplus'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.PRplus_sub_PRk_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.pair_plus_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.drop_pr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.reduction_D1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.reduction_E1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.reduction_D2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.reduction_E2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.leaf_D1_of_rest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.leaf_E1_of_rest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.leaf_D2_of_rest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.leaf_E2_of_rest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.rest_iff_repl_D1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.rest_iff_repl_E1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.rest_iff_repl_D2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.rest_iff_repl_E2' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0
+849e1ae0bd7ffbff002d9d5fd4fd7ba0a34c64695d787d20d1290c4e9678df62  Recon/Scratch/<N>/r59_prplus.lean
+=== cd lean && lake env lean Recon/Scratch/<N>/r59_prplus_gate_test_D1.lean
+Recon/Scratch/diam2_impure__NHP..WD__no_h1/r59_prplus_gate_test_D1.lean:8:4: warning: The declaration 'S_diam2_impure__NHP..WD__no_h1__no_pair_rigid__pair_plus' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+Recon/Scratch/diam2_impure__NHP..WD__no_h1/r59_prplus_gate_test_D1.lean:98:8: warning: The declaration 'Recon.Checked.L_diam2_impure__NHP..WD__no_h1__no_pair_rigid__pair_plus' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+'Recon.Checked.L_diam2_impure__NHP..WD__no_h1__no_pair_rigid__pair_plus' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit=0
+db8e8d8e112c11a536f8d8be67dfef9c2eeccf8546a21037b3c57e5c18dff68e  Recon/Scratch/<N>/r59_prplus_gate_test_D1.lean
+=== cd lean && lake env lean Recon/Scratch/<N>/r59_prplus_gate_test_E1.lean
+Recon/Scratch/diam2_impure__NHP..WD__no_h1/r59_prplus_gate_test_E1.lean:8:4: warning: The declaration 'S_dominating_edge_impure__NHP..WD__no_h1__no_pair_rigid__pair_plus' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+Recon/Scratch/diam2_impure__NHP..WD__no_h1/r59_prplus_gate_test_E1.lean:98:8: warning: The declaration 'Recon.Checked.L_dominating_edge_impure__NHP..WD__no_h1__no_pair_rigid__pair_plus' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+'Recon.Checked.L_dominating_edge_impure__NHP..WD__no_h1__no_pair_rigid__pair_plus' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit=0
+7eb16ec7747c5c982768a46cba77080dbb3b9dd2de413e970821d4332fdb4a86  Recon/Scratch/<N>/r59_prplus_gate_test_E1.lean
+=== cd lean && lake env lean Recon/Scratch/<N>/r59_prplus_gate_test_D2.lean
+Recon/Scratch/diam2_impure__NHP..WD__no_h1/r59_prplus_gate_test_D2.lean:8:4: warning: The declaration 'S_diam2_impure__NHP..WD__h1_cyclic__no_rigid_connected__r__x__rest__r__r__r__r__pp' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+Recon/Scratch/diam2_impure__NHP..WD__no_h1/r59_prplus_gate_test_D2.lean:98:8: warning: The declaration 'Recon.Checked.L_diam2_impure__NHP..WD__h1_cyclic__no_rigid_connected__r__x__rest__r__r__r__r__pp' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+'Recon.Checked.L_diam2_impure__NHP..WD__h1_cyclic__no_rigid_connected__r__x__rest__r__r__r__r__pp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit=0
+32e10f6e29ee8bf53f4461dc89e1f898f706fa34d5de51f97876600d46c5ee8b  Recon/Scratch/<N>/r59_prplus_gate_test_D2.lean
+=== cd lean && lake env lean Recon/Scratch/<N>/r59_prplus_gate_test_E2.lean
+Recon/Scratch/diam2_impure__NHP..WD__no_h1/r59_prplus_gate_test_E2.lean:8:4: warning: The declaration 'S_dominating_edge_impure__NHP..WD__h1_cyclic__no_rgd_conn__r__x__rest__r__r__r__r__pp' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+Recon/Scratch/diam2_impure__NHP..WD__no_h1/r59_prplus_gate_test_E2.lean:98:8: warning: The declaration 'Recon.Checked.L_dominating_edge_impure__NHP..WD__h1_cyclic__no_rgd_conn__r__x__rest__r__r__r__r__pp' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+'Recon.Checked.L_dominating_edge_impure__NHP..WD__h1_cyclic__no_rgd_conn__r__x__rest__r__r__r__r__pp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+exit=0
+1dc9550af697944203801f4b0e16fd60f9e06f4e9818f5169a58002aa6052e49  Recon/Scratch/<N>/r59_prplus_gate_test_E2.lean

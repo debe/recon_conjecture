@@ -1,0 +1,190 @@
+
+/-- The gap-rigid family of part A lies inside the fixed-source family of part B (`r = x`). -/
+theorem gapRigid_sub_mprR {n : ℕ} (G : SimpleGraph (Fin n)) : GAPRIGID → MPRR := by
+  rintro ⟨x, y, z, hxy, hzx, hzy, hdeg, hgap, hrig⟩
+  refine ⟨x, z, hzx.symm, ?_⟩
+  intro s v hsz hvs hw1 hw2 f hmark w hniso
+  -- the special degree is isolated
+  have hδ : ∀ u : Fin n, (G.neighborSet u).ncard ≠ (G.neighborSet x).ncard + 1 ∧
+      (G.neighborSet u).ncard + 1 ≠ (G.neighborSet x).ncard := by
+    intro u
+    by_cases hux : u = x
+    · rw [hux]; omega
+    by_cases huy : u = y
+    · rw [huy, ← hdeg]; omega
+    exact ⟨(hgap u hux huy).2.2, (hgap u hux huy).2.1⟩
+  have hcls : ∀ u : Fin n, (G.neighborSet u).ncard = (G.neighborSet x).ncard → u = x ∨ u = y := by
+    intro u hu
+    by_contra hcon
+    rw [not_or] at hcon
+    exact (hgap u hcon.1 hcon.2).1 hu
+  have hsδ : (G.neighborSet s).ncard = (G.neighborSet x).ncard := by
+    have h1 := hδ s
+    by_cases hadj : G.Adj z x
+    · rcases hw1 hadj with h | h <;> omega
+    · rcases hw2 hadj with h | h <;> omega
+  have hsxy := hcls s hsδ
+  have hmem : ∀ u : Fin n, u ∈ ({z, x}ᶜ : Set (Fin n)) ↔ u ≠ z ∧ u ≠ x := by
+    intro u
+    simp
+  have hmemv : ∀ u : Fin n, u ∈ ({v, s}ᶜ : Set (Fin n)) ↔ u ≠ v ∧ u ≠ s := by
+    intro u
+    simp
+  have hmem3 : ∀ a u : Fin n, u ∈ ({x, y, a}ᶜ : Set (Fin n)) ↔ u ≠ x ∧ u ≠ y ∧ u ≠ a := by
+    intro a u
+    simp
+  have hy : y ∈ ({z, x}ᶜ : Set (Fin n)) := (hmem y).2 ⟨hzy.symm, hxy.symm⟩
+  have hty := hmark ⟨y, hy⟩ (by rw [← hdeg]; exact hδ)
+  have ht := hcls _ (hty.trans hdeg.symm)
+  have htvs := (hmemv _).1 (f ⟨y, hy⟩).2
+  -- `{s, t} = {x, y}` with `t = f y`
+  have hne : ∀ u : Fin n, u ≠ s → u ≠ (f ⟨y, hy⟩).1 → u ≠ x ∧ u ≠ y := by
+    intro u h1 h2
+    rcases hsxy with hs | hs <;> rcases ht with ht' | ht'
+    · exact (htvs.2 (ht'.trans hs.symm)).elim
+    · exact ⟨fun h => h1 (h.trans hs.symm), fun h => h2 (h.trans ht'.symm)⟩
+    · exact ⟨fun h => h2 (h.trans ht'.symm), fun h => h1 (h.trans hs.symm)⟩
+    · exact (htvs.2 (ht'.trans hs.symm)).elim
+  have hvxy := hne v hvs (fun h => htvs.1 h.symm)
+  -- forward and backward membership
+  have hfwd : ∀ (u : Fin n) (hu : u ∈ ({x, y, z}ᶜ : Set (Fin n))),
+      (f ⟨u, (hmem u).2 ⟨((hmem3 z u).1 hu).2.2, ((hmem3 z u).1 hu).1⟩⟩).1 ∈
+        ({x, y, v}ᶜ : Set (Fin n)) := by
+    intro u hu
+    have h1 := (hmem3 z u).1 hu
+    have h2 := (hmemv _).1 (f ⟨u, (hmem u).2 ⟨h1.2.2, h1.1⟩⟩).2
+    have h3 : (f ⟨u, (hmem u).2 ⟨h1.2.2, h1.1⟩⟩).1 ≠ (f ⟨y, hy⟩).1 := by
+      intro h
+      have := f.injective (Subtype.ext h)
+      exact h1.2.1 (congrArg Subtype.val this)
+    have h4 := hne _ h2.2 h3
+    exact (hmem3 v _).2 ⟨h4.1, h4.2, h2.1⟩
+  have hbwd : ∀ (u : Fin n) (hu : u ∈ ({x, y, v}ᶜ : Set (Fin n))),
+      (f.symm ⟨u, (hmemv u).2 ⟨((hmem3 v u).1 hu).2.2, by
+        rcases hsxy with hs | hs
+        · rw [hs]; exact ((hmem3 v u).1 hu).1
+        · rw [hs]; exact ((hmem3 v u).1 hu).2.1⟩⟩).1 ∈ ({x, y, z}ᶜ : Set (Fin n)) := by
+    intro u hu
+    have h1 := (hmem3 v u).1 hu
+    generalize hu' : (⟨u, _⟩ : ({v, s}ᶜ : Set (Fin n))) = u'
+    have h2 := (hmem _).1 (f.symm u').2
+    refine (hmem3 z _).2 ⟨h2.2, fun h => ?_, h2.1⟩
+    have h5 : f.symm u' = ⟨y, hy⟩ := Subtype.ext h
+    have h6 : u' = f ⟨y, hy⟩ := by rw [← h5]; simp
+    have h7 : u = (f ⟨y, hy⟩).1 := by rw [← h6, ← hu']
+    rcases ht with ht' | ht'
+    · exact h1.1 (h7.trans ht')
+    · exact h1.2.1 (h7.trans ht')
+  let f' : G.induce ({x, y, z}ᶜ : Set (Fin n)) ≃g G.induce ({x, y, v}ᶜ : Set (Fin n)) :=
+    { toFun := fun u => ⟨_, hfwd u.1 u.2⟩
+      invFun := fun u => ⟨_, hbwd u.1 u.2⟩
+      left_inv := by
+        intro u
+        apply Subtype.ext
+        simp
+      right_inv := by
+        intro u
+        apply Subtype.ext
+        simp
+      map_rel_iff' := by
+        intro a b
+        exact f.map_rel_iff (a := ⟨a.1, _⟩) (b := ⟨b.1, _⟩) }
+  have hf' : ∀ u : ({x, y, z}ᶜ : Set (Fin n)),
+      (f' u).1 = (f ⟨u.1, (hmem u.1).2 ⟨((hmem3 z u.1).1 u.2).2.2, ((hmem3 z u.1).1 u.2).1⟩⟩).1 :=
+    fun _ => rfl
+  have hmk : ∀ u : ({x, y, z}ᶜ : Set (Fin n)),
+      G.Adj (f ⟨y, hy⟩).1 (f' u).1 ↔ G.Adj y u.1 := by
+    intro u
+    rw [hf']
+    exact f.map_rel_iff (a := ⟨y, hy⟩) (b := ⟨u.1, _⟩)
+  have hmk' : (∀ u : ({x, y, z}ᶜ : Set (Fin n)), G.Adj y (f' u).1 ↔ G.Adj y u.1) ∨
+      (∀ u : ({x, y, z}ᶜ : Set (Fin n)), G.Adj x (f' u).1 ↔ G.Adj y u.1) := by
+    rcases ht with ht' | ht'
+    · right; intro u; have h := hmk u; rw [ht'] at h; exact h
+    · left; intro u; have h := hmk u; rw [ht'] at h; exact h
+  have hconc := hrig v hvxy.1 hvxy.2 f' hmk'
+  have hw := (hmem w.1).1 w.2
+  have hwy : w.1 ≠ y := by
+    intro h
+    apply hniso
+    rw [h, ← hdeg]
+    exact hδ
+  exact hconc ⟨w.1, (hmem3 z w.1).2 ⟨hw.2, hwy, hw.1⟩⟩
+
+/-- The paper family (r35 Theorem 8-prime with r38 O3(a)): a repeated card `G - x ≅ G - y`,
+the degree gap, and `(J; C)` card-rigid at `z` (only colour-preserving card isomorphisms are
+required to extend).  It lies inside the gap-rigid family of part A. -/
+theorem paperO3a_sub_gapRigid {n : ℕ} (G : SimpleGraph (Fin n)) : PAPERO3A → GAPRIGID := by
+  classical
+  rintro ⟨x, y, z, hxy, hzx, hzy, ⟨θ⟩, hgap, hrigC⟩
+  have hdeg : (G.neighborSet x).ncard = (G.neighborSet y).ncard := by
+    have e1 : (G.induce ({x}ᶜ : Set (Fin n))).edgeSet.ncard + (G.neighborSet x).ncard =
+        G.edgeSet.ncard := Recon.Checked.L_kelly_card_edges_add_degree n G x
+    have e2 : (G.induce ({y}ᶜ : Set (Fin n))).edgeSet.ncard + (G.neighborSet y).ncard =
+        G.edgeSet.ncard := Recon.Checked.L_kelly_card_edges_add_degree n G y
+    have e3 : (G.induce ({x}ᶜ : Set (Fin n))).edgeSet.ncard =
+        (G.induce ({y}ᶜ : Set (Fin n))).edgeSet.ncard :=
+      Recon.Checked.L_kelly_edge_count.ncard_eq_of_iso θ
+    omega
+  refine ⟨x, y, z, hxy, hzx, hzy, hdeg, hgap, ?_⟩
+  intro v hvx hvy f hmark
+  rcases hmark with hm | hm
+  · exact hrigC v hvx hvy f hm
+  · have hEx : extE θ x = y := extE_a θ
+    have hEadj : ∀ a b : Fin n, a ≠ x → b ≠ x → (G.Adj (extE θ a) (extE θ b) ↔ G.Adj a b) :=
+      fun a b ha hb => extE_adj θ a b ha hb
+    have hEy : extE θ y = x := by
+      have hd := deg_extE θ y hxy.symm
+      by_contra hne
+      have hney : extE θ y ≠ y := fun h => hxy.symm ((extE θ).injective (h.trans hEx.symm))
+      have h3 := hgap (extE θ y) hne hney
+      split_ifs at hd <;> omega
+    have hEs : ∀ u : Fin n, (extE θ).symm u = x ↔ u = y := by
+      intro u
+      rw [Equiv.symm_apply_eq, hEx]
+    have hEs' : ∀ u : Fin n, (extE θ).symm u = y ↔ u = x := by
+      intro u
+      rw [Equiv.symm_apply_eq, hEy]
+    have hmem3 : ∀ a u : Fin n, u ∈ ({x, y, a}ᶜ : Set (Fin n)) ↔ u ≠ x ∧ u ≠ y ∧ u ≠ a := by
+      intro a u
+      simp
+    have hmem : ∀ u : Fin n, u ∈ ({x, y, v}ᶜ : Set (Fin n)) ↔
+        (extE θ).symm u ∈ ({x, y, (extE θ).symm v}ᶜ : Set (Fin n)) := by
+      intro u
+      rw [hmem3, hmem3]
+      constructor
+      · rintro ⟨h1, h2, h3⟩
+        exact ⟨fun h => h2 ((hEs u).1 h), fun h => h1 ((hEs' u).1 h),
+          fun h => h3 ((extE θ).symm.injective h)⟩
+      · rintro ⟨h1, h2, h3⟩
+        exact ⟨fun h => h2 ((hEs' u).2 h), fun h => h1 ((hEs u).2 h), fun h => h3 (by rw [h])⟩
+    let e2 : G.induce ({x, y, v}ᶜ : Set (Fin n)) ≃g
+        G.induce ({x, y, (extE θ).symm v}ᶜ : Set (Fin n)) :=
+      { toEquiv := (extE θ).symm.subtypeEquiv hmem
+        map_rel_iff' := by
+          intro a b
+          have ha := (hmem3 v a.1).1 a.2
+          have hb := (hmem3 v b.1).1 b.2
+          have h1 := hEadj ((extE θ).symm a.1) ((extE θ).symm b.1)
+            (fun h => ha.2.1 ((hEs a.1).1 h)) (fun h => hb.2.1 ((hEs b.1).1 h))
+          rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h1
+          exact h1.symm }
+    have he2 : ∀ w : ({x, y, z}ᶜ : Set (Fin n)),
+        ((f.trans e2) w).1 = (extE θ).symm (f w).1 := fun _ => rfl
+    have hfy : ∀ w : ({x, y, z}ᶜ : Set (Fin n)), (extE θ).symm (f w).1 ≠ x := by
+      intro w h
+      exact ((hmem3 v (f w).1).1 (f w).2).2.1 ((hEs _).1 h)
+    have hv'x : (extE θ).symm v ≠ x := fun h => hvy ((hEs v).1 h)
+    have hv'y : (extE θ).symm v ≠ y := fun h => hvx ((hEs' v).1 h)
+    have hg := hrigC ((extE θ).symm v) hv'x hv'y (f.trans e2) (by
+      intro w
+      rw [he2]
+      have h1 := hEadj y ((extE θ).symm (f w).1) hxy.symm (hfy w)
+      rw [hEy, Equiv.apply_symm_apply] at h1
+      exact h1.symm.trans (hm w))
+    intro w
+    have h2 := hg w
+    rw [he2] at h2
+    have h3 := hEadj ((extE θ).symm v) ((extE θ).symm (f w).1) hv'x (hfy w)
+    rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h3
+    exact h3.trans h2

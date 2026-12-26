@@ -1,0 +1,33 @@
+# r58 coltie compile log (2026-12-26T14:23Z); plain lake env lean, no gate, no desk write
+
+$ cd lean && lake env lean Recon/Scratch/<R>/r58_coltie.lean
+'Recon.Scratch.R58CT.cut_of_gen_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58CT.gen_tie_of_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58CT.signed_of_vertex_tw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58CT.colHagos_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58CT.endCol_of_colHagos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58CT.h1_reconstructible_of_colHagos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58CT.colwalk_intertwine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58CT.colWalkRel_of_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58CT.wf_of_cw' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit: 0
+sha256: cc3a9a99e4559c04870f4ac23cd2196ef6990eb78cc7f49577dc9f79d22b400c  lines: 898
+grep -c 'sorry|admit|axiom|native_decide': 9
+
+$ cd lean && lake env lean Recon/Scratch/<R>/r58_coltie_main.lean
+'Recon.Scratch.R58CT.cut_of_gen_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58CT.gen_tie_of_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58CT.signed_of_vertex_tw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58CT.colHagos_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58CT.endCol_of_colHagos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58CT.h1_reconstructible_of_colHagos' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit: 0
+sha256: 644e5c0b88dd3b31a19ccb8df763dbfe7d2630816289f01339015f2a55472835  lines: 657
+grep -c 'sorry|admit|axiom|native_decide': 6
+
+# note: the 9 / 6 grep hits above are exactly the '#print axioms' command lines:
+r58_coltie.lean: hits outside '#print axioms' lines: 0
+r58_coltie_main.lean: hits outside '#print axioms' lines: 0
+# r58_coltie.lean imports the round-57 file L_<leaf D>__wf (a local gate submission, NOT checked on main);
+# r58_coltie_main.lean (parts 1-3) imports only L_<...>__x__rest__r__walk_diag (checked) and what it imports.
+# script: cd notes/sketches/<R>/r58/coltie && python3 -I endcol_w2.py > endcol_w2.log   (exit 0)

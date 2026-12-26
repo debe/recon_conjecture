@@ -173,6 +173,8 @@ StarConstant ⟺ reconstructibility of real-H1 graphs with one rigid orbit; gene
   diagonals at every vertex (`notes/rounds/56.md`).
 - Round 57: further reduced into `__wf` (checked: walk-diagonal plus card fractional tie) and
   `__r`; open H1-cyclic leaves are `…__rest__r__r__r` (`notes/rounds/57.md`).
+- Round 58: marked pair-card rigidity PR (checked, G-only) split off all four leaves. Open:
+  `…__no_h1__no_pair_rigid` (D, E) and `…__rest__r__r__r__r` (D, E) (`notes/rounds/58.md`).
 
 ## Next target
 

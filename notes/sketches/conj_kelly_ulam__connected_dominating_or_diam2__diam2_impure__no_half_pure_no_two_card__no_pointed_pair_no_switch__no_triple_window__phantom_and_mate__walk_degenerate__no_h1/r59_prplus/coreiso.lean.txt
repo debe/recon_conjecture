@@ -1,0 +1,37 @@
+/-- Core (no deck, no degrees).  `p` is an isomorphism off `z`, `q` an isomorphism off `s`,
+`p r = q s`, `p z = q v`.  Then `q⁻¹ ∘ p` restricts to an isomorphism of 2-cards
+`G - z - r → G - v - s`. -/
+lemma coreIso {n : ℕ} {G H : SimpleGraph (Fin n)} {z s r v : Fin n} (p q : Fin n ≃ Fin n)
+    (hp : ∀ a b : Fin n, a ≠ z → b ≠ z → (H.Adj (p a) (p b) ↔ G.Adj a b))
+    (hq : ∀ a b : Fin n, a ≠ s → b ≠ s → (H.Adj (q a) (q b) ↔ G.Adj a b))
+    (hr : p r = q s) (hv : p z = q v) :
+    ∃ f : G.induce ({z, r}ᶜ : Set (Fin n)) ≃g G.induce ({v, s}ᶜ : Set (Fin n)),
+      ∀ w : ({z, r}ᶜ : Set (Fin n)), (f w).1 = q.symm (p w.1) := by
+  have fr : q.symm (p r) = s := by rw [hr]; simp
+  have fz : q.symm (p z) = v := by rw [hv]; simp
+  have hfs : ∀ w : Fin n, q.symm (p w) = s ↔ w = r := by
+    intro w
+    rw [← fr]
+    exact ⟨fun h => p.injective (q.symm.injective h), fun h => by rw [h]⟩
+  have hfv : ∀ w : Fin n, q.symm (p w) = v ↔ w = z := by
+    intro w
+    rw [← fz]
+    exact ⟨fun h => p.injective (q.symm.injective h), fun h => by rw [h]⟩
+  have hmem : ∀ w : Fin n, w ∈ ({z, r}ᶜ : Set (Fin n)) ↔
+      (p.trans q.symm) w ∈ ({v, s}ᶜ : Set (Fin n)) := by
+    intro w
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, Equiv.trans_apply,
+      not_or]
+    rw [hfs, hfv]
+  have hmem' : ∀ w : Fin n, w ∈ ({z, r}ᶜ : Set (Fin n)) ↔ w ≠ z ∧ w ≠ r := by
+    intro w
+    simp
+  refine ⟨{ toEquiv := (p.trans q.symm).subtypeEquiv hmem, map_rel_iff' := ?_ }, fun _ => rfl⟩
+  intro a b
+  have ha := (hmem' a.1).1 a.2
+  have hb := (hmem' b.1).1 b.2
+  have h1 := hq (q.symm (p a.1)) (q.symm (p b.1)) (fun h => ha.2 ((hfs a.1).1 h))
+    (fun h => hb.2 ((hfs b.1).1 h))
+  rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h1
+  exact h1.symm.trans (hp a.1 b.1 ha.1 hb.1)
+
