@@ -17,7 +17,14 @@
   "children": [],
   "reductions": [],
   "negated_twin": "conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rgd_conn__r__x__rest__r_neg",
-  "dead_ends": [],
+  "dead_ends": [
+    {
+      "approach": "spanning spectral layer (charpoly of G, complements, cards and depth-d deletion decks; Hamiltonian and theta counts) as the input separating G from the aligned twist G^Q",
+      "reason": "Rounds 53-54 (notes/sketches/r53_core/): compiled blindness criterion twist_blind/twist_depth; on the CFI-necklace profile with l gadgets every flat adjacency-charpoly deck of depth < l is blind (checked by script for l = 3..5, sketch for general l); at depth l the uncovered sets are the gadget transversals and what remains is a strictly stronger unproven sufficient condition for ML with no mechanism. Generic case: no admissible s, criterion void. Not excluded: nested decks, Laplacian spectra, deck-level generalized spectrum.",
+      "by": "r54-depth",
+      "at": "2026-12-26T00:43:05+00:00"
+    }
+  ],
   "sketches": [],
   "checked": null,
   "refuted": null,

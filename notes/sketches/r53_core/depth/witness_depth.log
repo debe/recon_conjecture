@@ -1,0 +1,23 @@
+graph6 G (identity node order): TQQ@OgA?OA?OryrtO?Q?A_?P?A@_?WX`brKB
+graph6 K (identity node order): TK`@OgA?OA?OryrtO?Q?A_?P?A@_?WX`brKB
+|Aut(M_tau)| = 48; admissible s (identity on tau-fixed points): 48; orbit permutations realised: 24
+inclusion-minimal sets of orbits moved by an admissible orbit permutation: [['R0', 'Rp0'], ['R1', 'Rp1'], ['R2', 'Rp2']]
+depth 0: 1 sets; Unc = 0; OrbUnc = 0; pointwise charpoly(K-S) != charpoly(G-S) at 0
+   compiled statements hold on covered sets: same-S True; s-image True
+   {pointwise different} == Unc: True   (subset: True)
+   spectral decks equal: True; equal on the OrbCovered sets alone: True
+depth 1: 21 sets; Unc = 0; OrbUnc = 0; pointwise charpoly(K-S) != charpoly(G-S) at 0
+   compiled statements hold on covered sets: same-S True; s-image True
+   {pointwise different} == Unc: True   (subset: True)
+   spectral decks equal: True; equal on the OrbCovered sets alone: True
+depth 2: 210 sets; Unc = 24; OrbUnc = 0; pointwise charpoly(K-S) != charpoly(G-S) at 24
+   compiled statements hold on covered sets: same-S True; s-image True
+   {pointwise different} == Unc: True   (subset: True)
+   spectral decks equal: True; equal on the OrbCovered sets alone: True
+   Unc 2 == {x in R-layer 0} x {y in A0, R2, R'2}: True
+depth 3: 1330 sets; Unc = 336; OrbUnc = 64; pointwise charpoly(K-S) != charpoly(G-S) at 336
+   compiled statements hold on covered sets: same-S True; s-image True
+   {pointwise different} == Unc: True   (subset: True)
+   spectral decks equal: False; equal on the OrbCovered sets alone: True
+   OrbUnc == transversals of the R-layers of the 3 gadgets: True
+   on OrbUnc: decks equal False; polynomials common to both decks 0 of 64; sum of charpolys equal True

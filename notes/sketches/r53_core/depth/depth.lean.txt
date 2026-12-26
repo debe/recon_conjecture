@@ -1,0 +1,1296 @@
+import Mathlib
+import Recon.Basic
+
+/-!
+Round 54, line depth.  Scratch draft; nothing here is checked.
+Parts 1-4 are the round-53 draft `Recon/Scratch/r53_twist/twist.lean` verbatim (namespace renamed).
+Parts 5-7 (sections `Depth`, `DepthTwist`, `Typed`) are new in round 54.
+
+Part 1 (ring algebra): conjugation by `e + w * f` for complementary idempotents `e, f`.
+Part 2 (matrices): the spectral blindness criterion `blind`:
+  if `A'` has the same tau-symmetric part as `A` and its tau-antisymmetric part is the
+  antisymmetric part of `A` transported by a permutation `s` commuting with tau, then
+  `A'` and `A` are cospectral, and the closed-walk counts agree at every vertex fixed by `s`.
+Part 3 (the matching twist of the checked normal form): matrix form of the twist:
+  the symmetric part is unchanged, the antisymmetric part is signed by `-1` on the Q-blocks.
+Part 4: the combination `twist_blind`.
+-/
+
+namespace Recon.Scratch.R54Depth
+
+open Matrix
+
+section RingAlg
+
+variable {S : Type*} [Ring S]
+
+lemma conj_one (e f w w' : S) (hee : e * e = e) (hff : f * f = f) (hef : e * f = 0)
+    (hfe : f * e = 0) (h1 : e + f = 1) (hew' : e * w' = w' * e) (hfw' : f * w' = w' * f)
+    (hww' : w * w' = 1) : (e + w * f) * (e + w' * f) = 1 := by
+  have t2 : e * (w' * f) = 0 := by rw [← mul_assoc, hew', mul_assoc, hef, mul_zero]
+  have t3 : w * f * e = 0 := by rw [mul_assoc, hfe, mul_zero]
+  have t4 : w * f * (w' * f) = f := by
+    rw [mul_assoc, ← mul_assoc f w' f, hfw', mul_assoc w' f f, hff, ← mul_assoc, hww', one_mul]
+  calc (e + w * f) * (e + w' * f)
+      = e * e + e * (w' * f) + (w * f * e + w * f * (w' * f)) := by
+        rw [add_mul, mul_add, mul_add]
+    _ = 1 := by rw [hee, t2, t3, t4, add_zero, zero_add, h1]
+
+lemma conj_mul (e f w w' a : S) (hee : e * e = e) (hff : f * f = f) (hef : e * f = 0)
+    (hfe : f * e = 0) (hew' : e * w' = w' * e) (hfw' : f * w' = w' * f)
+    (hea : e * a = a * e) (hfa : f * a = a * f) :
+    (e + w * f) * a * (e + w' * f) = a * e + w * a * w' * f := by
+  have s1 : e * a * e = a * e := by rw [hea, mul_assoc, hee]
+  have s2 : e * a * (w' * f) = 0 := by
+    rw [hea, mul_assoc, ← mul_assoc e w' f, hew', mul_assoc w' e f, hef, mul_zero, mul_zero]
+  have s3 : w * f * a * e = 0 := by
+    rw [mul_assoc w f a, hfa, mul_assoc w (a * f) e, mul_assoc a f e, hfe, mul_zero, mul_zero]
+  have s4 : w * f * a * (w' * f) = w * a * w' * f := by
+    calc w * f * a * (w' * f) = w * (f * a) * (w' * f) := by rw [mul_assoc w f a]
+      _ = w * (a * f) * (w' * f) := by rw [hfa]
+      _ = w * a * (f * w') * f := by simp only [mul_assoc]
+      _ = w * a * (w' * f) * f := by rw [hfw']
+      _ = w * a * w' * (f * f) := by simp only [mul_assoc]
+      _ = w * a * w' * f := by rw [hff]
+  calc (e + w * f) * a * (e + w' * f)
+      = e * a * e + e * a * (w' * f) + (w * f * a * e + w * f * a * (w' * f)) := by
+        rw [add_mul, add_mul, mul_add, mul_add]
+    _ = a * e + w * a * w' * f := by rw [s1, s2, s3, s4, add_zero, zero_add]
+
+lemma conj_pow' (u u' a : S) (h : u' * u = 1) (k : ℕ) :
+    (u * a * u') ^ k = u * a ^ k * u' ∨ k = 0 := by
+  induction k with
+  | zero => right; rfl
+  | succ k ih =>
+    left
+    rcases ih with ih | ih
+    · rw [pow_succ, ih, pow_succ]
+      calc u * a ^ k * u' * (u * a * u') = u * a ^ k * (u' * u) * a * u' := by
+            simp only [mul_assoc]
+        _ = u * (a ^ k * a) * u' := by rw [h, mul_one]; simp only [mul_assoc]
+    · subst ih; simp
+
+variable {R : Type*} [CommRing R] [Algebra R S] [Invertible (2 : R)]
+
+lemma idem_plus (p : S) (hpp : p * p = 1) :
+    ((⅟2 : R) • (1 + p)) * ((⅟2 : R) • (1 + p)) = (⅟2 : R) • (1 + p) := by
+  have h : (1 + p) * (1 + p) = (2 : R) • (1 + p) := by
+    simp only [mul_add, add_mul, mul_one, one_mul, hpp, two_smul]; abel
+  rw [smul_mul_smul_comm, h, smul_smul, mul_assoc, invOf_mul_self, mul_one]
+
+lemma idem_minus (p : S) (hpp : p * p = 1) :
+    ((⅟2 : R) • (1 - p)) * ((⅟2 : R) • (1 - p)) = (⅟2 : R) • (1 - p) := by
+  have h : (1 - p) * (1 - p) = (2 : R) • (1 - p) := by
+    simp only [mul_sub, sub_mul, mul_one, one_mul, hpp, two_smul]; abel
+  rw [smul_mul_smul_comm, h, smul_smul, mul_assoc, invOf_mul_self, mul_one]
+
+lemma idem_pm (p : S) (hpp : p * p = 1) :
+    ((⅟2 : R) • (1 + p)) * ((⅟2 : R) • (1 - p)) = 0 := by
+  have h : (1 + p) * (1 - p) = 0 := by
+    simp only [mul_sub, add_mul, mul_one, one_mul, hpp]; abel
+  rw [smul_mul_smul_comm, h, smul_zero]
+
+lemma idem_mp (p : S) (hpp : p * p = 1) :
+    ((⅟2 : R) • (1 - p)) * ((⅟2 : R) • (1 + p)) = 0 := by
+  have h : (1 - p) * (1 + p) = 0 := by
+    simp only [mul_add, sub_mul, mul_one, one_mul, hpp]; abel
+  rw [smul_mul_smul_comm, h, smul_zero]
+
+lemma idem_sum (p : S) : (⅟2 : R) • (1 + p) + (⅟2 : R) • (1 - p) = 1 := by
+  have h : (1 + p) + (1 - p) = (2 : R) • (1 : S) := by rw [two_smul]; abel
+  rw [← smul_add, h, smul_smul, invOf_mul_self, one_smul]
+
+lemma comm_plus (p x : S) (h : p * x = x * p) :
+    ((⅟2 : R) • (1 + p)) * x = x * ((⅟2 : R) • (1 + p)) := by
+  rw [smul_mul_assoc, mul_smul_comm, add_mul, mul_add, one_mul, mul_one, h]
+
+lemma comm_minus (p x : S) (h : p * x = x * p) :
+    ((⅟2 : R) • (1 - p)) * x = x * ((⅟2 : R) • (1 - p)) := by
+  rw [smul_mul_assoc, mul_smul_comm, sub_mul, mul_sub, one_mul, mul_one, h]
+
+end RingAlg
+
+section Mat
+
+variable {V : Type*} [Fintype V] [DecidableEq V] {R : Type*} [CommRing R]
+
+/-- Permutation matrix of `ρ`, row `x` has its one in column `ρ x`. -/
+def pm (ρ : Equiv.Perm V) : Matrix V V R := Matrix.of fun x y => if ρ x = y then 1 else 0
+
+lemma pm_mul (ρ : Equiv.Perm V) (X : Matrix V V R) (x y : V) :
+    ((pm ρ : Matrix V V R) * X) x y = X (ρ x) y := by
+  simp [pm, Matrix.mul_apply]
+
+lemma mul_pm (ρ : Equiv.Perm V) (X : Matrix V V R) (x y : V) :
+    (X * (pm ρ : Matrix V V R)) x y = X x (ρ.symm y) := by
+  rw [Matrix.mul_apply, Finset.sum_eq_single (ρ.symm y)]
+  · simp [pm]
+  · intro b _ hb
+    have : ρ b ≠ y := fun h => hb (by rw [← h]; simp)
+    simp [pm, this]
+  · simp
+
+lemma pm_mul_pm_symm (ρ : Equiv.Perm V) :
+    (pm ρ : Matrix V V R) * pm ρ.symm = 1 := by
+  ext x y
+  rw [pm_mul]
+  simp [pm, Matrix.one_apply]
+
+lemma pm_comm_pm (τ ρ : Equiv.Perm V) (h : ∀ x, ρ (τ x) = τ (ρ x)) :
+    (pm τ : Matrix V V R) * pm ρ = pm ρ * pm τ := by
+  ext x y
+  rw [pm_mul, pm_mul]
+  simp [pm, h]
+
+/-- Matrix-level blindness. -/
+theorem blind_mat [Invertible (2 : R)] (P W W' A A' : Matrix V V R)
+    (hPP : P * P = 1) (hPA : P * A = A * P) (hPW : P * W = W * P) (hPW' : P * W' = W' * P)
+    (hWW' : W * W' = 1) (hW'W : W' * W = 1)
+    (hs : A' * (1 + P) = A * (1 + P))
+    (ha : A' * (1 - P) = W * A * W' * (1 - P)) :
+    A'.charpoly = A.charpoly ∧
+    ∀ k : ℕ, A' ^ k = A ^ k * ((⅟2 : R) • (1 + P)) + W * A ^ k * W' * ((⅟2 : R) • (1 - P)) := by
+  obtain ⟨e, he⟩ : ∃ e : Matrix V V R, e = (⅟2 : R) • (1 + P) := ⟨_, rfl⟩
+  obtain ⟨f, hf⟩ : ∃ f : Matrix V V R, f = (⅟2 : R) • (1 - P) := ⟨_, rfl⟩
+  have hee : e * e = e := by rw [he]; exact idem_plus P hPP
+  have hff : f * f = f := by rw [hf]; exact idem_minus P hPP
+  have hef : e * f = 0 := by rw [he, hf]; exact idem_pm P hPP
+  have hfe : f * e = 0 := by rw [he, hf]; exact idem_mp P hPP
+  have h1 : e + f = 1 := by rw [he, hf]; exact idem_sum P
+  have hew : e * W = W * e := by rw [he]; exact comm_plus P W hPW
+  have hfw : f * W = W * f := by rw [hf]; exact comm_minus P W hPW
+  have hew' : e * W' = W' * e := by rw [he]; exact comm_plus P W' hPW'
+  have hfw' : f * W' = W' * f := by rw [hf]; exact comm_minus P W' hPW'
+  have hea : ∀ k : ℕ, e * A ^ k = A ^ k * e := fun k => by
+    rw [he]; exact comm_plus P _ ((Commute.pow_right (show Commute P A from hPA) k).eq)
+  have hfa : ∀ k : ℕ, f * A ^ k = A ^ k * f := fun k => by
+    rw [hf]; exact comm_minus P _ ((Commute.pow_right (show Commute P A from hPA) k).eq)
+  have huu' : (e + W * f) * (e + W' * f) = 1 := conj_one e f W W' hee hff hef hfe h1 hew' hfw' hWW'
+  have hu'u : (e + W' * f) * (e + W * f) = 1 := conj_one e f W' W hee hff hef hfe h1 hew hfw hW'W
+  have hse : A' * e = A * e := by rw [he, mul_smul_comm, mul_smul_comm, hs]
+  have hae : A' * f = W * A * W' * f := by rw [hf, mul_smul_comm, mul_smul_comm, ha]
+  have hconj : ∀ k : ℕ, (e + W * f) * A ^ k * (e + W' * f) = A ^ k * e + W * A ^ k * W' * f :=
+    fun k => conj_mul e f W W' (A ^ k) hee hff hef hfe hew' hfw' (hea k) (hfa k)
+  have hA' : A' = (e + W * f) * A * (e + W' * f) := by
+    have := hconj 1
+    rw [pow_one] at this
+    rw [this, ← hse, ← hae, ← mul_add, h1, mul_one]
+  refine ⟨?_, ?_⟩
+  · rw [hA', Matrix.charpoly_mul_comm, ← mul_assoc, hu'u, one_mul]
+  · intro k
+    rcases conj_pow' (e + W * f) (e + W' * f) A hu'u k with h | h
+    · rw [hA', h, hconj k, he, hf]
+    · subst h
+      simp only [pow_zero, mul_one, one_mul]
+      rw [hWW', one_mul, ← he, ← hf, h1]
+
+/-- **Spectral blindness criterion.**  `τ` an involution, `s` a permutation commuting with `τ`,
+`A` and `A'` both `τ`-invariant, with equal `τ`-symmetric parts, and the `τ`-antisymmetric
+part of `A'` equal to that of `A` transported by `s`.  Then `A'` and `A` have the same
+characteristic polynomial, and the same diagonal entries of all powers at fixed points of `s`. -/
+theorem blind [Invertible (2 : R)] (τ s : Equiv.Perm V) (hτ : ∀ x, τ (τ x) = x)
+    (hsτ : ∀ x, s (τ x) = τ (s x)) (A A' : Matrix V V R)
+    (hA : ∀ x y, A (τ x) (τ y) = A x y)
+    (hs : ∀ x y, A' x y + A' x (τ y) = A x y + A x (τ y))
+    (ha : ∀ x y, A' x y - A' x (τ y) = A (s x) (s y) - A (s x) (τ (s y))) :
+    A'.charpoly = A.charpoly ∧
+    ∀ (k : ℕ) (v : V), s v = v → (A' ^ k) v v = (A ^ k) v v := by
+  have hτs : τ.symm = τ := by
+    ext x; rw [Equiv.symm_apply_eq, hτ]
+  have hsτ' : ∀ x, s.symm (τ x) = τ (s.symm x) := by
+    intro x; rw [Equiv.symm_apply_eq, hsτ, Equiv.apply_symm_apply]
+  have hPP : (pm τ : Matrix V V R) * pm τ = 1 := by
+    have := pm_mul_pm_symm (R := R) τ
+    rwa [hτs] at this
+  have hPA : (pm τ : Matrix V V R) * A = A * pm τ := by
+    ext x y
+    rw [pm_mul, mul_pm, hτs]
+    have := hA x (τ y)
+    rw [hτ] at this
+    exact this
+  have hWW' : (pm s : Matrix V V R) * pm s.symm = 1 := pm_mul_pm_symm s
+  have hW'W : (pm s.symm : Matrix V V R) * pm s = 1 := by
+    have := pm_mul_pm_symm (R := R) s.symm
+    rwa [Equiv.symm_symm] at this
+  have hPW : (pm τ : Matrix V V R) * pm s = pm s * pm τ := pm_comm_pm τ s hsτ
+  have hPW' : (pm τ : Matrix V V R) * pm s.symm = pm s.symm * pm τ := pm_comm_pm τ s.symm hsτ'
+  have hconjE : ∀ (X : Matrix V V R) (x y : V),
+      (pm s * X * pm s.symm : Matrix V V R) x y = X (s x) (s y) := by
+    intro X x y
+    rw [mul_pm, pm_mul, Equiv.symm_symm]
+  have hsM : A' * (1 + (pm τ : Matrix V V R)) = A * (1 + pm τ) := by
+    ext x y
+    rw [mul_add, mul_add, Matrix.add_apply, Matrix.add_apply, mul_one, mul_one, mul_pm, mul_pm,
+      hτs]
+    exact hs x y
+  have haM : A' * (1 - (pm τ : Matrix V V R)) = pm s * A * pm s.symm * (1 - pm τ) := by
+    ext x y
+    rw [mul_sub, mul_sub, Matrix.sub_apply, Matrix.sub_apply, mul_one, mul_one, mul_pm τ A',
+      mul_pm τ (pm s * A * pm s.symm), hτs, hconjE, hconjE, hsτ]
+    exact ha x y
+  obtain ⟨h1, h2⟩ := blind_mat (pm τ) (pm s) (pm s.symm) A A' hPP hPA hPW hPW' hWW' hW'W hsM haM
+  refine ⟨h1, ?_⟩
+  intro k v hv
+  rw [h2 k, Matrix.add_apply, mul_smul_comm, mul_smul_comm, Matrix.smul_apply, Matrix.smul_apply,
+    mul_add, mul_sub, mul_one, mul_one, Matrix.add_apply, Matrix.sub_apply, mul_pm τ (A ^ k),
+    mul_pm τ (pm s * A ^ k * pm s.symm), hτs,
+    hconjE, hconjE, hsτ, hv, smul_eq_mul, smul_eq_mul, ← mul_add]
+  have : (A ^ k) v v + (A ^ k) v (τ v) + ((A ^ k) v v - (A ^ k) v (τ v)) = 2 * (A ^ k) v v := by
+    ring
+  rw [this, ← mul_assoc, invOf_mul_self, one_mul]
+
+/-- The symmetric part of every power is unchanged: `A' ^ k * (1 + P) = A ^ k * (1 + P)`,
+entrywise.  Unconditional (no transporting permutation is needed). -/
+theorem pow_sym_part (τ : Equiv.Perm V) (hτ : ∀ x, τ (τ x) = x) (A A' : Matrix V V R)
+    (hA : ∀ x y, A (τ x) (τ y) = A x y)
+    (hs : ∀ x y, A' x y + A' x (τ y) = A x y + A x (τ y)) (k : ℕ) (x y : V) :
+    (A' ^ k) x y + (A' ^ k) x (τ y) = (A ^ k) x y + (A ^ k) x (τ y) := by
+  have hτs : τ.symm = τ := by
+    ext x; rw [Equiv.symm_apply_eq, hτ]
+  have hPA : (pm τ : Matrix V V R) * A = A * pm τ := by
+    ext x y
+    rw [pm_mul, mul_pm, hτs]
+    have := hA x (τ y)
+    rw [hτ] at this
+    exact this
+  have hsM : A' * (1 + (pm τ : Matrix V V R)) = A * (1 + pm τ) := by
+    ext x y
+    rw [mul_add, mul_add, Matrix.add_apply, Matrix.add_apply, mul_one, mul_one, mul_pm, mul_pm,
+      hτs]
+    exact hs x y
+  have hcomm : (1 + (pm τ : Matrix V V R)) * A = A * (1 + pm τ) := by
+    rw [add_mul, mul_add, one_mul, mul_one, hPA]
+  have key : ∀ k : ℕ, A' ^ k * (1 + (pm τ : Matrix V V R)) = A ^ k * (1 + pm τ) := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [pow_succ, mul_assoc, hsM, ← hcomm, ← mul_assoc, ih, mul_assoc, hcomm, ← mul_assoc,
+        ← pow_succ]
+  have := congrFun (congrFun (key k) x) y
+  rw [mul_add, mul_add, Matrix.add_apply, Matrix.add_apply, mul_one, mul_one, mul_pm, mul_pm,
+    hτs] at this
+  exact this
+
+end Mat
+
+section Shift
+
+variable {V : Type*} [Fintype V] [DecidableEq V] {R : Type*} [CommRing R]
+
+/-- The criterion is stable under adding `c • 1 + t • J` (all-ones matrix `J`): the generalized
+spectrum, hence also the spectrum of the complement, is blind as well. -/
+theorem blind_shift [Invertible (2 : R)] (τ s : Equiv.Perm V) (hτ : ∀ x, τ (τ x) = x)
+    (hsτ : ∀ x, s (τ x) = τ (s x)) (A A' : Matrix V V R)
+    (hA : ∀ x y, A (τ x) (τ y) = A x y)
+    (hs : ∀ x y, A' x y + A' x (τ y) = A x y + A x (τ y))
+    (ha : ∀ x y, A' x y - A' x (τ y) = A (s x) (s y) - A (s x) (τ (s y))) (c t : R) :
+    (A' + (c • (1 : Matrix V V R) + t • Matrix.of fun _ _ => (1 : R))).charpoly
+      = (A + (c • (1 : Matrix V V R) + t • Matrix.of fun _ _ => (1 : R))).charpoly := by
+  have h1 : ∀ x y : V, (1 : Matrix V V R) (τ x) (τ y) = (1 : Matrix V V R) x y := by
+    intro x y; simp [Matrix.one_apply]
+  have h2 : ∀ x y : V, (1 : Matrix V V R) (s x) (s y) = (1 : Matrix V V R) x y := by
+    intro x y; simp [Matrix.one_apply]
+  have h3 : ∀ x y : V, (1 : Matrix V V R) (s x) (τ (s y)) = (1 : Matrix V V R) x (τ y) := by
+    intro x y; rw [← hsτ]; exact h2 x (τ y)
+  refine (blind τ s hτ hsτ _ _ ?_ ?_ ?_).1
+  · intro x y
+    simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.of_apply, hA, h1]
+  · intro x y
+    simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.of_apply]
+    linear_combination hs x y
+  · intro x y
+    simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.of_apply, h2, h3]
+    linear_combination ha x y
+
+end Shift
+
+section Twist
+
+open SimpleGraph
+
+variable {n : ℕ} (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+
+/-- Orbit representative, as in `S_found_matching_twist_normal_form`. -/
+def rep (x : Fin n) : Fin n := min x (τ x)
+
+/-- The matching graph `M_τ`, as in `S_found_matching_twist_normal_form`. -/
+def Mg : SimpleGraph (Fin n) :=
+  SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))
+
+/-- The union of the complete blocks over the selected matching edges. -/
+def Dg (Q : Finset (Sym2 (Fin n))) : SimpleGraph (Fin n) :=
+  (SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).comap (rep τ)
+
+/-- The twist `G^Q`, as in `S_found_matching_twist_normal_form`. -/
+def tw (Q : Finset (Sym2 (Fin n))) : SimpleGraph (Fin n) := (G \ Dg τ Q) ⊔ (Dg τ Q \ G)
+
+variable {G τ}
+
+lemma rep_tau (hτ : ∀ x, τ (τ x) = x) (x : Fin n) : rep τ (τ x) = rep τ x := by
+  simp [rep, hτ, min_comm]
+
+lemma rep_cases (x : Fin n) : rep τ x = x ∨ rep τ x = τ x := min_choice _ _
+
+lemma Dg_adj (Q : Finset (Sym2 (Fin n))) (x y : Fin n) :
+    (Dg τ Q).Adj x y ↔ s(rep τ x, rep τ y) ∈ Q ∧ rep τ x ≠ rep τ y := by
+  simp [Dg]
+
+lemma Dg_tau_right (hτ : ∀ x, τ (τ x) = x) (Q : Finset (Sym2 (Fin n))) (x y : Fin n) :
+    (Dg τ Q).Adj x (τ y) ↔ (Dg τ Q).Adj x y := by
+  rw [Dg_adj, Dg_adj, rep_tau hτ]
+
+lemma Dg_tau_left (hτ : ∀ x, τ (τ x) = x) (Q : Finset (Sym2 (Fin n))) (x y : Fin n) :
+    (Dg τ Q).Adj (τ x) y ↔ (Dg τ Q).Adj x y := by
+  rw [Dg_adj, Dg_adj, rep_tau hτ]
+
+lemma tw_adj (Q : Finset (Sym2 (Fin n))) (x y : Fin n) :
+    (tw G τ Q).Adj x y ↔
+      (G.Adj x y ∧ ¬ (Dg τ Q).Adj x y) ∨ ((Dg τ Q).Adj x y ∧ ¬ G.Adj x y) := by
+  simp [tw, SimpleGraph.sdiff_adj]
+
+lemma tw_tau (hτ : ∀ x, τ (τ x) = x) (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (x y : Fin n) :
+    (tw G τ Q).Adj (τ x) (τ y) ↔ (tw G τ Q).Adj x y := by
+  rw [tw_adj, tw_adj, Dg_tau_right hτ, Dg_tau_left hτ, hG]
+
+/-- On a selected block exactly one of `x ~ y`, `x ~ τ y` holds. -/
+lemma odd_of_D (hτ : ∀ x, τ (τ x) = x) (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set (Sym2 (Fin n))) ⊆ (Mg G τ).edgeSet)
+    (x y : Fin n) (h : (Dg τ Q).Adj x y) : ¬ (G.Adj x y ↔ G.Adj x (τ y)) := by
+  rw [Dg_adj] at h
+  have hM : (Mg G τ).Adj (rep τ x) (rep τ y) := (SimpleGraph.mem_edgeSet _).mp (hQ h.1)
+  have hodd : ¬ (G.Adj (rep τ x) (rep τ y) ↔ G.Adj (rep τ x) (τ (rep τ y))) := by
+    rw [Mg, SimpleGraph.fromRel_adj] at hM
+    rcases hM.2 with h1 | h1
+    · exact h1.2.2
+    · have h2 := h1.2.2
+      have e1 := hG (rep τ x) (τ (rep τ y))
+      rw [hτ] at e1
+      have e2 := G.adj_comm (rep τ y) (rep τ x)
+      have e3 := G.adj_comm (rep τ y) (τ (rep τ x))
+      tauto
+  have e0 := hG x y
+  have e1 := hG x (τ y)
+  rw [hτ] at e1
+  rcases rep_cases (τ := τ) x with hx | hx <;> rcases rep_cases (τ := τ) y with hy | hy <;>
+    rw [hx, hy] at hodd <;> (try rw [hτ] at hodd) <;> tauto
+
+/-- **Matrix form of the twist, symmetric part.**  The `τ`-symmetric part is unchanged. -/
+theorem twist_sym_part {R : Type*} [CommRing R] (hτ : ∀ x, τ (τ x) = x)
+    (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set (Sym2 (Fin n))) ⊆ (Mg G τ).edgeSet)
+    [DecidableRel G.Adj] [DecidableRel (tw G τ Q).Adj] (x y : Fin n) :
+    (tw G τ Q).adjMatrix R x y + (tw G τ Q).adjMatrix R x (τ y)
+      = G.adjMatrix R x y + G.adjMatrix R x (τ y) := by
+  classical
+  simp only [SimpleGraph.adjMatrix_apply, tw_adj, Dg_tau_right hτ]
+  by_cases hD : (Dg τ Q).Adj x y
+  · have key := odd_of_D hτ hG Q hQ x y hD
+    by_cases h1 : G.Adj x y <;> by_cases h2 : G.Adj x (τ y)
+    · exact absurd (iff_of_true h1 h2) key
+    · simp [hD, h1, h2]
+    · simp [hD, h1, h2]
+    · exact absurd (iff_of_false h1 h2) key
+  · simp [hD]
+
+open Classical in
+/-- **Matrix form of the twist, antisymmetric part.**  The `τ`-antisymmetric part is multiplied
+by `-1` exactly on the selected blocks: a re-signing of the signed matching graph. -/
+theorem twist_anti_part {R : Type*} [CommRing R] (hτ : ∀ x, τ (τ x) = x)
+    (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set (Sym2 (Fin n))) ⊆ (Mg G τ).edgeSet)
+    [DecidableRel G.Adj] [DecidableRel (tw G τ Q).Adj] (x y : Fin n) :
+    (tw G τ Q).adjMatrix R x y - (tw G τ Q).adjMatrix R x (τ y)
+      = (if (Dg τ Q).Adj x y then (-1 : R) else 1)
+          * (G.adjMatrix R x y - G.adjMatrix R x (τ y)) := by
+  simp only [SimpleGraph.adjMatrix_apply, tw_adj, Dg_tau_right hτ]
+  by_cases hD : (Dg τ Q).Adj x y
+  · have key := odd_of_D hτ hG Q hQ x y hD
+    by_cases h1 : G.Adj x y <;> by_cases h2 : G.Adj x (τ y)
+    · exact absurd (iff_of_true h1 h2) key
+    · simp [hD, h1, h2]
+    · simp [hD, h1, h2]
+    · exact absurd (iff_of_false h1 h2) key
+  · simp [hD]
+
+open Classical in
+/-- **Spectral blindness for matching twists.**  If some permutation `s` commuting with `τ`
+transports the antisymmetric part of `G` to the `Q`-re-signed antisymmetric part, then `G^Q`
+and `G` are cospectral, also after adding `c • 1 + t • J` (so the complements are cospectral),
+and they have the same closed-walk counts at every vertex fixed by `s`.
+No hypothesis ties `s` to the symmetric part of `G`: `s` need not be an automorphism of `G`,
+and `Q` need not be a cut. -/
+theorem twist_blind (hτ : ∀ x, τ (τ x) = x)
+    (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set (Sym2 (Fin n))) ⊆ (Mg G τ).edgeSet)
+    [DecidableRel G.Adj] [DecidableRel (tw G τ Q).Adj]
+    (s : Equiv.Perm (Fin n)) (hsτ : ∀ x, s (τ x) = τ (s x))
+    (hσ : ∀ x y, (if (Dg τ Q).Adj x y then (-1 : ℚ) else 1)
+        * (G.adjMatrix ℚ x y - G.adjMatrix ℚ x (τ y))
+      = G.adjMatrix ℚ (s x) (s y) - G.adjMatrix ℚ (s x) (τ (s y))) :
+    ((tw G τ Q).adjMatrix ℚ).charpoly = (G.adjMatrix ℚ).charpoly ∧
+    (∀ c t : ℚ,
+      ((tw G τ Q).adjMatrix ℚ
+          + (c • (1 : Matrix (Fin n) (Fin n) ℚ) + t • Matrix.of fun _ _ => (1 : ℚ))).charpoly
+        = (G.adjMatrix ℚ
+          + (c • (1 : Matrix (Fin n) (Fin n) ℚ) + t • Matrix.of fun _ _ => (1 : ℚ))).charpoly) ∧
+    ∀ (k : ℕ) (v : Fin n), s v = v →
+      (((tw G τ Q).adjMatrix ℚ) ^ k) v v = ((G.adjMatrix ℚ) ^ k) v v := by
+  have hA : ∀ x y, G.adjMatrix ℚ (τ x) (τ y) = G.adjMatrix ℚ x y := by
+    intro x y; simp only [SimpleGraph.adjMatrix_apply, hG]
+  have hs := twist_sym_part (R := ℚ) hτ hG Q hQ
+  have ha : ∀ x y, (tw G τ Q).adjMatrix ℚ x y - (tw G τ Q).adjMatrix ℚ x (τ y)
+      = G.adjMatrix ℚ (s x) (s y) - G.adjMatrix ℚ (s x) (τ (s y)) :=
+    fun x y => (twist_anti_part (R := ℚ) hτ hG Q hQ x y).trans (hσ x y)
+  obtain ⟨h1, h2⟩ := blind τ s hτ hsτ _ _ hA hs ha
+  exact ⟨h1, fun c t => blind_shift τ s hτ hsτ _ _ hA hs ha c t, h2⟩
+
+/-- **Twist-invariance of the symmetric walk data.**  For every `k`, the number of `k`-walks
+from `x` into the orbit `{y, τ y}` is the same in `G^Q` and in `G`, for every `Q ⊆ E(M_τ)`.
+So `G^Q` and `G` have the same closed-walk counts at `v` iff they have the same number of
+`k`-walks from `v` to `τ v`, for every `k`. -/
+theorem twist_pow_sym (hτ : ∀ x, τ (τ x) = x)
+    (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set (Sym2 (Fin n))) ⊆ (Mg G τ).edgeSet)
+    [DecidableRel G.Adj] [DecidableRel (tw G τ Q).Adj] (k : ℕ) (x y : Fin n) :
+    (((tw G τ Q).adjMatrix ℤ) ^ k) x y + (((tw G τ Q).adjMatrix ℤ) ^ k) x (τ y)
+      = ((G.adjMatrix ℤ) ^ k) x y + ((G.adjMatrix ℤ) ^ k) x (τ y) := by
+  have hA : ∀ x y, G.adjMatrix ℤ (τ x) (τ y) = G.adjMatrix ℤ x y := by
+    intro x y; simp only [SimpleGraph.adjMatrix_apply, hG]
+  exact pow_sym_part τ hτ _ _ hA (twist_sym_part (R := ℤ) hτ hG Q hQ) k x y
+
+end Twist
+
+/-- Encoding probe: `rep`, `Mg`, `tw` are definitionally the `let`-bound `rep`, `M`, `twist`
+of `S_found_matching_twist_normal_form` / `S_found_matching_twist_iso_cut`. -/
+example {n : ℕ} (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (Q : Finset (Sym2 (Fin n))) :
+    (let rep := fun x : Fin n => min x (τ x)
+     let twist := fun Q : Finset (Sym2 (Fin n)) =>
+       let D := (SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).comap rep
+       (G \ D) ⊔ (D \ G)
+     twist Q) = tw G τ Q ∧
+    SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))
+      = Mg G τ := ⟨rfl, rfl⟩
+
+section Targets
+
+open SimpleGraph
+
+open Classical in
+/-- UNPROVED target, statement only (Tutte 1979, primary source UNVERIFIED here): the deck
+determines the characteristic polynomial. -/
+def TutteCharpolyTarget : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G H : SimpleGraph (Fin n)),
+    Recon.Hypomorphic G H → (G.adjMatrix ℤ).charpoly = (H.adjMatrix ℤ).charpoly
+
+open Classical in
+/-- UNPROVED target, statement only.  It records what `witness.py` verifies on one explicit
+graph (`n = 21`): real walk-and-degree H1 holds, `Q` is a set of matching edges that is not a
+cut, and every vertex is fixed by a permutation satisfying the hypotheses of `twist_blind`. -/
+def BlindWitnessTarget : Prop :=
+  ∃ (n : ℕ) (G : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n)) (Q : Finset (Sym2 (Fin n))),
+    (∀ x, τ (τ x) = x) ∧ (∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧
+    (∀ f : Fin n → ℝ, (∀ x, f (τ x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ) ^ k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0))) ∧
+    (Q : Set (Sym2 (Fin n))) ⊆ (Mg G τ).edgeSet ∧
+    (∀ S : Finset (Fin n), Q ≠
+      (Mg G τ ⊓ SimpleGraph.fromRel (fun i j : Fin n => i ∈ S ∧ j ∉ S)).edgeSet.toFinite.toFinset) ∧
+    ∀ v : Fin n, ∃ s : Equiv.Perm (Fin n), s v = v ∧ (∀ x, s (τ x) = τ (s x)) ∧
+      ∀ x y, (if (Dg τ Q).Adj x y then (-1 : ℚ) else 1)
+          * (G.adjMatrix ℚ x y - G.adjMatrix ℚ x (τ y))
+        = G.adjMatrix ℚ (s x) (s y) - G.adjMatrix ℚ (s x) (τ (s y))
+
+end Targets
+
+/-! Part 5 (round 54): the conjugating matrix is block-diagonal with respect to a deleted
+set `S` as soon as every vertex of `S` is fixed or `τ`-flipped by `s`, or lies in a `τ`-closed,
+`s`-closed part of `S`.  Hence the blindness criterion restricts to principal submatrices. -/
+
+section Depth
+
+variable {V : Type*} [Fintype V] [DecidableEq V] {R : Type*} [CommRing R]
+
+omit [DecidableEq V] in
+lemma subm_mul_left (p : V → Prop) [DecidablePred p] (X Y : Matrix V V R)
+    (h : ∀ x a, p x → ¬ p a → X x a = 0) :
+    (X * Y).submatrix (Subtype.val : {x // p x} → V) Subtype.val
+      = X.submatrix (Subtype.val : {x // p x} → V) (Subtype.val : {x // p x} → V)
+        * Y.submatrix (Subtype.val : {x // p x} → V) (Subtype.val : {x // p x} → V) := by
+  ext x y
+  simp only [Matrix.submatrix_apply, Matrix.mul_apply]
+  rw [← Fintype.sum_subtype_add_sum_subtype p (fun a => X x.1 a * Y a y.1)]
+  have h0 : ∑ a : {a // ¬ p a}, X x.1 a.1 * Y a.1 y.1 = 0 :=
+    Finset.sum_eq_zero fun a _ => by rw [h x.1 a.1 x.2 a.2, zero_mul]
+  rw [h0, add_zero]
+
+omit [DecidableEq V] in
+lemma subm_mul_right (p : V → Prop) [DecidablePred p] (X Y : Matrix V V R)
+    (h : ∀ a y, ¬ p a → p y → Y a y = 0) :
+    (X * Y).submatrix (Subtype.val : {x // p x} → V) Subtype.val
+      = X.submatrix (Subtype.val : {x // p x} → V) (Subtype.val : {x // p x} → V)
+        * Y.submatrix (Subtype.val : {x // p x} → V) (Subtype.val : {x // p x} → V) := by
+  ext x y
+  simp only [Matrix.submatrix_apply, Matrix.mul_apply]
+  rw [← Fintype.sum_subtype_add_sum_subtype p (fun a => X x.1 a * Y a y.1)]
+  have h0 : ∑ a : {a // ¬ p a}, X x.1 a.1 * Y a.1 y.1 = 0 :=
+    Finset.sum_eq_zero fun a _ => by rw [h a.1 y.1 a.2 y.2, mul_zero]
+  rw [h0, add_zero]
+
+/-- Second form of the conjugation of `blind_mat`: `A' = Ũ (W A W') Ũ'` with
+`Ũ' = f + W e`, `Ũ = f + W' e`, `Ũ' Ũ = 1`  (`e = ½(1+P)`, `f = ½(1-P)`). -/
+theorem blind_conj [Invertible (2 : R)] (P W W' A A' : Matrix V V R)
+    (hPP : P * P = 1) (hPA : P * A = A * P) (hPW : P * W = W * P) (hPW' : P * W' = W' * P)
+    (hWW' : W * W' = 1) (hW'W : W' * W = 1)
+    (hs : A' * (1 + P) = A * (1 + P))
+    (ha : A' * (1 - P) = W * A * W' * (1 - P)) :
+    A' = ((⅟2 : R) • (1 - P) + W' * ((⅟2 : R) • (1 + P))) * (W * A * W')
+          * ((⅟2 : R) • (1 - P) + W * ((⅟2 : R) • (1 + P))) ∧
+    ((⅟2 : R) • (1 - P) + W * ((⅟2 : R) • (1 + P)))
+        * ((⅟2 : R) • (1 - P) + W' * ((⅟2 : R) • (1 + P))) = 1 := by
+  obtain ⟨e, he⟩ : ∃ e : Matrix V V R, e = (⅟2 : R) • (1 + P) := ⟨_, rfl⟩
+  obtain ⟨f, hf⟩ : ∃ f : Matrix V V R, f = (⅟2 : R) • (1 - P) := ⟨_, rfl⟩
+  have hee : e * e = e := by rw [he]; exact idem_plus P hPP
+  have hff : f * f = f := by rw [hf]; exact idem_minus P hPP
+  have hef : e * f = 0 := by rw [he, hf]; exact idem_pm P hPP
+  have hfe : f * e = 0 := by rw [he, hf]; exact idem_mp P hPP
+  have h1 : f + e = 1 := by rw [add_comm, he, hf]; exact idem_sum P
+  have hew : e * W = W * e := by rw [he]; exact comm_plus P W hPW
+  have hfw : f * W = W * f := by rw [hf]; exact comm_minus P W hPW
+  have hew' : e * W' = W' * e := by rw [he]; exact comm_plus P W' hPW'
+  have hfw' : f * W' = W' * f := by rw [hf]; exact comm_minus P W' hPW'
+  have hea : e * A = A * e := by rw [he]; exact comm_plus P A hPA
+  have hfa : f * A = A * f := by rw [hf]; exact comm_minus P A hPA
+  have hBe : e * (W * A * W') = W * A * W' * e :=
+    ((show Commute e W from hew).mul_right (show Commute e A from hea)).mul_right
+      (show Commute e W' from hew')
+  have hBf : f * (W * A * W') = W * A * W' * f :=
+    ((show Commute f W from hfw).mul_right (show Commute f A from hfa)).mul_right
+      (show Commute f W' from hfw')
+  have hse : A' * e = A * e := by rw [he, mul_smul_comm, mul_smul_comm, hs]
+  have hae : A' * f = W * A * W' * f := by rw [hf, mul_smul_comm, mul_smul_comm, ha]
+  have h2 := conj_mul f e W' W (W * A * W') hff hee hfe hef hfw hew hBf hBe
+  have h3 : W' * (W * A * W') * W = A := by
+    calc W' * (W * A * W') * W = (W' * W) * A * (W' * W) := by simp only [mul_assoc]
+      _ = A := by rw [hW'W, one_mul, mul_one]
+  rw [← he, ← hf]
+  refine ⟨?_, conj_one f e W W' hff hee hfe hef h1 hfw' hew' hWW'⟩
+  rw [h2, h3, ← hae, ← hse, ← mul_add, h1, mul_one]
+
+/-- The matrix `f + W_ρ e`. -/
+def Ut [Invertible (2 : R)] (τ ρ : Equiv.Perm V) : Matrix V V R :=
+  (⅟2 : R) • (1 - pm τ) + pm ρ * ((⅟2 : R) • (1 + pm τ))
+
+lemma Ut_apply [Invertible (2 : R)] (τ ρ : Equiv.Perm V) (x y : V) :
+    (Ut τ ρ : Matrix V V R) x y
+      = ⅟2 * ((if x = y then 1 else 0) - (if τ x = y then 1 else 0))
+        + ⅟2 * ((if ρ x = y then 1 else 0) + (if τ (ρ x) = y then 1 else 0)) := by
+  rw [Ut, Matrix.add_apply, pm_mul]
+  simp only [Matrix.smul_apply, Matrix.sub_apply, Matrix.add_apply, Matrix.one_apply, pm,
+    Matrix.of_apply, smul_eq_mul]
+
+lemma Ut_row [Invertible (2 : R)] (τ ρ : Equiv.Perm V) (hτ : ∀ x, τ (τ x) = x) (x y : V)
+    (h : ρ x = x ∨ ρ x = τ x) :
+    (Ut τ ρ : Matrix V V R) x y = if x = y then 1 else 0 := by
+  rcases h with h | h
+  · rw [Ut_apply, h]
+    linear_combination (if x = y then (1 : R) else 0) * (invOf_mul_self (2 : R))
+  · rw [Ut_apply, h, hτ]
+    linear_combination (if x = y then (1 : R) else 0) * (invOf_mul_self (2 : R))
+
+lemma Ut_col [Invertible (2 : R)] (τ ρ : Equiv.Perm V) (hτ : ∀ x, τ (τ x) = x)
+    (hρτ : ∀ x, ρ (τ x) = τ (ρ x)) (x y : V) (h : ρ y = y ∨ ρ y = τ y) :
+    (Ut τ ρ : Matrix V V R) x y = if x = y then 1 else 0 := by
+  rcases h with h | h
+  · have e1 : ρ x = y ↔ x = y := by
+      constructor
+      · intro hx; rw [← h] at hx; exact ρ.injective hx
+      · intro hx; rw [hx, h]
+    have e2 : τ (ρ x) = y ↔ τ x = y := by
+      rw [← hρτ]
+      constructor
+      · intro hx; rw [← h] at hx; exact ρ.injective hx
+      · intro hx; rw [hx, h]
+    rw [Ut_apply]
+    simp only [e1, e2]
+    linear_combination (if x = y then (1 : R) else 0) * (invOf_mul_self (2 : R))
+  · have hy : ρ (τ y) = y := by rw [hρτ, h, hτ]
+    have e1 : ρ x = y ↔ τ x = y := by
+      constructor
+      · intro hx; rw [← hy] at hx; rw [ρ.injective hx, hτ]
+      · intro hx
+        have hxy : x = τ y := by rw [← hx, hτ]
+        rw [hxy, hy]
+    have e2 : τ (ρ x) = y ↔ x = y := by
+      constructor
+      · intro hx
+        have : ρ x = ρ y := by rw [h, ← hx, hτ]
+        exact ρ.injective this
+      · intro hx; rw [hx, h, hτ]
+    rw [Ut_apply]
+    simp only [e1, e2]
+    linear_combination (if x = y then (1 : R) else 0) * (invOf_mul_self (2 : R))
+
+lemma Ut_zero [Invertible (2 : R)] (τ ρ : Equiv.Perm V) (x y : V) (h1 : x ≠ y) (h2 : τ x ≠ y)
+    (h3 : ρ x ≠ y) (h4 : τ (ρ x) ≠ y) : (Ut τ ρ : Matrix V V R) x y = 0 := by
+  rw [Ut_apply, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4]
+  simp
+
+/-- Internal closure form of the hypothesis on the deleted set. -/
+def Good (τ ρ : Equiv.Perm V) (S : Finset V) : Prop :=
+  ∀ x ∈ S, ρ x = x ∨ ρ x = τ x ∨ (τ x ∈ S ∧ ρ x ∈ S ∧ τ (ρ x) ∈ S)
+
+omit [Fintype V] [DecidableEq V] in
+lemma good_of (τ s : Equiv.Perm V) (hsτ : ∀ x, s (τ x) = τ (s x)) (S : Finset V)
+    (hS : ∀ x ∈ S, s x = x ∨ s x = τ x ∨ (τ x ∈ S ∧ s x ∈ S)) : Good τ s S := by
+  intro x hx
+  rcases hS x hx with h | h | ⟨h1, h2⟩
+  · exact Or.inl h
+  · exact Or.inr (Or.inl h)
+  · rcases hS (s x) h2 with h | h | ⟨h3, _⟩
+    · exact Or.inl (s.injective h)
+    · rw [← hsτ] at h; exact Or.inr (Or.inl (s.injective h))
+    · exact Or.inr (Or.inr ⟨h1, h2, h3⟩)
+
+omit [Fintype V] in
+/-- The part of `S` genuinely moved by `s` is permuted by `s` (finiteness). -/
+lemma moved_image (τ s : Equiv.Perm V) (hsτ : ∀ x, s (τ x) = τ (s x)) (S : Finset V)
+    (hg : Good τ s S) :
+    (S.filter (fun x => ¬ (s x = x ∨ s x = τ x))).image s
+      = S.filter (fun x => ¬ (s x = x ∨ s x = τ x)) := by
+  apply Finset.eq_of_subset_of_card_le
+  · intro y hy
+    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
+    rw [Finset.mem_filter] at hx ⊢
+    rcases hg x hx.1 with h | h | ⟨_, h2, _⟩
+    · exact absurd (Or.inl h) hx.2
+    · exact absurd (Or.inr h) hx.2
+    · refine ⟨h2, ?_⟩
+      rintro (h | h)
+      · exact hx.2 (Or.inl (s.injective h))
+      · rw [← hsτ] at h; exact hx.2 (Or.inr (s.injective h))
+  · rw [Finset.card_image_of_injective _ s.injective]
+
+omit [Fintype V] in
+lemma good_symm (τ s : Equiv.Perm V) (hτ : ∀ x, τ (τ x) = x) (hsτ : ∀ x, s (τ x) = τ (s x))
+    (S : Finset V) (hg : Good τ s S) : Good τ s.symm S := by
+  intro x hx
+  by_cases hm : s x = x ∨ s x = τ x
+  · rcases hm with h | h
+    · left; rw [Equiv.symm_apply_eq, h]
+    · right; left; rw [Equiv.symm_apply_eq, hsτ, h, hτ]
+  · have hx' : x ∈ S.filter (fun x => ¬ (s x = x ∨ s x = τ x)) := Finset.mem_filter.mpr ⟨hx, hm⟩
+    rw [← moved_image τ s hsτ S hg] at hx'
+    obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp hx'
+    rw [Finset.mem_filter] at hz
+    right; right
+    rw [Equiv.symm_apply_apply]
+    rcases hg z hz.1 with h | h | ⟨h1, _, h3⟩
+    · exact absurd (Or.inl h) hz.2
+    · exact absurd (Or.inr h) hz.2
+    · exact ⟨h3, hz.1, h1⟩
+
+/-- `f + W_ρ e` is block-diagonal with respect to `S`, `Sᶜ`. -/
+lemma Ut_block [Invertible (2 : R)] (τ ρ : Equiv.Perm V) (hτ : ∀ x, τ (τ x) = x)
+    (hρτ : ∀ x, ρ (τ x) = τ (ρ x)) (S : Finset V) (hg : Good τ ρ S) (hg' : Good τ ρ.symm S) :
+    (∀ x y, x ∈ S → y ∉ S → (Ut τ ρ : Matrix V V R) x y = 0) ∧
+    (∀ x y, x ∉ S → y ∈ S → (Ut τ ρ : Matrix V V R) x y = 0) := by
+  have hρτ' : ∀ x, ρ.symm (τ x) = τ (ρ.symm x) := by
+    intro x; rw [Equiv.symm_apply_eq, hρτ, Equiv.apply_symm_apply]
+  constructor
+  · intro x y hx hy
+    have hxy : x ≠ y := fun e => hy (e ▸ hx)
+    rcases hg x hx with h | h | ⟨h1, h2, h3⟩
+    · rw [Ut_row τ ρ hτ x y (Or.inl h), ite_eq_right hxy]
+    · rw [Ut_row τ ρ hτ x y (Or.inr h), ite_eq_right hxy]
+    · exact Ut_zero τ ρ x y hxy (fun e => hy (e ▸ h1)) (fun e => hy (e ▸ h2))
+        (fun e => hy (e ▸ h3))
+  · intro x y hx hy
+    have hxy : x ≠ y := fun e => hx (e ▸ hy)
+    rcases hg' y hy with h | h | ⟨h1, h2, h3⟩
+    · have h' : ρ y = y := by rw [Equiv.symm_apply_eq] at h; exact h.symm
+      rw [Ut_col τ ρ hτ hρτ x y (Or.inl h'), ite_eq_right hxy]
+    · have h' : ρ y = τ y := by
+        rw [Equiv.symm_apply_eq, hρτ] at h
+        have h2 : τ y = τ (τ (ρ y)) := congrArg τ h
+        rw [hτ] at h2
+        exact h2.symm
+      rw [Ut_col τ ρ hτ hρτ x y (Or.inr h'), ite_eq_right hxy]
+    · refine Ut_zero τ ρ x y hxy ?_ ?_ ?_
+      · intro e; apply hx; rw [← hτ x, e]; exact h1
+      · intro e; apply hx; rw [← ρ.symm_apply_apply x, e]; exact h2
+      · intro e; apply hx
+        have : x = τ (ρ.symm y) := by
+          rw [← hρτ', ← e, hτ, Equiv.symm_apply_apply]
+        rw [this]; exact h3
+
+/-- **Depth extension of the blindness criterion** (matrix form).  Under the hypotheses of
+`blind`, let `S` be a set of indices each of which is fixed by `s`, or sent to its `τ`-mate by
+`s`, or lies in a part of `S` closed under `τ` and `s`.  Then the principal submatrix of `A'`
+on `Sᶜ` has the characteristic polynomial of the principal submatrix on `Sᶜ` of `A`
+transported by `s` (entries `A (s x) (s y)`).  No `τ`-closedness of `S` is required. -/
+theorem blind_depth [Invertible (2 : R)] (τ s : Equiv.Perm V) (hτ : ∀ x, τ (τ x) = x)
+    (hsτ : ∀ x, s (τ x) = τ (s x)) (A A' : Matrix V V R)
+    (hA : ∀ x y, A (τ x) (τ y) = A x y)
+    (hs : ∀ x y, A' x y + A' x (τ y) = A x y + A x (τ y))
+    (ha : ∀ x y, A' x y - A' x (τ y) = A (s x) (s y) - A (s x) (τ (s y)))
+    (S : Finset V) (hS : ∀ x ∈ S, s x = x ∨ s x = τ x ∨ (τ x ∈ S ∧ s x ∈ S)) :
+    (A'.submatrix (Subtype.val : {x // x ∉ S} → V) Subtype.val).charpoly
+      = ((A.submatrix s s).submatrix (Subtype.val : {x // x ∉ S} → V) Subtype.val).charpoly := by
+  have hτs : τ.symm = τ := by
+    ext x; rw [Equiv.symm_apply_eq, hτ]
+  have hsτ' : ∀ x, s.symm (τ x) = τ (s.symm x) := by
+    intro x; rw [Equiv.symm_apply_eq, hsτ, Equiv.apply_symm_apply]
+  have hPP : (pm τ : Matrix V V R) * pm τ = 1 := by
+    have := pm_mul_pm_symm (R := R) τ
+    rwa [hτs] at this
+  have hPA : (pm τ : Matrix V V R) * A = A * pm τ := by
+    ext x y
+    rw [pm_mul, mul_pm, hτs]
+    have := hA x (τ y)
+    rw [hτ] at this
+    exact this
+  have hWW' : (pm s : Matrix V V R) * pm s.symm = 1 := pm_mul_pm_symm s
+  have hW'W : (pm s.symm : Matrix V V R) * pm s = 1 := by
+    have := pm_mul_pm_symm (R := R) s.symm
+    rwa [Equiv.symm_symm] at this
+  have hPW : (pm τ : Matrix V V R) * pm s = pm s * pm τ := pm_comm_pm τ s hsτ
+  have hPW' : (pm τ : Matrix V V R) * pm s.symm = pm s.symm * pm τ := pm_comm_pm τ s.symm hsτ'
+  have hconjE : ∀ (X : Matrix V V R) (x y : V),
+      (pm s * X * pm s.symm : Matrix V V R) x y = X (s x) (s y) := by
+    intro X x y
+    rw [mul_pm, pm_mul, Equiv.symm_symm]
+  have hsM : A' * (1 + (pm τ : Matrix V V R)) = A * (1 + pm τ) := by
+    ext x y
+    rw [mul_add, mul_add, Matrix.add_apply, Matrix.add_apply, mul_one, mul_one, mul_pm, mul_pm,
+      hτs]
+    exact hs x y
+  have haM : A' * (1 - (pm τ : Matrix V V R)) = pm s * A * pm s.symm * (1 - pm τ) := by
+    ext x y
+    rw [mul_sub, mul_sub, Matrix.sub_apply, Matrix.sub_apply, mul_one, mul_one, mul_pm τ A',
+      mul_pm τ (pm s * A * pm s.symm), hτs, hconjE, hconjE, hsτ]
+    exact ha x y
+  obtain ⟨hconj, hinv⟩ :=
+    blind_conj (pm τ) (pm s) (pm s.symm) A A' hPP hPA hPW hPW' hWW' hW'W hsM haM
+  have hconj' : A' = (Ut τ s.symm : Matrix V V R) * (pm s * A * pm s.symm) * Ut τ s := hconj
+  have hinv' : (Ut τ s : Matrix V V R) * Ut τ s.symm = 1 := hinv
+  have hg : Good τ s S := good_of τ s hsτ S hS
+  have hg' : Good τ s.symm S := good_symm τ s hτ hsτ S hg
+  obtain ⟨z1, z2⟩ := Ut_block (R := R) τ s hτ hsτ S hg hg'
+  obtain ⟨_, z2'⟩ := Ut_block (R := R) τ s.symm hτ hsτ' S hg' hg
+  have hB : (pm s * A * pm s.symm : Matrix V V R) = A.submatrix s s := by
+    ext x y; rw [hconjE]; rfl
+  have h1T : (Ut τ s : Matrix V V R).submatrix (Subtype.val : {x // x ∉ S} → V)
+        (Subtype.val : {x // x ∉ S} → V)
+      * (Ut τ s.symm : Matrix V V R).submatrix (Subtype.val : {x // x ∉ S} → V)
+        (Subtype.val : {x // x ∉ S} → V)
+      = 1 := by
+    rw [← subm_mul_left (fun x => x ∉ S) (Ut τ s) (Ut τ s.symm)
+      (fun x a hx ha => z2 x a hx (not_not.mp ha)), hinv',
+      Matrix.submatrix_one _ Subtype.val_injective]
+  rw [hconj', subm_mul_right (fun x => x ∉ S) _ (Ut τ s)
+      (fun a y ha hy => z1 a y (not_not.mp ha) hy),
+    subm_mul_left (fun x => x ∉ S) (Ut τ s.symm) _
+      (fun x a hx ha => z2' x a hx (not_not.mp ha)),
+    mul_assoc, Matrix.charpoly_mul_comm, mul_assoc, h1T, mul_one, hB]
+
+/-- Reindexing: the principal submatrix on `Sᶜ` of the `s`-transported matrix is the principal
+submatrix of the original on `(s S)ᶜ`. -/
+lemma charpoly_subm_perm (s : Equiv.Perm V) (S : Finset V) (A : Matrix V V R) :
+    ((A.submatrix s s).submatrix (Subtype.val : {x // x ∉ S} → V) Subtype.val).charpoly
+      = (A.submatrix (Subtype.val : {x // x ∉ S.image s} → V) Subtype.val).charpoly := by
+  let ε : {x // x ∉ S} ≃ {y // y ∉ S.image s} :=
+    s.subtypeEquiv (fun a => (not_congr s.injective.mem_finset_image).symm)
+  have h : (A.submatrix s s).submatrix (Subtype.val : {x // x ∉ S} → V) Subtype.val
+      = Matrix.reindex ε.symm ε.symm
+          (A.submatrix (Subtype.val : {x // x ∉ S.image s} → V) Subtype.val) := by
+    ext x y; rfl
+  rw [h, Matrix.charpoly_reindex]
+
+omit [Fintype V] in
+/-- If the genuinely moved part of `S` is `s`-closed then `s S = S`. -/
+lemma image_eq_self (τ s : Equiv.Perm V) (S : Finset V)
+    (hS : ∀ x ∈ S, s x = x ∨ (τ x ∈ S ∧ s x ∈ S)) : S.image s = S := by
+  apply Finset.eq_of_subset_of_card_le
+  · intro y hy
+    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
+    rcases hS x hx with h | ⟨_, h⟩
+    · rw [h]; exact hx
+    · exact h
+  · rw [Finset.card_image_of_injective _ s.injective]
+
+/-- **Depth extension, same deleted set.**  If every vertex of `S` is fixed by `s` or lies in
+a part of `S` closed under `τ` and `s`, then `A'` and `A` have the same characteristic
+polynomial on `Sᶜ`. -/
+theorem blind_depth_fix [Invertible (2 : R)] (τ s : Equiv.Perm V) (hτ : ∀ x, τ (τ x) = x)
+    (hsτ : ∀ x, s (τ x) = τ (s x)) (A A' : Matrix V V R)
+    (hA : ∀ x y, A (τ x) (τ y) = A x y)
+    (hs : ∀ x y, A' x y + A' x (τ y) = A x y + A x (τ y))
+    (ha : ∀ x y, A' x y - A' x (τ y) = A (s x) (s y) - A (s x) (τ (s y)))
+    (S : Finset V) (hS : ∀ x ∈ S, s x = x ∨ (τ x ∈ S ∧ s x ∈ S)) :
+    (A'.submatrix (Subtype.val : {x // x ∉ S} → V) Subtype.val).charpoly
+      = (A.submatrix (Subtype.val : {x // x ∉ S} → V) Subtype.val).charpoly := by
+  have h := blind_depth τ s hτ hsτ A A' hA hs ha S
+    (fun x hx => (hS x hx).elim Or.inl (fun h => Or.inr (Or.inr h)))
+  rw [h, charpoly_subm_perm]
+  have hi := image_eq_self τ s S hS
+  rw [hi]
+
+end Depth
+
+/-! Part 6 (round 54): the shifted form, and the depth extension for the matching twist. -/
+
+section DepthShift
+
+variable {V : Type*} [Fintype V] [DecidableEq V] {R : Type*} [CommRing R]
+
+/-- Depth extension for the generalized spectrum: the same with `A + c • 1 + t • J`
+(so also for the complements of the vertex-deleted graphs, `c = 1`, `t = -1` up to sign). -/
+theorem blind_depth_shift [Invertible (2 : R)] (τ s : Equiv.Perm V) (hτ : ∀ x, τ (τ x) = x)
+    (hsτ : ∀ x, s (τ x) = τ (s x)) (A A' : Matrix V V R)
+    (hA : ∀ x y, A (τ x) (τ y) = A x y)
+    (hs : ∀ x y, A' x y + A' x (τ y) = A x y + A x (τ y))
+    (ha : ∀ x y, A' x y - A' x (τ y) = A (s x) (s y) - A (s x) (τ (s y))) (c t : R)
+    (S : Finset V) (hS : ∀ x ∈ S, s x = x ∨ s x = τ x ∨ (τ x ∈ S ∧ s x ∈ S)) :
+    ((A' + (c • (1 : Matrix V V R) + t • Matrix.of fun _ _ => (1 : R))).submatrix
+        (Subtype.val : {x // x ∉ S} → V) Subtype.val).charpoly
+      = ((A + (c • (1 : Matrix V V R) + t • Matrix.of fun _ _ => (1 : R))).submatrix
+        (Subtype.val : {x // x ∉ S.image s} → V) Subtype.val).charpoly := by
+  have h1 : ∀ x y : V, (1 : Matrix V V R) (τ x) (τ y) = (1 : Matrix V V R) x y := by
+    intro x y; simp [Matrix.one_apply]
+  have h2 : ∀ x y : V, (1 : Matrix V V R) (s x) (s y) = (1 : Matrix V V R) x y := by
+    intro x y; simp [Matrix.one_apply]
+  have h3 : ∀ x y : V, (1 : Matrix V V R) (s x) (τ (s y)) = (1 : Matrix V V R) x (τ y) := by
+    intro x y; rw [← hsτ]; exact h2 x (τ y)
+  rw [← charpoly_subm_perm]
+  refine blind_depth τ s hτ hsτ _ _ ?_ ?_ ?_ S hS
+  · intro x y
+    simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.of_apply, hA, h1]
+  · intro x y
+    simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.of_apply]
+    linear_combination hs x y
+  · intro x y
+    simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.of_apply, h2, h3]
+    linear_combination ha x y
+
+end DepthShift
+
+section DepthTwist
+
+open SimpleGraph
+
+variable {n : ℕ}
+
+open Classical in
+/-- **Admissible permutation**: exactly the hypotheses on `s` of `twist_blind`.  `s` commutes
+with `τ` and carries the `τ`-antisymmetric part of `A_G` to its `Q`-re-signing. -/
+def Adm (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (τ : Fin n ≃ Fin n)
+    (Q : Finset (Sym2 (Fin n))) (s : Equiv.Perm (Fin n)) : Prop :=
+  (∀ x, s (τ x) = τ (s x)) ∧
+  ∀ x y, (if (Dg τ Q).Adj x y then (-1 : ℚ) else 1)
+        * (G.adjMatrix ℚ x y - G.adjMatrix ℚ x (τ y))
+      = G.adjMatrix ℚ (s x) (s y) - G.adjMatrix ℚ (s x) (τ (s y))
+
+/-- Hypothesis on a deleted set, same-set form: every vertex of `S` is fixed by `s`, or lies in
+a part of `S` closed under `τ` and `s`. -/
+def PtGood (τ s : Equiv.Perm (Fin n)) (S : Finset (Fin n)) : Prop :=
+  ∀ x ∈ S, s x = x ∨ (τ x ∈ S ∧ s x ∈ S)
+
+/-- Hypothesis on a deleted set, orbit form: every vertex of `S` is fixed by `s`, or sent to
+its `τ`-mate by `s`, or lies in a part of `S` closed under `τ` and `s`. -/
+def OrbGood (τ s : Equiv.Perm (Fin n)) (S : Finset (Fin n)) : Prop :=
+  ∀ x ∈ S, s x = x ∨ s x = τ x ∨ (τ x ∈ S ∧ s x ∈ S)
+
+lemma PtGood.orbGood {τ s : Equiv.Perm (Fin n)} {S : Finset (Fin n)} (h : PtGood τ s S) :
+    OrbGood τ s S :=
+  fun x hx => (h x hx).elim Or.inl (fun h => Or.inr (Or.inr h))
+
+open Classical in
+/-- Card-style bridge: the characteristic polynomial of the induced graph on `Sᶜ` is that of the
+principal submatrix of the adjacency matrix on `Sᶜ`. -/
+lemma induce_charpoly (H : SimpleGraph (Fin n)) [DecidableRel H.Adj] (S : Finset (Fin n)) :
+    ((H.induce ((S : Set (Fin n))ᶜ)).adjMatrix ℚ).charpoly
+      = ((H.adjMatrix ℚ).submatrix (Subtype.val : {x // x ∉ S} → Fin n) Subtype.val).charpoly := by
+  let ε : ↥((S : Set (Fin n))ᶜ) ≃ {x // x ∉ S} := Equiv.subtypeEquivRight (fun x => by simp)
+  have h : (H.adjMatrix ℚ).submatrix (Subtype.val : {x // x ∉ S} → Fin n) Subtype.val
+      = Matrix.reindex ε ε ((H.induce ((S : Set (Fin n))ᶜ)).adjMatrix ℚ) := by
+    ext x y
+    simp [SimpleGraph.adjMatrix_apply, ε]
+  rw [h, Matrix.charpoly_reindex]
+
+variable {G : SimpleGraph (Fin n)} {τ : Fin n ≃ Fin n}
+
+open Classical in
+/-- **Depth extension for matching twists (orbit form).**  For an admissible `s` and a deleted
+set `S` with `OrbGood τ s S`, the graph `G^Q - S` is cospectral with `G - s S`
+(and `s S` is `S` with some vertices replaced by their `τ`-mates). -/
+theorem twist_depth (hτ : ∀ x, τ (τ x) = x)
+    (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set (Sym2 (Fin n))) ⊆ (Mg G τ).edgeSet)
+    [DecidableRel G.Adj] [DecidableRel (tw G τ Q).Adj]
+    (s : Equiv.Perm (Fin n)) (hadm : Adm G τ Q s) (S : Finset (Fin n)) (hS : OrbGood τ s S) :
+    (((tw G τ Q).induce ((S : Set (Fin n))ᶜ)).adjMatrix ℚ).charpoly
+      = ((G.induce (((S.image s : Finset (Fin n)) : Set (Fin n))ᶜ)).adjMatrix ℚ).charpoly := by
+  have hA : ∀ x y, G.adjMatrix ℚ (τ x) (τ y) = G.adjMatrix ℚ x y := by
+    intro x y; simp only [SimpleGraph.adjMatrix_apply, hG]
+  have hs := twist_sym_part (R := ℚ) hτ hG Q hQ
+  have ha : ∀ x y, (tw G τ Q).adjMatrix ℚ x y - (tw G τ Q).adjMatrix ℚ x (τ y)
+      = G.adjMatrix ℚ (s x) (s y) - G.adjMatrix ℚ (s x) (τ (s y)) :=
+    fun x y => (twist_anti_part (R := ℚ) hτ hG Q hQ x y).trans (hadm.2 x y)
+  rw [induce_charpoly, induce_charpoly, ← charpoly_subm_perm]
+  exact blind_depth τ s hτ hadm.1 _ _ hA hs ha S hS
+
+open Classical in
+/-- **Depth extension for matching twists (same deleted set).**  For an admissible `s` and
+`S` with `PtGood τ s S` (in particular: `s` fixes `S` pointwise; `S` need not be `τ`-closed),
+`G^Q - S` and `G - S` are cospectral. -/
+theorem twist_depth_fix (hτ : ∀ x, τ (τ x) = x)
+    (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set (Sym2 (Fin n))) ⊆ (Mg G τ).edgeSet)
+    [DecidableRel G.Adj] [DecidableRel (tw G τ Q).Adj]
+    (s : Equiv.Perm (Fin n)) (hadm : Adm G τ Q s) (S : Finset (Fin n)) (hS : PtGood τ s S) :
+    (((tw G τ Q).induce ((S : Set (Fin n))ᶜ)).adjMatrix ℚ).charpoly
+      = ((G.induce ((S : Set (Fin n))ᶜ)).adjMatrix ℚ).charpoly := by
+  have h := twist_depth hτ hG Q hQ s hadm S hS.orbGood
+  have hi : S.image s = S := image_eq_self τ s S hS
+  rw [hi] at h
+  exact h
+
+open Classical in
+/-- Depth extension for the generalized spectrum of the twist (principal submatrices of
+`A + c • 1 + t • J`; complements of the vertex-deleted graphs). -/
+theorem twist_depth_shift (hτ : ∀ x, τ (τ x) = x)
+    (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set (Sym2 (Fin n))) ⊆ (Mg G τ).edgeSet)
+    [DecidableRel G.Adj] [DecidableRel (tw G τ Q).Adj]
+    (s : Equiv.Perm (Fin n)) (hadm : Adm G τ Q s) (S : Finset (Fin n)) (hS : OrbGood τ s S)
+    (c t : ℚ) :
+    (((tw G τ Q).adjMatrix ℚ
+        + (c • (1 : Matrix (Fin n) (Fin n) ℚ) + t • Matrix.of fun _ _ => (1 : ℚ))).submatrix
+        (Subtype.val : {x // x ∉ S} → Fin n) Subtype.val).charpoly
+      = ((G.adjMatrix ℚ
+        + (c • (1 : Matrix (Fin n) (Fin n) ℚ) + t • Matrix.of fun _ _ => (1 : ℚ))).submatrix
+        (Subtype.val : {x // x ∉ S.image s} → Fin n) Subtype.val).charpoly := by
+  have hA : ∀ x y, G.adjMatrix ℚ (τ x) (τ y) = G.adjMatrix ℚ x y := by
+    intro x y; simp only [SimpleGraph.adjMatrix_apply, hG]
+  have hs := twist_sym_part (R := ℚ) hτ hG Q hQ
+  have ha : ∀ x y, (tw G τ Q).adjMatrix ℚ x y - (tw G τ Q).adjMatrix ℚ x (τ y)
+      = G.adjMatrix ℚ (s x) (s y) - G.adjMatrix ℚ (s x) (τ (s y)) :=
+    fun x y => (twist_anti_part (R := ℚ) hτ hG Q hQ x y).trans (hadm.2 x y)
+  exact blind_depth_shift τ s hτ hadm.1 _ _ hA hs ha c t S hS
+
+end DepthTwist
+
+/-! Part 7 (round 54): the typed split.  Covered deleted sets, the spectral deck at depth `d`,
+and the uncovered family as the only place where depth-`d` spectral data can separate
+`G` from `G^Q`. -/
+
+section Typed
+
+open SimpleGraph
+
+variable {n : ℕ}
+
+/-- `S` is covered (same-set form): some admissible `s` fixes `S` up to a `τ`,`s`-closed part. -/
+def Covered (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (τ : Fin n ≃ Fin n)
+    (Q : Finset (Sym2 (Fin n))) (S : Finset (Fin n)) : Prop :=
+  ∃ s : Equiv.Perm (Fin n), Adm G τ Q s ∧ PtGood τ s S
+
+/-- `S` is covered (orbit form): some admissible `s` fixes or `τ`-flips every vertex of `S`, up
+to a `τ`,`s`-closed part. -/
+def OrbCovered (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (τ : Fin n ≃ Fin n)
+    (Q : Finset (Sym2 (Fin n))) (S : Finset (Fin n)) : Prop :=
+  ∃ s : Equiv.Perm (Fin n), Adm G τ Q s ∧ OrbGood τ s S
+
+/-- The deleted sets of size `d` on which the same-set criterion gives nothing. -/
+def Unc (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (τ : Fin n ≃ Fin n)
+    (Q : Finset (Sym2 (Fin n))) (d : ℕ) : Set (Finset (Fin n)) :=
+  {S | S.card = d ∧ ¬ Covered G τ Q S}
+
+/-- The deleted sets of size `d` on which the orbit criterion gives nothing: the typed target
+for any separation of `G` from `G^Q` by the depth-`d` spectral deck. -/
+def OrbUnc (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (τ : Fin n ≃ Fin n)
+    (Q : Finset (Sym2 (Fin n))) (d : ℕ) : Set (Finset (Fin n)) :=
+  {S | S.card = d ∧ ¬ OrbCovered G τ Q S}
+
+open Classical in
+/-- The spectral deck at depth `d`: the multiset of characteristic polynomials of the induced
+subgraphs `H - S`, over all `d`-sets `S` of vertices. -/
+noncomputable def specDeck (H : SimpleGraph (Fin n)) [DecidableRel H.Adj] (d : ℕ) :
+    Multiset (Polynomial ℚ) :=
+  ((Finset.univ : Finset (Fin n)).powersetCard d).val.map
+    (fun S : Finset (Fin n) => ((H.induce ((S : Set (Fin n))ᶜ)).adjMatrix ℚ).charpoly)
+
+variable {G : SimpleGraph (Fin n)} {τ : Fin n ≃ Fin n}
+
+lemma Covered.orbCovered [DecidableRel G.Adj] {Q : Finset (Sym2 (Fin n))} {S : Finset (Fin n)}
+    (h : Covered G τ Q S) : OrbCovered G τ Q S := by
+  obtain ⟨s, ha, hg⟩ := h
+  exact ⟨s, ha, hg.orbGood⟩
+
+lemma orbUnc_subset_unc [DecidableRel G.Adj] (Q : Finset (Sym2 (Fin n))) (d : ℕ) :
+    OrbUnc G τ Q d ⊆ Unc G τ Q d :=
+  fun _ hS => ⟨hS.1, fun hc => hS.2 hc.orbCovered⟩
+
+/-- Structural (hitting-set) form of the uncovered family: `S` is uncovered iff for every
+admissible `s` it contains a vertex that `s` neither fixes nor `τ`-flips and whose
+`τ`,`s`-closure leaves `S`. -/
+lemma mem_orbUnc_iff [DecidableRel G.Adj] (Q : Finset (Sym2 (Fin n))) (d : ℕ)
+    (S : Finset (Fin n)) :
+    S ∈ OrbUnc G τ Q d ↔ S.card = d ∧ ∀ s : Equiv.Perm (Fin n), Adm G τ Q s →
+      ∃ x ∈ S, s x ≠ x ∧ s x ≠ τ x ∧ ¬ (τ x ∈ S ∧ s x ∈ S) := by
+  change (S.card = d ∧ ¬ OrbCovered G τ Q S) ↔ _
+  unfold OrbCovered OrbGood
+  simp only [not_exists, not_and, not_forall, not_or, exists_prop]
+
+/-- With no admissible permutation the criterion is void: every set is uncovered. -/
+lemma orbUnc_of_no_adm [DecidableRel G.Adj] (Q : Finset (Sym2 (Fin n))) (d : ℕ)
+    (h : ∀ s : Equiv.Perm (Fin n), ¬ Adm G τ Q s) :
+    OrbUnc G τ Q d = {S | S.card = d} := by
+  ext S
+  exact ⟨fun hS => hS.1, fun hS => ⟨hS, fun ⟨s, hs, _⟩ => h s hs⟩⟩
+
+/-- The empty deleted set is covered exactly when an admissible permutation exists. -/
+lemma covered_empty_iff [DecidableRel G.Adj] (Q : Finset (Sym2 (Fin n))) :
+    Covered G τ Q ∅ ↔ ∃ s : Equiv.Perm (Fin n), Adm G τ Q s :=
+  ⟨fun ⟨s, hs, _⟩ => ⟨s, hs⟩, fun ⟨s, hs⟩ => ⟨s, hs, fun x hx => absurd hx (Finset.notMem_empty x)⟩⟩
+
+/-- The `τ`-flip attached to `s`: replace `x` by its `τ`-mate exactly when `s` does. -/
+def flipτ (τ s : Equiv.Perm (Fin n)) (x : Fin n) : Fin n := if s x = τ x then τ x else x
+
+section Flip
+
+variable {s : Equiv.Perm (Fin n)}
+
+lemma flip_tau (hsτ : ∀ x, s (τ x) = τ (s x)) (x : Fin n) :
+    flipτ τ s (τ x) = τ (flipτ τ s x) := by
+  unfold flipτ
+  by_cases h : s x = τ x
+  · have h' : s (τ x) = τ (τ x) := by rw [hsτ, h]
+    rw [ite_eq_left h, ite_eq_left h']
+  · have h' : ¬ s (τ x) = τ (τ x) := by rw [hsτ]; exact fun e => h (τ.injective e)
+    rw [ite_eq_right h, ite_eq_right h']
+
+lemma flip_invol (hτ : ∀ x, τ (τ x) = x) (hsτ : ∀ x, s (τ x) = τ (s x)) (x : Fin n) :
+    flipτ τ s (flipτ τ s x) = x := by
+  by_cases h : s x = τ x
+  · have e : flipτ τ s x = τ x := ite_eq_left h
+    rw [e, flip_tau hsτ, e, hτ]
+  · have e : flipτ τ s x = x := ite_eq_right h
+    rw [e, e]
+
+lemma flip_cases (x : Fin n) : flipτ τ s x = x ∨ flipτ τ s x = τ x := by
+  unfold flipτ
+  by_cases h : s x = τ x
+  · right; rw [ite_eq_left h]
+  · left; rw [ite_eq_right h]
+
+lemma mem_image_flip (hτ : ∀ x, τ (τ x) = x) (hsτ : ∀ x, s (τ x) = τ (s x))
+    (S : Finset (Fin n)) (y : Fin n) : y ∈ S.image (flipτ τ s) ↔ flipτ τ s y ∈ S := by
+  constructor
+  · intro h
+    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp h
+    rw [flip_invol hτ hsτ]; exact hx
+  · intro h
+    exact Finset.mem_image.mpr ⟨_, h, flip_invol hτ hsτ y⟩
+
+lemma image_flip_image (hτ : ∀ x, τ (τ x) = x) (hsτ : ∀ x, s (τ x) = τ (s x))
+    (S : Finset (Fin n)) : (S.image (flipτ τ s)).image (flipτ τ s) = S := by
+  ext y
+  rw [mem_image_flip hτ hsτ, mem_image_flip hτ hsτ, flip_invol hτ hsτ]
+
+lemma pair_mem (hτ : ∀ x, τ (τ x) = x) (hsτ : ∀ x, s (τ x) = τ (s x))
+    (S : Finset (Fin n)) (z : Fin n) (h1 : z ∈ S) (h2 : τ z ∈ S) :
+    z ∈ S.image (flipτ τ s) ∧ τ z ∈ S.image (flipτ τ s) := by
+  rw [mem_image_flip hτ hsτ, mem_image_flip hτ hsτ, flip_tau hsτ]
+  rcases flip_cases (τ := τ) (s := s) z with e | e
+  · rw [e]; exact ⟨h1, h2⟩
+  · rw [e, hτ]; exact ⟨h2, h1⟩
+
+/-- `OrbGood` only depends on the `τ`-footprint class of `S`: it is stable under any flip. -/
+lemma orbGood_image_flip (hτ : ∀ x, τ (τ x) = x) (hsτ : ∀ x, s (τ x) = τ (s x))
+    (s' : Equiv.Perm (Fin n)) (hs'τ : ∀ x, s' (τ x) = τ (s' x)) (S : Finset (Fin n))
+    (h : OrbGood τ s' S) : OrbGood τ s' (S.image (flipτ τ s)) := by
+  have hg := good_of τ s' hs'τ S h
+  intro y hy
+  obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
+  rcases flip_cases (τ := τ) (s := s) x with e | e
+  · rw [e]
+    rcases hg x hx with h | h | ⟨h1, h2, h3⟩
+    · exact Or.inl h
+    · exact Or.inr (Or.inl h)
+    · exact Or.inr (Or.inr ⟨(pair_mem hτ hsτ S x hx h1).2, (pair_mem hτ hsτ S (s' x) h2 h3).1⟩)
+  · rw [e]
+    rcases hg x hx with h | h | ⟨h1, h2, h3⟩
+    · left; rw [hs'τ, h]
+    · right; left; rw [hs'τ, h]
+    · right; right
+      rw [hτ, hs'τ]
+      exact ⟨(pair_mem hτ hsτ S x hx h1).1, (pair_mem hτ hsτ S (s' x) h2 h3).2⟩
+
+lemma orbGood_image_flip_iff (hτ : ∀ x, τ (τ x) = x) (hsτ : ∀ x, s (τ x) = τ (s x))
+    (s' : Equiv.Perm (Fin n)) (hs'τ : ∀ x, s' (τ x) = τ (s' x)) (S : Finset (Fin n)) :
+    OrbGood τ s' (S.image (flipτ τ s)) ↔ OrbGood τ s' S := by
+  constructor
+  · intro h
+    have := orbGood_image_flip hτ hsτ s' hs'τ _ h
+    rwa [image_flip_image hτ hsτ] at this
+  · exact orbGood_image_flip hτ hsτ s' hs'τ S
+
+/-- Under `OrbGood`, the image `s S` is the flipped set. -/
+lemma image_eq_image_flip (hsτ : ∀ x, s (τ x) = τ (s x)) (S : Finset (Fin n))
+    (h : OrbGood τ s S) : S.image s = S.image (flipτ τ s) := by
+  have hg := good_of τ s hsτ S h
+  have hm := moved_image τ s hsτ S hg
+  ext y
+  simp only [Finset.mem_image]
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    by_cases hmv : s x = x ∨ s x = τ x
+    · refine ⟨x, hx, ?_⟩
+      by_cases e' : s x = τ x
+      · rw [show flipτ τ s x = τ x from ite_eq_left e', e']
+      · rw [show flipτ τ s x = x from ite_eq_right e']
+        exact (hmv.resolve_right e').symm
+    · have hxP : s x ∈ S.filter (fun x => ¬ (s x = x ∨ s x = τ x)) := by
+        rw [← hm]
+        exact Finset.mem_image_of_mem s (Finset.mem_filter.mpr ⟨hx, hmv⟩)
+      rw [Finset.mem_filter] at hxP
+      exact ⟨s x, hxP.1, ite_eq_right (fun e => hxP.2 (Or.inr e))⟩
+  · rintro ⟨x, hx, rfl⟩
+    by_cases e : s x = τ x
+    · exact ⟨x, hx, by rw [show flipτ τ s x = τ x from ite_eq_left e, e]⟩
+    · rw [show flipτ τ s x = x from ite_eq_right e]
+      by_cases e2 : s x = x
+      · exact ⟨x, hx, e2⟩
+      · have hxP : x ∈ S.filter (fun x => ¬ (s x = x ∨ s x = τ x)) :=
+          Finset.mem_filter.mpr ⟨hx, fun h => h.elim e2 e⟩
+        rw [← hm] at hxP
+        obtain ⟨z, hz, hzx⟩ := Finset.mem_image.mp hxP
+        exact ⟨z, (Finset.mem_filter.mp hz).1, hzx⟩
+
+end Flip
+
+open Classical in
+/-- **Typed split, pointwise.**  A deleted set on which `G^Q - S` and `G - S` are not cospectral
+is uncovered. -/
+theorem mem_unc_of_charpoly_ne (hτ : ∀ x, τ (τ x) = x)
+    (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set (Sym2 (Fin n))) ⊆ (Mg G τ).edgeSet)
+    [DecidableRel G.Adj] [DecidableRel (tw G τ Q).Adj] (S : Finset (Fin n))
+    (hne : (((tw G τ Q).induce ((S : Set (Fin n))ᶜ)).adjMatrix ℚ).charpoly
+      ≠ ((G.induce ((S : Set (Fin n))ᶜ)).adjMatrix ℚ).charpoly) :
+    S ∈ Unc G τ Q S.card :=
+  ⟨rfl, fun ⟨s, ha, hg⟩ => hne (twist_depth_fix hτ hG Q hQ s ha S hg)⟩
+
+open Classical in
+/-- **Typed split, deck level.**  If every `d`-set is covered in the orbit sense, then `G^Q`
+and `G` have the same spectral deck at depth `d`.  The matching of deleted sets is
+`S ↦ S` with the vertices that the chosen `s` sends to their `τ`-mates replaced by those
+mates; the choice of `s` is made constant on `τ`-footprint classes, which makes it a bijection. -/
+theorem specDeck_eq_of_orbCovered (hτ : ∀ x, τ (τ x) = x)
+    (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set (Sym2 (Fin n))) ⊆ (Mg G τ).edgeSet)
+    [DecidableRel G.Adj] [DecidableRel (tw G τ Q).Adj] (d : ℕ)
+    (h : ∀ S : Finset (Fin n), S.card = d → OrbCovered G τ Q S) :
+    specDeck (tw G τ Q) d = specDeck G d := by
+  let sel : Finset (Fin n) → Equiv.Perm (Fin n) :=
+    fun S => Classical.epsilon (fun s => Adm G τ Q s ∧ OrbGood τ s S)
+  have hsel : ∀ S : Finset (Fin n), S.card = d → Adm G τ Q (sel S) ∧ OrbGood τ (sel S) S :=
+    fun S hS => Classical.epsilon_spec (h S hS)
+  let Φ : Finset (Fin n) → Finset (Fin n) := fun S => S.image (flipτ τ (sel S))
+  have hcard : ∀ S : Finset (Fin n), S.card = d → (Φ S).card = d := by
+    intro S hS
+    have hinj : Function.Injective (flipτ τ (sel S)) :=
+      Function.LeftInverse.injective (g := flipτ τ (sel S)) (flip_invol hτ (hsel S hS).1.1)
+    show (S.image (flipτ τ (sel S))).card = d
+    rw [Finset.card_image_of_injective _ hinj, hS]
+  have hselΦ : ∀ S : Finset (Fin n), S.card = d → sel (Φ S) = sel S := by
+    intro S hS
+    have hp : (fun s' => Adm G τ Q s' ∧ OrbGood τ s' (S.image (flipτ τ (sel S))))
+        = (fun s' => Adm G τ Q s' ∧ OrbGood τ s' S) := by
+      funext s'
+      apply propext
+      constructor
+      · rintro ⟨ha, hg⟩
+        exact ⟨ha, (orbGood_image_flip_iff hτ (hsel S hS).1.1 s' ha.1 S).mp hg⟩
+      · rintro ⟨ha, hg⟩
+        exact ⟨ha, (orbGood_image_flip_iff hτ (hsel S hS).1.1 s' ha.1 S).mpr hg⟩
+    show Classical.epsilon (fun s' => Adm G τ Q s' ∧ OrbGood τ s' (S.image (flipτ τ (sel S))))
+      = Classical.epsilon (fun s' => Adm G τ Q s' ∧ OrbGood τ s' S)
+    rw [hp]
+  have hΦΦ : ∀ S : Finset (Fin n), S.card = d → Φ (Φ S) = S := by
+    intro S hS
+    show (Φ S).image (flipτ τ (sel (Φ S))) = S
+    rw [hselΦ S hS]
+    exact image_flip_image hτ (hsel S hS).1.1 S
+  have hmem : ∀ S : Finset (Fin n),
+      S ∈ ((Finset.univ : Finset (Fin n)).powersetCard d).val ↔ S.card = d := by
+    intro S
+    rw [Finset.mem_val, Finset.mem_powersetCard]
+    exact ⟨fun h => h.2, fun h => ⟨Finset.subset_univ _, h⟩⟩
+  unfold specDeck
+  refine Multiset.map_eq_map_of_bij_of_nodup _ _ (Finset.nodup _) (Finset.nodup _)
+    (fun S _ => Φ S) ?_ ?_ ?_ ?_
+  · intro S hS
+    exact (hmem _).mpr (hcard S ((hmem S).mp hS))
+  · intro S₁ h₁ S₂ h₂ e
+    have e' : Φ (Φ S₁) = Φ (Φ S₂) := congrArg Φ e
+    rwa [hΦΦ S₁ ((hmem S₁).mp h₁), hΦΦ S₂ ((hmem S₂).mp h₂)] at e'
+  · intro T hT
+    exact ⟨Φ T, (hmem _).mpr (hcard T ((hmem T).mp hT)), hΦΦ T ((hmem T).mp hT)⟩
+  · intro S hS
+    obtain ⟨ha, hg⟩ := hsel S ((hmem S).mp hS)
+    have h1 := twist_depth hτ hG Q hQ (sel S) ha S hg
+    rw [image_eq_image_flip ha.1 S hg] at h1
+    exact h1
+
+open Classical in
+/-- Same-set corollary: if every `d`-set is `Covered`, the spectral decks at depth `d` agree. -/
+theorem specDeck_eq_of_covered (hτ : ∀ x, τ (τ x) = x)
+    (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set (Sym2 (Fin n))) ⊆ (Mg G τ).edgeSet)
+    [DecidableRel G.Adj] [DecidableRel (tw G τ Q).Adj] (d : ℕ)
+    (h : ∀ S : Finset (Fin n), S.card = d → Covered G τ Q S) :
+    specDeck (tw G τ Q) d = specDeck G d :=
+  specDeck_eq_of_orbCovered hτ hG Q hQ d (fun S hS => (h S hS).orbCovered)
+
+open Classical in
+/-- **The typed target.**  Any separation of `G^Q` from `G` by the depth-`d` spectral deck
+forces an uncovered `d`-set: `OrbUnc G τ Q d` is non-empty. -/
+theorem orbUnc_nonempty_of_specDeck_ne (hτ : ∀ x, τ (τ x) = x)
+    (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set (Sym2 (Fin n))) ⊆ (Mg G τ).edgeSet)
+    [DecidableRel G.Adj] [DecidableRel (tw G τ Q).Adj] (d : ℕ)
+    (hne : specDeck (tw G τ Q) d ≠ specDeck G d) : (OrbUnc G τ Q d).Nonempty := by
+  by_contra hE
+  apply hne
+  apply specDeck_eq_of_orbCovered hτ hG Q hQ d
+  intro S hS
+  by_contra hc
+  exact hE ⟨S, hS, hc⟩
+
+open Classical in
+/-- UNPROVED candidate, statement only (NOT a theorem; its truth is unknown; the only evidence
+is the single `n = 21` witness of `witness_depth.py`, where it holds with `d = 3`).
+Under real walk-and-degree H1, for `Q` a non-cut set of matching edges with an admissible
+permutation, some depth-`d` spectral deck separates `G^Q` from `G`.  By
+`orbUnc_nonempty_of_specDeck_ne` any such `d` has `OrbUnc G τ Q d` non-empty.
+Without H1 the statement is false (sketch): on an undecorated necklace the gadget swap is an
+admissible automorphism of `G`, so `G^Q ≃g G` with `Q` not a cut. -/
+def DeckSeparationTarget : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n)) (Q : Finset (Sym2 (Fin n))),
+    (∀ x, τ (τ x) = x) → (∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) →
+    (∀ f : Fin n → ℝ, (∀ x, f (τ x) = f x) → f ∈ Submodule.span ℝ
+      (Set.range (fun k : ℕ => ((G.adjMatrix ℝ) ^ k).mulVec (fun _ => (1 : ℝ))) ∪
+       Set.range (fun d : ℕ => fun x : Fin n => if G.degree x = d then (1 : ℝ) else 0))) →
+    (Q : Set (Sym2 (Fin n))) ⊆ (Mg G τ).edgeSet →
+    (∀ S : Finset (Fin n), Q ≠
+      (Mg G τ ⊓ SimpleGraph.fromRel (fun i j : Fin n => i ∈ S ∧ j ∉ S)).edgeSet.toFinite.toFinset) →
+    (∃ s, Adm G τ Q s) →
+    ∃ d, specDeck (tw G τ Q) d ≠ specDeck G d
+
+end Typed
+
+end Recon.Scratch.R54Depth
