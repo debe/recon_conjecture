@@ -1,0 +1,12 @@
+(a) n=20 p=8 fixed=4 metric(conn, coconn, diam, codiam)=(True, True, 2, 2) H1(rank form)=True rankW=12 orbits=12 |E(MG)|=13 cycle-basis lengths=[3, 3, 3, 3, 3, 3]
+(b) cycle C of MG (representatives): [6, 8, 14]; s0=5; k=n-2*s0=10; cheap criterion |C|*s0+1 <= n: True
+(c) 40 random U (meeting every pair), all roots: data=400  RigidOn(W)=36  COUNT(W)=128  (U rigid at every root: 0/40)
+    first rigid datum on C: U=[0, 2, 3, 4, 7, 8, 11, 13, 14, 18] root=7 #realisations=6
+(d) explicit almost-automorphism: U=V-S, S=[0, 2, 5, 6, 10, 12, 14, 16, 17, 18] (|S|=10=2*s0), root x=1,
+    phi=[(3, 6), (9, 13), (13, 9)] (identity elsewhere), image = V-S' with S'=[0, 2, 3, 5, 10, 12, 14, 16, 17, 18],
+    moved vertex over C: 9 -> 13 (orbit (9, 8)); this datum: #realisations=16, non-keeping=14, incidences M=32; verified: induced embedding, root fixed
+(e) no_two_card: ordered pairs (u,v) with the clause BODY true: 12 of 380 (leaf needs 0); unordered pairs with a second copy: 176, with |Aut(G-u-v)|>1: 16 of 190  (11s)
+
+real	0m14,431s
+user	0m16,002s
+sys	0m0,029s

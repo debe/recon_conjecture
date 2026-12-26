@@ -1,0 +1,15 @@
+# cd lean && lake env lean Recon/Scratch/<R>/r63_bigsep.lean   (exit 0, 7 s; warnings are haveI/deprecation linter lines of the copied base, omitted)
+# sha256 49a6c7ad80bacda82e5efd98df874190b5ccd5fb4ab8f0a5462c087887c69e7a
+# grep -c sorry: 0
+'Recon.Scratch.R63B.upset_inversion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R63B.cs_as_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R63B.csP_wedge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R63B.exact_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R63B.pins_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R63B.pins_exact_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R63B.cut_of_ties' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R63B.big_sep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R63B.bigsep_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R63B.hypo_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R63B.hypo_rooted_copy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R63B.reconstructible_of_le_bigsep' depends on axioms: [propext, Classical.choice, Quot.sound]

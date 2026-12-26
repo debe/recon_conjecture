@@ -1,0 +1,26 @@
+command: cd lean && borg schedule run --label r62sep -- lake env lean Recon/Scratch/<R>/r62_sep.lean
+exit 0
+errors: 0   sorry occurrences in file: 0   warnings (linter, inherited style): 41
+sha256 e2b35a4abe7bf3b37dfced4fd22584648d3fdc588a70438da144978e341bed96  r62_sep.lean (3066 lines; lines 1-2358 = r61_pm_leaf.lean with the namespace renamed)
+--- #print axioms output ---
+'Recon.Scratch.R62SEP.h1_dim_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62SEP.pin_ceiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62SEP.regime_facts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62SEP.len_tie_iff_no_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62SEP.regime_reconstructible_of_stage1Cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62SEP.pm_stage1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62SEP.deg_ind_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62SEP.rh_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62SEP.rh_tie_of_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62SEP.odd_walk_of_sep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62SEP.short_odd_of_stage1Cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62SEP.regime_reconstructible_of_stage1CutSharp' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Scratch.R62SEP.regime_diam_reconstructible_of_stage1CutDiam' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Recon.Scratch.R62SEP.odd_girth_of_pm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62SEP.unbalanced_tie_of_pm' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J1777 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1777 finished status=0 wall_ms=9623

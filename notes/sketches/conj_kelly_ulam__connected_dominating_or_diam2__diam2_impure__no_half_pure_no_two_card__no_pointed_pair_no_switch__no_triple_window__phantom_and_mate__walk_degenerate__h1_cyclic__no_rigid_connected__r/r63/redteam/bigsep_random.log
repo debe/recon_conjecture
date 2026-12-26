@@ -1,0 +1,5 @@
+# python3 redteam_bigsep_random.py <seed> <p> <f> <trials>   (run via borg schedule, label r63rev)
+n=18 p=8 f=2 trials=40: {'h1': 40, 'tree': 40, 'rigid': 30, 'mgcyc': 40, 'd2': 10, 'member': 30, 'member_leafmetric': 8}
+n=20 p=10 f=0 trials=40: {'h1': 40, 'tree': 40, 'rigid': 40, 'mgcyc': 40, 'd2': 13, 'member': 40, 'member_leafmetric': 13}
+n=24 p=10 f=4 trials=30: {'h1': 30, 'tree': 30, 'rigid': 30, 'mgcyc': 30, 'd2': 12, 'member': 30, 'member_leafmetric': 12}
+n=26 p=12 f=2 trials=30: {'h1': 30, 'tree': 30, 'rigid': 30, 'mgcyc': 30, 'd2': 16, 'member': 30, 'member_leafmetric': 16}

@@ -1,0 +1,14 @@
+T8: graph6 SKhWGOqKSHhEOq_pHQCJ?K?or?E@_W?Xw  n = 20  edges = 59
+edge list: [(0, 3), (0, 4), (0, 10), (0, 13), (0, 15), (0, 18), (1, 2), (1, 5), (1, 11), (1, 12), (1, 14), (1, 18), (2, 4), (2, 8), (2, 9), (2, 16), (2, 17), (3, 5), (3, 8), (3, 9), (3, 16), (3, 17), (4, 5), (4, 7), (4, 11), (4, 14), (5, 6), (5, 10), (5, 15), (6, 8), (6, 12), (6, 13), (6, 14), (6, 17), (7, 9), (7, 12), (7, 13), (7, 15), (7, 17), (8, 10), (8, 11), (8, 15), (8, 18), (9, 10), (9, 11), (9, 14), (9, 18), (10, 12), (10, 19), (11, 13), (11, 19), (12, 16), (13, 16), (14, 19), (15, 19), (16, 18), (16, 19), (17, 18), (17, 19)]
+(1) tau = (0 1)(2 3)...(14 15), fixed [16, 17, 18, 19] : involutive automorphism ok; p = 8 ; |Aut G| = 2
+    triangles: 0
+(2) H1 part 3 (exact nullspace, dim 8 ): True ; rank W = 12 = orbits 12
+(3) (conn G, conn Gc, diam G, diam Gc) = (True, True, 2, 2)
+(4) MG: edges [(0, 2), (0, 4), (0, 10), (0, 12), (0, 14), (2, 4), (4, 6), (4, 10), (4, 14), (6, 8), (6, 14), (8, 14), (10, 12)] ; forest: False ; components [[0, 2, 4, 6, 8, 10, 12, 14]] ; a 4-cycle through opposite vertices (0, 4) [2, 10]
+(5) degrees [5, 6, 7], D = 3; least Krylov bound r = 12; M = max(r, D) = 12; regime 1+3D+r <= n: 22 <= 20: False; stage-1 pattern range k <= 8
+(6) connected rooted patterns: ranks by size [1, 2, 4, 8, 12] (patterns [1, 2, 5, 16, 74]) => s' = 5
+    rooted trees:              ranks by size [1, 2, 4, 7, 11, 12] (trees [1, 2, 4, 8, 17, 37]) => s_T = 6
+    side conditions s'+M <= n: True; s'+s_T <= n: True; cheap pattern range k <= n-s' = 15
+    cheap_no_bad reaches closed sequences of length <= floor((n-1)/s') = 3; 4*s'+1 <= n: 21 <= 20: False
+    cheap_cut condition p*s'+1 <= n: 41 <= 20: False
+(7) non-cut classes of E(MG) mod cuts: 63; with the full diagonal tie (k <= 2n+2): 0 => WDCond for tau: True

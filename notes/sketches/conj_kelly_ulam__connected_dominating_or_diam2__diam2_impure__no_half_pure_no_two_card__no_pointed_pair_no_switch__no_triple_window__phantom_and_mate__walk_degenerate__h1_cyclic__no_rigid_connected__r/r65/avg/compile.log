@@ -1,0 +1,23 @@
+command: cd lean && lake env lean Recon/Scratch/<R>/r65_avg.lean   (run through: borg schedule run --label r65 -- build.sh)
+date: 2026-12-26T22:26:54+01:00
+sha256: 85187317edaa3d55f78ec6315ee95c4d8f2e76cb813b865f3366fe8e7a6dc9cd
+lines: 5694; ROUND 65 marker at line 5174; lines 1-5172 = r64_local.lean lines 1-5172 verbatim except the namespace line (diff checked)
+occurrences of the word s-o-r-r-y in the file: 0
+errors: 0
+--- output (linter warnings omitted) ---
+'Recon.Scratch.R65A.loc_of_avg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R65A.cycle_even_of_avg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R65A.hypo_cycle_even_avg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R65A.datum_of_avg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R65A.loc_of_piso_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R65A.hypo_cycle_even_piso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R65A.real_card_eq_emb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R65A.bad_card_eq_emb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R65A.cdg_le_of_same_type' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R65A.poss_of_cert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R65A.rigidOn_of_cert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R65A.count_of_cert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R65A.cert_le_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R65A.cert_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R65A.local_of_roomTarget' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J1806 finished status=0 wall_ms=15435

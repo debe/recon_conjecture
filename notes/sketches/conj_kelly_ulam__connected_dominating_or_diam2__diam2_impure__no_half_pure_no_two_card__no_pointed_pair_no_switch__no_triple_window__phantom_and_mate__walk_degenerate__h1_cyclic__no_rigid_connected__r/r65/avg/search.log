@@ -1,0 +1,41 @@
+$ python3 search.py 6 4 0 3000 | grep -E 'NO DATUM|summary'
+summary (s0, room, datum exists) -> #graphs: [((4, 2, True), 570)]
+$ python3 search.py 5 4 0 1500 | grep -E 'NO DATUM|summary'
+summary (s0, room, datum exists) -> #graphs: [((4, 1, True), 202)]
+$ python3 search.py 7 2 0 1500 | grep -E 'NO DATUM|summary'
+summary (s0, room, datum exists) -> #graphs: [((4, 1, True), 332)]
+$ python3 search_circ.py 6 2 0 400 | tail -3
+seed 388 s0=4 t=4 k<= 6 (room 0) data=384 rigid=0 count=0 pin1data=0 pin1count=0 NO DATUM g6=MrG]UKqK[XHbN~NK? (0.0s)
+seed 391 s0=4 t=5 k<= 6 (room 0) data=384 rigid=0 count=0 pin1data=0 pin1count=0 NO DATUM g6=MQzPpjMrTfMYK{~r? (0.0s)
+m=6 f=2 ncross=0 summary: [((4, 0, False), 23)]
+$ python3 search_circ.py 6 3 0 400 | tail -3
+m=6 f=3 ncross=0 summary: [((4, 1, True), 28)]
+$ python3 search_circ.py 6 4 0 400 | tail -3
+m=6 f=4 ncross=0 summary: [((4, 2, True), 26)]
+$ python3 search_circ.py 7 3 0 400 | tail -3
+m=7 f=3 ncross=0 summary: [((4, 2, True), 95)]
+$ python3 search_circ.py 8 2 0 400 | tail -3
+m=8 f=2 ncross=0 summary: [((4, 2, True), 78)]
+$ python3 search_circ.py 8 3 0 400 | tail -3
+m=8 f=3 ncross=0 summary: [((4, 3, True), 83)]
+$ python3 search_cct5.py 3 0 3000 | tail -2
+F=3 summary ((s0, kmax, #triangles with a datum) -> #graphs): [('Q=E(MG) not tied', 257), (('cheap', 4), 8)]
+$ python3 search_cct5.py 4 0 3000 | tail -2
+F=4 summary ((s0, kmax, #triangles with a datum) -> #graphs): [('Q=E(MG) not tied', 572), (('cheap', 4), 16)]
+$ python3 search_cct5.py 5 0 3000 | tail -2
+F=5 summary ((s0, kmax, #triangles with a datum) -> #graphs): [('Q=E(MG) not tied', 699), (('cheap', 4), 29)]
+$ python3 search_cct5u.py 1 0 6000 | tail -2
+F=1 summary ((s0, kmax, #triangles with a datum) -> #graphs): []
+$ python3 search_cct5u.py 2 0 6000 | tail -2
+F=2 summary ((s0, kmax, #triangles with a datum) -> #graphs): []
+$ python3 search.py 6 2 0 1500 | grep summary
+summary (s0, room, datum exists) -> #graphs: [((4, 0, False), 34), ((4, 0, True), 219)]
+$ python3 search_circ.py 7 2 0 400 0 0 | tail -1  # args: m f lo hi ncross inflate
+$ python3 search_circ.py 8 3 0 150 0 1 | tail -1  # args: m f lo hi ncross inflate
+$ python3 search_circ.py 9 2 0 200 0 1 | tail -1  # args: m f lo hi ncross inflate
+$ python3 search_circ.py 10 3 0 120 0 2 | tail -1  # args: m f lo hi ncross inflate
+m=7 f=2 ncross=0 summary: [((4, 1, True), 106)]
+m=8 f=3 ncross=0 summary: [((5, 1, True), 40)]
+m=9 f=2 ncross=0 summary: [(('empty range', 6), 1), (('empty range', 7), 1), ((5, 1, True), 47)]
+m=10 f=3 ncross=0 summary: [(('empty range', 7), 1), ((6, 1, True), 39)]
+(the four lines above: output of the four commands in order, copied from the session)

@@ -1,0 +1,11 @@
+n=50 p=25 fixed=0 s0=6 k=n-2*s0=38 |E(MG)|=50 diam=2 codiam=2
+seed 0: U=[0, 1, 2, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 21, 22, 24, 26, 28, 29, 30, 32, 34, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48]: rigid roots 38/38  (11.5s)
+seed 1: U=[0, 1, 2, 4, 6, 8, 10, 11, 12, 14, 16, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28, 30, 32, 33, 34, 35, 36, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49]: rigid roots 38/38  (13.3s)
+VERDICT: rooted orbit-rigid: U=[0, 1, 2, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 21, 22, 24, 26, 28, 29, 30, 32, 34, 36, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48], root x=0, #rooted induced embeddings into G = 1
+  Q=[(0, 2)]: cut=False  #rooted induced embeddings of G[U] into G^Q = 0 (orbit preserving: 0)
+  Q=E(MG): cut=False  #rooted induced embeddings of G[U] into G^Q = 0 (orbit preserving: 0)
+  twists tested: 2
+VERDICT: rooted orbit-rigid: U=[0, 2, 4, 6, 8, 10, 12, 14, 17, 18], root x=18, #rooted induced embeddings into G = 2
+  Q=[(0, 2)]: cut=False  #rooted induced embeddings of G[U] into G^Q = 0 (orbit preserving: 0)
+  Q=E(MG): cut=False  #rooted induced embeddings of G[U] into G^Q = 0 (orbit preserving: 0)
+  twists tested: 2

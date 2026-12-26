@@ -1,0 +1,21 @@
+$ python3 one_graph.py <r62/redteam/t8.g6> 8 --s0 5 --t 6 --cycle 6,8,14
+(a) n=20 p=8 fixed=4 metric(conn, coconn, diam, codiam)=(True, True, 2, 2) H1(rank form)=True rankW=12 orbits=12 D=3 |E(MG)|=13 MG edges=[(0, 2), (0, 4), (0, 10), (0, 12), (0, 14), (2, 4), (4, 6), (4, 10), (4, 14), (6, 8), (6, 14), (8, 14), (10, 12)]
+    s0 given: 5
+    t given: 6
+    s0 + t <= n: True
+    chordless cycles of MG: 6, lengths [3, 3, 3, 3, 3, 3]
+(b) cycle Z=[6, 8, 14] (|Z|=3); range J=[]: |Z| <= k <= 10 (nonempty); one pin: k <= 5 (nonempty); two pins: k <= 0 (empty); cheap |Z|*s0+1 <= n: True; all pinned |Z|*(s0+1)+2*s0 <= n: False
+data(J=[]) 1617352 rigid 95495 count 299539 | data(1 pin) 19576 count 7452
+  k=3: data 24 rigid 0 count 0 ; uniform sums: realisations 1192, incidences(A = all over W) 2160, incidences(A = best transversal) 2160
+  k=4: data 496 rigid 0 count 0 ; uniform sums: realisations 77862, incidences(A = all over W) 156384, incidences(A = best transversal) 151050
+  k=5: data 4510 rigid 0 count 0 ; uniform sums: realisations 1300308, incidences(A = all over W) 2799836, incidences(A = best transversal) 2594048
+  k=6: data 24534 rigid 0 count 0 ; uniform sums: realisations 7864758, incidences(A = all over W) 17855070, incidences(A = best transversal) 15774860
+  k=7: data 90552 rigid 0 count 242 ; uniform sums: realisations 20661842, incidences(A = all over W) 48704680, incidences(A = best transversal) 40913762
+  k=8: data 242424 rigid 128 count 3632 ; uniform sums: realisations 26987902, incidences(A = all over W) 64610762, incidences(A = best transversal) 51458130
+  k=9: data 489762 rigid 6153 count 42731 ; uniform sums: realisations 20150542, incidences(A = all over W) 46818434, incidences(A = best transversal) 35138338
+  k=10: data 765050 rigid 89214 count 252934 ; uniform sums: realisations 10317646, incidences(A = all over W) 20756076, incidences(A = best transversal) 14469010
+  first COUNT datum: U=[6,8,10,11,12,13,14,18,19] root=6 real=82 incidences=64
+  first RIGID datum: U=[5,6,8,10,12,13,14,16,17,18] root=18
+  first 1-pin COUNT datum: U=[6,8,14] root=6 pin=8
+    (13.6s)
+    VERDICT for Z: a datum in range exists: True

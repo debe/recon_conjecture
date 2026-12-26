@@ -1,0 +1,31 @@
+n=21 p=8 k=13 s0=4 size k+2s0<=n: True  hcov: True  root=0
+rooted induced embeddings: 1, non-orbit-preserving (Lean sense): 0  -> RIGID
+n=17 p=4 k=9 s0=4 size k+2s0<=n: True  hcov: True  root=0
+  non-orbit-preserving: {3: 15, 4: 14, 14: 4, 15: 3}
+rooted induced embeddings: 2, non-orbit-preserving (Lean sense): 1  -> NOT RIGID
+n=17 p=4 k=9 s0=4 size k+2s0<=n: True  hcov: True  root=2
+  non-orbit-preserving: {3: 15, 4: 14, 14: 4, 15: 3}
+rooted induced embeddings: 2, non-orbit-preserving (Lean sense): 1  -> NOT RIGID
+n=17 p=4 k=9 s0=4 size k+2s0<=n: True  hcov: True  root=3
+rooted induced embeddings: 1, non-orbit-preserving (Lean sense): 0  -> RIGID
+n=17 p=4 k=9 s0=4 size k+2s0<=n: True  hcov: True  root=4
+rooted induced embeddings: 1, non-orbit-preserving (Lean sense): 0  -> RIGID
+n=17 p=4 k=9 s0=4 size k+2s0<=n: True  hcov: True  root=6
+  non-orbit-preserving: {3: 15, 4: 14, 14: 4, 15: 3}
+rooted induced embeddings: 2, non-orbit-preserving (Lean sense): 1  -> NOT RIGID
+n=17 p=4 k=9 s0=4 size k+2s0<=n: True  hcov: True  root=9
+  non-orbit-preserving: {3: 15, 4: 14, 14: 4, 15: 3}
+  non-orbit-preserving: {3: 15, 4: 14, 14: 5, 15: 2}
+rooted induced embeddings: 4, non-orbit-preserving (Lean sense): 2  -> NOT RIGID
+n=17 p=4 k=9 s0=4 size k+2s0<=n: True  hcov: True  root=13
+  non-orbit-preserving: {3: 15, 4: 14, 14: 4, 15: 3}
+  non-orbit-preserving: {3: 15, 4: 14, 14: 5, 15: 2}
+rooted induced embeddings: 4, non-orbit-preserving (Lean sense): 2  -> NOT RIGID
+n=17 p=4 k=9 s0=4 size k+2s0<=n: True  hcov: True  root=14
+rooted induced embeddings: 2, non-orbit-preserving (Lean sense): 0  -> RIGID
+n=17 p=4 k=9 s0=4 size k+2s0<=n: True  hcov: True  root=15
+rooted induced embeddings: 2, non-orbit-preserving (Lean sense): 0  -> RIGID
+n=20 p=8 k=10 s0=5 size k+2s0<=n: True  hcov: True  root=18
+rooted induced embeddings: 2, non-orbit-preserving (Lean sense): 0  -> RIGID
+n=50 p=25 k=38 s0=6 size k+2s0<=n: True  hcov: True  root=0
+rooted induced embeddings: 1, non-orbit-preserving (Lean sense): 0  -> RIGID

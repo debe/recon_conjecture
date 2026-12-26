@@ -1,0 +1,8 @@
+C4: seed 10 graph6 PRhPW~BNu@xbBL?H}YPwwN~o n 17 edges 69
+   tau = (0 1)(2 3)(4 5)(6 7), fixed 8..16; p = 4 orbits 13
+   H1 part 3 (exact nullspace, dim 4 ): True ; metric (True, True, 2, 2)
+   MG edges [(0, 2), (0, 4), (2, 4), (2, 6)] cycle basis lengths [3]
+   D=7 r=13; ranks all patterns [1, 2, 5, 13] => s'=4; ranks trees [1, 2, 4, 8, 13] => s_T=5
+   CheapClass: s'+s_T <= n: 9 <= 17; p*s'+1 <= n: 17 <= 17  => member
+   regime 1+3D+r <= n: False (NoRegime member: True)
+   WD: non-cut classes mod cuts 1, with full diagonal tie 0 => WDCond for tau: True
