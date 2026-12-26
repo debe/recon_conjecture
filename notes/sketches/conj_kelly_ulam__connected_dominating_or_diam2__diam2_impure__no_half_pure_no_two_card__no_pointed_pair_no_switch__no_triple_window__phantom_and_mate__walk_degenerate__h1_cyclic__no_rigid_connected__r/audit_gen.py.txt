@@ -1,0 +1,100 @@
+import json, sys
+S='/tmp/claude-1000/s/425738153279/scratchpad/st/'
+pre='Recon.ClassReconstructible (fun n G => '
+def L(n): return json.load(open(S+n+'.json'))['statement_lean']
+base=L(''); h1c=L('__h1_cyclic')
+B0=base[len(pre):-1]
+assert h1c.startswith(pre+'(') and h1c[len(pre)+1:].startswith(B0)
+suf=h1c[len(pre)+1+len(B0):]
+assert suf.startswith(') ∧ ') and suf.endswith(')')
+H1C=suf[len(') ∧ '):-1]
+key='¬ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ k : ℕ, ∀ x : Fin n, w (k + 1) x'
+i=base.index(key); assert base.count(key)==1
+depth=0
+for j in range(i+2,len(base)):
+    c=base[j]
+    if c=='(': depth+=1
+    elif c==')':
+        depth-=1
+        if depth==0: break
+DW=base[i:j+1]
+print(len(H1C),len(DW), file=sys.stderr)
+open('/tmp/claude-1000/s/425738153279/scratchpad/gen/H1C.txt','w').write(H1C)
+open('/tmp/claude-1000/s/425738153279/scratchpad/gen/DW.txt','w').write(DW)
+# E line check: same texts occur
+E=json.load(open(S+'E.json'))['statement_lean']
+print('DW in E base:', E.count(DW), file=sys.stderr)
+import json
+S='/tmp/claude-1000/s/425738153279/scratchpad/st/'
+pre='Recon.ClassReconstructible (fun n G => '
+DW=open('/tmp/claude-1000/s/425738153279/scratchpad/gen/DW.txt').read()
+H1C=open('/tmp/claude-1000/s/425738153279/scratchpad/gen/H1C.txt').read()
+def strip(t):
+    t=t.strip()
+    while t.startswith('(') :
+        d=0
+        for i,c in enumerate(t):
+            if c=='(': d+=1
+            elif c==')':
+                d-=1
+                if d==0: break
+        if i==len(t)-1: t=t[1:-1].strip()
+        else: break
+    return t
+def split_and(t):
+    # top-level right-assoc split on ' ∧ ' ; but ∀/∃/fun/¬ bind... only split at depth 0 and only if left part has no binder at depth 0
+    d=0
+    for i in range(len(t)):
+        c=t[i]
+        if c=='(' : d+=1
+        elif c==')': d-=1
+        elif d==0 and t.startswith(' ∧ ',i):
+            return t[:i], t[i+3:]
+    return None
+def find(t, target, path=''):
+    t=strip(t)
+    if t==strip(target): return path
+    s=split_and(t)
+    if not s: return None
+    l,r=s
+    # binder at start of left (∀, ∃, ¬ ...) would capture; refuse if left starts with binder keyword
+    if l.startswith(('∀','∃','fun','let')): return None
+    a=find(l,target,path+'.1')
+    if a: return a
+    return find(r,target,path+'.2')
+for f in ['__h1_cyclic__no_rigid_connected__r__x','__h1_cyclic__no_rigid_connected__r__x__rest','__h1_cyclic__no_rigid_connected__r__x__rest__r','__h1_cyclic__no_rigid_connected__r__x__rest__r__r','E__h1_cyclic__no_rgd_conn__r__x__rest__r__r','E__h1_cyclic__no_rgd_conn__r__x__rest__r']:
+    try: t=json.load(open(S+f+'.json'))['statement_lean']
+    except Exception as e: print(f,'missing'); continue
+    body=t[len(pre):-1]
+    print(f[-40:], 'H1C', find(body,H1C), 'DW', find(body,DW))
+G='/tmp/claude-1000/s/425738153279/scratchpad/gen/'
+H1C=open(G+'H1C.txt').read(); DW=open(G+'DW.txt').read()
+D='conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r'
+E='conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rgd_conn__r'
+parents=[('X','__x',3),('rest','__x__rest',4),('restr','__x__rest__r',5),('restrr','__x__rest__r__r',6)]
+imports='\n'.join(f'import Recon.Statements.S_{L}{s}' for L in (D,E) for _,s,_ in parents)
+probes=''
+for L,tag in ((D,'D'),(E,'E')):
+    for nm,s,k in parents:
+        p1='.1'*k+'.2'; p2='.1'*(k+1)+'.2.1'
+        probes+=f'''
+/-- `{tag}` parent `{nm}`: its body contains H1C and the negated DWC1 clause, at these paths. -/
+theorem paths_{tag}_{nm} : ∃ C : (n : ℕ) → SimpleGraph (Fin n) → Prop,
+    Recon.Statements.S_{L}{s} = Recon.ClassReconstructible C ∧
+    (∀ n (G : SimpleGraph (Fin n)), C n G → H1C n G) ∧
+    (∀ n (G : SimpleGraph (Fin n)), C n G → NotDWC1 n G) :=
+  ⟨_, rfl, fun _ _ h => h{p1}, fun _ _ h => h{p2}⟩
+
+/-- On `{tag}` parent `{nm}` the negated DWC1 conjunct is a consequence of the H1C conjunct. -/
+theorem redundant_{tag}_{nm} : ∃ C : (n : ℕ) → SimpleGraph (Fin n) → Prop,
+    Recon.Statements.S_{L}{s} = Recon.ClassReconstructible C ∧
+    ∀ n (G : SimpleGraph (Fin n)), C n G → H1C n G ∧ (H1C n G → NotDWC1 n G) := by
+  obtain ⟨C, hC, h1, _⟩ := paths_{tag}_{nm}
+  exact ⟨C, hC, fun n G h => ⟨h1 n G h, notDWC1_of_h1c n G⟩⟩
+'''
+body=open(G+'body.lean').read()
+out=body.replace('@IMPORTS@',imports).replace('@H1C@',H1C).replace('@DW@',DW).replace('@PROBES@',probes)
+names=[f'redundant_{t}_{nm}' for t in 'DE' for nm,_,_ in parents]
+out=out.replace('end Recon.Scratch.AuditR59', '\n'.join(f'#print axioms Recon.Scratch.AuditR59.{x}' for x in ['notDWC1_of_h1c']+names)+'\n\nend Recon.Scratch.AuditR59')
+open('/home/db/repositories/recon_conjecture/lean/Recon/Scratch/'+D+'/audit_dwc1.lean','w').write(out)
+print('written', len(out))

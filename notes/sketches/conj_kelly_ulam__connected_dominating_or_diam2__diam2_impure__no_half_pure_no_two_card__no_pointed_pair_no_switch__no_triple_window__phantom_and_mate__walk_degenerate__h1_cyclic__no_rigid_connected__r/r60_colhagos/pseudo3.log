@@ -1,0 +1,3 @@
+n = 11, diam G = 2, diam complement = 2; edges: [(0, 2), (0, 7), (0, 9), (0, 10), (1, 4), (1, 6), (1, 7), (1, 10), (2, 3), (2, 4), (2, 5), (2, 7), (2, 9), (3, 5), (3, 6), (3, 7), (3, 8), (3, 9), (3, 10), (4, 6), (5, 8), (5, 10), (6, 7), (6, 8), (6, 9), (7, 9), (7, 10), (8, 10)]
+pseudo-similar vertices 3 7 : cards isomorphic: True ; similar: False
+degree-coloured closed 3-walk profiles equal: False ; closed 4-walk profiles equal: False

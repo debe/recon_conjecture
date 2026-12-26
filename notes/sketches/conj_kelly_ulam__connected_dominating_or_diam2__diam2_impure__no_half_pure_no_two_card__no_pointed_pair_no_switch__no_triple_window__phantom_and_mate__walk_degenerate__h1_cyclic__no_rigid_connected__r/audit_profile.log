@@ -1,0 +1,15 @@
+G9 n 9 |Aut| 2 time 0.1
+  leaf-conjunct values (True = conjunct holds): {'C0': False, 'P': False, 'D': False, 'N': True, 'GLUE': False, 'PP': False, 'SW': True, 'AB': True, 'CR1': True, 'WR': False, 'BS4': True, 'TW': False, 'PH': False, 'H1': True, 'CYC': True, 'RC': True, 'g': True, 'q': False, 'p': True}
+  verdict {'D-noH1': 'no', 'D-cyc': 'no'} fails ['C0', 'P', 'GLUE', 'D', 'PP', 'TW', 'PH', 'WR'] undecided []
+G10 n 10 |Aut| 2 time 0.4
+  leaf-conjunct values (True = conjunct holds): {'C0': True, 'P': False, 'D': False, 'N': True, 'GLUE': False, 'PP': False, 'SW': False, 'AB': True, 'CR1': True, 'WR': False, 'BS4': False, 'TW': False, 'PH': False, 'H1': True, 'CYC': True, 'RC': True, 'g': True, 'q': False, 'p': True}
+  verdict {'D-noH1': 'no', 'D-cyc': 'no'} fails ['P', 'GLUE', 'D', 'PP', 'SW', 'TW', 'PH', 'BS4', 'WR'] undecided []
+W1 n 12 |Aut| 2 time 0.1
+  leaf-conjunct values (True = conjunct holds): {'C0': False, 'P': False, 'D': False, 'N': True, 'GLUE': True, 'PP': False, 'SW': True, 'AB': True, 'CR1': True, 'WR': False, 'BS4': None, 'TW': False, 'PH': False, 'H1': True, 'CYC': True, 'RC': True, 'g': True, 'q': True, 'p': True}
+  verdict {'D-noH1': 'no', 'D-cyc': 'no'} fails ['C0', 'P', 'D', 'PP', 'TW', 'PH', 'WR'] undecided ['BS4']
+W2 n 19 |Aut| 2 time 2.0
+  leaf-conjunct values (True = conjunct holds): {'C0': True, 'P': False, 'D': False, 'N': True, 'GLUE': False, 'PP': False, 'SW': False, 'AB': True, 'CR1': True, 'WR': False, 'BS4': None, 'TW': False, 'PH': False, 'H1': True, 'CYC': True, 'RC': True, 'g': True, 'q': False, 'p': False}
+  verdict {'D-noH1': 'no', 'D-cyc': 'no'} fails ['P', 'GLUE', 'D', 'PP', 'SW', 'TW', 'PH', 'WR'] undecided ['BS4']
+W6 n 30 |Aut| 2 time 15.5
+  leaf-conjunct values (True = conjunct holds): {'C0': True, 'P': False, 'D': False, 'N': True, 'GLUE': False, 'PP': False, 'SW': False, 'AB': True, 'CR1': True, 'WR': False, 'BS4': None, 'TW': False, 'PH': False, 'H1': True, 'CYC': True, 'RC': False, 'g': False, 'q': False, 'p': False}
+  verdict {'D-noH1': 'no', 'D-cyc': 'no'} fails ['P', 'GLUE', 'D', 'PP', 'SW', 'TW', 'PH', 'WR'] undecided ['BS4']

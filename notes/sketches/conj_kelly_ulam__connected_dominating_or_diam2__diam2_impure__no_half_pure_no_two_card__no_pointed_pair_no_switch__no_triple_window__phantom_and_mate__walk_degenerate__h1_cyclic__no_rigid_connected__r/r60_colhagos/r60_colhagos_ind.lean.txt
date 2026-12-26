@@ -1,0 +1,278 @@
+import Mathlib
+
+/-!
+# Round 60 (Scratch): from degree-power colours to degree-class indicator colours
+
+Self-contained development file (pure linear algebra of the coloured product `cw`); the block
+after the marker is also appended to `r60_colhagos_graded.lean`.  Nothing here is checked.
+-/
+
+namespace Recon.Scratch.R60I
+
+variable {n : ℕ}
+
+/-- Round 58's coloured product: `cw M [x₁, …, x_m] = M * diag x₁ * M * ⋯ * diag x_m * M`. -/
+def cw {R : Type*} [CommRing R] (M : Matrix (Fin n) (Fin n) R) :
+    List (Fin n → R) → Matrix (Fin n) (Fin n) R
+  | [] => M
+  | x :: xs => M * Matrix.diagonal x * cw M xs
+
+lemma cw_cons_apply {R : Type*} [CommRing R] (M : Matrix (Fin n) (Fin n) R) (x : Fin n → R)
+    (xs : List (Fin n → R)) (i j : Fin n) :
+    cw M (x :: xs) i j = ∑ u, M i u * x u * cw M xs u j := by
+  change (M * Matrix.diagonal x * cw M xs) i j = _
+  rw [Matrix.mul_apply]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  rw [Matrix.mul_diagonal]
+
+/-! ### INDICATOR BLOCK (appended verbatim to the graded file) -/
+
+/-- A coloured product is a linear form in each of its letters. -/
+lemma cw_coeff (M : Matrix (Fin n) (Fin n) ℤ) (post : List (Fin n → ℤ)) :
+    ∀ pre : List (Fin n → ℤ), ∃ c : Fin n → Fin n → Fin n → ℤ,
+      ∀ (x : Fin n → ℤ) (i j : Fin n), cw M (pre ++ x :: post) i j = ∑ u, c i j u * x u
+  | [] => ⟨fun i j u => M i u * cw M post u j, fun x i j => by
+      rw [List.nil_append, cw_cons_apply]
+      refine Finset.sum_congr rfl fun u _ => ?_
+      ring⟩
+  | p :: pre => by
+      obtain ⟨c, hc⟩ := cw_coeff M post pre
+      refine ⟨fun i j u => ∑ w, M i w * p w * c w j u, fun x i j => ?_⟩
+      rw [List.cons_append, cw_cons_apply]
+      simp only [hc, Finset.mul_sum, Finset.sum_mul]
+      refine Finset.sum_comm.trans ?_
+      refine Finset.sum_congr rfl fun u _ => Finset.sum_congr rfl fun w _ => ?_
+      ring
+
+/-- The index-wise tie of coloured closed walks, for the words of one length, is closed under
+integer linear combinations of the colours. -/
+theorem tie_span (AK AG : Matrix (Fin n) (Fin n) ℤ) (S : Set (Fin n → ℤ)) (L : ℕ)
+    (hS : ∀ xs : List (Fin n → ℤ), (∀ x ∈ xs, x ∈ S) → xs.length = L →
+      ∀ v, cw AK xs v v = cw AG xs v v) :
+    ∀ xs : List (Fin n → ℤ), (∀ x ∈ xs, x ∈ Submodule.span ℤ S) → xs.length = L →
+      ∀ v, cw AK xs v v = cw AG xs v v := by
+  have key : ∀ (ys pre : List (Fin n → ℤ)), (∀ x ∈ pre, x ∈ S) →
+      (∀ x ∈ ys, x ∈ Submodule.span ℤ S) → (pre ++ ys).length = L →
+      ∀ v, cw AK (pre ++ ys) v v = cw AG (pre ++ ys) v v := by
+    intro ys
+    induction ys with
+    | nil =>
+      intro pre hpre _ hlen v
+      exact hS (pre ++ []) (by simpa using hpre) hlen v
+    | cons y ys ih =>
+      intro pre hpre hys hlen v
+      have hy : y ∈ Submodule.span ℤ S := hys y (by simp)
+      have hys' : ∀ x ∈ ys, x ∈ Submodule.span ℤ S := fun x hx => hys x (by simp [hx])
+      obtain ⟨cK, hcK⟩ := cw_coeff AK ys pre
+      obtain ⟨cG, hcG⟩ := cw_coeff AG ys pre
+      have hlin : ∀ z ∈ Submodule.span ℤ S, ∑ u, cK v v u * z u = ∑ u, cG v v u * z u := by
+        intro z hz
+        induction hz using Submodule.span_induction with
+        | mem z hzS =>
+          have e : pre ++ z :: ys = (pre ++ [z]) ++ ys := by simp
+          have hlen' : ((pre ++ [z]) ++ ys).length = L := by
+            rw [← hlen]
+            simp only [List.length_append, List.length_cons, List.length_nil]
+            omega
+          have h := ih (pre ++ [z]) (by
+            intro x hx
+            rcases List.mem_append.1 hx with h | h
+            · exact hpre x h
+            · rw [List.mem_singleton.1 h]
+              exact hzS) hys' hlen' v
+          rw [← e, hcK, hcG] at h
+          exact h
+        | zero => simp
+        | add z1 z2 _ _ h1 h2 =>
+          simp only [Pi.add_apply, mul_add, Finset.sum_add_distrib, h1, h2]
+        | smul a z _ h =>
+          have e : ∀ c : Fin n → ℤ, ∑ u, c u * (a • z) u = a * ∑ u, c u * z u := by
+            intro c
+            rw [Finset.mul_sum]
+            refine Finset.sum_congr rfl fun u _ => ?_
+            simp only [Pi.smul_apply, smul_eq_mul]
+            ring
+          rw [e, e, h]
+      rw [hcK, hcG]
+      exact hlin y hy
+  intro xs hxs hlen v
+  exact key xs [] (by simp) hxs (by simpa using hlen) v
+
+/-- Scalars come out of a coloured product. -/
+lemma cw_scale (M : Matrix (Fin n) (Fin n) ℤ) :
+    ∀ (l : List (ℤ × (Fin n → ℤ))) (i j : Fin n),
+      cw M (l.map fun p => p.1 • p.2) i j = (l.map Prod.fst).prod * cw M (l.map Prod.snd) i j
+  | [], i, j => by
+    show M i j = 1 * M i j
+    rw [one_mul]
+  | p :: l, i, j => by
+    rw [List.map_cons, List.map_cons, List.map_cons, cw_cons_apply, cw_cons_apply, List.prod_cons,
+      Finset.mul_sum]
+    refine Finset.sum_congr rfl fun u _ => ?_
+    rw [cw_scale M l u j]
+    simp only [Pi.smul_apply, smul_eq_mul]
+    ring
+
+/-- The first `k` powers of a function `d`. -/
+def PS (d : Fin n → ℤ) (k : ℕ) : Set (Fin n → ℤ) := {x | ∃ m, m < k ∧ x = fun z => d z ^ m}
+
+lemma mul_mem_span (d : Fin n → ℤ) (b : ℤ) (k : ℕ) (q : Fin n → ℤ)
+    (hq : q ∈ Submodule.span ℤ (PS d k)) :
+    (fun z => (d z - b) * q z) ∈ Submodule.span ℤ (PS d (k + 1)) := by
+  induction hq using Submodule.span_induction with
+  | mem x hx =>
+    obtain ⟨m, hm, rfl⟩ := hx
+    have e : (fun z => (d z - b) * d z ^ m)
+        = (fun z => d z ^ (m + 1)) - b • (fun z => d z ^ m) := by
+      funext z
+      simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+      ring
+    show (fun z => (d z - b) * d z ^ m) ∈ _
+    rw [e]
+    exact Submodule.sub_mem _ (Submodule.subset_span ⟨m + 1, by omega, rfl⟩)
+      (Submodule.smul_mem _ b (Submodule.subset_span ⟨m, by omega, rfl⟩))
+  | zero =>
+    have e : (fun z => (d z - b) * (0 : Fin n → ℤ) z) = 0 := by
+      funext z
+      simp
+    rw [e]
+    exact Submodule.zero_mem _
+  | add x y _ _ hx hy =>
+    have e : (fun z => (d z - b) * (x + y) z)
+        = (fun z => (d z - b) * x z) + (fun z => (d z - b) * y z) := by
+      funext z
+      simp only [Pi.add_apply]
+      ring
+    rw [e]
+    exact Submodule.add_mem _ hx hy
+  | smul a x _ hx =>
+    have e : (fun z => (d z - b) * (a • x) z) = a • (fun z => (d z - b) * x z) := by
+      funext z
+      simp only [Pi.smul_apply, smul_eq_mul]
+      ring
+    rw [e]
+    exact Submodule.smul_mem _ a hx
+
+lemma prod_mem_span (d : Fin n → ℤ) (T : Finset ℤ) :
+    (fun z => ∏ b ∈ T, (d z - b)) ∈ Submodule.span ℤ (PS d (T.card + 1)) := by
+  classical
+  induction T using Finset.induction_on with
+  | empty =>
+    refine Submodule.subset_span ⟨0, by simp, ?_⟩
+    funext z
+    simp
+  | insert b T hb ih =>
+    have e : (fun z => ∏ c ∈ insert b T, (d z - c))
+        = fun z => (d z - b) * ∏ c ∈ T, (d z - c) := by
+      funext z
+      rw [Finset.prod_insert hb]
+    rw [e, Finset.card_insert_of_notMem hb]
+    exact mul_mem_span d b (T.card + 1) _ ih
+
+lemma lagrange (d : Fin n → ℤ) (T : Finset ℤ) (a : ℤ) (hT : ∀ z, d z = a ∨ d z ∈ T)
+    (z : Fin n) :
+    ∏ b ∈ T, (d z - b) = (∏ b ∈ T, (a - b)) * (if d z = a then 1 else 0) := by
+  by_cases h : d z = a
+  · simp [h]
+  · have hz : d z ∈ T := (hT z).resolve_left h
+    have h0 : ∏ b ∈ T, (d z - b) = 0 := Finset.prod_eq_zero hz (sub_self _)
+    rw [h0]
+    simp [h]
+
+/-- A nonzero integer multiple of every level-set indicator of `d` is an integer combination of
+the first `D` powers of `d`, when `d` takes at most `D` values. -/
+lemma ind_mem_span (d : Fin n → ℤ) (D : ℕ) (hD : (Finset.univ.image d).card ≤ D) (a : ℤ) :
+    ∃ c : ℤ, c ≠ 0 ∧
+      (c • fun z => if d z = a then (1 : ℤ) else 0) ∈ Submodule.span ℤ (PS d D) := by
+  classical
+  by_cases ha : a ∈ Finset.univ.image d
+  · have hT : ∀ z, d z = a ∨ d z ∈ (Finset.univ.image d).erase a := fun z => by
+      by_cases h : d z = a
+      · exact Or.inl h
+      · exact Or.inr (Finset.mem_erase.2 ⟨h, Finset.mem_image_of_mem d (Finset.mem_univ z)⟩)
+    refine ⟨∏ b ∈ (Finset.univ.image d).erase a, (a - b),
+      Finset.prod_ne_zero_iff.2 fun b hb => sub_ne_zero.2 fun e =>
+        (Finset.mem_erase.1 hb).1 e.symm, ?_⟩
+    have e : ((∏ b ∈ (Finset.univ.image d).erase a, (a - b)) •
+          fun z => if d z = a then (1 : ℤ) else 0)
+        = fun z => ∏ b ∈ (Finset.univ.image d).erase a, (d z - b) := by
+      funext z
+      rw [Pi.smul_apply, smul_eq_mul, lagrange d _ a hT z]
+    rw [e]
+    have hc := Finset.card_erase_of_mem ha
+    have hpos : 0 < (Finset.univ.image d).card := Finset.card_pos.2 ⟨a, ha⟩
+    refine Submodule.span_mono ?_ (prod_mem_span d ((Finset.univ.image d).erase a))
+    rintro x ⟨m, hm, hx⟩
+    exact ⟨m, by omega, hx⟩
+  · refine ⟨1, one_ne_zero, ?_⟩
+    have e : ((1 : ℤ) • fun z => if d z = a then (1 : ℤ) else 0) = 0 := by
+      funext z
+      have hz : d z ≠ a := fun h => ha (h ▸ Finset.mem_image_of_mem d (Finset.mem_univ z))
+      simp [hz]
+    rw [e]
+    exact Submodule.zero_mem _
+
+/-- **From power colours to indicator colours.**  If the index-wise tie holds for every word of
+length `L` in the first `D` powers of `d`, and `d` takes at most `D` values, then it holds for
+every word of length `L` in the level-set indicators of `d`. -/
+theorem ind_tie_of_pow_tie (AK AG : Matrix (Fin n) (Fin n) ℤ) (d : Fin n → ℤ) (D L : ℕ)
+    (hD : (Finset.univ.image d).card ≤ D)
+    (hpow : ∀ xs : List (Fin n → ℤ), (∀ x ∈ xs, x ∈ PS d D) → xs.length = L →
+      ∀ v, cw AK xs v v = cw AG xs v v)
+    (as : List ℤ) (hL : as.length = L) (v : Fin n) :
+    cw AK (as.map fun a z => if d z = a then (1 : ℤ) else 0) v v
+      = cw AG (as.map fun a z => if d z = a then (1 : ℤ) else 0) v v := by
+  classical
+  have hspan := tie_span AK AG (PS d D) L hpow
+  choose c hc0 hcmem using fun a => ind_mem_span d D hD a
+  have hl1 : (as.map fun a => (c a, fun z => if d z = a then (1 : ℤ) else 0)).map
+      (fun p : ℤ × (Fin n → ℤ) => p.1 • p.2)
+      = as.map fun a => c a • fun z => if d z = a then (1 : ℤ) else 0 := by
+    rw [List.map_map]
+    rfl
+  have hl2 : (as.map fun a => (c a, fun z => if d z = a then (1 : ℤ) else 0)).map Prod.fst
+      = as.map c := by
+    rw [List.map_map]
+    rfl
+  have hl3 : (as.map fun a => (c a, fun z => if d z = a then (1 : ℤ) else 0)).map Prod.snd
+      = as.map fun a z => if d z = a then (1 : ℤ) else 0 := by
+    rw [List.map_map]
+    rfl
+  have h1 := hspan (as.map fun a => c a • fun z => if d z = a then (1 : ℤ) else 0) (by
+      intro x hx
+      rcases List.mem_map.1 hx with ⟨a, _, rfl⟩
+      exact hcmem a) (by rw [List.length_map, hL]) v
+  rw [← hl1, cw_scale AK _ v v, cw_scale AG _ v v, hl2, hl3] at h1
+  have hprod : (as.map c).prod ≠ 0 := List.prod_ne_zero fun h0 => by
+    rcases List.mem_map.1 h0 with ⟨a, _, ha0⟩
+    exact hc0 a ha0
+  exact mul_left_cancel₀ hprod h1
+
+lemma ps_list (d : Fin n → ℤ) (D : ℕ) : ∀ xs : List (Fin n → ℤ), (∀ x ∈ xs, x ∈ PS d D) →
+    ∃ ms : List ℕ, (∀ m ∈ ms, m < D) ∧ ms.length = xs.length ∧ xs = ms.map fun m z => d z ^ m
+  | [], _ => ⟨[], by simp, rfl, rfl⟩
+  | x :: xs, h => by
+    obtain ⟨m, hm, hx⟩ := h x (by simp)
+    obtain ⟨ms, hms, hlen, hxs⟩ := ps_list d D xs (fun y hy => h y (by simp [hy]))
+    refine ⟨m :: ms, ?_, by simp [hlen], by rw [List.map_cons, ← hxs, hx]⟩
+    intro k hk
+    rcases List.mem_cons.1 hk with rfl | hk
+    · exact hm
+    · exact hms k hk
+
+lemma sum_succ_le (D : ℕ) : ∀ ms : List ℕ, (∀ m ∈ ms, m < D) →
+    (ms.map fun m => m + 1).sum ≤ ms.length * D
+  | [], _ => by simp
+  | m :: ms, h => by
+    have h1 := h m (by simp)
+    have h2 := sum_succ_le D ms (fun k hk => h k (by simp [hk]))
+    rw [List.map_cons, List.sum_cons, List.length_cons, add_one_mul]
+    show m + 1 + (List.map (fun m => m + 1) ms).sum ≤ ms.length * D + D
+    omega
+
+#print axioms tie_span
+#print axioms ind_tie_of_pow_tie
+#print axioms ps_list
+#print axioms sum_succ_le
+
+end Recon.Scratch.R60I

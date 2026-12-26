@@ -1,0 +1,25 @@
+G10 graph6 matches r52 edge list: True
+== W2 n = 19 edges 71 D2 (diam G, diam Gc <= 2): True
+   |Aut| = 2  nontrivial involutions: 1
+   tau [1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 11, 10, 13, 12, 15, 14, 16, 17, 18] H1 holds
+     u 0 p1 True p2 True p3x True L_u [8, 9, 10, 11, 12, 13, 14, 15] RigidHub True YCond True
+     u 1 p1 True p2 True p3x True L_u [8, 9, 10, 11, 12, 13, 14, 15] RigidHub True YCond True
+     u 2 p1 True p2 True p3x True L_u [8, 9, 10, 11, 12, 13, 14, 15] RigidHub True YCond True
+     u 3 p1 True p2 True p3x True L_u [8, 9, 10, 11, 12, 13, 14, 15] RigidHub True YCond True
+     u 4 p1 True p2 True p3x True L_u [8, 9, 10, 11, 12, 13, 14, 15] RigidHub True YCond True
+     u 5 p1 True p2 True p3x True L_u [8, 9, 10, 11, 12, 13, 14, 15] RigidHub True YCond True
+     u 6 p1 True p2 True p3x True L_u [8, 9, 10, 11, 12, 13, 14, 15] RigidHub True YCond True
+     u 7 p1 True p2 True p3x True L_u [8, 9, 10, 11, 12, 13, 14, 15] RigidHub True YCond True
+     u 8 p1 True p2 True p3x True L_u [0, 1, 2, 3, 4, 5, 6, 7] RigidHub True YCond True
+     u 9 p1 True p2 True p3x True L_u [0, 1, 2, 3, 4, 5, 6, 7] RigidHub True YCond True
+     u 10 p1 True p2 True p3x True L_u [0, 1, 2, 3, 4, 5, 6, 7] RigidHub True YCond True
+     u 11 p1 True p2 True p3x True L_u [0, 1, 2, 3, 4, 5, 6, 7] RigidHub True YCond True
+     u 12 p1 True p2 True p3x True L_u [0, 1, 2, 3, 4, 5, 6, 7] RigidHub True YCond True
+     u 13 p1 True p2 True p3x True L_u [0, 1, 2, 3, 4, 5, 6, 7] RigidHub True YCond True
+     u 14 p1 True p2 True p3x True L_u [0, 1, 2, 3, 4, 5, 6, 7] RigidHub True YCond True
+     u 15 p1 True p2 True p3x True L_u [0, 1, 2, 3, 4, 5, 6, 7] RigidHub True YCond True
+   RESULT {'PinObsY': True, 'PinX': True, 'RigidHub': True}
+== W6 n = 30 edges 188 D2 (diam G, diam Gc <= 2): True
+   |Aut| = 2  nontrivial involutions: 1
+   tau [1, 0, 2, 3, 5, 4, 7, 6, 9, 8, 11, 10, 12, 14, 13, 16, 15, 18, 17, 20, 19, 21, 23, 22, 25, 24, 27, 26, 29, 28] H1 holds
+exit 124

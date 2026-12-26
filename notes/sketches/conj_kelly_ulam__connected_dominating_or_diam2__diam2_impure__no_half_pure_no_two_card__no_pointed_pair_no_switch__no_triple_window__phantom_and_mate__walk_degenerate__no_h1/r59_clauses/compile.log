@@ -1,0 +1,25 @@
+# r59_clauses compile log (2026-12-26T15:15:46Z)
+cmd: cd lean && lake env lean Recon/Scratch/<N>/r59_clauses.lean
+sha256: 57d8a7bdc59dab061cecf90cded5af94400f099840c6aef662f853ee3e648215
+lines: 791
+--- output
+'Recon.Scratch.R59.mainK' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.two_cards' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.typed_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.two_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.notPC_phantom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.prS_sub_pc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.prR_sub_pc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.pr_sub_pc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.not_pr_of_not_pc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.split_noop_D_noH1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.split_noop_E_noH1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.split_noop_D_H1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.split_noop_E_H1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.threeCard_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.prplusS_sub_pc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.prplusR_sub_pc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.prplus_sub_pc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R59.not_prplus_of_not_pc' depends on axioms: [propext, Classical.choice, Quot.sound]
+--- exit: 0
+--- count of sorry/admit/native_decide tokens in file: 0

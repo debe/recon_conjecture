@@ -1,0 +1,12 @@
+k = 2 order 5 B iso C: False
+  hypomorphic via v -> 2^k+1-v: True
+  scores index-wise equal: False
+  lengths (< 2n) where plain closed-walk counts differ at some aligned vertex: [5, 8, 9]
+  score-coloured closed 3-walks differ at vertices: [0, 1, 2, 3, 4]
+  score-coloured closed 4-walks differ at vertices: [0, 1, 2, 3, 4]
+k = 3 order 9 B iso C: False
+  hypomorphic via v -> 2^k+1-v: True
+  scores index-wise equal: False
+  lengths (< 2n) where plain closed-walk counts differ at some aligned vertex: [9, 12, 13, 14, 15, 16, 17]
+  score-coloured closed 3-walks differ at vertices: [1, 2, 7, 8]
+  score-coloured closed 4-walks differ at vertices: [1, 2, 3, 4, 5, 6, 7, 8]

@@ -1,0 +1,6 @@
+n = 19
+adjacency polynomial equal: True
+Laplacian polynomial equal: False
+signless Laplacian polynomial equal: False
+n * (number of spanning trees): W2 4624287350671040  twist 4624240459078400
+Laplacian difference, degree and leading coefficient: 11 72
