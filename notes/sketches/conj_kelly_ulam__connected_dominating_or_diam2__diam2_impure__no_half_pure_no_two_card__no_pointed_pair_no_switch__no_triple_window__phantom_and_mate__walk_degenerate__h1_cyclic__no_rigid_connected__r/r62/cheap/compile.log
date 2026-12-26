@@ -1,0 +1,36 @@
+command: cd lean && borg schedule run --label r62c -- lake env lean Recon/Scratch/<R>/r62_cheap.lean
+date: 2026-12-26T20:31:46+01:00
+sha256: 875aeb599e654fdcea52f2a9ea05c06e3b0a7976cb0151a5fa24a1eefee0c70a
+lines: 3431
+errors: 0
+sorry/admit/native_decide occurrences in source: 0
+--- compiler output (style-linter warnings removed) ---
+borg schedule: J1774 queued 2 CPU 8418 MiB
+borg schedule: J1774 running 2 CPU 9393 MiB backend="affinity"
+  i̵t̵e̵_̵c̵o̵n̵d̵_̵e̵q̵_̵t̵r̵u̵e̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲_̲o̲f̲_̲e̲q̲_̲t̲r̲u̲e̲
+  i̵t̵e̵_̵c̵o̵n̵d̵_̵e̵q̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲_̲o̲f̲_̲e̲q̲_̲f̲a̲l̲s̲e̲
+  F̵i̵n̵.̵c̵o̵e̵_̵n̵a̵t̵A̵d̵d̵F̲i̲n̲.̲v̲a̲l̲_̲n̲a̲t̲A̲d̲d̲
+'Recon.Scratch.R62C.h1_dim_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62C.pin_ceiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62C.regime_facts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62C.len_tie_iff_no_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62C.regime_reconstructible_of_stage1Cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62C.pm_stage1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62C.deg_ind_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62C.wedge_rh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62C.wedge_bridge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62C.pm_cheap_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62C.pm_cheap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62C.pm_cheap_stage1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62C.tree_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62C.pm_cheap_tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62C.pm_cheap_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62C.treeSpan_of_h1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62C.spanBound_of_h1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62C.patword_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62C.cheap_no_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62C.cheap_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62C.cheap_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R62C.cheap_reconstructible_of_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J1774 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1774 finished status=0 wall_ms=11826

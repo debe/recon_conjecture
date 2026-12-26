@@ -1,0 +1,12 @@
+(b) cycle C of MG (representatives): [6, 8, 14]; s0=5; k=n-2*s0=10; cheap criterion |C|*s0+1 <= n: True
+(c) 40 random U (meeting every pair), all roots: data=400  RigidOn(W)=36  COUNT(W)=128  (U rigid at every root: 0/40)
+(b) cycle C of MG (representatives): [4, 6, 14]; s0=5; k=n-2*s0=10; cheap criterion |C|*s0+1 <= n: True
+(c) 40 random U (meeting every pair), all roots: data=400  RigidOn(W)=34  COUNT(W)=113  (U rigid at every root: 0/40)
+(b) cycle C of MG (representatives): [0, 4, 14]; s0=5; k=n-2*s0=10; cheap criterion |C|*s0+1 <= n: True
+(c) 40 random U (meeting every pair), all roots: data=400  RigidOn(W)=39  COUNT(W)=110  (U rigid at every root: 0/40)
+(b) cycle C of MG (representatives): [0, 10, 4]; s0=5; k=n-2*s0=10; cheap criterion |C|*s0+1 <= n: True
+(c) 40 random U (meeting every pair), all roots: data=400  RigidOn(W)=33  COUNT(W)=91  (U rigid at every root: 0/40)
+(b) cycle C of MG (representatives): [0, 12, 10]; s0=5; k=n-2*s0=10; cheap criterion |C|*s0+1 <= n: True
+(c) 40 random U (meeting every pair), all roots: data=400  RigidOn(W)=41  COUNT(W)=97  (U rigid at every root: 1/40)
+(b) cycle C of MG (representatives): [0, 2, 4]; s0=5; k=n-2*s0=10; cheap criterion |C|*s0+1 <= n: True
+(c) 40 random U (meeting every pair), all roots: data=400  RigidOn(W)=18  COUNT(W)=87  (U rigid at every root: 0/40)

@@ -1,0 +1,13 @@
+borg schedule: J1779 queued 2 CPU 1024 MiB
+borg schedule: J1779 running 2 CPU 1024 MiB backend="affinity"
+n 332 edges 514 degrees [3, 5]
+prime 1000000007 rank walk+deg 324 rank walk 324 orbits 324
+prime 998244353 rank walk+deg 324 rank walk 324 orbits 324
+MG edges 16
+inner pair edges []
+Q is cut: False
+unbalanced connected sets <= 8: G 114336 (of 218744 enumerated), TW 114336 (of 218744)
+roots with different unbalanced rooted decks: [] sizes []
+FULL check sizes <= 6 at roots 0..31: differing roots []
+borg schedule: J1779 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1779 finished status=0 wall_ms=98645

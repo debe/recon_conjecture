@@ -1,0 +1,5 @@
+threshold T_16: colour-refinement classes 15, ranks of the span by pattern size [1, 2, 5, 7, 9]
+threshold T_24: colour-refinement classes 23, ranks of the span by pattern size [1, 2, 5, 7, 9]
+threshold T_32: colour-refinement classes 31, ranks of the span by pattern size [1, 2, 5, 7, 9]
+two-sided X_(8,12): n=20 metric (True, True, 3, 3), colour-refinement classes 20, ranks [1, 2, 5, 16, 20]
+two-sided X_(12,18): n=30 metric (True, True, 3, 3), colour-refinement classes 30, ranks [1, 2, 5, 16, 30]

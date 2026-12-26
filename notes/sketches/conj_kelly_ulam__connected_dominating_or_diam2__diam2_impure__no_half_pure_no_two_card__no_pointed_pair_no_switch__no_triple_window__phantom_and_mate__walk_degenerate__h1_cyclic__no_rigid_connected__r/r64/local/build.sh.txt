@@ -1,0 +1,11 @@
+#!/bin/bash
+# usage: build.sh  -- assembles r64_local.lean from base + additions and compiles
+set -e
+REPO=/home/db/repositories/recon_conjecture
+R=$(basename $(ls -d $REPO/notes/sketches/*__no_rigid_connected__r))
+D=$REPO/lean/Recon/Scratch/$R
+SP=/tmp/claude-1000/s/425738153279/scratchpad/r64local
+head -n 4159 $D/r63_bigsep.lean | sed 's/^namespace Recon.Scratch.R63B$/namespace Recon.Scratch.R64L/' > $D/r64_local.lean
+cat $SP/a*.lean >> $D/r64_local.lean
+cat $SP/tail.lean >> $D/r64_local.lean
+cd $REPO/lean && lake env lean Recon/Scratch/$R/r64_local.lean

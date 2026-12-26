@@ -1,0 +1,22 @@
+$ python3 one_graph.py 'S?~uEAiTTIJOe[XkQvzR}KNor{M]W@e]C' 8 --s0 4 --t 6 --cycle 0,12,6,14
+(a) n=20 p=8 fixed=4 metric(conn, coconn, diam, codiam)=(True, True, 2, 2) H1(rank form)=True rankW=12 orbits=12 D=2 |E(MG)|=16 MG edges=[(0, 8), (0, 10), (0, 12), (0, 14), (2, 8), (2, 10), (2, 12), (2, 14), (4, 8), (4, 10), (4, 12), (4, 14), (6, 8), (6, 10), (6, 12), (6, 14)]
+    s0 given: 4
+    t given: 6
+    s0 + t <= n: True
+    chordless cycles of MG: 36, lengths [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+(b) cycle Z=[0, 12, 6, 14] (|Z|=4); range J=[]: |Z| <= k <= 12 (nonempty); one pin: k <= 8 (nonempty); two pins: k <= 4 (NOT CHECKED); cheap |Z|*s0+1 <= n: True; all pinned |Z|*(s0+1)+2*s0 <= n: False
+data(J=[]) 2498880 rigid 1834661 count 1929523 | data(1 pin) 1229464 count 681584
+  k=4: data 64 rigid 0 count 0 ; uniform sums: realisations 6072, incidences(A = all over W) 15380, incidences(A = best transversal) 15380
+  k=5: data 1120 rigid 0 count 0 ; uniform sums: realisations 118608, incidences(A = all over W) 328610, incidences(A = best transversal) 311450
+  k=6: data 8784 rigid 0 count 2 ; uniform sums: realisations 527010, incidences(A = all over W) 1531192, incidences(A = best transversal) 1383768
+  k=7: data 41496 rigid 154 count 704 ; uniform sums: realisations 793504, incidences(A = all over W) 2249168, incidences(A = best transversal) 1936310
+  k=8: data 133128 rigid 19674 count 31938 ; uniform sums: realisations 654134, incidences(A = all over W) 1420986, incidences(A = best transversal) 1155690
+  k=9: data 308988 rigid 162302 count 193864 ; uniform sums: realisations 644102, incidences(A = all over W) 700880, incidences(A = best transversal) 537090
+  k=10: data 538340 rigid 395170 count 423081 ; uniform sums: realisations 833408, incidences(A = all over W) 475476, incidences(A = best transversal) 351492
+  k=11: data 719708 rigid 596887 count 612914 ; uniform sums: realisations 1001652, incidences(A = all over W) 383248, incidences(A = best transversal) 275624
+  k=12: data 747252 rigid 660474 count 667020 ; uniform sums: realisations 988530, incidences(A = all over W) 282416, incidences(A = best transversal) 195944
+  first COUNT datum: U=[0,6,12,14,16,17,18,19] root=12 real=1 incidences=0
+  first RIGID datum: U=[0,6,12,14,16,17,18,19] root=12
+  first 1-pin COUNT datum: U=[0,6,12,14,18,19] root=6 pin=18
+    (6.2s)
+    VERDICT for Z: a datum in range exists: True

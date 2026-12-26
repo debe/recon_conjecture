@@ -1,0 +1,18 @@
+$ python3 one_graph.py 'MrG]UKqK[XHbK~~{?' 6 --all
+(a) n=14 p=6 fixed=2 metric(conn, coconn, diam, codiam)=(True, True, 2, 2) H1(rank form)=True rankW=8 orbits=8 D=4 |E(MG)|=6 MG edges=[(0, 2), (0, 10), (2, 4), (4, 6), (6, 8), (8, 10)]
+    ranks (all patterns, by size) [1, 2, 5, 8] => s0 = 4
+    ranks (trees, by size) [1, 2, 4, 8] => t = 4
+    s0 + t <= n: True
+    chordless cycles of MG: 1, lengths [6]
+(b) cycle Z=[2, 0, 10, 8, 6, 4] (|Z|=6); range J=[]: |Z| <= k <= 6 (nonempty); one pin: k <= 2 (empty); two pins: k <= -2 (empty); cheap |Z|*s0+1 <= n: False; all pinned |Z|*(s0+1)+2*s0 <= n: False
+data(J=[]) 384 rigid 0 count 0 | data(1 pin) 0 count 0
+  k=6: data 384 rigid 0 count 0 ; uniform sums: realisations 4120, incidences(A = all over W) 13464, incidences(A = best transversal) 13464
+    (0.0s)
+    VERDICT for Z: a datum in range exists: False
+$ python3 status_wd_wf.py 'MrG]UKqK[XHbK~~{?' 6
+n=14 |E(MG)|=6 cycle-space dimension=1
+non-cut classes: 1; diagonal-tied: 0 => WDCond for tau: True
+$ python3 indep_check.py 'MrG]UKqK[XHbK~~{?' 6 6
+MG edges [(0, 2), (0, 10), (2, 4), (4, 6), (6, 8), (8, 10)]
+data 384 rigid 0 count 0; realisations 4120, incidences (best transversal) 13464
+closest datum: U=[0, 2, 5, 6, 9, 11] root=0 realisations=4 incidences=11 (needs incidences < realisations)

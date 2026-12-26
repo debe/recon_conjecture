@@ -184,6 +184,9 @@ StarConstant ⟺ reconstructibility of real-H1 graphs with one rigid orbit; gene
   patterns on ≥ n vertices (`notes/rounds/60.md`).
 - Round 61: pairing method does not close the leaf (`pin_ceiling`: pinned words L ≤ 2;
   witness W7); exact blocker the Prop `Stage1Cut` (`notes/rounds/61.md`).
+- Rounds 62–64 (local compiles): cheap transport `pm_cheap` (cost s₀ ≈ 4–5), `rh_diff`,
+  `hypo_rooted_copy`, local rigidity form. The H1-cyclic leaf closes if a G-only rigidity
+  counting statement holds for H1 graphs (`notes/rounds/64.md`).
 
 ## Next target
 

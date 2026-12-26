@@ -1,0 +1,48 @@
+W7: n = 20, edges = 94, graph6 S?~uEAiTTIJOe[XkQvzR}KNor{M]W@e]C
+edge list: [(0, 4), (0, 5), (0, 6), (0, 7), (0, 8), (0, 10), (0, 12), (0, 14), (0, 18), (1, 4), (1, 5), (1, 6), (1, 7), (1, 9), (1, 11), (1, 13), (1, 15), (1, 18), (2, 4), (2, 5), (2, 8), (2, 10), (2, 13), (2, 15), (2, 16), (2, 17), (2, 19), (3, 4), (3, 5), (3, 9), (3, 11), (3, 12), (3, 14), (3, 16), (3, 17), (3, 19), (4, 8), (4, 11), (4, 12), (4, 15), (4, 18), (5, 9), (5, 10), (5, 13), (5, 14), (5, 18), (6, 8), (6, 11), (6, 13), (6, 14), (6, 17), (6, 18), (6, 19), (7, 9), (7, 10), (7, 12), (7, 15), (7, 17), (7, 18), (7, 19), (8, 12), (8, 13), (8, 14), (8, 15), (8, 16), (8, 17), (9, 12), (9, 13), (9, 14), (9, 15), (9, 16), (9, 17), (10, 14), (10, 15), (10, 16), (10, 17), (10, 18), (10, 19), (11, 14), (11, 15), (11, 16), (11, 17), (11, 18), (11, 19), (12, 14), (12, 15), (12, 16), (12, 19), (13, 14), (13, 15), (13, 16), (13, 19), (16, 17), (18, 19)]
+(1) tau involutive automorphism: ok; fixed [16, 17, 18, 19]; p = 8
+(2) H1 part 3 (exact nullspace of walk vectors k <= n+1 and degree indicators, dim 8): True; rank W = 12 = orbits 12
+(3) degrees [9, 10], D = 2; least Krylov bound r = 12; regime 1+3D+r <= n: 19 <= 20: True; k0 = n - max(r, D) = 8
+(4) (conn G, conn Gc, diam G, diam Gc) = (True, True, 2, 2) ; MG edges 16 ; MG cyclic: True
+    homogeneous blocks between pairs on one side (a, b, value): [(0, 2, 0), (0, 4, 1), (0, 6, 1), (2, 4, 1), (2, 6, 0), (4, 6, 0), (8, 10, 0), (8, 12, 1), (8, 14, 1), (10, 12, 0), (10, 14, 1), (12, 14, 1)]
+    inner edges: [0, 0, 0, 0, 0, 0, 0, 0] ; fixed attachments: {16: [2, 8, 10, 12], 17: [2, 6, 8, 10], 18: [0, 4, 6, 10], 19: [2, 6, 10, 12]}
+    non-cut classes of E(MG) mod cuts: 511; with the full diagonal tie (WD hypothesis): 5 => WDCond fails: True
+-- Q = [(2, 10), (2, 12), (4, 10), (4, 12)]: cut False; odd girth l = 4; TW isomorphic to G: False; diag tie failure k <= 2n+2: None (None = WD hypothesis holds); cards not fractionally isomorphic: 16 of 20 (0 would be the WF hypothesis)
+   k = 1: unbalanced rooted subsets 0; roots where the rooted k-decks differ: [] (inside stage-1 range); 0s
+   k = 2: unbalanced rooted subsets 0; roots where the rooted k-decks differ: [] (inside stage-1 range); 0s
+   k = 3: unbalanced rooted subsets 0; roots where the rooted k-decks differ: [] (inside stage-1 range); 0s
+   k = 4: unbalanced rooted subsets 512; roots where the rooted k-decks differ: [0, 4, 8, 10] (inside stage-1 range); 0s
+      example: root 0: 20 rooted types differ; type (cells (1, 1, 1, 1), code 9) count G - TW = 6
+   FIRST separating pattern size: 4; odd girth 4; k0 = 8
+-- Q = [(2, 10), (2, 14), (6, 10), (6, 14)]: cut False; odd girth l = 4; TW isomorphic to G: False; diag tie failure k <= 2n+2: None (None = WD hypothesis holds); cards not fractionally isomorphic: 16 of 20 (0 would be the WF hypothesis)
+   k = 1: unbalanced rooted subsets 0; roots where the rooted k-decks differ: [] (inside stage-1 range); 0s
+   k = 2: unbalanced rooted subsets 0; roots where the rooted k-decks differ: [] (inside stage-1 range); 0s
+   k = 3: unbalanced rooted subsets 0; roots where the rooted k-decks differ: [] (inside stage-1 range); 0s
+   k = 4: unbalanced rooted subsets 512; roots where the rooted k-decks differ: [8, 12] (inside stage-1 range); 0s
+      example: root 8: 20 rooted types differ; type (cells (1, 1, 1, 1), code 9) count G - TW = 12
+   FIRST separating pattern size: 4; odd girth 4; k0 = 8
+-- Q = [(4, 12), (4, 14), (6, 12), (6, 14)]: cut False; odd girth l = 4; TW isomorphic to G: False; diag tie failure k <= 2n+2: None (None = WD hypothesis holds); cards not fractionally isomorphic: 16 of 20 (0 would be the WF hypothesis)
+   k = 1: unbalanced rooted subsets 0; roots where the rooted k-decks differ: [] (inside stage-1 range); 0s
+   k = 2: unbalanced rooted subsets 0; roots where the rooted k-decks differ: [] (inside stage-1 range); 0s
+   k = 3: unbalanced rooted subsets 0; roots where the rooted k-decks differ: [] (inside stage-1 range); 0s
+   k = 4: unbalanced rooted subsets 512; roots where the rooted k-decks differ: [2, 6, 10, 12] (inside stage-1 range); 0s
+      example: root 2: 20 rooted types differ; type (cells (1, 1, 1, 1), code 9) count G - TW = -6
+   FIRST separating pattern size: 4; odd girth 4; k0 = 8
+-- Q = [(2, 10), (2, 12), (4, 12), (4, 14), (6, 10), (6, 14)]: cut False; odd girth l = 4; TW isomorphic to G: False; diag tie failure k <= 2n+2: None (None = WD hypothesis holds); cards not fractionally isomorphic: 16 of 20 (0 would be the WF hypothesis)
+   k = 1: unbalanced rooted subsets 0; roots where the rooted k-decks differ: [] (inside stage-1 range); 0s
+   k = 2: unbalanced rooted subsets 0; roots where the rooted k-decks differ: [] (inside stage-1 range); 0s
+   k = 3: unbalanced rooted subsets 0; roots where the rooted k-decks differ: [] (inside stage-1 range); 0s
+   k = 4: unbalanced rooted subsets 768; roots where the rooted k-decks differ: [0, 4, 8, 10, 12] (inside stage-1 range); 0s
+      example: root 0: 20 rooted types differ; type (cells (1, 1, 1, 1), code 9) count G - TW = 6
+   FIRST separating pattern size: 4; odd girth 4; k0 = 8
+-- Q = [(2, 10), (2, 14), (4, 10), (4, 12), (6, 12), (6, 14)]: cut False; odd girth l = 4; TW isomorphic to G: False; diag tie failure k <= 2n+2: None (None = WD hypothesis holds); cards not fractionally isomorphic: 16 of 20 (0 would be the WF hypothesis)
+   k = 1: unbalanced rooted subsets 0; roots where the rooted k-decks differ: [] (inside stage-1 range); 0s
+   k = 2: unbalanced rooted subsets 0; roots where the rooted k-decks differ: [] (inside stage-1 range); 0s
+   k = 3: unbalanced rooted subsets 0; roots where the rooted k-decks differ: [] (inside stage-1 range); 0s
+   k = 4: unbalanced rooted subsets 768; roots where the rooted k-decks differ: [2, 6, 8, 10, 12] (inside stage-1 range); 0s
+      example: root 2: 20 rooted types differ; type (cells (1, 1, 1, 1), code 9) count G - TW = -6
+   FIRST separating pattern size: 4; odd girth 4; k0 = 8
+
+real	0m1,056s
+user	0m2,517s
+sys	0m0,032s

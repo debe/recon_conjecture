@@ -1,0 +1,27 @@
+command: cd lean && lake env lean Recon/Scratch/<R>/r64_local.lean   (run through: borg schedule run --label r64 -- build.sh)
+date: 2026-12-26T21:42:11+01:00
+sha256: 8677cff9024f0e48929cf40157c3eddf357175a733d30a3afb33d7191af56ec6
+lines: 5194; ROUND 64 marker at line 4161
+occurrences of the word s-o-r-r-y in the file: 0
+errors: 0
+--- output (linter warnings of the verbatim part omitted) ---
+'Recon.Scratch.R64L.loc_of_ties' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R64L.cycle_even_of_ties' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R64L.cut_or_odd_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R64L.cut_iff_cycles_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R64L.loc_of_copy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R64L.loc_of_ties_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R64L.odd_cycle_count_of_noncut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R64L.odd_cycle_nonrigid_of_noncut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R64L.hypo_cycle_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R64L.hypo_odd_cycle_nonrigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R64L.not_rigidOn_of_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R64L.almostAut_iff_not_rigidOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R64L.leaf_unique_copy_nonrigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R64L.gen_cycles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R64L.local_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R64L.bigsep_le_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R64L.reconstructible_of_le_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R64L.h1_full_rigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R64L.rigidOn_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J1799 finished status=0 wall_ms=14686

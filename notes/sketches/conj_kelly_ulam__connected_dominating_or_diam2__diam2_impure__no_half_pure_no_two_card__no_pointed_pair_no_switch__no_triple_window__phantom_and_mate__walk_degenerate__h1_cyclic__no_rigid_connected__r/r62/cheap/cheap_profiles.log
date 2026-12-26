@@ -1,0 +1,33 @@
+== W2: n=19 p=8 fixed=3 orbits=11 H1=True metric=(True, True, 2, 2)
+   D=6 r=11 M=max(r,D)=11; stage-1 pattern range k <= n-M = 8; regime 1+3D+r<=n: False
+   all connected rooted patterns: ranks by size [1, 2, 5, 11] (patterns [1, 2, 5, 16])  => s' = 4
+   rooted trees only:             ranks by size [1, 2, 4, 8, 11] (trees [1, 2, 4, 8, 17])  => s_T = 5
+   side conditions: s'+M<=n: 15 <= 19: True;  s'+s_T<=n: 9 <= 19: True
+   cheap pattern range: k <= n-s' = 15 (tree cost alone: k <= n-s_T = 14)
+   cheap_no_bad: no Q-odd closed sequence of length <= floor((n-1)/s') = 4 (length-3 words / 4-cycles reached: True)
+   cheap_cut condition p*s'+1<=n: 33 <= 19: False;  longest cycle of MG <= p = 8
+   tied non-cut Q=[(2, 10), (2, 12), (4, 10), (4, 12)]: shortest Q-odd cycle 4; excluded by cheap_no_bad: True
+   tied non-cut Q=[(2, 10), (2, 12), (4, 12), (4, 14), (6, 10), (6, 14)]: shortest Q-odd cycle 4; excluded by cheap_no_bad: True
+(W7: 5 of 511 non-cut classes mod cuts have the full diagonal tie)
+== W7: n=20 p=8 fixed=4 orbits=12 H1=True metric=(True, True, 2, 2)
+   D=2 r=12 M=max(r,D)=12; stage-1 pattern range k <= n-M = 8; regime 1+3D+r<=n: True
+   all connected rooted patterns: ranks by size [1, 2, 4, 12] (patterns [1, 2, 5, 16])  => s' = 4
+   rooted trees only:             ranks by size [1, 2, 3, 5, 9, 12] (trees [1, 2, 4, 8, 17, 37])  => s_T = 6
+   side conditions: s'+M<=n: 16 <= 20: True;  s'+s_T<=n: 10 <= 20: True
+   cheap pattern range: k <= n-s' = 16 (tree cost alone: k <= n-s_T = 14)
+   cheap_no_bad: no Q-odd closed sequence of length <= floor((n-1)/s') = 4 (length-3 words / 4-cycles reached: True)
+   cheap_cut condition p*s'+1<=n: 33 <= 20: False;  longest cycle of MG <= p = 8
+   tied non-cut Q=[(2, 10), (2, 12), (4, 10), (4, 12)]: shortest Q-odd cycle 4; excluded by cheap_no_bad: True
+   tied non-cut Q=[(2, 10), (2, 14), (6, 10), (6, 14)]: shortest Q-odd cycle 4; excluded by cheap_no_bad: True
+   tied non-cut Q=[(4, 12), (4, 14), (6, 12), (6, 14)]: shortest Q-odd cycle 4; excluded by cheap_no_bad: True
+   tied non-cut Q=[(2, 10), (2, 12), (4, 12), (4, 14), (6, 10), (6, 14)]: shortest Q-odd cycle 4; excluded by cheap_no_bad: True
+   tied non-cut Q=[(2, 10), (2, 14), (4, 10), (4, 12), (6, 12), (6, 14)]: shortest Q-odd cycle 4; excluded by cheap_no_bad: True
+== W6: n=30 p=13 fixed=4 orbits=17 H1=True metric=(True, True, 2, 2)
+   D=9 r=17 M=max(r,D)=17; stage-1 pattern range k <= n-M = 13; regime 1+3D+r<=n: False
+   all connected rooted patterns: ranks by size [1, 2, 5, 16, 17] (patterns [1, 2, 5, 16, 74])  => s' = 5
+   rooted trees only:             ranks by size [1, 2, 4, 8, 17] (trees [1, 2, 4, 8, 17])  => s_T = 5
+   side conditions: s'+M<=n: 22 <= 30: True;  s'+s_T<=n: 10 <= 30: True
+   cheap pattern range: k <= n-s' = 25 (tree cost alone: k <= n-s_T = 25)
+   cheap_no_bad: no Q-odd closed sequence of length <= floor((n-1)/s') = 5 (length-3 words / 4-cycles reached: True)
+   cheap_cut condition p*s'+1<=n: 66 <= 30: False;  longest cycle of MG <= p = 13
+   tied non-cut Q=[(13, 22), (13, 24), (15, 22), (15, 24), (17, 26), (24, 26), (26, 28)]: shortest Q-odd cycle 4; excluded by cheap_no_bad: True

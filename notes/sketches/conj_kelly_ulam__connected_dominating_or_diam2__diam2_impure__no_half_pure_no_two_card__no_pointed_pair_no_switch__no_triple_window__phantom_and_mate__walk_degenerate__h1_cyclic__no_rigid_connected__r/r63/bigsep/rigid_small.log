@@ -1,0 +1,33 @@
+n=20 p=8 fixed=4 s0=4 k=n-2*s0=12 |E(MG)|=16 diam=2 codiam=2
+seed 0: U=[0, 2, 3, 4, 6, 8, 10, 11, 12, 14, 16, 17]: rigid roots 12/12  (0.0s)
+seed 1: U=[0, 1, 2, 4, 6, 8, 10, 12, 14, 15, 16, 19]: rigid roots 12/12  (0.0s)
+seed 2: U=[0, 2, 4, 6, 7, 8, 9, 10, 12, 14, 17, 19]: rigid roots 5/12  (0.0s)
+VERDICT: rooted orbit-rigid: U=[0, 2, 3, 4, 6, 8, 10, 11, 12, 14, 16, 17], root x=0, #rooted induced embeddings into G = 1
+  Q=[(0, 8)]: cut=False  #rooted induced embeddings of G[U] into G^Q = 0 (orbit preserving: 0)
+  Q=[(0, 10)]: cut=False  #rooted induced embeddings of G[U] into G^Q = 0 (orbit preserving: 0)
+  Q=[(0, 12)]: cut=False  #rooted induced embeddings of G[U] into G^Q = 0 (orbit preserving: 0)
+  Q=[(0, 14)]: cut=False  #rooted induced embeddings of G[U] into G^Q = 0 (orbit preserving: 0)
+  Q=[(2, 8)]: cut=False  #rooted induced embeddings of G[U] into G^Q = 0 (orbit preserving: 0)
+  Q=[(2, 10)]: cut=False  #rooted induced embeddings of G[U] into G^Q = 0 (orbit preserving: 0)
+  twists tested: 17
+n=21 p=8 fixed=5 s0=4 k=n-2*s0=13 |E(MG)|=16 diam=2 codiam=2
+seed 0: U=[0, 2, 3, 4, 6, 8, 10, 11, 12, 14, 17, 18, 19]: rigid roots 13/13  (0.0s)
+seed 1: U=[0, 1, 2, 4, 6, 8, 10, 11, 12, 14, 16, 19, 20]: rigid roots 13/13  (0.0s)
+seed 2: U=[0, 2, 4, 6, 7, 8, 10, 12, 13, 14, 17, 18, 20]: rigid roots 13/13  (0.0s)
+VERDICT: rooted orbit-rigid: U=[0, 2, 3, 4, 6, 8, 10, 11, 12, 14, 17, 18, 19], root x=0, #rooted induced embeddings into G = 1
+  Q=[(0, 8)]: cut=False  #rooted induced embeddings of G[U] into G^Q = 0 (orbit preserving: 0)
+  Q=E(MG): cut=True  #rooted induced embeddings of G[U] into G^Q = 1 (orbit preserving: 1)
+  twists tested: 2
+n=20 p=8 fixed=4 s0=5 k=n-2*s0=10 |E(MG)|=13 diam=2 codiam=2
+seed 0: U=[0, 2, 3, 4, 6, 8, 10, 12, 14, 17]: rigid roots 0/10  (0.1s)
+seed 1: U=[0, 2, 4, 6, 8, 10, 12, 14, 15, 19]: rigid roots 0/10  (0.1s)
+seed 2: U=[0, 2, 4, 6, 8, 10, 12, 14, 17, 19]: rigid roots 0/10  (0.1s)
+VERDICT: no rooted orbit-rigid (U, x) found among the tried U
+n=17 p=4 fixed=9 s0=4 k=n-2*s0=9 |E(MG)|=4 diam=2 codiam=2
+seed 0: U=[0, 2, 3, 4, 6, 9, 13, 14, 15]: rigid roots 4/9  (0.0s)
+seed 1: U=[0, 1, 2, 4, 6, 9, 12, 15, 16]: rigid roots 9/9  (0.0s)
+seed 2: U=[0, 2, 4, 6, 7, 10, 13, 14, 16]: rigid roots 9/9  (0.0s)
+VERDICT: rooted orbit-rigid: U=[0, 2, 3, 4, 6, 9, 13, 14, 15], root x=3, #rooted induced embeddings into G = 1
+  Q=[(0, 2)]: cut=False  #rooted induced embeddings of G[U] into G^Q = 0 (orbit preserving: 0)
+  Q=E(MG): cut=False  #rooted induced embeddings of G[U] into G^Q = 0 (orbit preserving: 0)
+  twists tested: 2

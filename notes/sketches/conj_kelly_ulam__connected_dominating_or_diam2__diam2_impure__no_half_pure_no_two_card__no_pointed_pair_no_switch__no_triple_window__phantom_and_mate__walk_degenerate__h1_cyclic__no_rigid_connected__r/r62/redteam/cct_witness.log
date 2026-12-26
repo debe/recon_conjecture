@@ -1,0 +1,14 @@
+L=25 a=7 F=0 seed=1: n=50, p=25, orbits=25, edges=600
+WD diagonal tie (k <= 2L+2): True
+MG bipartite: False => Q = E(MG) is a cut iff bipartite; Q-odd girth = 7
+H1 rank form (walk+deg, mod p): 25 need 25 ; Krylov rank: 25 ; #degrees D = 10
+tree rank by size: [(1, 1), (2, 2), (3, 4), (4, 8), (5, 17), (6, 25)] => TreeSpan t_T = 6
+diam G, diam Gc: 2 2
+VERDICT: H1 True, WD-tie True, Q non-cut, Q-odd girth 7 > t_T 6: True; 2 t_T <= n: True
+L=41 a=9 F=0 seed=1: n=82, p=41, orbits=41, edges=1596
+WD diagonal tie (k <= 2L+2): True
+MG bipartite: False => Q = E(MG) is a cut iff bipartite; Q-odd girth = 9
+H1 rank form (walk+deg, mod p): 41 need 41 ; Krylov rank: 41 ; #degrees D = 13
+tree rank by size: [(1, 1), (2, 2), (3, 4), (4, 8), (5, 17), (6, 37), (7, 41)] => TreeSpan t_T = 7
+diam G, diam Gc: 2 2
+VERDICT: H1 True, WD-tie True, Q non-cut, Q-odd girth 9 > t_T 7: True; 2 t_T <= n: True
