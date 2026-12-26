@@ -1,0 +1,130 @@
+/-! The ladder above PR-plus: `k` further cards (target cards `T`, source cards `T'`).
+`PRk 1` contains PR-plus; the ladder is monotone; its top `PRk n` is `Reconstructible` itself,
+so the ladder has NO closable-but-nontrivial maximum: the content is the choice of `k`. -/
+
+/-- `G` is determined by the pinned card `G - z`, the degree sequence, and `k` further cards. -/
+def PRk (k n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  ∃ z : Fin n, ∃ T T' : Finset (Fin n), T.card + T'.card ≤ k ∧
+    ∀ H : SimpleGraph (Fin n), (∀ a b : Fin n, a ≠ z → b ≠ z → (H.Adj a b ↔ G.Adj a b)) →
+    ∀ τ : Fin n ≃ Fin n, τ z = z →
+    (∀ u : Fin n, (H.neighborSet (τ u)).ncard = (G.neighborSet u).ncard) →
+    (∀ t ∈ T, Nonempty (G.induce ({t}ᶜ : Set (Fin n)) ≃g H.induce ({τ t}ᶜ : Set (Fin n)))) →
+    (∀ t ∈ T', Nonempty (G.induce ({τ.symm t}ᶜ : Set (Fin n)) ≃g H.induce ({t}ᶜ : Set (Fin n)))) →
+    Nonempty (G ≃g H)
+
+theorem PRk_reconstructible (k : ℕ) : Recon.ClassReconstructible (fun n G => PRk k n G) := by
+  intro n hn G hG H₀ hGH
+  obtain ⟨z, T, T', _, hrig⟩ := hG
+  obtain ⟨H, τ, ⟨e⟩, hoff, hτz, hdeg, hcard⟩ := pull hn hGH z
+  have h2 : ∀ t ∈ T', Nonempty (G.induce ({τ.symm t}ᶜ : Set (Fin n)) ≃g
+      H.induce ({t}ᶜ : Set (Fin n))) := by
+    intro t _
+    have h := hcard (τ.symm t)
+    rwa [Equiv.apply_symm_apply] at h
+  obtain ⟨e2⟩ := hrig H hoff τ hτz hdeg (fun t _ => hcard t) h2
+  exact ⟨e2.trans e⟩
+
+theorem PRk_mono {k l n : ℕ} (hkl : k ≤ l) (G : SimpleGraph (Fin n)) : PRk k n G → PRk l n G := by
+  rintro ⟨z, T, T', hc, h⟩
+  exact ⟨z, T, T', hc.trans hkl, h⟩
+
+theorem prplus_sub_PRk_one {n : ℕ} (G : SimpleGraph (Fin n)) : PRPLUS → PRk 1 n G := by
+  rintro (⟨s, z, _, h⟩ | ⟨r, z, _, h⟩)
+  · refine ⟨z, {s}, ∅, by simp, ?_⟩
+    intro H hoff τ hτz hdeg hT _
+    exact h H hoff τ hτz hdeg (hT s (Finset.mem_singleton_self s))
+  · refine ⟨z, ∅, {r}, by simp, ?_⟩
+    intro H hoff τ hτz hdeg _ hT'
+    exact h H hoff τ hτz hdeg (hT' r (Finset.mem_singleton_self r))
+
+/-- The top of the ladder is the tautology: with all `n` cards the class is `Reconstructible`. -/
+theorem PRk_top {n : ℕ} (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) :
+    PRk n n G ↔ Recon.Reconstructible G := by
+  constructor
+  · intro h
+    exact PRk_reconstructible n n hn G h
+  · intro h
+    have hpos : 0 < n := by omega
+    refine ⟨⟨0, hpos⟩, Finset.univ, ∅, by simp, ?_⟩
+    intro H _ τ _ _ hT _
+    exact h H ⟨τ, fun x => hT x (Finset.mem_univ x)⟩
+
+/-! ## Anchors for the reading of PR-plus. -/
+
+/-- Fidelity anchor: the target form at `(s, z)` is exactly "the two cards `G - z`, `G - s`
+together with the degree sequence determine `G`" (unlabelled form: `H₀` any graph, `σ` any
+degree-preserving relabelling, the two cards matched through `σ`). -/
+theorem prplusS_iff_two_cards {n : ℕ} (G : SimpleGraph (Fin n)) (s z : Fin n) :
+    (∀ H : SimpleGraph (Fin n), (∀ a b : Fin n, a ≠ z → b ≠ z → (H.Adj a b ↔ G.Adj a b)) →
+      ∀ τ : Fin n ≃ Fin n, τ z = z →
+      (∀ u : Fin n, (H.neighborSet (τ u)).ncard = (G.neighborSet u).ncard) →
+      Nonempty (G.induce ({s}ᶜ : Set (Fin n)) ≃g H.induce ({τ s}ᶜ : Set (Fin n))) →
+      Nonempty (G ≃g H)) ↔
+    (∀ H₀ : SimpleGraph (Fin n), ∀ σ : Fin n ≃ Fin n,
+      (∀ u : Fin n, (H₀.neighborSet (σ u)).ncard = (G.neighborSet u).ncard) →
+      Nonempty (G.induce ({z}ᶜ : Set (Fin n)) ≃g H₀.induce ({σ z}ᶜ : Set (Fin n))) →
+      Nonempty (G.induce ({s}ᶜ : Set (Fin n)) ≃g H₀.induce ({σ s}ᶜ : Set (Fin n))) →
+      Nonempty (G ≃g H₀)) := by
+  constructor
+  · rintro h H₀ σ hdeg ⟨φz⟩ ⟨φs⟩
+    obtain ⟨H, τ, ⟨e⟩, hoff, hτz, hdeg', hcard⟩ := pullCore σ φz
+    obtain ⟨c⟩ := hcard s
+    obtain ⟨e2⟩ := h H hoff τ hτz (fun u => (hdeg' u).trans (hdeg u)) ⟨φs.trans c⟩
+    exact ⟨e2.trans e⟩
+  · intro h H hoff τ hτz hdeg hs
+    refine h H τ hdeg ?_ hs
+    rw [hτz]
+    exact ⟨isoOn (G := G) (H := H) (Equiv.refl (Fin n)) _ _ (fun _ => Iff.rfl)
+      (fun x y hx hy => hoff x y hx hy)⟩
+
+/-- Non-vacuity anchor: every regular graph is in PR-plus at every pair (one card and the
+degree sequence already determine it). -/
+theorem regular_sub_prplus {n : ℕ} (G : SimpleGraph (Fin n)) (d : ℕ)
+    (hreg : ∀ u : Fin n, (G.neighborSet u).ncard = d) (s z : Fin n) (hsz : s ≠ z) : PRPLUS := by
+  classical
+  refine Or.inl ⟨s, z, hsz, ?_⟩
+  intro H hoff τ hτz hdeg _
+  have hH : ∀ w : Fin n, (H.neighborSet w).ncard = d := by
+    intro w
+    have h := hdeg (τ.symm w)
+    rw [Equiv.apply_symm_apply] at h
+    rw [h]
+    exact hreg _
+  have hall : ∀ w : Fin n, w ≠ z → (H.Adj z w ↔ G.Adj z w) := by
+    intro w hw
+    have hd := deg_off hoff w hw
+    rw [hH w, hreg w] at hd
+    by_cases h1 : G.Adj z w <;> by_cases h2 : H.Adj z w
+    · exact ⟨fun _ => h1, fun _ => h2⟩
+    · rw [ite_eq_left h1, ite_eq_right h2] at hd; omega
+    · rw [ite_eq_right h1, ite_eq_left h2] at hd; omega
+    · exact ⟨fun h => (h2 h).elim, fun h => (h1 h).elim⟩
+  refine ⟨{ toEquiv := Equiv.refl _, map_rel_iff' := ?_ }⟩
+  intro a b
+  by_cases ha : a = z
+  · by_cases hb : b = z
+    · rw [ha, hb]
+      exact ⟨fun h => (H.loopless.irrefl _ h).elim, fun h => (G.loopless.irrefl _ h).elim⟩
+    · rw [ha]; exact hall b hb
+  · by_cases hb : b = z
+    · rw [hb, H.adj_comm, G.adj_comm]; exact hall a ha
+    · exact hoff a b ha hb
+
+/-- LIMIT of every split of this kind.  A hypomorph that is not isomorphic to `G` already
+refutes PR-plus, uniformly: for each `z`, ONE re-wiring `H` of `z` with ONE relabelling `τ`
+matches all degrees and ALL cards and is not isomorphic to `G`.  So inside a proof by
+contradiction the hypothesis `¬ PR-plus` (and `¬ PRk k` for every `k`) carries no information
+beyond the hypomorph itself. -/
+theorem uniform_refuter {n : ℕ} (hn : 3 ≤ n) {G H₀ : SimpleGraph (Fin n)}
+    (hGH : Recon.Hypomorphic G H₀) (hne : ¬ Nonempty (G ≃g H₀)) (z : Fin n) :
+    ∃ H : SimpleGraph (Fin n), ∃ τ : Fin n ≃ Fin n,
+      (∀ a b : Fin n, a ≠ z → b ≠ z → (H.Adj a b ↔ G.Adj a b)) ∧ τ z = z ∧
+      (∀ u : Fin n, (H.neighborSet (τ u)).ncard = (G.neighborSet u).ncard) ∧
+      (∀ t : Fin n, Nonempty (G.induce ({t}ᶜ : Set (Fin n)) ≃g H.induce ({τ t}ᶜ : Set (Fin n)))) ∧
+      ¬ Nonempty (G ≃g H) := by
+  obtain ⟨H, τ, ⟨e⟩, hoff, hτz, hdeg, hcard⟩ := pull hn hGH z
+  exact ⟨H, τ, hoff, hτz, hdeg, hcard, fun ⟨e2⟩ => hne ⟨e2.trans e⟩⟩
+
+theorem not_prplus_of_not_reconstructible {n : ℕ} (hn : 3 ≤ n) (G : SimpleGraph (Fin n))
+    (h : ¬ Recon.Reconstructible G) : ¬ PRPLUS := fun hp =>
+  h (hp.elim (prplusS_reconstructible n hn G) (prplusR_reconstructible n hn G))

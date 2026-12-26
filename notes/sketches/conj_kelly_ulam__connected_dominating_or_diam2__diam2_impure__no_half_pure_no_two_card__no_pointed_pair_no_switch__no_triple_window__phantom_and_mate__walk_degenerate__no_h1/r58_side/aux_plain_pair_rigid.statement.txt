@@ -1,0 +1,1 @@
+Recon.ClassReconstructible (fun n G => (∃ s z : Fin n, s ≠ z ∧ ∀ r v : Fin n, r ≠ z → v ≠ s → ∀ f : G.induce ({z, r}ᶜ : Set (Fin n)) ≃g G.induce ({v, s}ᶜ : Set (Fin n)), ∀ w : ({z, r}ᶜ : Set (Fin n)), G.Adj v (f w).1 ↔ G.Adj z w.1))

@@ -1,0 +1,898 @@
+import Mathlib
+import Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__r__wf
+
+/-! Round 58, line coltie.  Scratch development file: NOT a checked result.
+Coloured signed closed-walk ties: the colour ceiling under integral H1, the coloured triangle tie,
+and the containment of the coloured-walk card relation in fractional isomorphism. -/
+
+namespace Recon.Scratch.R58CT
+
+open SimpleGraph
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__r__wf
+
+variable {n : ℕ}
+
+/-! ## Part 1: coloured products `M * diag x₁ * M * ⋯ * diag x_m * M` -/
+
+/-- The coloured product of `M` along the colour word `xs` (one diagonal matrix between two
+consecutive factors `M`).  `cw M [] = M`; a word of length `m` gives walks of length `m + 1`. -/
+def cw {R : Type*} [CommRing R] (M : Matrix (Fin n) (Fin n) R) :
+    List (Fin n → R) → Matrix (Fin n) (Fin n) R
+  | [] => M
+  | x :: xs => M * Matrix.diagonal x * cw M xs
+
+lemma cw_nil {R : Type*} [CommRing R] (M : Matrix (Fin n) (Fin n) R) : cw M [] = M := rfl
+
+lemma cw_cons {R : Type*} [CommRing R] (M : Matrix (Fin n) (Fin n) R) (x : Fin n → R)
+    (xs : List (Fin n → R)) : cw M (x :: xs) = M * Matrix.diagonal x * cw M xs := rfl
+
+lemma cw_cons_apply {R : Type*} [CommRing R] (M : Matrix (Fin n) (Fin n) R) (x : Fin n → R)
+    (xs : List (Fin n → R)) (i j : Fin n) :
+    cw M (x :: xs) i j = ∑ u, M i u * x u * cw M xs u j := by
+  rw [cw_cons, Matrix.mul_apply]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  rw [Matrix.mul_diagonal]
+
+lemma cw_append {R : Type*} [CommRing R] (M : Matrix (Fin n) (Fin n) R) (ys : List (Fin n → R))
+    (y : Fin n → R) (xs : List (Fin n → R)) :
+    cw M (ys ++ y :: xs) = cw M ys * Matrix.diagonal y * cw M xs := by
+  induction ys with
+  | nil => rfl
+  | cons z ys ih => rw [List.cons_append, cw_cons, ih, cw_cons]; simp only [Matrix.mul_assoc]
+
+lemma cw_append_apply {R : Type*} [CommRing R] (M : Matrix (Fin n) (Fin n) R)
+    (ys : List (Fin n → R)) (y : Fin n → R) (xs : List (Fin n → R)) (i j : Fin n) :
+    cw M (ys ++ y :: xs) i j = ∑ u, cw M ys i u * y u * cw M xs u j := by
+  rw [cw_append, Matrix.mul_apply]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  rw [Matrix.mul_diagonal]
+
+lemma cw_col_zero {R : Type*} [CommRing R] (M : Matrix (Fin n) (Fin n) R) (u : Fin n)
+    (h : ∀ a, M a u = 0) : ∀ (ys : List (Fin n → R)) (a : Fin n), cw M ys a u = 0
+  | [], a => h a
+  | y :: ys, a => by
+    rw [cw_cons_apply]
+    exact Finset.sum_eq_zero fun b _ => by rw [cw_col_zero M u h ys b, mul_zero]
+
+/-- Orbit-indicator colours pick out one sequence: the coloured product is the weight of the
+sequence. -/
+lemma cw_single (c : Fin n → Fin n → ℤ) (l : List (Fin n)) (i j : Fin n) :
+    cw (Matrix.of c) (l.map (fun k => (Pi.single k 1 : Fin n → ℤ))) i j = wt c i (l ++ [j]) := by
+  induction l generalizing i with
+  | nil =>
+    rw [List.map_nil, cw_nil, List.nil_append, wt_cons, wt_nil, mul_one, Matrix.of_apply]
+  | cons k l ih =>
+    rw [List.map_cons, cw_cons_apply, List.cons_append, wt_cons, Finset.sum_eq_single k]
+    · rw [Pi.single_eq_same, mul_one, ih k, Matrix.of_apply]
+    · intro u _ hu
+      rw [Pi.single_eq_of_ne hu, mul_zero, zero_mul]
+    · intro h
+      exact absurd (Finset.mem_univ k) h
+
+/-! ## Part 2: the colour ceiling.  Under integral H1 the walk- and degree-coloured signed tie
+forces a cut (G-only: no deck, no second graph). -/
+
+/-- If the twisted matrix has the same coloured diagonal as the matrix for EVERY colour word, no
+closed sequence of nonzero weight has `q`-weight `-1`. -/
+theorem no_bad_of_full_tie (c q : Fin n → Fin n → ℤ)
+    (hall : ∀ (xs : List (Fin n → ℤ)) (i : Fin n),
+      cw (Matrix.of fun a b => q a b * c a b) xs i i = cw (Matrix.of c) xs i i) :
+    ∀ k, ¬ Bad q c k := by
+  rintro k ⟨i, l, -, hlst, hq, hc⟩
+  rcases List.eq_nil_or_concat l with rfl | ⟨l', b, rfl⟩
+  · rw [wt_nil] at hq
+    norm_num at hq
+  · rw [List.concat_eq_append] at hlst hq hc
+    have hb : b = i := by
+      rw [lst_append, lst_cons, lst_nil] at hlst
+      exact hlst
+    subst hb
+    have h := hall (l'.map (fun k => (Pi.single k 1 : Fin n → ℤ))) b
+    rw [cw_single, cw_single, wt_mul, hq] at h
+    apply hc
+    linarith
+
+/-- The generator colours of integral H1: the walk-count vectors and the degree-class
+indicators. -/
+def IsGen (G : SimpleGraph (Fin n)) (w : ℕ → Fin n → ℤ) (x : Fin n → ℤ) : Prop :=
+  (∃ k : ℕ, x = w k) ∨
+    ∃ j : ℕ, x = Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} (fun _ => (1 : ℤ))
+
+/-- **Colour extension.**  Let `M`, `N` vanish on the columns of the non-representatives.  Under
+integral H1, if `M` and `N` have the same coloured diagonal for all words of generator colours,
+they have the same coloured diagonal for ALL integer colour words. -/
+theorem tie_extend (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (w : ℕ → Fin n → ℤ) (hw0 : ∀ x, w 0 x = 1)
+    (hws : ∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y, Set.indicator (G.neighborSet x) (w k) y)
+    (M N : Matrix (Fin n) (Fin n) ℤ)
+    (hM : ∀ a u, ¬ u < τ u → M a u = 0) (hN : ∀ a u, ¬ u < τ u → N a u = 0)
+    (hgen : ∀ xs : List (Fin n → ℤ), (∀ x ∈ xs, IsGen G w x) →
+      ∀ i, cw M xs i i = cw N xs i i) :
+    ∀ (ys xs : List (Fin n → ℤ)), (∀ x ∈ xs, IsGen G w x) →
+      ∀ i, cw M (ys ++ xs) i i = cw N (ys ++ xs) i i := by
+  intro ys
+  induction ys using List.reverseRecOn with
+  | nil => intro xs hxs i; exact hgen xs hxs i
+  | append_singleton ys y ih =>
+    intro xs hxs i
+    rw [List.append_assoc, List.singleton_append, cw_append_apply, cw_append_apply]
+    let f : Fin n → ℤ := fun u => cw M ys i u * cw M xs u i - cw N ys i u * cw N xs u i
+    have hsum : ∀ z : Fin n → ℤ, ∑ u, f u * z u
+        = cw M (ys ++ z :: xs) i i - cw N (ys ++ z :: xs) i i := by
+      intro z
+      rw [cw_append_apply, cw_append_apply, ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun u _ => ?_
+      simp only [f]; ring
+    have hf1 : ∀ k : ℕ, ∑ x, f x * w k x = 0 := by
+      intro k
+      rw [hsum, ih (w k :: xs) (by
+        intro x hx
+        rcases List.mem_cons.mp hx with rfl | hx
+        · exact Or.inl ⟨k, rfl⟩
+        · exact hxs x hx) i, sub_self]
+    have hf2 : ∀ j : ℕ,
+        ∑ x, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0 := by
+      intro j
+      have e : ∀ x, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x
+          = f x * Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} (fun _ => (1 : ℤ)) x := by
+        intro x
+        by_cases hx : x ∈ {y : Fin n | (G.neighborSet y).ncard = j}
+        · rw [Set.indicator_of_mem hx, Set.indicator_of_mem hx, mul_one]
+        · rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem hx, mul_zero]
+      rw [Finset.sum_congr rfl fun x _ => e x, hsum, ih (_ :: xs) (by
+        intro x hx
+        rcases List.mem_cons.mp hx with rfl | hx
+        · exact Or.inr ⟨j, rfl⟩
+        · exact hxs x hx) i, sub_self]
+    have hanti := h1.2.2 w hw0 hws f hf1 hf2
+    have hzero : ∀ u, ¬ u < τ u → f u = 0 := by
+      intro u hu
+      simp only [f]
+      rw [cw_col_zero M u (fun a => hM a u hu) ys i, cw_col_zero N u (fun a => hN a u hu) ys i]
+      ring
+    have hf0 : ∀ u, f u = 0 := by
+      intro u
+      by_cases hu : u < τ u
+      · have hn' : ¬ τ u < τ (τ u) := by
+          rw [h1.1]
+          exact lt_asymm hu
+        have := hanti u
+        rw [hzero (τ u) hn'] at this
+        linarith
+      · exact hzero u hu
+    have hfin := hsum y
+    rw [Finset.sum_eq_zero fun u _ => by rw [hf0 u, zero_mul], cw_append_apply,
+      cw_append_apply] at hfin
+    linarith
+
+/-- **Colour ceiling (G-only).**  Under integral H1, let `Q` be a set of edges of the matching
+graph.  If for every word of generator colours (walk-count vectors and degree-class indicators)
+the coloured diagonal of the `Q`-twisted signed matrix equals that of the signed matrix, then `Q`
+is a cut of the matching graph.  (The empty word and the words in `w 0 = 1` are the uncoloured
+power diagonals of round 56.) -/
+theorem cut_of_gen_tie (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (w : ℕ → Fin n → ℤ) (hw0 : ∀ x, w 0 x = 1)
+    (hws : ∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y, Set.indicator (G.neighborSet x) (w k) y)
+    (Q : Finset (Sym2 (Fin n))) (hQM : (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet) :
+    by classical exact ((∀ xs : List (Fin n → ℤ), (∀ x ∈ xs, IsGen G w x) → ∀ i : Fin n,
+      cw (Matrix.of (fun a b : Fin n => (if s(a, b) ∈ Q then (-1 : ℤ) else 1) * (if a < τ a ∧ b < τ b then (if G.Adj a b then (1 : ℤ) else 0) - (if G.Adj a (τ b) then (1 : ℤ) else 0) else 0))) xs i i
+        = cw (Matrix.of (fun a b : Fin n => if a < τ a ∧ b < τ b then (if G.Adj a b then (1 : ℤ) else 0) - (if G.Adj a (τ b) then (1 : ℤ) else 0) else 0)) xs i i) →
+      ∃ S : Finset (Fin n), Q = CUTS G τ S) := by
+  classical
+  intro hgen
+  let q : Fin n → Fin n → ℤ := fun a b => if s(a, b) ∈ Q then -1 else 1
+  let c : Fin n → Fin n → ℤ := fun a b => if a < τ a ∧ b < τ b then
+    (if G.Adj a b then (1 : ℤ) else 0) - (if G.Adj a (τ b) then (1 : ℤ) else 0) else 0
+  let σ : Fin n → Fin n → ℤ := fun a b => if G.Adj a b then 1 else -1
+  have hq : ∀ a b, q a b = 1 ∨ q a b = -1 := fun a b => by
+    simp only [q]; split_ifs <;> simp
+  have hqs : ∀ a b, q a b = q b a := fun a b => by
+    simp only [q, Sym2.eq_swap]
+  have hcval : ∀ a b, a < τ a → b < τ b → ¬ (G.Adj a b ↔ G.Adj a (τ b)) → c a b = σ a b := by
+    intro a b ha hb hiff
+    simp only [c, σ, ha, hb, and_self, ite_true]
+    by_cases h : G.Adj a b
+    · have h' : ¬ G.Adj a (τ b) := fun h' => hiff ⟨fun _ => h', fun _ => h⟩
+      simp [h, h']
+    · have h' : G.Adj a (τ b) := by
+        by_contra h'
+        exact hiff ⟨fun x => absurd x h, fun x => absurd x h'⟩
+      simp [h, h']
+  have hσ0 : ∀ a b, σ a b ≠ 0 := fun a b => by
+    simp only [σ]; split_ifs <;> norm_num
+  have hc : ∀ a b, (MG G τ).Adj a b → c a b ≠ 0 := by
+    intro a b hab
+    obtain ⟨ha, hb, hiff⟩ := mg_adj G τ h1.1 h1.2.1 a b hab
+    rw [hcval a b ha hb hiff]
+    exact hσ0 a b
+  have hcz : ∀ a u, ¬ u < τ u → c a u = 0 := by
+    intro a u hu
+    have : ¬ (a < τ a ∧ u < τ u) := fun h => hu h.2
+    simp only [c, this, ite_false]
+  have hall : ∀ (ys : List (Fin n → ℤ)) (i : Fin n),
+      cw (Matrix.of fun a b => q a b * c a b) ys i i = cw (Matrix.of c) ys i i := by
+    intro ys i
+    have := tie_extend G τ h1 w hw0 hws (Matrix.of fun a b => q a b * c a b) (Matrix.of c)
+      (fun a u hu => by rw [Matrix.of_apply, hcz a u hu, mul_zero])
+      (fun a u hu => by rw [Matrix.of_apply, hcz a u hu]) hgen ys [] (by simp) i
+    rwa [List.append_nil] at this
+  have hnb := no_bad_of_full_tie c q hall
+  obtain ⟨lab, hlab⟩ := labels_of_no_bad (MG G τ) c q hq hqs hc hnb
+  refine cut_of_labels (MG G τ) Q hQM lab fun x y hxy => ?_
+  have h3 : q x y = -1 ↔ s(x, y) ∈ Q := by
+    simp only [q]; split_ifs with h <;> simp [h]
+  rw [← h3]
+  exact hlab x y hxy
+
+
+/-- Conversely a cut satisfies the coloured tie for every colour word (so under integral H1 the
+generator-coloured tie is EQUIVALENT to being a cut: `gen_tie_iff_cut`). -/
+lemma cw_conj (M N : Matrix (Fin n) (Fin n) ℤ) (s : Fin n → ℤ) (hs : ∀ a, s a * s a = 1)
+    (hN : ∀ a b, N a b = s a * M a b * s b) :
+    ∀ (xs : List (Fin n → ℤ)) (a b : Fin n), cw N xs a b = s a * cw M xs a b * s b
+  | [], a, b => hN a b
+  | x :: xs, a, b => by
+    rw [cw_cons_apply, cw_cons_apply, Finset.mul_sum, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun u _ => ?_
+    rw [hN a u, cw_conj M N s hs hN xs u b]
+    have := hs u
+    calc s a * M a u * s u * x u * (s u * cw M xs u b * s b)
+        = s a * M a u * x u * cw M xs u b * s b * (s u * s u) := by ring
+      _ = s a * (M a u * x u * cw M xs u b) * s b := by rw [this]; ring
+
+theorem gen_tie_of_cut (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (S : Finset (Fin n)) :
+    by classical exact (∀ (xs : List (Fin n → ℤ)) (i : Fin n),
+      cw (Matrix.of (fun a b : Fin n => (if s(a, b) ∈ CUTS G τ S then (-1 : ℤ) else 1) * (if a < τ a ∧ b < τ b then (if G.Adj a b then (1 : ℤ) else 0) - (if G.Adj a (τ b) then (1 : ℤ) else 0) else 0))) xs i i
+        = cw (Matrix.of (fun a b : Fin n => if a < τ a ∧ b < τ b then (if G.Adj a b then (1 : ℤ) else 0) - (if G.Adj a (τ b) then (1 : ℤ) else 0) else 0)) xs i i) := by
+  classical
+  intro xs i
+  let sg : Fin n → ℤ := fun a => if a ∈ S then -1 else 1
+  let c : Fin n → Fin n → ℤ := fun a b => if a < τ a ∧ b < τ b then
+    (if G.Adj a b then (1 : ℤ) else 0) - (if G.Adj a (τ b) then (1 : ℤ) else 0) else 0
+  have hs : ∀ a, sg a * sg a = 1 := fun a => by
+    simp only [sg]; split_ifs <;> norm_num
+  have hN : ∀ a b, (if s(a, b) ∈ CUTS G τ S then (-1 : ℤ) else 1) * c a b
+      = sg a * c a b * sg b := by
+    intro a b
+    by_cases hab : a = b
+    · subst hab
+      have hq : s(a, a) ∉ CUTS G τ S := by
+        simp only [Set.Finite.mem_toFinset, SimpleGraph.mem_edgeSet, SimpleGraph.inf_adj,
+          SimpleGraph.fromRel_adj]
+        tauto
+      simp only [hq, ite_false, one_mul]
+      calc c a a = c a a * (sg a * sg a) := by rw [hs a, mul_one]
+        _ = sg a * c a a * sg a := by ring
+    · by_cases hr : a < τ a ∧ b < τ b
+      · by_cases hiff : (G.Adj a b ↔ G.Adj a (τ b))
+        · have h0 : c a b = 0 := by
+            simp only [c, hr, and_self, ite_true]
+            by_cases h : G.Adj a b
+            · simp [h, hiff.mp h]
+            · have h2 : ¬ G.Adj a (τ b) := fun h' => h (hiff.mpr h')
+              simp [h, h2]
+          rw [h0]; ring
+        · have hM : (MG G τ).Adj a b := ⟨hab, Or.inl ⟨hr.1, hr.2, hiff⟩⟩
+          have hcut : s(a, b) ∈ CUTS G τ S ↔ ¬ (a ∈ S ↔ b ∈ S) := by
+            simp only [Set.Finite.mem_toFinset, SimpleGraph.mem_edgeSet, SimpleGraph.inf_adj,
+              SimpleGraph.fromRel_adj]
+            constructor
+            · rintro ⟨-, -, h | h⟩ <;> tauto
+            · intro h
+              refine ⟨hM, hab, ?_⟩
+              tauto
+          by_cases ha : a ∈ S <;> by_cases hb : b ∈ S
+          · have hq : s(a, b) ∉ CUTS G τ S := fun h => (hcut.mp h) ⟨fun _ => hb, fun _ => ha⟩
+            simp only [sg, ha, hb, hq, ite_true, ite_false]; ring
+          · have hq : s(a, b) ∈ CUTS G τ S := hcut.mpr (fun h => hb (h.mp ha))
+            simp only [sg, ha, hb, hq, ite_true, ite_false]; ring
+          · have hq : s(a, b) ∈ CUTS G τ S := hcut.mpr (fun h => ha (h.mpr hb))
+            simp only [sg, ha, hb, hq, ite_true, ite_false]; ring
+          · have hq : s(a, b) ∉ CUTS G τ S := fun h =>
+              (hcut.mp h) ⟨fun h' => absurd h' ha, fun h' => absurd h' hb⟩
+            simp only [sg, ha, hb, hq, ite_false]; ring
+      · have h0 : c a b = 0 := by simp only [c, hr, ite_false]
+        rw [h0]; ring
+  have key := cw_conj (Matrix.of c)
+    (Matrix.of fun a b => (if s(a, b) ∈ CUTS G τ S then (-1 : ℤ) else 1) * c a b) sg hs
+    (fun a b => by rw [Matrix.of_apply, Matrix.of_apply]; exact hN a b) xs i i
+  calc _ = sg i * cw (Matrix.of c) xs i i * sg i := key
+    _ = cw (Matrix.of c) xs i i * (sg i * sg i) := by ring
+    _ = _ := by rw [hs i, mul_one]
+
+/-! ## Part 3: the vertex form.  For τ-invariant colours the coloured signed diagonal at a
+representative is determined by the coloured closed-walk count at that vertex. -/
+
+lemma cw_row_zero (M : Matrix (Fin n) (Fin n) ℤ) (i : Fin n) (h : ∀ u, M i u = 0) :
+    ∀ (xs : List (Fin n → ℤ)) (j : Fin n), cw M xs i j = 0
+  | [], j => h j
+  | x :: xs, j => by
+    rw [cw_cons_apply]
+    exact Finset.sum_eq_zero fun u _ => by rw [h u, zero_mul, zero_mul]
+
+lemma cw_inv (A : Matrix (Fin n) (Fin n) ℤ) (τ : Fin n ≃ Fin n)
+    (hA : ∀ x y, A (τ x) (τ y) = A x y) :
+    ∀ (xs : List (Fin n → ℤ)), (∀ x ∈ xs, ∀ u, x (τ u) = x u) → ∀ (a b : Fin n),
+      cw A xs (τ a) (τ b) = cw A xs a b
+  | [], _, a, b => hA a b
+  | x :: xs, hxs, a, b => by
+    rw [cw_cons_apply, cw_cons_apply, ← Equiv.sum_comp τ]
+    refine Finset.sum_congr rfl fun u _ => ?_
+    rw [hA, hxs x List.mem_cons_self u,
+      cw_inv A τ hA xs (fun y hy => hxs y (List.mem_cons_of_mem _ hy))]
+
+/-- Coloured symmetric part: the twist does not change the τ-symmetrised coloured products. -/
+lemma sym_cw (AG AK : Matrix (Fin n) (Fin n) ℤ) (τ : Fin n ≃ Fin n) (hτ : ∀ x, τ (τ x) = x)
+    (hG : ∀ x y, AG (τ x) (τ y) = AG x y)
+    (hΔ : ∀ u x, AK u (τ x) - AG u (τ x) = -(AK u x - AG u x)) :
+    ∀ (xs : List (Fin n → ℤ)), (∀ x ∈ xs, ∀ u, x (τ u) = x u) → ∀ (u x : Fin n),
+      cw AK xs u x + cw AK xs u (τ x) = cw AG xs u x + cw AG xs u (τ x)
+  | [], _, u, x => by
+    rw [cw_nil, cw_nil]
+    linarith [hΔ u x]
+  | c :: xs, hxs, u, x => by
+    have hxs' : ∀ y ∈ xs, ∀ u, y (τ u) = y u := fun y hy => hxs y (List.mem_cons_of_mem _ hy)
+    have hc : ∀ u, c (τ u) = c u := hxs c List.mem_cons_self
+    have ih := sym_cw AG AK τ hτ hG hΔ xs hxs'
+    have hg : ∀ y, cw AG xs (τ y) x + cw AG xs (τ y) (τ x) = cw AG xs y x + cw AG xs y (τ x) := by
+      intro y
+      have h1 := cw_inv AG τ hG xs hxs' y (τ x)
+      rw [hτ] at h1
+      have h2 := cw_inv AG τ hG xs hxs' y x
+      rw [h1, h2]; ring
+    have hz : ∑ y, (AK u y - AG u y) * (c y * (cw AG xs y x + cw AG xs y (τ x))) = 0 := by
+      have e : ∑ y, (AK u y - AG u y) * (c y * (cw AG xs y x + cw AG xs y (τ x)))
+          = ∑ y, (AK u (τ y) - AG u (τ y)) *
+              (c (τ y) * (cw AG xs (τ y) x + cw AG xs (τ y) (τ x))) :=
+        (Equiv.sum_comp τ
+          (fun y => (AK u y - AG u y) * (c y * (cw AG xs y x + cw AG xs y (τ x))))).symm
+      have e' : ∑ y, (AK u (τ y) - AG u (τ y)) *
+              (c (τ y) * (cw AG xs (τ y) x + cw AG xs (τ y) (τ x)))
+          = - ∑ y, (AK u y - AG u y) * (c y * (cw AG xs y x + cw AG xs y (τ x))) := by
+        rw [← Finset.sum_neg_distrib]
+        refine Finset.sum_congr rfl fun y _ => ?_
+        rw [hΔ, hg, hc]; ring
+      linarith
+    have L : cw AK (c :: xs) u x + cw AK (c :: xs) u (τ x)
+        = ∑ y, AK u y * (c y * (cw AG xs y x + cw AG xs y (τ x))) := by
+      rw [cw_cons_apply, cw_cons_apply, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun y _ => ?_
+      rw [← ih y x]; ring
+    have Rr : cw AG (c :: xs) u x + cw AG (c :: xs) u (τ x)
+        = ∑ y, AG u y * (c y * (cw AG xs y x + cw AG xs y (τ x))) := by
+      rw [cw_cons_apply, cw_cons_apply, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun y _ => ?_
+      ring
+    rw [L, Rr]
+    simp only [sub_mul, Finset.sum_sub_distrib] at hz
+    linarith
+
+/-- On representatives the coloured product of the signed matrix is the antisymmetric part of the
+coloured product of `A` (colours τ-invariant). -/
+lemma Bm_cw (A : Matrix (Fin n) (Fin n) ℤ) (τ : Fin n ≃ Fin n) (hτ : ∀ x, τ (τ x) = x)
+    (hA : ∀ x y, A (τ x) (τ y) = A x y) :
+    ∀ (xs : List (Fin n → ℤ)), (∀ x ∈ xs, ∀ u, x (τ u) = x u) → ∀ (i j : Fin n),
+      i < τ i → j < τ j → cw (Bm A τ) xs i j = cw A xs i j - cw A xs i (τ j)
+  | [], _, i, j, hi, hj => by
+    rw [cw_nil, cw_nil, Bm_apply]
+    simp [hi, hj]
+  | c :: xs, hxs, i, j, hi, hj => by
+    have hxs' : ∀ y ∈ xs, ∀ u, y (τ u) = y u := fun y hy => hxs y (List.mem_cons_of_mem _ hy)
+    have hc : ∀ u, c (τ u) = c u := hxs c List.mem_cons_self
+    have ih := Bm_cw A τ hτ hA xs hxs'
+    have hfix : ∀ y, τ y = y →
+        A i y * c y * cw A xs y j - A i y * c y * cw A xs y (τ j) = 0 := by
+      intro y hy
+      have e : cw A xs y (τ j) = cw A xs y j := by
+        have := cw_inv A τ hA xs hxs' y j
+        rw [hy] at this
+        exact this
+      rw [e]; ring
+    have hR : cw A (c :: xs) i j - cw A (c :: xs) i (τ j)
+        = ∑ y, if y < τ y then
+            (A i y * c y * cw A xs y j - A i y * c y * cw A xs y (τ j))
+            + (A i (τ y) * c (τ y) * cw A xs (τ y) j
+              - A i (τ y) * c (τ y) * cw A xs (τ y) (τ j)) else 0 := by
+      rw [cw_cons_apply, cw_cons_apply, ← Finset.sum_sub_distrib]
+      exact sum_pairs τ hτ
+        (fun y => A i y * c y * cw A xs y j - A i y * c y * cw A xs y (τ j)) hfix
+    rw [hR, cw_cons_apply]
+    refine Finset.sum_congr rfl fun y _ => ?_
+    rw [Bm_apply]
+    by_cases hy : y < τ y
+    · have e1 : cw A xs (τ y) j = cw A xs y (τ j) := by
+        have := cw_inv A τ hA xs hxs' y (τ j)
+        rw [hτ] at this
+        exact this
+      have e2 : cw A xs (τ y) (τ j) = cw A xs y j := cw_inv A τ hA xs hxs' y j
+      simp only [hy, hi, and_self, ite_true]
+      rw [ih y j hy hj, e1, e2, hc]; ring
+    · simp [hy]
+
+/-- **Vertex form implies signed form.**  For τ-invariant colours: equal coloured closed-walk
+counts at every vertex give equal coloured diagonals of the signed matrices. -/
+theorem col_signed_of_vertex (AG AK : Matrix (Fin n) (Fin n) ℤ) (τ : Fin n ≃ Fin n)
+    (hτ : ∀ x, τ (τ x) = x) (hG : ∀ x y, AG (τ x) (τ y) = AG x y)
+    (hK : ∀ x y, AK (τ x) (τ y) = AK x y)
+    (hΔ : ∀ u x, AK u (τ x) - AG u (τ x) = -(AK u x - AG u x))
+    (xs : List (Fin n → ℤ)) (hxs : ∀ x ∈ xs, ∀ u, x (τ u) = x u)
+    (hv : ∀ v, cw AK xs v v = cw AG xs v v) (i : Fin n) :
+    cw (Bm AK τ) xs i i = cw (Bm AG τ) xs i i := by
+  by_cases hi : i < τ i
+  · rw [Bm_cw AK τ hτ hK xs hxs i i hi hi, Bm_cw AG τ hτ hG xs hxs i i hi hi]
+    have a := hv i
+    have b := sym_cw AG AK τ hτ hG hΔ xs hxs i i
+    linarith
+  · rw [cw_row_zero _ i (fun u => by rw [Bm_apply]; simp [hi]),
+      cw_row_zero _ i (fun u => by rw [Bm_apply]; simp [hi])]
+
+/-- The generator colours are τ-invariant. -/
+lemma gen_inv (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (w : ℕ → Fin n → ℤ) (hw0 : ∀ x, w 0 x = 1)
+    (hws : ∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y, Set.indicator (G.neighborSet x) (w k) y)
+    (x : Fin n → ℤ) (hx : IsGen G w x) (u : Fin n) : x (τ u) = x u := by
+  have hwi : ∀ k u, w k (τ u) = w k u := by
+    intro k
+    induction k with
+    | zero => intro u; rw [hw0, hw0]
+    | succ k ih =>
+      intro u
+      rw [hws, hws, ← Equiv.sum_comp τ]
+      refine Finset.sum_congr rfl fun y _ => ?_
+      by_cases h : G.Adj u y
+      · have h' : τ y ∈ G.neighborSet (τ u) := (haut u y).mpr h
+        have h'' : y ∈ G.neighborSet u := h
+        rw [Set.indicator_of_mem h', Set.indicator_of_mem h'', ih]
+      · have h' : τ y ∉ G.neighborSet (τ u) := fun h2 => h ((haut u y).mp h2)
+        have h'' : y ∉ G.neighborSet u := h
+        rw [Set.indicator_of_notMem h', Set.indicator_of_notMem h'']
+  have hdeg : ∀ y, (G.neighborSet (τ y)).ncard = (G.neighborSet y).ncard := by
+    intro y
+    have e : G.neighborSet (τ y) = τ '' G.neighborSet y := by
+      ext z
+      simp only [SimpleGraph.mem_neighborSet, Set.mem_image]
+      constructor
+      · intro h
+        refine ⟨τ.symm z, ?_, τ.apply_symm_apply z⟩
+        have := haut y (τ.symm z)
+        rw [τ.apply_symm_apply] at this
+        exact this.mp h
+      · rintro ⟨x, hx, rfl⟩
+        exact (haut y x).mpr hx
+    rw [e, Set.ncard_image_of_injective _ τ.injective]
+  rcases hx with ⟨k, rfl⟩ | ⟨j, rfl⟩
+  · exact hwi k u
+  · by_cases h : (G.neighborSet u).ncard = j
+    · have h1 : u ∈ {y : Fin n | (G.neighborSet y).ncard = j} := h
+      have h2 : τ u ∈ {y : Fin n | (G.neighborSet y).ncard = j} := (hdeg u).trans h
+      rw [Set.indicator_of_mem h1, Set.indicator_of_mem h2]
+    · have h1 : u ∉ {y : Fin n | (G.neighborSet y).ncard = j} := h
+      have h2 : τ u ∉ {y : Fin n | (G.neighborSet y).ncard = j} := fun h3 =>
+        h ((hdeg u).symm.trans h3)
+      rw [Set.indicator_of_notMem h1, Set.indicator_of_notMem h2]
+
+open Recon.Checked.L_found_matching_twist_normal_form in
+/-- **Signed form from vertex form, for a card-aligned matching twist.**  Under integral H1, let
+the matching twist `G^Q` be identically card-aligned with `G`.  For a word of generator colours:
+if the coloured closed-walk counts of `G^Q` and `G` agree at every vertex, then the coloured
+diagonals of the `Q`-twisted signed matrix and of the signed matrix agree. -/
+theorem signed_of_vertex_tw (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (w : ℕ → Fin n → ℤ) (hw0 : ∀ x, w 0 x = 1)
+    (hws : ∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y, Set.indicator (G.neighborSet x) (w k) y)
+    (Q : Finset (Sym2 (Fin n))) (hQM : (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet)
+    (hcards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card (TW G τ Q) v)) :
+    by classical exact (∀ xs : List (Fin n → ℤ), (∀ x ∈ xs, IsGen G w x) →
+      (∀ v : Fin n, cw ((TW G τ Q).adjMatrix ℤ) xs v v = cw (G.adjMatrix ℤ) xs v v) →
+      ∀ i : Fin n,
+        cw (Matrix.of (fun a b : Fin n => (if s(a, b) ∈ Q then (-1 : ℤ) else 1) * (if a < τ a ∧ b < τ b then (if G.Adj a b then (1 : ℤ) else 0) - (if G.Adj a (τ b) then (1 : ℤ) else 0) else 0))) xs i i
+          = cw (Matrix.of (fun a b : Fin n => if a < τ a ∧ b < τ b then (if G.Adj a b then (1 : ℤ) else 0) - (if G.Adj a (τ b) then (1 : ℤ) else 0) else 0)) xs i i) := by
+  classical
+  have hKQ : ∀ a b, a < τ a → b < τ b →
+      ((TW G τ Q).Adj a b ↔ ((G.Adj a b ∧ s(a, b) ∉ Q) ∨ (s(a, b) ∈ Q ∧ ¬ G.Adj a b))) := by
+    intro a b ha hb
+    change (G.Adj a b ∧ ¬ (SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).Adj
+        (min a (τ a)) (min b (τ b))) ∨
+      ((SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).Adj (min a (τ a)) (min b (τ b)) ∧
+        ¬ G.Adj a b) ↔ _
+    rw [min_eq_left ha.le, min_eq_left hb.le, SimpleGraph.fromEdgeSet_adj, Finset.mem_coe]
+    have hne : s(a, b) ∈ Q → a ≠ b := fun h => (show (MG G τ).Adj a b from hQM h).ne
+    tauto
+  set K := TW G τ Q with hK
+  have hΔ := pm_rows hn G K τ h1.2.2 (fun x => (hcards x).some)
+  have hGs : ∀ x y, G.adjMatrix ℤ x y = G.adjMatrix ℤ y x := fun x y =>
+    G.isSymm_adjMatrix.apply y x
+  have hKs : ∀ x y, K.adjMatrix ℤ x y = K.adjMatrix ℤ y x := fun x y =>
+    K.isSymm_adjMatrix.apply y x
+  have hGi : ∀ x y, G.adjMatrix ℤ (τ x) (τ y) = G.adjMatrix ℤ x y := fun x y => by
+    simp only [SimpleGraph.adjMatrix_apply, h1.2.1]
+  have hKi : ∀ x y, K.adjMatrix ℤ (τ x) (τ y) = K.adjMatrix ℤ x y := by
+    intro x y
+    have a1 := hΔ (τ x) y
+    have a2 := hΔ y x
+    have a3 := hKs (τ x) y
+    have a4 := hGs (τ x) y
+    have a5 := hKs y x
+    have a6 := hGs y x
+    have a7 := hGi x y
+    linarith
+  have hcB : Matrix.of (fun a b : Fin n => if a < τ a ∧ b < τ b then
+      (if G.Adj a b then (1 : ℤ) else 0) - (if G.Adj a (τ b) then (1 : ℤ) else 0) else 0)
+      = Bm (G.adjMatrix ℤ) τ := by
+    ext a b
+    simp only [Matrix.of_apply, Bm_apply, SimpleGraph.adjMatrix_apply]
+  have hBK : Matrix.of (fun a b : Fin n => (if s(a, b) ∈ Q then (-1 : ℤ) else 1) *
+      (if a < τ a ∧ b < τ b then
+        (if G.Adj a b then (1 : ℤ) else 0) - (if G.Adj a (τ b) then (1 : ℤ) else 0) else 0))
+      = Bm (K.adjMatrix ℤ) τ := by
+    ext a b
+    rw [Matrix.of_apply, Bm_apply]
+    by_cases hab : a < τ a ∧ b < τ b
+    · simp only [hab, and_self, ite_true]
+      have hd := hΔ a b
+      have hKab := hKQ a b hab.1 hab.2
+      simp only [SimpleGraph.adjMatrix_apply] at hd ⊢
+      by_cases hQ : s(a, b) ∈ Q
+      · have hadj : (MG G τ).Adj a b := hQM hQ
+        obtain ⟨-, -, hiff⟩ := mg_adj G τ h1.1 h1.2.1 a b hadj
+        have hK' : K.Adj a b ↔ ¬ G.Adj a b := by
+          rw [hKab]; tauto
+        simp only [hQ, ite_true]
+        by_cases h : G.Adj a b
+        · have h' : ¬ G.Adj a (τ b) := fun h' => hiff ⟨fun _ => h', fun _ => h⟩
+          have hk : ¬ K.Adj a b := fun hk => (hK'.mp hk) h
+          simp only [h, h', hk, ite_true, ite_false] at hd ⊢
+          linarith
+        · have h' : G.Adj a (τ b) := by
+            by_contra h'
+            exact hiff ⟨fun x => absurd x h, fun x => absurd x h'⟩
+          have hk : K.Adj a b := hK'.mpr h
+          simp only [h, h', hk, ite_true, ite_false] at hd ⊢
+          linarith
+      · have hK' : K.Adj a b ↔ G.Adj a b := by
+          rw [hKab]; tauto
+        simp only [hQ, ite_false, hK'] at hd ⊢
+        linarith
+    · simp only [hab, ite_false, mul_zero]
+  intro xs hxs hv i
+  rw [hBK, hcB]
+  exact col_signed_of_vertex (G.adjMatrix ℤ) (K.adjMatrix ℤ) τ h1.1 hGi hKi hΔ xs
+    (fun x hx => gen_inv G τ h1.2.1 w hw0 hws x (hxs x hx)) hv i
+
+/-- **Coloured Hagos tie implies cut.**  Under integral H1, let the matching twist `G^Q` be
+identically card-aligned with `G`.  If for every word of generator colours the coloured
+closed-walk counts of `G^Q` and of `G` agree at every vertex, then `Q` is a cut. -/
+theorem colHagos_cut (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (w : ℕ → Fin n → ℤ) (hw0 : ∀ x, w 0 x = 1)
+    (hws : ∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y, Set.indicator (G.neighborSet x) (w k) y)
+    (Q : Finset (Sym2 (Fin n))) (hQM : (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet)
+    (hcards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card (TW G τ Q) v)) :
+    by classical exact ((∀ xs : List (Fin n → ℤ), (∀ x ∈ xs, IsGen G w x) → ∀ v : Fin n,
+      cw ((TW G τ Q).adjMatrix ℤ) xs v v = cw (G.adjMatrix ℤ) xs v v) →
+      ∃ S : Finset (Fin n), Q = CUTS G τ S) := by
+  classical
+  intro hv
+  exact cut_of_gen_tie G τ h1 w hw0 hws Q hQM (fun xs hxs i =>
+    signed_of_vertex_tw hn G τ h1 w hw0 hws Q hQM hcards xs hxs (hv xs hxs) i)
+
+/-- The walk-count vectors of `G`. -/
+noncomputable def wv (G : SimpleGraph (Fin n)) : ℕ → Fin n → ℤ
+  | 0 => fun _ => 1
+  | k + 1 => fun x => ∑ y, Set.indicator (G.neighborSet x) (wv G k) y
+
+/-- **Candidate missing lemma (a Prop, NOT a theorem; truth unknown).**  The coloured Hagos tie:
+for an integral-H1 graph and an identically card-aligned matching twist, the closed-walk counts
+at every vertex agree for every word of generator colours (walk-count vectors and degree-class
+indicators of `G`).  The uncoloured case (all colours `wv G 0 = 1`) is the checked Hagos tie. -/
+def ColHagosTarget : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n), H1 G τ →
+    ∀ Q : Finset (Sym2 (Fin n)), (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet →
+      (∀ v : Fin n, Nonempty (Recon.card G v ≃g Recon.card (TW G τ Q) v)) →
+      by classical exact (∀ xs : List (Fin n → ℤ), (∀ x ∈ xs, IsGen G (wv G) x) → ∀ v : Fin n,
+        cw ((TW G τ Q).adjMatrix ℤ) xs v v = cw (G.adjMatrix ℤ) xs v v)
+
+/-- The coloured Hagos tie would make every integral-H1 graph reconstructible (conditional). -/
+theorem h1_reconstructible_of_colHagos (h : ColHagosTarget) :
+    Recon.ClassReconstructible (fun n G => ∃ τ : Fin n ≃ Fin n, H1 G τ) := by
+  intro n hn G hG H hhyp
+  obtain ⟨τ, h1⟩ := hG
+  obtain ⟨σ, hσ⟩ := hhyp
+  have NF := Recon.Checked.L_found_matching_twist_normal_form n hn G τ h1.1 h1.2.1 h1.2.2
+  have hcK : ∀ x, Nonempty (Recon.card G x ≃g Recon.card (H.comap σ) x) := fun x =>
+    ⟨(hσ x).some.trans (cardTransport H σ x).symm⟩
+  obtain ⟨Q, hQM, hKQ⟩ := NF.1 (H.comap σ) hcK
+  have hKQ' : H.comap σ = TW G τ Q := hKQ
+  have hcards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card (TW G τ Q) v) := by
+    rw [← hKQ']
+    exact hcK
+  obtain ⟨S, hS⟩ := colHagos_cut hn G τ h1 (wv G) (fun _ => rfl) (fun _ _ => rfl) Q hQM hcards
+    (h n hn G τ h1 Q hQM hcards)
+  have e' : Nonempty (G ≃g TW G τ (CUTS G τ S)) := (NF.2.1 S).2
+  obtain ⟨e⟩ := e'
+  rw [← hS, ← hKQ'] at e
+  exact ⟨e.trans (comapIso H σ)⟩
+
+
+/-- **Candidate lemma (a Prop, NOT a theorem; paper derivation plus script check of its counting
+identities only).**  The end-degree-coloured tie, all lengths: for an integral-H1 graph and an
+identically card-aligned matching twist, the number of closed walks `v, x, …, y, v` of length
+`m + 3` with `deg x = a` and `deg y = b` is the same in the twist and in `G`.  It is the special
+case of `ColHagosTarget` for the words `[deg = a, 1, …, 1, deg = b]`. -/
+def EndColTieTarget : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n), H1 G τ →
+    ∀ Q : Finset (Sym2 (Fin n)), (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet →
+      (∀ v : Fin n, Nonempty (Recon.card G v ≃g Recon.card (TW G τ Q) v)) →
+      by classical exact (∀ (m a b : ℕ) (v : Fin n),
+        cw ((TW G τ Q).adjMatrix ℤ)
+            (Set.indicator {y : Fin n | (G.neighborSet y).ncard = a} (fun _ => (1 : ℤ)) ::
+              (List.replicate m (wv G 0) ++
+                [Set.indicator {y : Fin n | (G.neighborSet y).ncard = b} (fun _ => (1 : ℤ))])) v v
+          = cw (G.adjMatrix ℤ)
+            (Set.indicator {y : Fin n | (G.neighborSet y).ncard = a} (fun _ => (1 : ℤ)) ::
+              (List.replicate m (wv G 0) ++
+                [Set.indicator {y : Fin n | (G.neighborSet y).ncard = b} (fun _ => (1 : ℤ))])) v v)
+
+/-- The end-coloured words are generator words, so `EndColTieTarget` is a special case of
+`ColHagosTarget`. -/
+theorem endCol_of_colHagos (h : ColHagosTarget) : EndColTieTarget := by
+  intro n hn G τ h1 Q hQM hcards
+  classical
+  intro m a b v
+  refine h n hn G τ h1 Q hQM hcards _ (fun x hx => ?_) v
+  rcases List.mem_cons.mp hx with rfl | hx
+  · exact Or.inr ⟨a, rfl⟩
+  · rcases List.mem_append.mp hx with hx | hx
+    · rw [List.eq_of_mem_replicate hx]
+      exact Or.inl ⟨0, rfl⟩
+    · rw [List.mem_singleton.mp hx]
+      exact Or.inr ⟨b, rfl⟩
+/-! ## Part 4: the degree-coloured walk counts of a card are invariants of fractional
+isomorphism, so the coloured-walk card relation adds nothing to the family WF -/
+
+/-- The colour filter of a card matrix: `1` at the vertices `a ≠ v` whose row sum (the degree in
+the card) is `c`. -/
+def cf (A : Matrix (Fin n) (Fin n) ℚ) (v : Fin n) (c : ℚ) : Fin n → ℚ :=
+  fun a => if a ≠ v ∧ ∑ b, A a b = c then 1 else 0
+
+/-- Number of walks `u_0, …, u_m` (`m ≥ 1`) in the card whose card degrees spell the word
+`c0, cs, cm`. -/
+def cardColWalk (A : Matrix (Fin n) (Fin n) ℚ) (v : Fin n) (c0 : ℚ) (cs : List ℚ) (cm : ℚ) : ℚ :=
+  ∑ a, ∑ b, cf A v c0 a * cw A (cs.map (cf A v)) a b * cf A v cm b
+
+/-- The adjacency matrix of the card at `v`, written on `Fin n` (row and column `v` zero). -/
+def cardMat (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (v : Fin n) :
+    Matrix (Fin n) (Fin n) ℚ :=
+  Matrix.of (fun a b : Fin n => if a = v ∨ b = v then (0 : ℚ) else if G.Adj a b then 1 else 0)
+
+/-- **Fractional isomorphism preserves every degree-coloured walk count** (matrix form). -/
+theorem colwalk_intertwine (A A' X : Matrix (Fin n) (Fin n) ℚ) (v : Fin n)
+    (hA : ∀ a b, A a b = A b a) (hA' : ∀ a b, A' a b = A' b a)
+    (hAv : ∀ a, A a v = 0) (hA'v : ∀ a, A' a v = 0)
+    (hX0 : ∀ a b, 0 ≤ X a b) (hrow : ∀ a, a ≠ v → ∑ b, X a b = 1)
+    (hcol : ∀ b, b ≠ v → ∑ a, X a b = 1) (hXv : ∀ a, X a v = 0 ∧ X v a = 0)
+    (hAX : A * X = X * A') (c0 : ℚ) (cs : List ℚ) (cm : ℚ) :
+    cardColWalk A v c0 cs cm = cardColWalk A' v c0 cs cm := by
+  classical
+  let d : Fin n → ℚ := fun a => ∑ b, A a b
+  let d' : Fin n → ℚ := fun a => ∑ b, A' a b
+  have hdv : d v = 0 := Finset.sum_eq_zero fun b _ => by rw [hA v b]; exact hAv b
+  have hd'v : d' v = 0 := Finset.sum_eq_zero fun b _ => by rw [hA' v b]; exact hA'v b
+  have h2 : ∀ a, d a = ∑ b, X a b * d' b := by
+    intro a
+    calc d a = ∑ c, A a c * ∑ b, X c b := by
+          refine Finset.sum_congr rfl fun c _ => ?_
+          by_cases hc : c = v
+          · rw [hc, hAv a, zero_mul]
+          · rw [hrow c hc, mul_one]
+      _ = ∑ b, (A * X) a b := by
+          simp only [Finset.mul_sum, Matrix.mul_apply]
+          exact Finset.sum_comm
+      _ = ∑ b, (X * A') a b := by rw [hAX]
+      _ = ∑ b, X a b * d' b := by
+          simp only [Matrix.mul_apply, d', Finset.mul_sum]
+          exact Finset.sum_comm
+  have h3 : ∀ b, d' b = ∑ a, X a b * d a := by
+    intro b
+    calc d' b = ∑ c, (∑ a, X a c) * A' c b := by
+          refine Finset.sum_congr rfl fun c _ => ?_
+          by_cases hc : c = v
+          · rw [hc, hA'v b, hA' v b, hA'v b, mul_zero]
+          · rw [hcol c hc, one_mul, hA' b c]
+      _ = ∑ a, (X * A') a b := by
+          simp only [Finset.sum_mul, Matrix.mul_apply]
+          exact Finset.sum_comm
+      _ = ∑ a, (A * X) a b := by rw [hAX]
+      _ = ∑ c, ∑ a, A a c * X c b := by
+          simp only [Matrix.mul_apply]
+          exact Finset.sum_comm
+      _ = ∑ c, X c b * d c := by
+          refine Finset.sum_congr rfl fun c _ => ?_
+          simp only [d]
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun a _ => ?_
+          rw [hA a c]; ring
+  have e1 : ∑ a, ∑ b, X a b * d a ^ 2 = ∑ a, d a ^ 2 := by
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [← Finset.sum_mul]
+    by_cases ha : a = v
+    · rw [ha, hdv]; ring
+    · rw [hrow a ha, one_mul]
+  have e2 : ∑ a, ∑ b, X a b * d a * d' b = ∑ a, d a ^ 2 := by
+    refine Finset.sum_congr rfl fun a _ => ?_
+    have := h2 a
+    calc ∑ b, X a b * d a * d' b = d a * ∑ b, X a b * d' b := by
+          rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl fun b _ => by ring
+      _ = d a ^ 2 := by rw [← this]; ring
+  have e3 : ∑ a, ∑ b, X a b * d' b ^ 2 = ∑ b, d' b ^ 2 := by
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    rw [← Finset.sum_mul]
+    by_cases hb : b = v
+    · rw [hb, hd'v]; ring
+    · rw [hcol b hb, one_mul]
+  have e4 : ∑ a, ∑ b, X a b * d a * d' b = ∑ b, d' b ^ 2 := by
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    have := h3 b
+    calc ∑ a, X a b * d a * d' b = d' b * ∑ a, X a b * d a := by
+          rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl fun a _ => by ring
+      _ = d' b ^ 2 := by rw [← this]; ring
+  have h4 : ∑ a, ∑ b, X a b * (d a - d' b) ^ 2 = 0 := by
+    have e : ∀ a b, X a b * (d a - d' b) ^ 2
+        = X a b * d a ^ 2 - 2 * (X a b * d a * d' b) + X a b * d' b ^ 2 := fun a b => by ring
+    simp only [e, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
+    linarith
+  have hnn : ∀ a b, 0 ≤ X a b * (d a - d' b) ^ 2 := fun a b =>
+    mul_nonneg (hX0 a b) (sq_nonneg _)
+  have h5 : ∀ a b, X a b ≠ 0 → d a = d' b := by
+    intro a b hne
+    have ha := (Finset.sum_eq_zero_iff_of_nonneg
+      (fun a _ => Finset.sum_nonneg fun b _ => hnn a b)).mp h4 a (Finset.mem_univ a)
+    have hb := (Finset.sum_eq_zero_iff_of_nonneg (fun b _ => hnn a b)).mp ha b (Finset.mem_univ b)
+    rcases mul_eq_zero.mp hb with h | h
+    · exact absurd h hne
+    · have := pow_eq_zero_iff (n := 2) (by norm_num) |>.mp h
+      linarith
+  have h6 : ∀ c a b, cf A v c a * X a b = X a b * cf A' v c b := by
+    intro c a b
+    by_cases hX : X a b = 0
+    · rw [hX]; ring
+    · have ha : a ≠ v := by
+        rintro rfl
+        exact hX (hXv b).2
+      have hb : b ≠ v := by
+        rintro rfl
+        exact hX (hXv a).1
+      have hd : ∑ x, A a x = ∑ x, A' b x := h5 a b hX
+      have e : cf A v c a = cf A' v c b := by
+        simp only [cf, ha, hb, ne_eq, not_false_eq_true, true_and, hd]
+      rw [e]; ring
+  have hdiag : ∀ c, Matrix.diagonal (cf A v c) * X = X * Matrix.diagonal (cf A' v c) := by
+    intro c
+    ext a b
+    rw [Matrix.diagonal_mul, Matrix.mul_diagonal]
+    exact h6 c a b
+  have h7 : ∀ cs : List ℚ,
+      cw A (cs.map (cf A v)) * X = X * cw A' (cs.map (cf A' v)) := by
+    intro cs
+    induction cs with
+    | nil => exact hAX
+    | cons c cs ih =>
+      rw [List.map_cons, List.map_cons, cw_cons, cw_cons]
+      calc A * Matrix.diagonal (cf A v c) * cw A (cs.map (cf A v)) * X
+          = A * (Matrix.diagonal (cf A v c) * (cw A (cs.map (cf A v)) * X)) := by
+            simp only [Matrix.mul_assoc]
+        _ = A * (Matrix.diagonal (cf A v c) * X) * cw A' (cs.map (cf A' v)) := by
+            rw [ih]; simp only [Matrix.mul_assoc]
+        _ = (A * X) * Matrix.diagonal (cf A' v c) * cw A' (cs.map (cf A' v)) := by
+            rw [hdiag]; simp only [Matrix.mul_assoc]
+        _ = X * (A' * Matrix.diagonal (cf A' v c) * cw A' (cs.map (cf A' v))) := by
+            rw [hAX]; simp only [Matrix.mul_assoc]
+  have hcfv : ∀ (B : Matrix (Fin n) (Fin n) ℚ) (c : ℚ), cf B v c v = 0 := by
+    intro B c
+    simp [cf]
+  have hR : ∀ c e, ∑ b, X e b * cf A' v c b = cf A v c e := by
+    intro c e
+    calc ∑ b, X e b * cf A' v c b = cf A v c e * ∑ b, X e b := by
+          rw [Finset.mul_sum]
+          exact Finset.sum_congr rfl fun b _ => (h6 c e b).symm
+      _ = cf A v c e := by
+          by_cases he : e = v
+          · rw [he, hcfv, zero_mul]
+          · rw [hrow e he, mul_one]
+  have hL : ∀ c e, ∑ a, cf A v c a * X a e = cf A' v c e := by
+    intro c e
+    calc ∑ a, cf A v c a * X a e = (∑ a, X a e) * cf A' v c e := by
+          rw [Finset.sum_mul]
+          exact Finset.sum_congr rfl fun a _ => h6 c a e
+      _ = cf A' v c e := by
+          by_cases he : e = v
+          · rw [he, hcfv, mul_zero]
+          · rw [hcol e he, one_mul]
+  have hP := h7 cs
+  have hPX : ∀ a b, ∑ e, cw A (cs.map (cf A v)) a e * X e b
+      = ∑ e, X a e * cw A' (cs.map (cf A' v)) e b := by
+    intro a b
+    have := congrFun (congrFun hP a) b
+    rwa [Matrix.mul_apply, Matrix.mul_apply] at this
+  unfold cardColWalk
+  calc ∑ a, ∑ b, cf A v c0 a * cw A (cs.map (cf A v)) a b * cf A v cm b
+      = ∑ a, ∑ e, cf A v c0 a * cw A (cs.map (cf A v)) a e * ∑ b, X e b * cf A' v cm b := by
+        simp only [hR]
+    _ = ∑ a, ∑ b, cf A v c0 a * (∑ e, cw A (cs.map (cf A v)) a e * X e b) * cf A' v cm b := by
+        refine Finset.sum_congr rfl fun a _ => ?_
+        simp only [Finset.mul_sum, Finset.sum_mul]
+        rw [Finset.sum_comm]
+        exact Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun e _ => by ring
+    _ = ∑ a, ∑ b, cf A v c0 a * (∑ e, X a e * cw A' (cs.map (cf A' v)) e b) * cf A' v cm b := by
+        simp only [hPX]
+    _ = ∑ a, ∑ e, (cf A v c0 a * X a e) * ∑ b, cw A' (cs.map (cf A' v)) e b * cf A' v cm b := by
+        refine Finset.sum_congr rfl fun a _ => ?_
+        simp only [Finset.mul_sum, Finset.sum_mul]
+        rw [Finset.sum_comm]
+        exact Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun e _ => by ring
+    _ = ∑ e, (∑ a, cf A v c0 a * X a e) * ∑ b, cw A' (cs.map (cf A' v)) e b * cf A' v cm b := by
+        rw [Finset.sum_comm]
+        exact Finset.sum_congr rfl fun e _ => (Finset.sum_mul _ _ _).symm
+    _ = ∑ e, ∑ b, cf A' v c0 e * cw A' (cs.map (cf A' v)) e b * cf A' v cm b := by
+        refine Finset.sum_congr rfl fun e _ => ?_
+        rw [hL, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun b _ => by ring
+
+/-- The coloured-walk relation of the two cards at `v`: every degree-coloured walk count agrees. -/
+def ColWalkRel (n : ℕ) (G K : SimpleGraph (Fin n)) (v : Fin n) : Prop :=
+  ∀ (dG : DecidableRel G.Adj) (dK : DecidableRel K.Adj) (c0 : ℚ) (cs : List ℚ) (cm : ℚ),
+    cardColWalk (@cardMat n G dG v) v c0 cs cm = cardColWalk (@cardMat n K dK v) v c0 cs cm
+
+/-- **Input needed for the coloured card tie: fractional isomorphism of the single card.** -/
+theorem colWalkRel_of_frac (G K : SimpleGraph (Fin n)) (v : Fin n) (h : FracRel n G K v) :
+    ColWalkRel n G K v := by
+  intro dG dK c0 cs cm
+  obtain ⟨X, hX0, hrow, hcol, hXv, hAX⟩ := h dG dK
+  refine colwalk_intertwine (@cardMat n G dG v) (@cardMat n K dK v) X v ?_ ?_ ?_ ?_ hX0 hrow hcol
+    hXv hAX c0 cs cm
+  · intro a b
+    simp only [cardMat, Matrix.of_apply, or_comm, G.adj_comm]
+  · intro a b
+    simp only [cardMat, Matrix.of_apply, or_comm, K.adj_comm]
+  · intro a
+    simp [cardMat]
+  · intro a
+    simp [cardMat]
+
+/-- The all-`n` coloured card tie: isomorphic cards have the same degree-coloured walk counts. -/
+theorem colWalkRel_of_iso (G K : SimpleGraph (Fin n)) (v : Fin n)
+    (he : Nonempty (Recon.card G v ≃g Recon.card K v)) : ColWalkRel n G K v :=
+  colWalkRel_of_frac G K v (frac_of_iso n G K v he)
+
+/-- Condition CW (G-only): the coloured analogue of `WFCond`, with the coloured-walk relation of
+the cards in place of fractional isomorphism. -/
+def CWCond (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) : Prop :=
+  by classical exact (∀ Q : Finset (Sym2 (Fin n)), (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet → (∀ (k : ℕ) (i : Fin n), ((Matrix.of (fun a b : Fin n => (if s(a, b) ∈ Q then (-1 : ℤ) else 1) * (if a < τ a ∧ b < τ b then (if G.Adj a b then (1 : ℤ) else 0) - (if G.Adj a (τ b) then (1 : ℤ) else 0) else 0))) ^ k) i i = ((Matrix.of (fun a b : Fin n => if a < τ a ∧ b < τ b then (if G.Adj a b then (1 : ℤ) else 0) - (if G.Adj a (τ b) then (1 : ℤ) else 0) else 0)) ^ k) i i) → (∀ v : Fin n, ColWalkRel n G (TW G τ Q) v) → ∃ S : Finset (Fin n), Q = CUTS G τ S)
+
+/-- **Kill.**  The family defined by the coloured-walk card relation is INSIDE the family WF:
+a `Q` whose cards are fractionally isomorphic has all coloured card walk counts tied. -/
+theorem wf_of_cw (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h : CWCond G τ) : WFCond G τ := by
+  classical
+  intro Q hQ htie hfrac
+  refine h Q hQ htie (fun v => ?_)
+  have hfv : FracRel n G (TW G τ Q) v := by
+    intro dG dK
+    obtain ⟨X, hX0, hrow, hcol, hXv, hAX⟩ := hfrac v
+    refine ⟨X, hX0, hrow, hcol, hXv, ?_⟩
+    convert hAX
+  exact colWalkRel_of_frac G (TW G τ Q) v hfv
+
+#print axioms cut_of_gen_tie
+#print axioms gen_tie_of_cut
+#print axioms signed_of_vertex_tw
+#print axioms colHagos_cut
+#print axioms endCol_of_colHagos
+#print axioms h1_reconstructible_of_colHagos
+#print axioms colwalk_intertwine
+#print axioms colWalkRel_of_iso
+#print axioms wf_of_cw
+
+end Recon.Scratch.R58CT

@@ -1,0 +1,56 @@
+=== python3 witness.py verify 'I_NtmP]ug'
+graph6: I_NtmP]ug
+n = 10  m = 25  degrees: [3, 3, 5, 5, 5, 5, 6, 6, 6, 6]
+C0 (conn, co-conn, diam<=2, co-diam<=2): True  diam: 2  co-diam: 2
+|Aut| = 1
+rank(walk vectors + degree indicators) = 9 of 10
+no integral-H1 involution: True
+PairRigid pairs (s, z): 53 of 90  first: [(0, 2), (0, 4), (0, 7), (0, 8), (0, 9), (1, 0)]
+GapRigid triples (x, y, z): 11  first: [(2, 7, 0), (2, 7, 5), (2, 7, 6), (2, 7, 8), (2, 7, 9), (7, 2, 0)]
+WITNESS OK
+=== r44 eval_leaf.evaluate on 'I_NtmP]ug' (evidence only; conjunct value False = graph lies in that checked sibling family)
+_aut 1
+C0 (True, 'diam=2 codiam=2')
+P (False, 'degree 3')
+D (False, 'u=0')
+N (True, 'degrees_narrow=False same_degree_same_card=False nonextending_card_iso=True')
+GLUE (False, '(u,v)=(0,1) |A|=2')
+PP (False, '(u,v)=(0,2) |S1|=0 |S2|=1')
+SW (True, '')
+AB (True, 'neighbour-degree sum not a function of degree')
+CR1 (False, 'rank H1 = 1 (walk+degree rank 9)')
+WR (False, 'x=0: no nonzero admissible δ (exact search over 9 coordinates)')
+BS4 (False, '|allowed|=1 of 45; exhaustive over all D')
+TW (False, '(u,v,w)=(0, 2, 1) |T1|=0 |T2|=1')
+PH (False, '2-type of (0, 1) (class size 1): no K among 0 H1-candidates')
+H1 (False, 'rank U = 9, |Aut| = 1, H1 involutions: 0')
+_time 0.1
+({'D-noH1': 'no', 'D-cyc': 'no'}, ['P', 'GLUE', 'D', 'PP', 'TW', 'PH', 'BS4', 'CR1', 'WR'], [])
+=== python3 witness.py verify 'H^ooXKN'
+graph6: H^ooXKN
+n = 9  m = 18  degrees: [3, 3, 4, 4, 4, 4, 4, 5, 5]
+C0 (conn, co-conn, diam<=2, co-diam<=2): True  diam: 2  co-diam: 2
+|Aut| = 4
+rank(walk vectors + degree indicators) = 6 of 9
+no integral-H1 involution: True
+PairRigid pairs (s, z): 22 of 72  first: [(0, 2), (0, 4), (1, 2), (1, 4), (2, 0), (2, 1)]
+GapRigid triples (x, y, z): 0  first: []
+WITNESS OK
+=== r44 eval_leaf.evaluate on 'H^ooXKN' (evidence only; conjunct value False = graph lies in that checked sibling family)
+_aut 4
+C0 (True, 'diam=2 codiam=2')
+P (False, 'degree 3')
+D (False, 'u=0')
+N (True, 'degrees_narrow=False same_degree_same_card=False nonextending_card_iso=True')
+GLUE (False, '(u,v)=(0,1) |A|=2')
+PP (False, '(u,v)=(0,2) |S1|=0 |S2|=2')
+SW (False, '(u,v)=(0,1) |S1|=0 |S2|=2')
+AB (True, 'neighbour-degree sum not a function of degree')
+CR1 (True, 'rank H1 = 3 (walk+degree rank 6)')
+WR (False, 'x=0: no nonzero admissible δ (exact search over 8 coordinates)')
+BS4 (False, '|allowed|=6 of 36; exhaustive over all D')
+TW (False, '(u,v,w)=(0, 1, 2) |T1|=0 |T2|=2')
+PH (False, '2-type of (0, 1) (class size 1): no K among 2 H1-candidates')
+H1 (False, 'rank U = 6, |Aut| = 4, H1 involutions: 0')
+_time 0.0
+({'D-noH1': 'no', 'D-cyc': 'no'}, ['P', 'GLUE', 'D', 'PP', 'SW', 'TW', 'PH', 'BS4', 'WR'], [])

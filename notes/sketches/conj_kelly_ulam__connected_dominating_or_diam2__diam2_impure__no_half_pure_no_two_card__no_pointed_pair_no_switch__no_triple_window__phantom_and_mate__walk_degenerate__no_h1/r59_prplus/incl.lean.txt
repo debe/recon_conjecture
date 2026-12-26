@@ -1,0 +1,187 @@
+/-! Inclusion: marked pair-card rigidity (round 58, target or source form) implies PR-plus. -/
+
+COREISO
+open Classical in
+/-- Degree bookkeeping at `w ≠ z` for a graph `H` that agrees with `G` off `z`. -/
+lemma deg_off {n : ℕ} {G H : SimpleGraph (Fin n)} {z : Fin n}
+    (hoff : ∀ a b : Fin n, a ≠ z → b ≠ z → (H.Adj a b ↔ G.Adj a b)) (w : Fin n) (hw : w ≠ z) :
+    ((H.neighborSet w).ncard : ℤ) + (if G.Adj z w then 1 else 0) =
+      ((G.neighborSet w).ncard : ℤ) + (if H.Adj z w then 1 else 0) := by
+  classical
+  rw [ncard_sum, ncard_sum]
+  rw [← Finset.add_sum_erase Finset.univ (fun y => if H.Adj w y then (1:ℤ) else 0) (Finset.mem_univ z),
+    ← Finset.add_sum_erase Finset.univ (fun y => if G.Adj w y then (1:ℤ) else 0) (Finset.mem_univ z)]
+  have hrest : ∑ y ∈ Finset.univ.erase z, (if H.Adj w y then (1:ℤ) else 0) =
+      ∑ y ∈ Finset.univ.erase z, (if G.Adj w y then (1:ℤ) else 0) := by
+    apply Finset.sum_congr rfl
+    intro y hy
+    have h := hoff w y hw (Finset.ne_of_mem_erase hy)
+    simp only [h]
+  rw [hrest, G.adj_comm z w, H.adj_comm z w]
+  ring
+
+/-- Round-58 rigidity at `(z, s, r)` forces a re-wiring `H` of `z` with the right degrees and
+the second card `H - r ≅ G - s` to be `G` itself. -/
+lemma mainP {n : ℕ} {G H : SimpleGraph (Fin n)} {z s r : Fin n} (hrz : r ≠ z)
+    (hoff : ∀ a b : Fin n, a ≠ z → b ≠ z → (H.Adj a b ↔ G.Adj a b))
+    (τ : Fin n ≃ Fin n) (hτz : τ z = z) (hτs : τ s = r)
+    (hdeg : ∀ u : Fin n, (H.neighborSet (τ u)).ncard = (G.neighborSet u).ncard)
+    (g : G.induce ({s}ᶜ : Set (Fin n)) ≃g H.induce ({r}ᶜ : Set (Fin n)))
+    (hrig : ∀ v : Fin n, v ≠ s → RIGBODY) :
+    ∀ a b : Fin n, H.Adj a b ↔ G.Adj a b := by
+  classical
+  have hqs : extE g s = r := extE_a g
+  have hqadj : ∀ a b : Fin n, a ≠ s → b ≠ s →
+      (H.Adj (extE g a) (extE g b) ↔ G.Adj a b) := fun a b ha hb => extE_adj g a b ha hb
+  have hpadj : ∀ a b : Fin n, a ≠ z → b ≠ z →
+      (H.Adj ((Equiv.refl (Fin n)) a) ((Equiv.refl (Fin n)) b) ↔ G.Adj a b) := hoff
+  -- every degree of `H` is a degree of `G`
+  have hHG : ∀ w : Fin n, ∃ u : Fin n, (H.neighborSet w).ncard = (G.neighborSet u).ncard := by
+    intro w
+    refine ⟨τ.symm w, ?_⟩
+    have h := hdeg (τ.symm w)
+    rwa [Equiv.apply_symm_apply] at h
+  -- an isolated degree value is kept by the re-wiring
+  have L1 : ∀ w : Fin n, w ≠ z →
+      (∀ u : Fin n, (G.neighborSet u).ncard ≠ (G.neighborSet w).ncard + 1 ∧
+        (G.neighborSet u).ncard + 1 ≠ (G.neighborSet w).ncard) →
+      (H.neighborSet w).ncard = (G.neighborSet w).ncard := by
+    intro w hwz hiso
+    obtain ⟨u, hu⟩ := hHG w
+    have h := hiso u
+    have hd := deg_off hoff w hwz
+    split_ifs at hd <;> omega
+  -- equal degrees give the bit at `z`
+  have L2 : ∀ w : Fin n, w ≠ z → (H.neighborSet w).ncard = (G.neighborSet w).ncard →
+      (H.Adj z w ↔ G.Adj z w) := by
+    intro w hwz hw
+    have hd := deg_off hoff w hwz
+    by_cases h1 : G.Adj z w <;> by_cases h2 : H.Adj z w
+    · exact ⟨fun _ => h1, fun _ => h2⟩
+    · rw [ite_eq_left h1, ite_eq_right h2] at hd; omega
+    · rw [ite_eq_right h1, ite_eq_left h2] at hd; omega
+    · exact ⟨fun h => (h2 h).elim, fun h => (h1 h).elim⟩
+  -- the 2-card isomorphism
+  have hv : (Equiv.refl (Fin n)) z = extE g ((extE g).symm z) := by
+    rw [Equiv.apply_symm_apply]; rfl
+  have hvs : (extE g).symm z ≠ s := by
+    intro h
+    have h2 := congrArg (extE g) h
+    rw [Equiv.apply_symm_apply, hqs] at h2
+    exact hrz h2.symm
+  have hr : (Equiv.refl (Fin n)) r = extE g s := hqs.symm
+  obtain ⟨f, hf⟩ := coreIso (Equiv.refl (Fin n)) (extE g) hpadj hqadj hr hv
+  have hmem' : ∀ w : Fin n, w ∈ ({z, r}ᶜ : Set (Fin n)) ↔ w ≠ z ∧ w ≠ r := by
+    intro w
+    simp
+  have hfs : ∀ w : ({z, r}ᶜ : Set (Fin n)), (f w).1 ≠ s := by
+    intro w h
+    have h2 := (f w).2
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at h2
+    exact h2.2 h
+  have hqf : ∀ w : ({z, r}ᶜ : Set (Fin n)), extE g (f w).1 = w.1 := by
+    intro w
+    rw [hf, Equiv.apply_symm_apply]
+    rfl
+  -- the degree window of `r`
+  have hwin := deg_off hoff r hrz
+  have hdr : (H.neighborSet r).ncard = (G.neighborSet s).ncard := by
+    have h := hdeg s
+    rwa [hτs] at h
+  rw [hdr] at hwin
+  have hwin1 : G.Adj z r → (G.neighborSet r).ncard = (G.neighborSet s).ncard ∨
+      (G.neighborSet r).ncard = (G.neighborSet s).ncard + 1 := by
+    intro h
+    rw [ite_eq_left h] at hwin
+    split_ifs at hwin <;> omega
+  have hwin2 : ¬ G.Adj z r → (G.neighborSet r).ncard = (G.neighborSet s).ncard ∨
+      (G.neighborSet r).ncard + 1 = (G.neighborSet s).ncard := by
+    intro h
+    rw [ite_eq_right h] at hwin
+    split_ifs at hwin <;> omega
+  -- the marking: `f` preserves isolated degree values
+  have hmark : ∀ w : ({z, r}ᶜ : Set (Fin n)),
+      (∀ u : Fin n, (G.neighborSet u).ncard ≠ (G.neighborSet w.1).ncard + 1 ∧
+        (G.neighborSet u).ncard + 1 ≠ (G.neighborSet w.1).ncard) →
+      (G.neighborSet (f w).1).ncard = (G.neighborSet w.1).ncard := by
+    intro w hiso
+    have hw := (hmem' w.1).1 w.2
+    have h1 := L1 w.1 hw.1 hiso
+    have hd := deg_extE g (f w).1 (hfs w)
+    rw [hqf w, h1] at hd
+    have h := hiso (f w).1
+    split_ifs at hd <;> omega
+  have hconc := hrig _ hvs hwin1 hwin2 f hmark
+  -- adjacency to `z` off `r`
+  have hoffr : ∀ w : Fin n, w ≠ z → w ≠ r → (H.Adj z w ↔ G.Adj z w) := by
+    intro w hwz hwr
+    by_cases hiso : ∀ u : Fin n, (G.neighborSet u).ncard ≠ (G.neighborSet w).ncard + 1 ∧
+        (G.neighborSet u).ncard + 1 ≠ (G.neighborSet w).ncard
+    · exact L2 w hwz (L1 w hwz hiso)
+    · have h1 := hconc ⟨w, (hmem' w).2 ⟨hwz, hwr⟩⟩ hiso
+      have h2 := hqadj ((extE g).symm z) (f ⟨w, (hmem' w).2 ⟨hwz, hwr⟩⟩).1 hvs (hfs _)
+      rw [hqf, Equiv.apply_symm_apply] at h2
+      exact h2.trans h1
+  -- adjacency to `z` at `r`, by counting the degree of `z`
+  have hatr : H.Adj z r ↔ G.Adj z r := by
+    have e1 := ncard_sum H z
+    have e2 := ncard_sum G z
+    rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ r)] at e1
+    rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ r)] at e2
+    have hrest : ∑ y ∈ Finset.univ.erase r, (if H.Adj z y then (1 : ℤ) else 0) =
+        ∑ y ∈ Finset.univ.erase r, (if G.Adj z y then (1 : ℤ) else 0) := by
+      apply Finset.sum_congr rfl
+      intro y hy
+      have hyr := Finset.ne_of_mem_erase hy
+      by_cases hyz : y = z
+      · rw [hyz, ite_eq_right (H.loopless.irrefl _), ite_eq_right (G.loopless.irrefl _)]
+      · have h3 := hoffr y hyz hyr
+        simp only [h3]
+    rw [hrest] at e1
+    have e3 : ((H.neighborSet z).ncard : ℤ) = ((G.neighborSet z).ncard : ℤ) := by
+      have h := hdeg z
+      rw [hτz] at h
+      rw [h]
+    by_cases h1 : G.Adj z r <;> by_cases h2 : H.Adj z r
+    · exact ⟨fun _ => h1, fun _ => h2⟩
+    · rw [ite_eq_right h2] at e1; rw [ite_eq_left h1] at e2; omega
+    · rw [ite_eq_left h2] at e1; rw [ite_eq_right h1] at e2; omega
+    · exact ⟨fun h => (h2 h).elim, fun h => (h1 h).elim⟩
+  have hall : ∀ w : Fin n, w ≠ z → (H.Adj z w ↔ G.Adj z w) := by
+    intro w hwz
+    by_cases hwr : w = r
+    · rw [hwr]; exact hatr
+    · exact hoffr w hwz hwr
+  intro a b
+  by_cases ha : a = z
+  · by_cases hb : b = z
+    · rw [ha, hb]
+      exact ⟨fun h => (H.loopless.irrefl _ h).elim, fun h => (G.loopless.irrefl _ h).elim⟩
+    · rw [ha]; exact hall b hb
+  · by_cases hb : b = z
+    · rw [hb, H.adj_comm, G.adj_comm]; exact hall a ha
+    · exact hoff a b ha hb
+
+/-- PR ⊆ PR-plus: the round-58 side family (target or source form) lies in PR-plus, form by form.
+No hypothesis on `n`. -/
+theorem pr_sub_prplus {n : ℕ} (G : SimpleGraph (Fin n)) : PRSIDE → PRPLUS := by
+  rintro (⟨s, z, hsz, hrig⟩ | ⟨r, z, hrz, hrig⟩)
+  · refine Or.inl ⟨s, z, hsz, ?_⟩
+    rintro H hoff τ hτz hdeg ⟨g⟩
+    have hrz : τ s ≠ z := fun h => hsz (τ.injective (h.trans hτz.symm))
+    have hall := mainP hrz hoff τ hτz rfl hdeg g (fun v hv => hrig (τ s) v hrz hv)
+    exact ⟨{ toEquiv := Equiv.refl _, map_rel_iff' := fun {a b} => hall a b }⟩
+  · refine Or.inr ⟨r, z, hrz, ?_⟩
+    rintro H hoff τ hτz hdeg ⟨g⟩
+    have hsz : τ.symm r ≠ z := by
+      intro h
+      apply hrz
+      rw [← hτz, ← h, Equiv.apply_symm_apply]
+    have hall := mainP hrz hoff τ hτz (τ.apply_symm_apply r) hdeg g
+      (fun v hv => hrig (τ.symm r) v hsz hv)
+    exact ⟨{ toEquiv := Equiv.refl _, map_rel_iff' := fun {a b} => hall a b }⟩
+
+/-- Once PR-plus is split off, the earlier conjunct `¬ PR` is redundant. -/
+theorem drop_pr {n : ℕ} (G : SimpleGraph (Fin n)) (X : Prop) :
+    ((X ∧ ¬ PRSIDE) ∧ ¬ PRPLUS) ↔ (X ∧ ¬ PRPLUS) :=
+  ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, fun hp => h.2 (pr_sub_prplus G hp)⟩, h.2⟩⟩

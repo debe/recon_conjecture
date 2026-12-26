@@ -1,0 +1,223 @@
+
+open SimpleGraph
+
+/-- Core step (no deck, no degrees).  `p` is a bijection that is an isomorphism off `z`
+(a filled card map at `z`), `q` one that is an isomorphism off `s` (a filled card map at
+`s`), with `{s, t} = {x, y}`, `p x = q s`, `p y = q t`.  If every isomorphism
+`J - z → J - v` (`J = G - x - y`) that carries the `y`-neighbourhood to the `y`- or the
+`x`-neighbourhood also carries `N(z)` to `N(v)`, then `p` respects adjacency to `z` on
+`J - z`. -/
+lemma key {n : ℕ} {G H : SimpleGraph (Fin n)} {x y z s t : Fin n} (p q : Fin n ≃ Fin n)
+    (hst : (s = x ∧ t = y) ∨ (s = y ∧ t = x)) (hxy : x ≠ y) (hzx : z ≠ x) (hzy : z ≠ y)
+    (hp : ∀ a b : Fin n, a ≠ z → b ≠ z → (H.Adj (p a) (p b) ↔ G.Adj a b))
+    (hq : ∀ a b : Fin n, a ≠ s → b ≠ s → (H.Adj (q a) (q b) ↔ G.Adj a b))
+    (hpx : p x = q s) (hpy : p y = q t)
+    (hrig : ∀ v : Fin n, v ≠ x → v ≠ y → ∀ f : G.induce ({x, y, z}ᶜ : Set (Fin n)) ≃g G.induce ({x, y, v}ᶜ : Set (Fin n)), ((∀ w : ({x, y, z}ᶜ : Set (Fin n)), G.Adj y (f w).1 ↔ G.Adj y w.1) ∨ (∀ w : ({x, y, z}ᶜ : Set (Fin n)), G.Adj x (f w).1 ↔ G.Adj y w.1)) → ∀ w : ({x, y, z}ᶜ : Set (Fin n)), G.Adj v (f w).1 ↔ G.Adj z w.1) :
+    ∀ w : Fin n, w ≠ x → w ≠ y → w ≠ z → (H.Adj (p z) (p w) ↔ G.Adj z w) := by
+  have hts : t ≠ s := by
+    rcases hst with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact hxy.symm
+    · exact hxy
+  have fx : q.symm (p x) = s := by rw [hpx]; simp
+  have fy : q.symm (p y) = t := by rw [hpy]; simp
+  have hfs : ∀ w : Fin n, q.symm (p w) = s ↔ w = x := by
+    intro w
+    rw [← fx]
+    exact ⟨fun h => p.injective (q.symm.injective h), fun h => by rw [h]⟩
+  have hft : ∀ w : Fin n, q.symm (p w) = t ↔ w = y := by
+    intro w
+    rw [← fy]
+    exact ⟨fun h => p.injective (q.symm.injective h), fun h => by rw [h]⟩
+  have hfz : ∀ w : Fin n, q.symm (p w) = q.symm (p z) ↔ w = z := by
+    intro w
+    exact ⟨fun h => p.injective (q.symm.injective h), fun h => by rw [h]⟩
+  -- membership transport
+  have hfx' : ∀ w : Fin n, (q.symm (p w) = x ∨ q.symm (p w) = y) ↔ (w = x ∨ w = y) := by
+    intro w
+    rcases hst with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · rw [hfs, hft]
+    · rw [hfs, hft]; exact Or.comm
+  -- the transported adjacency: `q.symm ∘ p` is an isomorphism off `{x, z}`
+  have hadj : ∀ a b : Fin n, a ≠ x → b ≠ x → a ≠ z → b ≠ z →
+      (G.Adj (q.symm (p a)) (q.symm (p b)) ↔ G.Adj a b) := by
+    intro a b hax hbx haz hbz
+    have h1 := hq (q.symm (p a)) (q.symm (p b)) (fun h => hax ((hfs a).1 h))
+      (fun h => hbx ((hfs b).1 h))
+    rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h1
+    rw [← h1]
+    exact hp a b haz hbz
+  have hmem : ∀ w : Fin n, w ∈ ({x, y, z}ᶜ : Set (Fin n)) ↔
+      (p.trans q.symm) w ∈ ({x, y, q.symm (p z)}ᶜ : Set (Fin n)) := by
+    intro w
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, Equiv.trans_apply,
+      not_or]
+    have h1 := hfx' w
+    have h2 := hfz w
+    constructor
+    · rintro ⟨h3, h4, h5⟩
+      refine ⟨fun h => ?_, fun h => ?_, fun h => h5 (h2.1 h)⟩
+      · rcases h1.1 (Or.inl h) with h6 | h6
+        · exact h3 h6
+        · exact h4 h6
+      · rcases h1.1 (Or.inr h) with h6 | h6
+        · exact h3 h6
+        · exact h4 h6
+    · rintro ⟨h3, h4, h5⟩
+      refine ⟨fun h => ?_, fun h => ?_, fun h => h5 (h2.2 h)⟩
+      · rcases h1.2 (Or.inl h) with h6 | h6
+        · exact h3 h6
+        · exact h4 h6
+      · rcases h1.2 (Or.inr h) with h6 | h6
+        · exact h3 h6
+        · exact h4 h6
+  have hmem' : ∀ w : Fin n, w ∈ ({x, y, z}ᶜ : Set (Fin n)) ↔ w ≠ x ∧ w ≠ y ∧ w ≠ z := by
+    intro w
+    simp
+  let f : G.induce ({x, y, z}ᶜ : Set (Fin n)) ≃g G.induce ({x, y, q.symm (p z)}ᶜ : Set (Fin n)) :=
+    { toEquiv := (p.trans q.symm).subtypeEquiv hmem
+      map_rel_iff' := by
+        intro a b
+        have ha := (hmem' a.1).1 a.2
+        have hb := (hmem' b.1).1 b.2
+        exact hadj a.1 b.1 ha.1 hb.1 ha.2.2 hb.2.2 }
+  have hfval : ∀ w : ({x, y, z}ᶜ : Set (Fin n)), (f w).1 = q.symm (p w.1) := fun _ => rfl
+  have hvx : q.symm (p z) ≠ x := fun h => by
+    rcases (hfx' z).1 (Or.inl h) with h6 | h6
+    · exact hzx h6
+    · exact hzy h6
+  have hvy : q.symm (p z) ≠ y := fun h => by
+    rcases (hfx' z).1 (Or.inr h) with h6 | h6
+    · exact hzx h6
+    · exact hzy h6
+  -- the marking: `f` carries the `y`-neighbourhood to the `t`-neighbourhood
+  have hmark : ∀ w : ({x, y, z}ᶜ : Set (Fin n)), G.Adj t (f w).1 ↔ G.Adj y w.1 := by
+    intro w
+    have hw := (hmem' w.1).1 w.2
+    rw [hfval]
+    have h1 := hq t (q.symm (p w.1)) hts (fun h => hw.1 ((hfs w.1).1 h))
+    rw [Equiv.apply_symm_apply, ← hpy] at h1
+    rw [← h1]
+    exact hp y w.1 hzy.symm hw.2.2
+  have hmark' : (∀ w : ({x, y, z}ᶜ : Set (Fin n)), G.Adj y (f w).1 ↔ G.Adj y w.1) ∨
+      (∀ w : ({x, y, z}ᶜ : Set (Fin n)), G.Adj x (f w).1 ↔ G.Adj y w.1) := by
+    rcases hst with ⟨_, rfl⟩ | ⟨_, rfl⟩
+    · exact Or.inl hmark
+    · exact Or.inr hmark
+  have hconc := hrig (q.symm (p z)) hvx hvy f hmark'
+  intro w hwx hwy hwz
+  have h1 := hconc ⟨w, (hmem' w).2 ⟨hwx, hwy, hwz⟩⟩
+  rw [hfval] at h1
+  have h2 := hq (q.symm (p z)) (q.symm (p w)) (fun h => hzx ((hfs z).1 h))
+    (fun h => hwx ((hfs w).1 h))
+  rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h2
+  rw [h2]
+  exact h1
+
+/-- The gap-rigid family is reconstructible (r35 Theorem 8-prime, with the coloured rigidity
+of r38 O3(a); the repeated card `G - x ≅ G - y` is not needed). -/
+theorem gapRigid_reconstructible : Recon.ClassReconstructible (fun n G => GAPRIGID) := by
+  classical
+  intro n hn G hG H hGH
+  obtain ⟨x, y, z, hxy, hzx, hzy, hdeg, hgap, hrig⟩ := hG
+  have hGH' := hGH
+  obtain ⟨σ, hσ⟩ := hGH
+  let φ : ∀ v : Fin n, Recon.card G v ≃g Recon.card H (σ v) := fun v => (hσ v).some
+  have hσdeg : ∀ v : Fin n, (H.neighborSet (σ v)).ncard = (G.neighborSet v).ncard :=
+    fun v => deg_T0 hn hGH' (φ v).symm
+  -- the gap in `H`
+  have hgapH : ∀ w' : Fin n, w' ≠ σ x → w' ≠ σ y →
+      (H.neighborSet w').ncard ≠ (G.neighborSet x).ncard ∧
+      (H.neighborSet w').ncard + 1 ≠ (G.neighborSet x).ncard ∧
+      (H.neighborSet w').ncard ≠ (G.neighborSet x).ncard + 1 := by
+    intro w' h1 h2
+    have h3 := hgap (σ.symm w') (fun h => h1 (by rw [← h]; simp)) (fun h => h2 (by rw [← h]; simp))
+    have h4 := hσdeg (σ.symm w')
+    rw [Equiv.apply_symm_apply] at h4
+    rw [h4]
+    exact h3
+  -- a card map sends a vertex of the special degree to `σ x` or `σ y`
+  have L1 : ∀ v w : Fin n, w ≠ v → (G.neighborSet w).ncard = (G.neighborSet x).ncard →
+      extE (φ v) w = σ x ∨ extE (φ v) w = σ y := by
+    intro v w hwv hw
+    by_contra hcon
+    rw [not_or] at hcon
+    have h := hgapH _ hcon.1 hcon.2
+    have hd := deg_extE (φ v) w hwv
+    split_ifs at hd <;> omega
+  -- equal degrees give the missing bit
+  have L2 : ∀ v w : Fin n, w ≠ v →
+      (H.neighborSet (extE (φ v) w)).ncard = (G.neighborSet w).ncard →
+      (H.Adj (σ v) (extE (φ v) w) ↔ G.Adj v w) := by
+    intro v w hwv hw
+    have hd := deg_extE (φ v) w hwv
+    by_cases h1 : G.Adj v w <;> by_cases h2 : H.Adj (σ v) (extE (φ v) w)
+    · exact ⟨fun _ => h1, fun _ => h2⟩
+    · rw [ite_eq_left h1, ite_eq_right h2] at hd; omega
+    · rw [ite_eq_right h1, ite_eq_left h2] at hd; omega
+    · exact ⟨fun h => (h2 h).elim, fun h => (h1 h).elim⟩
+  have hdx : (H.neighborSet (σ x)).ncard = (G.neighborSet x).ncard := hσdeg x
+  have hdy : (H.neighborSet (σ y)).ncard = (G.neighborSet x).ncard := by rw [hσdeg y, hdeg]
+  have hσxy : σ x ≠ σ y := fun h => hxy (σ.injective h)
+  -- the filled card map at `z`
+  have hpadj : ∀ a b : Fin n, a ≠ z → b ≠ z →
+      (H.Adj (extE (φ z) a) (extE (φ z) b) ↔ G.Adj a b) := fun a b ha hb => extE_adj (φ z) a b ha hb
+  have hpz : extE (φ z) z = σ z := extE_a (φ z)
+  have hpx := L1 z x hzx.symm rfl
+  have hpy := L1 z y hzy.symm hdeg.symm
+  have hpne : extE (φ z) x ≠ extE (φ z) y := fun h => hxy ((extE (φ z)).injective h)
+  -- adjacency to `z` on `{x, y}`
+  have hzx' : H.Adj (σ z) (extE (φ z) x) ↔ G.Adj z x := by
+    refine L2 z x hzx.symm ?_
+    rcases hpx with h | h <;> rw [h]
+    · exact hdx
+    · exact hdy
+  have hzy' : H.Adj (σ z) (extE (φ z) y) ↔ G.Adj z y := by
+    refine L2 z y hzy.symm ?_
+    rcases hpy with h | h <;> rw [h]
+    · rw [hdx, hdeg]
+    · rw [hdy, hdeg]
+  -- adjacency to `z` on the rest, by the rigidity
+  have hrest : ∀ w : Fin n, w ≠ x → w ≠ y → w ≠ z →
+      (H.Adj (extE (φ z) z) (extE (φ z) w) ↔ G.Adj z w) := by
+    rcases hpy with hy1 | hy1
+    · -- swapped: `p y = σ x`, `p x = σ y`; use the card at `y`
+      have hx1 : extE (φ z) x = σ y := by
+        rcases hpx with h | h
+        · exact (hpne (h.trans hy1.symm)).elim
+        · exact h
+      have hqy : extE (φ y) y = σ y := extE_a (φ y)
+      have hqx : extE (φ y) x = σ x := by
+        rcases L1 y x hxy rfl with h | h
+        · exact h
+        · exact (hxy ((extE (φ y)).injective (h.trans hqy.symm))).elim
+      exact key (extE (φ z)) (extE (φ y)) (Or.inr ⟨rfl, rfl⟩) hxy hzx hzy hpadj
+        (fun a b ha hb => extE_adj (φ y) a b ha hb) (hx1.trans hqy.symm) (hy1.trans hqx.symm) hrig
+    · -- straight: `p y = σ y`, `p x = σ x`; use the card at `x`
+      have hx1 : extE (φ z) x = σ x := by
+        rcases hpx with h | h
+        · exact h
+        · exact (hpne (h.trans hy1.symm)).elim
+      have hqx : extE (φ x) x = σ x := extE_a (φ x)
+      have hqy : extE (φ x) y = σ y := by
+        rcases L1 x y hxy.symm hdeg.symm with h | h
+        · exact (hxy.symm ((extE (φ x)).injective (h.trans hqx.symm))).elim
+        · exact h
+      exact key (extE (φ z)) (extE (φ x)) (Or.inl ⟨rfl, rfl⟩) hxy hzx hzy hpadj
+        (fun a b ha hb => extE_adj (φ x) a b ha hb) (hx1.trans hqx.symm) (hy1.trans hqy.symm) hrig
+  have hall : ∀ w : Fin n, w ≠ z → (H.Adj (extE (φ z) z) (extE (φ z) w) ↔ G.Adj z w) := by
+    intro w hwz
+    by_cases hwx : w = x
+    · rw [hwx, hpz]; exact hzx'
+    by_cases hwy : w = y
+    · rw [hwy, hpz]; exact hzy'
+    exact hrest w hwx hwy hwz
+  refine ⟨{ toEquiv := extE (φ z), map_rel_iff' := ?_ }⟩
+  intro a b
+  by_cases ha : a = z
+  · by_cases hb : b = z
+    · rw [ha, hb]
+      exact ⟨fun h => (H.loopless.irrefl _ h).elim, fun h => (G.loopless.irrefl _ h).elim⟩
+    · rw [ha]; exact hall b hb
+  · by_cases hb : b = z
+    · rw [hb, H.adj_comm, G.adj_comm]; exact hall a ha
+    · exact hpadj a b ha hb

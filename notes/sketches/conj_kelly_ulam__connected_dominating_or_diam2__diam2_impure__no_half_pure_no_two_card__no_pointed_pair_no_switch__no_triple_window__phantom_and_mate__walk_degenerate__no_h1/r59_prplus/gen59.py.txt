@@ -1,0 +1,248 @@
+"""Round 59 generator (PR-plus: two degree-associated cards, one pinned).
+Reads the trusted leaf statement files, step records and the gate's lint tables READ-ONLY and
+writes only Scratch drafts and scratchpad texts.  Nothing here is a gate or desk action."""
+import json, re, sys, os
+
+ROOT = "/home/db/repositories/recon_conjecture/"
+LEAN = ROOT + "lean/"
+SP = "/tmp/claude-1000/s/425738153279/scratchpad/r59/"
+C = "no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate"
+P = "conj_kelly_ulam__connected_dominating_or_diam2__"
+NOH1 = P + "diam2_impure__" + C + "__no_h1"
+LEAF = {
+    "D1": P + "diam2_impure__" + C + "__no_h1__no_pair_rigid",
+    "E1": P + "dominating_edge_impure__" + C + "__no_h1__no_pair_rigid",
+    "D2": P + "diam2_impure__" + C + "__h1_cyclic__no_rigid_connected__r__x__rest__r__r__r__r",
+    "E2": P + "dominating_edge_impure__" + C + "__h1_cyclic__no_rgd_conn__r__x__rest__r__r__r__r",
+}
+SLUGS = {"D1": ("pair_plus", "no_pair_plus"), "E1": ("pair_plus", "no_pair_plus"),
+         "D2": ("pp", "r"), "E2": ("pp", "r")}
+PPS = P + "diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric"
+DEPS = ["kelly_edge_count", "kelly_card_edges_add_degree", PPS]
+SCR = LEAN + "Recon/Scratch/" + NOH1 + "/"
+STMT_DIR = LEAN + "Recon/" + "Statements" + "/"
+STEP_DIR = ROOT + "ledger" + "/steps/"
+MAX_ID, MAX_STMT = 236, 32000
+
+SET_ZR = "({z, r}ᶜ : Set (Fin n))"
+SET_VS = "({v, s}ᶜ : Set (Fin n))"
+
+
+def DEG(a):
+    return f"(G.neighborSet {a}).ncard"
+
+
+def ISO(a):
+    return f"(∀ u : Fin n, {DEG('u')} ≠ {DEG(a)} + 1 ∧ {DEG('u')} + 1 ≠ {DEG(a)})"
+
+
+# ---- round 58 family B (marked pair-card rigidity), verbatim from the r58 generator
+WIN1 = f"(G.Adj z r → {DEG('r')} = {DEG('s')} ∨ {DEG('r')} = {DEG('s')} + 1)"
+WIN2 = f"(¬ G.Adj z r → {DEG('r')} = {DEG('s')} ∨ {DEG('r')} + 1 = {DEG('s')})"
+MARKB = f"(∀ w : {SET_ZR}, {ISO('w.1')} → {DEG('(f w).1')} = {DEG('w.1')})"
+RIGBODY = (f"{WIN1} → {WIN2} → ∀ f : G.induce {SET_ZR} ≃g G.induce {SET_VS}, {MARKB} → "
+           f"∀ w : {SET_ZR}, ¬ {ISO('w.1')} → (G.Adj v (f w).1 ↔ G.Adj z w.1)")
+MPRS = f"(∃ s z : Fin n, s ≠ z ∧ ∀ r v : Fin n, r ≠ z → v ≠ s → {RIGBODY})"
+MPRR = f"(∃ r z : Fin n, r ≠ z ∧ ∀ s v : Fin n, s ≠ z → v ≠ s → {RIGBODY})"
+PR = f"({MPRS} ∨ {MPRR})"
+
+# ---- round 59: PR-plus.  H = a re-wiring of the vertex z; tau = degree-preserving relabelling
+OFF = "(∀ a b : Fin n, a ≠ z → b ≠ z → (H.Adj a b ↔ G.Adj a b))"
+DEGT = "(∀ u : Fin n, (H.neighborSet (τ u)).ncard = (G.neighborSet u).ncard)"
+HEAD = f"∀ H : SimpleGraph (Fin n), {OFF} → ∀ τ : Fin n ≃ Fin n, τ z = z → {DEGT} → "
+PRPS = (f"(∃ s z : Fin n, s ≠ z ∧ {HEAD}Nonempty (G.induce ({{s}}ᶜ : Set (Fin n)) ≃g "
+        f"H.induce ({{τ s}}ᶜ : Set (Fin n))) → Nonempty (G ≃g H))")
+PRPR = (f"(∃ r z : Fin n, r ≠ z ∧ {HEAD}Nonempty (G.induce ({{τ.symm r}}ᶜ : Set (Fin n)) ≃g "
+        f"H.induce ({{r}}ᶜ : Set (Fin n))) → Nonempty (G ≃g H))")
+PRP = f"({PRPS} ∨ {PRPR})"
+CHILD = f"Recon.ClassReconstructible (fun n G => {PRP})"
+
+
+def subst(t):
+    for k, val in (("COREISO", open(SP + "coreiso.lean").read()), ("PRPS", PRPS), ("PRPR", PRPR),
+                   ("PRPLUS", PRP), ("PRSIDE", PR), ("RIGBODY", RIGBODY)):
+        t = re.sub(r"\b" + k + r"\b", lambda _m: val, t)
+    return t
+
+
+def leaf_body(tag):
+    s = open(STMT_DIR + "S_" + LEAF[tag] + ".lean").read()
+    m = re.search(r"\n  Recon\.ClassReconstructible \(fun n G => (.*)\)\n\n?/-- Negated twin", s, re.S)
+    b = m.group(1)
+    assert "\n" not in b
+    return b
+
+
+def child_rest(tag):
+    return f"Recon.ClassReconstructible (fun n G => ({leaf_body(tag)}) ∧ ¬ {PRP})"
+
+
+def gp_body(tag):
+    b = leaf_body(tag)
+    suf = " ∧ ¬ " + PR
+    assert b.endswith(suf) and b.count(PR) == 1
+    return b[: -len(suf)]
+
+
+def child_repl(tag):
+    return f"Recon.ClassReconstructible (fun n G => {gp_body(tag)} ∧ ¬ {PRP})"
+
+
+def status(sid):
+    return json.load(open(STEP_DIR + sid + ".json"))["status"]
+
+
+BODY = subst(open(SP + "body.lean").read())
+INCL = subst(open(SP + "incl.lean").read())
+LADDER = subst(open(SP + "ladder.lean").read())
+for t in (BODY, INCL, LADDER):
+    assert "sorry" not in t
+OPEN = (f"open Recon.Checked.L_{PPS} (extE extE_a extE_ne extE_adj isoOn deg_extE deg_T0 ncard_sum)\n"
+        "open SimpleGraph\n")
+RED = '''  intro hP hX n hn G hG
+  exact (Classical.em _).elim (fun hh => hP n hn G hh) (fun hh => hX n hn G ⟨hG, hh⟩)'''
+TAGS = ["D1", "E1", "D2", "E2"]
+dev_tail = f'''
+/-! ## Candidate statements (inline texts) and the reduction shapes.
+`S_pair_plus` is the exact Prop text proposed for the side child (closed below).  `ChildRest_*`
+are the texts of the sibling children; they are candidate Props, NOT theorems. -/
+
+/-- The PR-plus predicate as a definition (for reading; the child texts carry it inline). -/
+def PRplus (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  {PRP}
+
+theorem PRplus_reconstructible : Recon.ClassReconstructible (fun n G => PRplus n G) := by
+  intro n hn G hG
+  exact hG.elim (prplusS_reconstructible n hn G) (prplusR_reconstructible n hn G)
+
+/-- The round-58 family PR as a definition (text identical to the checked `pair_rigid` child). -/
+def PRside (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  {PR}
+
+theorem pr_sub_prplus' {{n : ℕ}} (G : SimpleGraph (Fin n)) : PRside n G → PRplus n G :=
+  pr_sub_prplus G
+
+theorem PRplus_sub_PRk_one {{n : ℕ}} (G : SimpleGraph (Fin n)) : PRplus n G → PRk 1 n G :=
+  prplus_sub_PRk_one G
+
+/-- Side child (inline text, as a generated statement file would carry it). -/
+def S_pair_plus : Prop :=
+  {CHILD}
+
+theorem pair_plus_closed : S_pair_plus := by
+  intro n hn G hG
+  exact hG.elim (prplusS_reconstructible n hn G) (prplusR_reconstructible n hn G)
+''' + "".join(f'''
+/-- Sibling child of leaf {t} (candidate Prop; open). -/
+def ChildRest_{t} : Prop :=
+  {child_rest(t)}
+
+theorem reduction_{t} : S_pair_plus → ChildRest_{t} → Recon.Statements.S_{LEAF[t]} := by
+{RED}
+
+theorem leaf_{t}_of_rest : ChildRest_{t} → Recon.Statements.S_{LEAF[t]} :=
+  reduction_{t} pair_plus_closed
+
+/-- The same sibling with the redundant conjunct `¬ PR` dropped (candidate Prop; open). -/
+def ChildRepl_{t} : Prop :=
+  {child_repl(t)}
+
+theorem rest_iff_repl_{t} : ChildRest_{t} ↔ ChildRepl_{t} :=
+  ⟨fun h n hn G hG => h n hn G ((drop_pr G _).mpr hG), fun h n hn G hG => h n hn G ((drop_pr G _).mp hG)⟩
+''' for t in TAGS)
+NAMES = ["ncard_nbr_iso", "deg_off", "pullCore", "pull", "prplusS_iff_two_cards", "regular_sub_prplus",
+         "uniform_refuter", "not_prplus_of_not_reconstructible", "prplusS_reconstructible", "prplusR_reconstructible",
+         "coreIso", "mainP", "pr_sub_prplus", "PRk_reconstructible", "PRk_mono",
+         "prplus_sub_PRk_one", "PRk_top", "PRplus_reconstructible", "pr_sub_prplus'",
+         "PRplus_sub_PRk_one", "pair_plus_closed"] + \
+        ["drop_pr"] + [f"reduction_{t}" for t in TAGS] + [f"leaf_{t}_of_rest" for t in TAGS] + \
+        [f"rest_iff_repl_{t}" for t in TAGS]
+dev = f'''import Mathlib
+{"".join(f"import Recon.Checked.L_{d}" + chr(10) for d in DEPS)}{"".join(f"import Recon.Statements.S_{LEAF[t]}" + chr(10) for t in TAGS)}
+/-! Round 59 thinker draft: PR-plus, a reconstructible class containing the round-58 marked
+pair-card rigidity family PR.  Compiler artifact only; nothing here is a gate verdict.
+Generated by `gen59.py`. -/
+
+namespace Recon.Scratch.R59
+{OPEN}
+{BODY}
+{INCL}
+{LADDER}
+{dev_tail}
+end Recon.Scratch.R59
+
+{"".join(f"#print axioms Recon.Scratch.R59.{nm}" + chr(10) for nm in NAMES)}'''
+os.makedirs(SCR, exist_ok=True)
+open(SCR + "r59_prplus.lean", "w").write(dev)
+open(SP + "child_pair_plus.statement.txt", "w").write(CHILD + "\n")
+open(SP + "aux_prplus.pred.txt", "w").write("fun n G => " + PRP + "\n")
+print("dev lines", len(dev.splitlines()), "side chars", len(CHILD))
+for t in TAGS:
+    cr = child_rest(t)
+    open(SP + f"child_rest_{t}.statement.txt", "w").write(cr + "\n")
+    open(SP + f"aux_child_repl_{t}.statement.txt", "w").write(child_repl(t) + "\n")
+    print(t, "repl chars", len(child_repl(t)))
+    ids = [LEAF[t] + "__" + s for s in SLUGS[t]]
+    print(t, "rest chars", len(cr), "id lens", [len(i) for i in ids], "leaf status", status(LEAF[t]))
+    assert len(cr) <= MAX_STMT and all(len(i) <= MAX_ID for i in ids)
+    assert not any(os.path.exists(STEP_DIR + i + ".json") for i in ids)
+for d in DEPS:
+    print("status", status(d), d[-70:])
+if "--dev-only" in sys.argv:
+    sys.exit(0)
+
+# ---------------------------------------------------------------- gate-shaped candidates
+sys.dont_write_bytecode = True
+sys.path.insert(0, ROOT + "tools")
+import gate  # read-only use of the lint tables and the shape check
+
+TITLE = ("Graphs determined by two cards with the degree sequence are reconstructible",
+         "Residual outside the two-card-with-degrees family")
+EN = ("Every graph G on at least 3 vertices is reconstructible if it has distinct vertices h, z of one of two "
+      "kinds. Let H range over the graphs on the same vertex set that agree with G on all pairs avoiding z "
+      "(so H is G with the neighbourhood of z replaced; the card of H at z is the card of G at z), and tau "
+      "over the bijections of the vertex set with tau z = z and deg_H(tau u) = deg_G(u) for every vertex u. "
+      "Target form (h = s fixed): whenever the card G - s is isomorphic to the card H - tau(s), G is "
+      "isomorphic to H. Source form (h = r fixed): whenever the card G - tau^(-1)(r) is isomorphic to the "
+      "card H - r, G is isomorphic to H. In words: the two cards G - z and G - s (resp. the card landing on "
+      "r), together with the degree sequence, determine G up to isomorphism; a degree-associated "
+      "reconstruction number at most 2 in the sense of Ramachandran and Barrus-West (attribution "
+      "UNVERIFIED). Contains the marked pair-card rigidity family of the pair_rigid/pr sibling steps.",
+      "Every graph in the family of the parent leaf (every conjunct copied verbatim) that is NOT determined "
+      "by two cards with the degree sequence in the sense of the sibling child (neither target form nor "
+      "source form holds for any pair of distinct vertices) is reconstructible.")
+FIN = "intro n hn G hG\n  exact hG.elim ({d}.prplusS_reconstructible n hn G) ({d}.prplusR_reconstructible n hn G)"
+for t in TAGS:
+    s1, s2 = SLUGS[t]
+    tgt = LEAF[t] + "__" + s1
+    rest = LEAF[t] + "__" + s2
+    decl = "Recon.Checked.L_" + tgt
+    imports = ["Mathlib"] + [f"Recon.Checked.L_{d}" for d in DEPS]
+    tail = (f"\nnamespace {decl}\n{OPEN}\n{BODY}\nend {decl}\n\n"
+            f"theorem {decl} : Recon.Statements.S_{tgt} := by\n  {FIN.format(d=decl)}\n")
+    real = "".join(f"import {m}\n" for m in imports + [f"Recon.Statements.S_{tgt}"]) + tail
+    for rx, what in gate.FORBIDDEN_RE:
+        mm = rx.search(tail)
+        assert not mm, (what, mm.group(0), tail[: mm.start()].count("\n"))
+    assert "\t" not in real and "\r" not in real
+    gate.shape_check(tail, decl)
+    assert len(real.encode()) < gate.MAX_BYTES
+    open(SP + f"L_candidate_{t}.lean.txt", "w").write(real)
+    mock = ("".join(f"import {m}\n" for m in imports)
+            + f"\nnamespace Recon.Statements\nopen SimpleGraph\ndef S_{tgt} : Prop :=\n  {CHILD}\n"
+              f"end Recon.Statements\n" + tail + f"\n#print axioms {decl}\n")
+    open(SCR + f"r59_prplus_gate_test_{t}.lean", "w").write(mock)
+    print("lint+shape ok", t, len(real.encode()), "bytes")
+    k = len(json.load(open(STEP_DIR + LEAF[t] + ".json")).get("reductions", [])) + 1
+    rfile = (f"import Mathlib\nimport Recon.Statements.S_{LEAF[t]}\nimport Recon.Statements.S_{tgt}\n"
+             f"import Recon.Statements.S_{rest}\n\ntheorem Recon.Checked.R_{LEAF[t]}_r{k} : "
+             f"Recon.Statements.S_{tgt} → Recon.Statements.S_{rest} → Recon.Statements.S_{LEAF[t]} := by\n"
+             f"{RED}\n")
+    open(SP + f"R_candidate_{t}.lean.txt", "w").write(rfile)
+    bundle = {"parent": LEAF[t], "by": "<reducer label>",
+              "proof_file": f"lean/Recon/Scratch/{LEAF[t]}/reduction.lean",
+              "children": [
+                  {"slug": s1, "title": TITLE[0], "statement_en": EN[0], "statement_lean": CHILD},
+                  {"slug": s2, "title": TITLE[1], "statement_en": EN[1],
+                   "statement_lean": child_rest(t)}]}
+    open(SP + f"reduction_draft_{t}.json.txt", "w").write(json.dumps(bundle, ensure_ascii=False, indent=1))

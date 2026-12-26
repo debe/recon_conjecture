@@ -1,0 +1,90 @@
+=== cd lean && borg schedule run --label r58 -- lake env lean Recon/Scratch/<D-noH1>/r58_side.lean
+borg schedule: J1697 queued 2 CPU 8330 MiB
+borg schedule: J1697 running 2 CPU 9330 MiB backend="affinity"
+'Recon.Scratch.R58.key' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R58.gapRigid_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58.coreIso' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R58.mainB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58.mprS_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58.mprR_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58.pairRigid_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58.gapRigid_sub_mprR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58.paperO3a_sub_gapRigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58.gap_rigid_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58.pair_rigid_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58.reduction_A_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58.reduction_A_E' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58.reduction_B_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58.reduction_B_E' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58.restB_of_restA_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58.restB_of_restA_E' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58.leaf_D_of_restB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R58.leaf_E_of_restB' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J1697 I/O peak_dev_tps=unavailable stall_pct=5.03 accounted_requests=unavailable
+borg schedule: J1697 finished status=0 wall_ms=7069
+exit=0
+bc82c84bd996fe4626cf4e27c12eb0c0586400508cbdb0238fa25a306b7fb569  r58_side.lean
+=== cd lean && borg schedule run --label r58 -- lake env lean Recon/Scratch/<D-noH1>/r58_side_gate_test_A_D.lean
+borg schedule: J1698 queued 2 CPU 8177 MiB
+borg schedule: J1698 running 2 CPU 9422 MiB backend="affinity"
+r58_side_gate_test_A_D.lean:8:4: warning: The declaration 'S_<D-noH1>__gap_rigid' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+r58_side_gate_test_A_D.lean:240:8: warning: The declaration 'Recon.Checked.L_<D-noH1>__gap_rigid' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+'Recon.Checked.L_<D-noH1>__gap_rigid' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+borg schedule: J1698 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1698 finished status=0 wall_ms=3357
+exit=0
+c5711a1fe16026d8d5c9b8343e93438c5f3343c9a189f828dc3bd5066bfdb3f4  r58_side_gate_test_A_D.lean
+=== cd lean && borg schedule run --label r58 -- lake env lean Recon/Scratch/<D-noH1>/r58_side_gate_test_A_E.lean
+borg schedule: J1699 queued 2 CPU 8159 MiB
+borg schedule: J1699 running 2 CPU 9422 MiB backend="affinity"
+r58_side_gate_test_A_E.lean:8:4: warning: The declaration 'S_<E-noH1>__gap_rigid' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+r58_side_gate_test_A_E.lean:240:8: warning: The declaration 'Recon.Checked.L_<E-noH1>__gap_rigid' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+'Recon.Checked.L_<E-noH1>__gap_rigid' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+borg schedule: J1699 I/O peak_dev_tps=unavailable stall_pct=17.99 accounted_requests=unavailable
+borg schedule: J1699 finished status=0 wall_ms=5011
+exit=0
+7a83061996ef77fc3280bae80bcff6c46a49f8997dbe66a4cc0b71920ed6979a  r58_side_gate_test_A_E.lean
+=== cd lean && borg schedule run --label r58 -- lake env lean Recon/Scratch/<D-noH1>/r58_side_gate_test_B_D.lean
+borg schedule: J1700 queued 2 CPU 8165 MiB
+borg schedule: J1700 running 2 CPU 9347 MiB backend="affinity"
+r58_side_gate_test_B_D.lean:8:4: warning: The declaration 'S_<D-noH1>__pair_rigid' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+r58_side_gate_test_B_D.lean:253:8: warning: The declaration 'Recon.Checked.L_<D-noH1>__pair_rigid' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+'Recon.Checked.L_<D-noH1>__pair_rigid' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+borg schedule: J1700 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1700 finished status=0 wall_ms=8929
+exit=0
+90f7d43db2a1f78599fc37d5b60a1a41d741c04489e397593b03867208fc6e3c  r58_side_gate_test_B_D.lean
+=== cd lean && borg schedule run --label r58 -- lake env lean Recon/Scratch/<D-noH1>/r58_side_gate_test_B_E.lean
+borg schedule: J1701 queued 2 CPU 8165 MiB
+borg schedule: J1701 running 2 CPU 9344 MiB backend="affinity"
+r58_side_gate_test_B_E.lean:8:4: warning: The declaration 'S_<E-noH1>__pair_rigid' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+r58_side_gate_test_B_E.lean:253:8: warning: The declaration 'Recon.Checked.L_<E-noH1>__pair_rigid' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+'Recon.Checked.L_<E-noH1>__pair_rigid' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+borg schedule: J1701 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1701 finished status=0 wall_ms=8783
+exit=0
+06ee3173ee80a176f6c10b1213f4d7ad1751607da11444095277ecd9826b7f2d  r58_side_gate_test_B_E.lean
