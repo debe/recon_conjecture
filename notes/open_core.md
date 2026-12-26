@@ -158,6 +158,12 @@ StarConstant ⟺ reconstructibility of real-H1 graphs with one rigid orbit; gene
   depth-2 deletions do not see [Q] on the CFI-necklace profile. Spanning spectral data is dead as
   the missing input for ML there; depth ≥ 3 is not excluded.
 
+## Round 54: depth extension; H1-cyclic leaves paused
+
+- `twist_depth` compiles locally: depth-d spectral decks of G and G^Q agree off the uncovered
+  family; on CFI necklaces with ℓ gadgets that family is empty below ℓ. Dead end recorded on both
+  `__rest__r` leaves. The H1-cyclic line is paused; open: nested decks, Laplacian spectra.
+
 ## Next target
 
 D-cyc, Lean-first (`docs/lean-first.md`): build directly against the open sub-cases of

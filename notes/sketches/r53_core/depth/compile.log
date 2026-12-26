@@ -1,0 +1,91 @@
+$ cd lean && borg schedule run --label r54 -- lake env lean Recon/Scratch/r54_depth/depth.lean
+borg schedule: J1227 queued 2 CPU 8269 MiB
+borg schedule: J1227 running 2 CPU 8269 MiB backend="affinity"
+borg schedule: J1227 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1227 finished status=0 wall_ms=7113
+[exit 0]
+
+$ sha256sum Recon/Scratch/r54_depth/depth.lean
+7b7bc59f4e9756eb0e25c0b286822b17fe90da8bc60c2007cbfddd3a0e77840b  Recon/Scratch/r54_depth/depth.lean
+
+$ grep -c "sorry\|admit\|native_decide" Recon/Scratch/r54_depth/depth.lean
+0
+
+$ cd lean && borg schedule run --label r54 -- lake env lean Recon/Scratch/r54_depth/depth_probe.lean   # depth.lean with #print axioms / #check lines appended
+borg schedule: J1228 queued 2 CPU 8267 MiB
+borg schedule: J1228 running 2 CPU 8267 MiB backend="affinity"
+'Recon.Scratch.R54Depth.blind_conj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R54Depth.blind_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R54Depth.blind_depth_fix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R54Depth.blind_depth_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R54Depth.charpoly_subm_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R54Depth.induce_charpoly' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R54Depth.twist_depth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R54Depth.twist_depth_fix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R54Depth.twist_depth_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R54Depth.mem_orbUnc_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R54Depth.orbUnc_of_no_adm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R54Depth.covered_empty_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R54Depth.orbUnc_subset_unc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R54Depth.orbGood_image_flip_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R54Depth.image_eq_image_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R54Depth.mem_unc_of_charpoly_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R54Depth.specDeck_eq_of_orbCovered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R54Depth.specDeck_eq_of_covered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R54Depth.orbUnc_nonempty_of_specDeck_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+@Recon.Scratch.R54Depth.blind_depth : ∀ {V : Type u_1} [inst : Fintype V] [inst_1 : DecidableEq V] {R : Type u_2}
+  [inst_2 : CommRing R] [Invertible 2] (τ s : Equiv.Perm V),
+  (∀ (x : V), τ (τ x) = x) →
+    (∀ (x : V), s (τ x) = τ (s x)) →
+      ∀ (A A' : Matrix V V R),
+        (∀ (x y : V), A (τ x) (τ y) = A x y) →
+          (∀ (x y : V), A' x y + A' x (τ y) = A x y + A x (τ y)) →
+            (∀ (x y : V), A' x y - A' x (τ y) = A (s x) (s y) - A (s x) (τ (s y))) →
+              ∀ (S : Finset V),
+                (∀ x ∈ S, s x = x ∨ s x = τ x ∨ τ x ∈ S ∧ s x ∈ S) →
+                  (A'.submatrix Subtype.val Subtype.val).charpoly =
+                    ((A.submatrix ⇑s ⇑s).submatrix Subtype.val Subtype.val).charpoly
+@Recon.Scratch.R54Depth.twist_depth : ∀ {n : ℕ} {G : SimpleGraph (Fin n)} {τ : Fin n ≃ Fin n},
+  (∀ (x : Fin n), τ (τ x) = x) →
+    (∀ (x y : Fin n), G.Adj (τ x) (τ y) ↔ G.Adj x y) →
+      ∀ (Q : Finset (Sym2 (Fin n))),
+        ↑Q ⊆ (Recon.Scratch.R54Depth.Mg G τ).edgeSet →
+          ∀ [inst : DecidableRel G.Adj] [inst_1 : DecidableRel (Recon.Scratch.R54Depth.tw G τ Q).Adj]
+            (s : Equiv.Perm (Fin n)),
+            Recon.Scratch.R54Depth.Adm G τ Q s →
+              ∀ (S : Finset (Fin n)),
+                Recon.Scratch.R54Depth.OrbGood τ s S →
+                  (SimpleGraph.adjMatrix ℚ (SimpleGraph.induce (↑S)ᶜ (Recon.Scratch.R54Depth.tw G τ Q))).charpoly =
+                    (SimpleGraph.adjMatrix ℚ (SimpleGraph.induce (↑(Finset.image (⇑s) S))ᶜ G)).charpoly
+@Recon.Scratch.R54Depth.twist_depth_fix : ∀ {n : ℕ} {G : SimpleGraph (Fin n)} {τ : Fin n ≃ Fin n},
+  (∀ (x : Fin n), τ (τ x) = x) →
+    (∀ (x y : Fin n), G.Adj (τ x) (τ y) ↔ G.Adj x y) →
+      ∀ (Q : Finset (Sym2 (Fin n))),
+        ↑Q ⊆ (Recon.Scratch.R54Depth.Mg G τ).edgeSet →
+          ∀ [inst : DecidableRel G.Adj] [inst_1 : DecidableRel (Recon.Scratch.R54Depth.tw G τ Q).Adj]
+            (s : Equiv.Perm (Fin n)),
+            Recon.Scratch.R54Depth.Adm G τ Q s →
+              ∀ (S : Finset (Fin n)),
+                Recon.Scratch.R54Depth.PtGood τ s S →
+                  (SimpleGraph.adjMatrix ℚ (SimpleGraph.induce (↑S)ᶜ (Recon.Scratch.R54Depth.tw G τ Q))).charpoly =
+                    (SimpleGraph.adjMatrix ℚ (SimpleGraph.induce (↑S)ᶜ G)).charpoly
+@Recon.Scratch.R54Depth.specDeck_eq_of_orbCovered : ∀ {n : ℕ} {G : SimpleGraph (Fin n)} {τ : Fin n ≃ Fin n},
+  (∀ (x : Fin n), τ (τ x) = x) →
+    (∀ (x y : Fin n), G.Adj (τ x) (τ y) ↔ G.Adj x y) →
+      ∀ (Q : Finset (Sym2 (Fin n))),
+        ↑Q ⊆ (Recon.Scratch.R54Depth.Mg G τ).edgeSet →
+          ∀ [inst : DecidableRel G.Adj] [inst_1 : DecidableRel (Recon.Scratch.R54Depth.tw G τ Q).Adj] (d : ℕ),
+            (∀ (S : Finset (Fin n)), S.card = d → Recon.Scratch.R54Depth.OrbCovered G τ Q S) →
+              Recon.Scratch.R54Depth.specDeck (Recon.Scratch.R54Depth.tw G τ Q) d = Recon.Scratch.R54Depth.specDeck G d
+@Recon.Scratch.R54Depth.orbUnc_nonempty_of_specDeck_ne : ∀ {n : ℕ} {G : SimpleGraph (Fin n)} {τ : Fin n ≃ Fin n},
+  (∀ (x : Fin n), τ (τ x) = x) →
+    (∀ (x y : Fin n), G.Adj (τ x) (τ y) ↔ G.Adj x y) →
+      ∀ (Q : Finset (Sym2 (Fin n))),
+        ↑Q ⊆ (Recon.Scratch.R54Depth.Mg G τ).edgeSet →
+          ∀ [inst : DecidableRel G.Adj] [inst_1 : DecidableRel (Recon.Scratch.R54Depth.tw G τ Q).Adj] (d : ℕ),
+            Recon.Scratch.R54Depth.specDeck (Recon.Scratch.R54Depth.tw G τ Q) d ≠ Recon.Scratch.R54Depth.specDeck G d →
+              (Recon.Scratch.R54Depth.OrbUnc G τ Q d).Nonempty
+Recon.Scratch.R54Depth.DeckSeparationTarget : Prop
+borg schedule: J1228 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1228 finished status=0 wall_ms=7164
+[exit 0]
