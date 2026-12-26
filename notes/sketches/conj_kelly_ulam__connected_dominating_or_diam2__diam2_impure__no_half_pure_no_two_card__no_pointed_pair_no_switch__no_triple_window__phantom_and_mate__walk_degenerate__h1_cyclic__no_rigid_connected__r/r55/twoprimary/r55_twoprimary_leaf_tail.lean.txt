@@ -1,0 +1,82 @@
+
+/-! ## Round 55, line `twoprimary` (fields_menu.md section 7.1): leaf-level part.
+
+Scratch draft, compiler artifact only.  Prefix = `r41_free.lean` verbatim (namespace renamed).
+
+* `QuarterTurnAt`, `NoQuarterTurn`, `TwoPrimaryCandidate`: the first lemma of section 7.1 made
+  precise.  `TwoPrimaryCandidate` is a CANDIDATE PROP, NOT A THEOREM.  It is the child that the
+  line needs closed ("no element whose square is conjugate to τ ⟹ cut").  This round found no
+  route to it; see `notes/sketches/<R>/r55/twoprimary/handoff.md` for the kill.
+* `pinned_no_odd_cut`: from the checked `found_pinned_degree_parity_cut`.  At a pinned pair with
+  asymmetric quotient deletion, if the pair deletion has no non-trivial odd-order automorphism
+  inverted by the involution, the twist is a cut.  So there the obstruction is ODD, and a
+  2-group closes.
+* `rbody_odd_kappa`: inside the class of `<R>`, every pair with asymmetric quotient deletion and
+  the card-pin carries an automorphism of the pair deletion of odd order at least 3, inverted
+  by τ, that changes a degree parity. -/
+
+/-- "Some automorphism `g` of `G − D` has `g²` conjugate (in `Aut (G − D)`) to the restriction
+of `τ`": `h g² = τ h` for some automorphism `h`.  Only used for `τ`-invariant `D`. -/
+def QuarterTurnAt (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (D : Set (Fin n)) : Prop :=
+  ∃ g h : G.induce Dᶜ ≃g G.induce Dᶜ, ∀ v : ↥Dᶜ, (h (g (g v))).val = τ (h v).val
+
+/-- No such element at any fixed-point card and at any pair deletion. -/
+def NoQuarterTurn (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) : Prop :=
+  (∀ x : Fin n, τ x = x → ¬ QuarterTurnAt G τ {x}) ∧
+  (∀ u : Fin n, τ u ≠ u → ¬ QuarterTurnAt G τ {u, τ u})
+
+/-- CANDIDATE PROP, NOT A THEOREM (truth unknown; no route found in round 55).  The side class
+proposed in fields_menu.md section 7.1: `CutBlocker` under the extra hypothesis
+`NoQuarterTurn`. -/
+def TwoPrimaryCandidate : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G : SimpleGraph (Fin n), RBody n G → ∀ τ : Fin n ≃ Fin n, H1 G τ →
+    NoQuarterTurn G τ →
+    let rep := fun x : Fin n => min x (τ x)
+    let M := SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))
+    let twist := fun Q : Finset (Sym2 (Fin n)) =>
+      let D := (SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).comap rep
+      (G \ D) ⊔ (D \ G)
+    let cut := fun S : Finset (Fin n) =>
+      (M ⊓ SimpleGraph.fromRel (fun i j : Fin n => i ∈ S ∧ j ∉ S)).edgeSet.toFinite.toFinset
+    ∀ Q : Finset (Sym2 (Fin n)), (Q : Set (Sym2 (Fin n))) ⊆ M.edgeSet →
+      (∀ v, Nonempty (Recon.card G v ≃g Recon.card (twist Q) v)) →
+      ∃ S : Finset (Fin n), Q = cut S
+
+/-- Sanity only: the candidate is a weakening of the open blocker (an extra hypothesis).  The
+converse is the content of the proposed reduction and is NOT available. -/
+theorem twoPrimaryCandidate_of_cutBlocker (h : CutBlocker) : TwoPrimaryCandidate :=
+  fun n hn G hG τ h1 _ => h n hn G hG τ h1
+
+/-- From the checked `found_pinned_degree_parity_cut`: no non-trivial odd-order automorphism of
+the pair deletion inverted by `t` (for instance `Aut (G − P_i)` a 2-group) ⟹ `Q` is a cut. -/
+theorem pinned_no_odd_cut : (by
+  classical
+  exact «PINNED_NO_ODD_STATEMENT») := by
+  classical
+  intro n G K _ t ht haut orb Ω atO block matching Q hQs hQm hK u hu i U X hqa f p hp hodd
+  exact Recon.Checked.L_found_pinned_degree_parity_cut n G K t ht haut Q hQs hQm hK u hu hqa f hp
+    (fun κ ho hi x => by rw [hodd κ ho hi]; rfl)
+
+/-- Inside the class of `<R>`: at every pair whose quotient deletion is asymmetric and whose
+partner is card-pinned, the pair deletion has an automorphism of odd order at least 3, inverted
+by `τ`, that changes a degree parity.  (Push-negation of the leaf conjunct `¬ PIN`.) -/
+theorem rbody_odd_kappa (G : SimpleGraph (Fin n)) (h : RBody n G) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) : (by
+  classical
+  exact (let orb := fun x : Fin n => ({x, τ x} : Finset (Fin n)); let Ω := ↥(Set.range orb); let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω); let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y; ∀ (u : Fin n) (hu : τ u ≠ u), let i := atO u; let U := (i.valᶜ : Finset (Fin n)); let X := G.induce (U : Set _); (∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) → (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p) → (let a := (⟨τ u, hu⟩ : ({u}ᶜ : Set (Fin n))); ∀ b : ({u}ᶜ : Set (Fin n)), Nonempty (Recon.card (Recon.card G u) b ≃g Recon.card (Recon.card G u) a) → b = a) → ∃ κ : X ≃g X, Odd (orderOf κ) ∧ (∀ x y : ↥(U : Set _), τ (κ x).val = y.val → (κ y).val = τ x.val) ∧ κ ≠ 1 ∧ 3 ≤ orderOf κ ∧ ∃ x : ↥(U : Set _), G.degree (κ x).val % 2 ≠ G.degree x.val % 2)) := by
+  classical
+  obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hp⟩ := unfold_rbody G h
+  intro orb Ω atO block u hu i U X hqa hpin
+  by_contra hne
+  apply hp τ h1
+  refine ⟨u, hu, hqa, hpin, fun κ ho hi x => ?_⟩
+  by_contra hx
+  apply hne
+  have hκ1 : κ ≠ 1 := by
+    intro e
+    apply hx
+    rw [e]
+    rfl
+  have h1' : orderOf κ ≠ 1 := fun e => hκ1 (orderOf_eq_one_iff.1 e)
+  obtain ⟨k, hk⟩ := ho
+  exact ⟨κ, ⟨k, hk⟩, hi, hκ1, by omega, x, hx⟩

@@ -1,0 +1,11 @@
+W1: n = 12 orbits = 6 rank(walk+degree) = 6
+M_tau = X1, cyclic: True
+  orbit a: |Aut(G-P)| = 8, tau-commuting = 4, non-orbitwise = 2, exotic fpf involutions = 1, |Aut(X1-a)| = 2
+  orbit b: |Aut(G-P)| = 64, tau-commuting = 16, non-orbitwise = 12, exotic fpf involutions = 5, |Aut(X1-b)| = 4
+  orbit c: |Aut(G-P)| = 16, tau-commuting = 8, non-orbitwise = 4, exotic fpf involutions = 2, |Aut(X1-c)| = 2
+  orbit d: |Aut(G-P)| = 8, tau-commuting = 8, non-orbitwise = 4, exotic fpf involutions = 1, |Aut(X1-d)| = 2
+  orbit e: |Aut(G-P)| = 4, tau-commuting = 4, non-orbitwise = 2, exotic fpf involutions = 1, |Aut(X1-e)| = 2
+  orbit f: |Aut(G-P)| = 4, tau-commuting = 4, non-orbitwise = 2, exotic fpf involutions = 1, |Aut(X1-f)| = 2
+Q = {ab} not a cut; T = abc
+aligned cards G-v, K-v isomorphic at 0 of 12 vertices; K connected: False
+W1 OK

@@ -1,0 +1,271 @@
+"""Round 56 generator (PM+).  Reads the trusted leaf statements READ-ONLY and writes only
+Scratch drafts and scratchpad texts.  Nothing here is a gate or desk action."""
+import json, re, sys
+
+ROOT = "/home/db/repositories/recon_conjecture/"
+LEAN = ROOT + "lean/"
+SP = "/tmp/claude-1000/s/425738153279/scratchpad/"
+D = "conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r"
+E = "conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rgd_conn__r"
+LEAF = {"D": D + "__x__rest__r", "E": E + "__x__rest__r"}
+SLUG_PM, SLUG_REST = "pm_plus", "opp_cycles"
+SLUG_WD, SLUG_TWIN = "walk_diag", "diag_twin"
+NF = "found_matching_twist_normal_form"
+SCR = LEAN + "Recon/Scratch/" + D + "/"
+
+H1 = "(∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)"
+MGT = "(SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j))))"
+SGN = "(fun d => if G.Adj d.fst d.snd then (1 : ℤ) else -1)"
+CYC = f"(∀ (i : Fin n) (p q : {MGT}.Walk i i), p.IsCycle → q.IsCycle → p.length = q.length → (p.darts.map {SGN}).prod = (q.darts.map {SGN}).prod)"
+CYCW = f"(∀ (i : Fin n) (p : {MGT}.Walk i i), p.IsCycle → ∃ v ∈ p.support, ∀ (a b : {MGT}.Walk v v), a.IsCycle → b.IsCycle → a.length = p.length → b.length = p.length → (a.darts.map {SGN}).prod = (b.darts.map {SGN}).prod)"
+PMC_PAPER = f"(by classical exact (∃ τ : Fin n ≃ Fin n, ({H1}) ∧ {CYC}))"
+PMC = f"(by classical exact (∃ τ : Fin n ≃ Fin n, ({H1}) ∧ {CYCW}))"
+CHILD_PM = f"Recon.ClassReconstructible (fun n G => {PMC})"
+CHILD_PM_PAPER = f"Recon.ClassReconstructible (fun n G => {PMC_PAPER})"
+BS = "(if a < τ a ∧ b < τ b then (if G.Adj a b then (1 : ℤ) else 0) - (if G.Adj a (τ b) then (1 : ℤ) else 0) else 0)"
+WDT = f"(∀ Q : Finset (Sym2 (Fin n)), (Q : Set (Sym2 (Fin n))) ⊆ {MGT}.edgeSet → (∀ (k : ℕ) (i : Fin n), ((Matrix.of (fun a b : Fin n => (if s(a, b) ∈ Q then (-1 : ℤ) else 1) * {BS})) ^ k) i i = ((Matrix.of (fun a b : Fin n => {BS[1:-1]})) ^ k) i i) → ∃ S : Finset (Fin n), Q = ({MGT} ⊓ SimpleGraph.fromRel (fun i j : Fin n => i ∈ S ∧ j ∉ S)).edgeSet.toFinite.toFinset)"
+WDC = f"(by classical exact (∃ τ : Fin n ≃ Fin n, ({H1}) ∧ {WDT}))"
+CHILD_WD = f"Recon.ClassReconstructible (fun n G => {WDC})"
+
+
+def leaf_body(tag):
+    s = open(LEAN + "Recon/Statements/S_" + LEAF[tag] + ".lean").read()
+    m = re.search(r"\n  Recon\.ClassReconstructible \(fun n G => (.*)\)\n\n/-- Negated twin", s, re.S)
+    b = m.group(1)
+    assert "\n" not in b
+    return b
+
+
+def child_rest(tag):
+    return f"Recon.ClassReconstructible (fun n G => ({leaf_body(tag)}) ∧ ¬ {PMC})"
+
+
+def child_twin(tag):
+    return f"Recon.ClassReconstructible (fun n G => ({leaf_body(tag)}) ∧ ¬ {WDC})"
+
+
+def status(sid):
+    return json.load(open(ROOT + "ledger/steps/" + sid + ".json"))["status"]
+
+
+body = open(SP + "body.lean").read()
+assert "sorry" not in body
+
+# ---------------------------------------------------------------- 1. Scratch development file
+dev_tail = f'''
+/-! ## Part 5: candidate statements (inline texts) and the reduction shape.
+`S_pm_plus` is the exact Prop text proposed for the reduction child; it is closed below.
+`ChildRest_*` are the texts of the sibling children; they are candidate Props, NOT theorems. -/
+
+/-- Candidate child statement, sharp form (inline text, as a generated statement file would
+carry it).  This is the recommended reduction child. -/
+def S_pm_plus : Prop :=
+  {CHILD_PM}
+
+theorem pm_plus_closed : S_pm_plus := by
+  intro n hn G hG
+  exact pmpure_reconstructible n hn G hG
+
+/-- Candidate child statement, paper form of PM+ (a sub-family of the sharp form). -/
+def S_pm_plus_paper : Prop :=
+  {CHILD_PM_PAPER}
+
+theorem pm_plus_paper_closed : S_pm_plus_paper := by
+  intro n hn G hG
+  exact pmplus_reconstructible n hn G hG
+
+/-- Candidate child statement for the WD family (inline text).  Option B child. -/
+def S_walk_diag : Prop :=
+  {CHILD_WD}
+
+theorem walk_diag_closed : S_walk_diag := by
+  intro n hn G hG
+  exact wd_reconstructible n hn G hG
+
+/-- Sibling child text of option B, D-line leaf (candidate Prop; open): the leaf body and a
+non-cut set `Q` whose twisted signed matrix has the same power diagonals. -/
+def ChildTwin_D : Prop :=
+  {child_twin("D")}
+
+/-- Sibling child text of option B, E-line leaf (candidate Prop; open). -/
+def ChildTwin_E : Prop :=
+  {child_twin("E")}
+
+/-- Reduction shape of option B, D-line leaf. -/
+theorem reduction_B_D : S_walk_diag → ChildTwin_D → Recon.Statements.S_{LEAF["D"]} := by
+  intro hP hX n hn G hG
+  exact (Classical.em _).elim (fun hh => hP n hn G hh) (fun hh => hX n hn G ⟨hG, hh⟩)
+
+/-- Reduction shape of option B, E-line leaf. -/
+theorem reduction_B_E : S_walk_diag → ChildTwin_E → Recon.Statements.S_{LEAF["E"]} := by
+  intro hP hX n hn G hG
+  exact (Classical.em _).elim (fun hh => hP n hn G hh) (fun hh => hX n hn G ⟨hG, hh⟩)
+
+/-- Sibling child text for the D-line leaf (candidate Prop; open). -/
+def ChildRest_D : Prop :=
+  {child_rest("D")}
+
+/-- Sibling child text for the E-line leaf (candidate Prop; open). -/
+def ChildRest_E : Prop :=
+  {child_rest("E")}
+
+/-- Option B is at least as strong as option A: the option-A sibling implies the option-B
+sibling is all that is left (the WD family contains the sharp PM+ family). -/
+theorem twin_of_rest_D : ChildRest_D → ChildTwin_D := by
+  intro h n hn G hG
+  refine h n hn G ⟨hG.1, fun hp => hG.2 ?_⟩
+  obtain ⟨τ, h1, hpm⟩ := hp
+  exact ⟨τ, h1, wd_of_pure G τ h1.1 h1.2.1 hpm⟩
+
+/-- Reduction shape, D-line leaf: the two children imply the frozen leaf. -/
+theorem reduction_D : S_pm_plus → ChildRest_D → Recon.Statements.S_{LEAF["D"]} := by
+  intro hP hX n hn G hG
+  exact (Classical.em _).elim (fun hh => hP n hn G hh) (fun hh => hX n hn G ⟨hG, hh⟩)
+
+/-- Reduction shape, E-line leaf. -/
+theorem reduction_E : S_pm_plus → ChildRest_E → Recon.Statements.S_{LEAF["E"]} := by
+  intro hP hX n hn G hG
+  exact (Classical.em _).elim (fun hh => hP n hn G hh) (fun hh => hX n hn G ⟨hG, hh⟩)
+
+/-- With the PM+ child closed, each leaf follows from its sibling child alone. -/
+theorem leaf_D_of_rest : ChildRest_D → Recon.Statements.S_{LEAF["D"]} :=
+  reduction_D pm_plus_closed
+
+theorem leaf_E_of_rest : ChildRest_E → Recon.Statements.S_{LEAF["E"]} :=
+  reduction_E pm_plus_closed
+'''
+dev = f'''import Mathlib
+import Recon.Statements.S_{NF}
+import Recon.Checked.L_{NF}
+import Recon.Statements.S_{LEAF["D"]}
+import Recon.Statements.S_{LEAF["E"]}
+
+/-! Round 56 thinker draft: Theorem PM+ (closed-walk tie on the antisymmetric part).
+Compiler artifact only; nothing here is a gate verdict.  Generated by `gen.py`. -/
+
+namespace Recon.Scratch.R56
+{body}
+{dev_tail}
+end Recon.Scratch.R56
+
+#print axioms Recon.Scratch.R56.no_bad
+#print axioms Recon.Scratch.R56.labels_of_no_bad
+#print axioms Recon.Scratch.R56.closed_tie
+#print axioms Recon.Scratch.R56.pmplus_cut
+#print axioms Recon.Scratch.R56.pmplus_reconstructible
+#print axioms Recon.Scratch.R56.signed_tie
+#print axioms Recon.Scratch.R56.least_bad_shape
+#print axioms Recon.Scratch.R56.odd_balance
+#print axioms Recon.Scratch.R56.tie_dichotomy
+#print axioms Recon.Scratch.R56.wd_of_pure
+#print axioms Recon.Scratch.R56.wd_cut
+#print axioms Recon.Scratch.R56.wd_reconstructible
+#print axioms Recon.Scratch.R56.walk_diag_closed
+#print axioms Recon.Scratch.R56.reduction_B_D
+#print axioms Recon.Scratch.R56.reduction_B_E
+#print axioms Recon.Scratch.R56.twin_of_rest_D
+#print axioms Recon.Scratch.R56.pmpure_reconstructible
+#print axioms Recon.Scratch.R56.pm_plus_closed
+#print axioms Recon.Scratch.R56.pm_plus_paper_closed
+#print axioms Recon.Scratch.R56.reduction_D
+#print axioms Recon.Scratch.R56.reduction_E
+'''
+open(SCR + "r56_pmplus.lean", "w").write(dev)
+
+# ---------------------------------------------------------------- 2. gate-shaped L candidates
+sys.path.insert(0, ROOT + "tools")
+import gate  # read-only use of the lint functions
+
+
+def l_file(tag, mock, opt):
+    slug, child, fin = {"A": (SLUG_PM, CHILD_PM, "pmpure_reconstructible"),
+                        "B": (SLUG_WD, CHILD_WD, "wd_reconstructible")}[opt]
+    tgt = LEAF[tag] + "__" + slug
+    decl = "Recon.Checked.L_" + tgt
+    imports = ["Mathlib", f"Recon.Statements.S_{NF}", f"Recon.Checked.L_{NF}"]
+    if not mock:
+        imports.append(f"Recon.Statements.S_{tgt}")
+    head = "".join(f"import {m}\n" for m in imports)
+    pre = ""
+    if mock:
+        pre = f'''
+namespace Recon.Statements
+open SimpleGraph
+def S_{tgt} : Prop :=
+  {child}
+end Recon.Statements
+'''
+    rest = f'''
+namespace {decl}
+{body}
+end {decl}
+
+theorem {decl} : Recon.Statements.S_{tgt} := by
+  intro n hn G hG
+  exact {decl}.{fin} n hn G hG
+'''
+    return head, pre, rest, decl
+
+
+for opt in ("A", "B"):
+  for tag in ("D", "E"):
+    head, _, rest, decl = l_file(tag, False, opt)
+    txt = head + rest
+    # lint exactly as the gate does (forbidden tokens + shape); imports are checked by hand
+    for rx, what in gate.FORBIDDEN_RE:
+        mm = rx.search(rest)
+        assert not mm, (what, mm.group(0), rest[: mm.start()].count("\n"))
+    for mm in re.finditer(r"set_option\s+([A-Za-z.]+)", rest):
+        assert mm.group(1) in gate.ALLOWED_OPTIONS
+    gate.shape_check(rest, decl)
+    assert len(txt.encode()) < gate.MAX_BYTES
+    open(SP + f"L_candidate_{opt}_{tag}.lean.txt", "w").write(txt)
+    head, pre, rest, decl = l_file(tag, True, opt)
+    open(SCR + f"r56_pmplus_gate_test_{opt}_{tag}.lean", "w").write(
+        head + pre + rest + f"\n#print axioms {decl}\n")
+    print("lint+shape ok", opt, tag, len(txt.encode()), "bytes")
+
+# ---------------------------------------------------------------- 3. reduction drafts
+EN_H1 = "an involutive automorphism τ satisfying integral H1 (every integer vector orthogonal to all walk-count vectors and all degree-class indicators is τ-antisymmetric)"
+EN_M = "the matching graph of τ (on the lesser vertices of the doubleton orbits, joined when the inter-orbit block is a perfect matching)"
+OPTS = {
+  "A": (SLUG_PM, SLUG_REST, CHILD_PM, child_rest,
+        "Integral-H1 graphs in which every cycle of the matching graph has a sign-pure vertex (PM+, sharp form) are reconstructible",
+        f"Every graph G on n ≥ 3 vertices with {EN_H1}, such that in {EN_M} every cycle Z passes through a vertex v for which all cycles through v of the length of Z have the same sign, is reconstructible. The sign of a cycle is the product over its darts (a, b) of +1 if a ~ b in G and −1 otherwise. (Contains the paper family PM+: no vertex on two cycles of equal length and opposite sign.)",
+        "__x__rest__r remainder with a cycle all of whose vertices lie on two cycles of that length and different sign",
+        "Every graph in the class of the parent leaf (every conjunct copied verbatim) that is not in the sharp PM+ family of the sibling child (so, for every involutive automorphism τ satisfying integral H1, the matching graph has a cycle Z each of whose vertices lies on two cycles of length |Z| with different signs) is reconstructible."),
+  "B": (SLUG_WD, SLUG_TWIN, CHILD_WD, child_twin,
+        "Integral-H1 graphs whose signature is determined up to a cut by the diagonals of the powers of the signed matrix (WD) are reconstructible",
+        f"Every graph G on n ≥ 3 vertices with {EN_H1}, such that the following holds, is reconstructible. Let B be the signed matrix of the antisymmetric part: for lesser orbit vertices a, b its entry is [a ~ b] − [a ~ τ b], and it is zero elsewhere. For every set Q of edges of {EN_M}: if every power of B with the entries on Q negated has the same diagonal as the same power of B, then Q is a cut of the matching graph.",
+        "__x__rest__r remainder with a non-cut twist of equal signed closed-walk diagonals",
+        "Every graph in the class of the parent leaf (every conjunct copied verbatim) that is not in the WD family of the sibling child (so, for every involutive automorphism τ satisfying integral H1, some set Q of matching-graph edges that is not a cut gives a twisted signed matrix all of whose powers have the same diagonal as those of the signed matrix) is reconstructible."),
+}
+for opt, (s1, s2, c1, c2f, t1, e1, t2, e2) in OPTS.items():
+  for tag in ("D", "E"):
+    leaf = LEAF[tag]
+    rfile = f'''import Mathlib
+import Recon.Statements.S_{leaf}
+import Recon.Statements.S_{leaf}__{s1}
+import Recon.Statements.S_{leaf}__{s2}
+
+theorem Recon.Checked.R_{leaf}_r1 : Recon.Statements.S_{leaf}__{s1} → Recon.Statements.S_{leaf}__{s2} → Recon.Statements.S_{leaf} := by
+  intro hP hX n hn G hG
+  exact (Classical.em _).elim (fun hh => hP n hn G hh) (fun hh => hX n hn G ⟨hG, hh⟩)
+'''
+    open(SP + f"R_candidate_{opt}_{tag}.lean.txt", "w").write(rfile)
+    bundle = {"parent": leaf, "by": "<reducer label>",
+              "proof_file": f"lean/Recon/Scratch/{leaf}/reduction.lean",
+              "children": [
+                  {"slug": s1, "title": t1, "statement_en": e1, "statement_lean": c1},
+                  {"slug": s2, "title": t2, "statement_en": e2, "statement_lean": c2f(tag)}]}
+    open(SP + f"reduction_draft_{opt}_{tag}.json.txt", "w").write(
+        json.dumps(bundle, ensure_ascii=False, indent=1))
+
+open(SP + "child_walk_diag.statement.txt", "w").write(CHILD_WD + "\n")
+open(SP + "child_pm_plus.statement.txt", "w").write(CHILD_PM + "\n")
+open(SP + "child_pm_plus_paper.statement.txt", "w").write(CHILD_PM_PAPER + "\n")
+print("dev lines", len(dev.splitlines()))
+print("status", NF, status(NF))
+for tag in ("D", "E"):
+    print("status leaf", tag, status(LEAF[tag]))
+print("status corank_one", status("conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degree_corank_one"))

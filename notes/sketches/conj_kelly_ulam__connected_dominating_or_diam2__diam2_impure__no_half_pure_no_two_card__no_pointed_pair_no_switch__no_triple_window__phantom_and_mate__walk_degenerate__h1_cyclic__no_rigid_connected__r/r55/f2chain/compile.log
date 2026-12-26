@@ -1,0 +1,19 @@
+command: cd lean && borg schedule run --label r55 -- lake env lean Recon/Scratch/<R>/r55_f2chain_vacuity.lean
+sha256: 13341c5c8e6da2342a0d83b89d573247b54249decb9b76b630aace7d4e29fca0
+exit: 0 (no errors, no warnings)
+borg schedule: J1583 queued 2 CPU 8222 MiB
+borg schedule: J1583 running 2 CPU 8222 MiB backend="affinity"
+'Recon.Scratch.R55F2.vol_eq_pair_bd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R55F2.naturality_vertex_only' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R55F2.cycle_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R55F2.hole_term_endpoints' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R55F2.hole_pair_cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R55F2.sketch_identity_any_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R55F2.identity_vacuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R55F2.identity_family_instance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R55F2.glue1_id' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R55F2.twist_edge_voltage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R55F2.Q_form_any_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R55F2.no_sheet_of_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J1583 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1583 finished status=0 wall_ms=4559

@@ -1,0 +1,111 @@
+r56_pmplus compile log (2026-12-26). <R> and <E> abbreviate the two step ids (see handoff.md).
+Toolchain: pinned Lean v4.36.0 / Mathlib v4.36.0 in lean/. LOCAL compilation only; no gate verdict.
+
+## sha256 of compiled Scratch files
+c42efbbb90a3b406881189006de8ea7016b876642cca2d3ab4dcfcea4875762c  Recon/Scratch/<R>/r56_pmplus_gate_test_A_D.lean
+742d10092679644d7baa044a8953551050daa2d8c29853dbf76d3789714efa7d  Recon/Scratch/<R>/r56_pmplus_gate_test_A_E.lean
+e798d00c6183d803743614210388368320e052b26a9f64fe1710144cfeb23fc7  Recon/Scratch/<R>/r56_pmplus_gate_test_B_D.lean
+0f3397097ae21a3c1a5d084a5e940c2c04cf95a8547b78b9af4a43d7e0490bb7  Recon/Scratch/<R>/r56_pmplus_gate_test_B_E.lean
+7726c38fa162284abba41be760d637cfc5d8df598a4dd5680d3d5e60467187df  Recon/Scratch/<R>/r56_pmplus.lean
+
+## cd lean && borg schedule run --label r56 -- lake env lean Recon/Scratch/<R>/r56_pmplus.lean
+exit 0; errors 0; warnings 0; sorryAx 0
+borg schedule: J1626 queued 2 CPU 8455 MiB
+borg schedule: J1626 running 2 CPU 8455 MiB backend="affinity"
+'Recon.Scratch.R56.no_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.labels_of_no_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.closed_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.pmplus_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.pmplus_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.signed_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.least_bad_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.odd_balance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.tie_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.wd_of_pure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.wd_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.wd_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.walk_diag_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.reduction_B_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.reduction_B_E' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.twin_of_rest_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.pmpure_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.pm_plus_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.pm_plus_paper_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.reduction_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R56.reduction_E' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J1626 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1626 finished status=0 wall_ms=7365
+
+## cd lean && borg schedule run --label r56 -- lake env lean Recon/Scratch/<R>/r56_pmplus_gate_test_A_D.lean
+exit 0; errors 0; warnings 2; sorryAx 0
+borg schedule: J1627 queued 2 CPU 8317 MiB
+borg schedule: J1627 running 2 CPU 8317 MiB backend="affinity"
+Recon/Scratch/<R>/r56_pmplus_gate_test_A_D.lean:7:4: warning: The declaration 'S_<R>__x__rest__r__pm_plus' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+Recon/Scratch/<R>/r56_pmplus_gate_test_A_D.lean:961:8: warning: The declaration 'Recon.Checked.L_<R>__x__rest__r__pm_plus' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+'Recon.Checked.L_<R>__x__rest__r__pm_plus' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+borg schedule: J1627 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1627 finished status=0 wall_ms=5562
+
+## cd lean && borg schedule run --label r56 -- lake env lean Recon/Scratch/<R>/r56_pmplus_gate_test_A_E.lean
+exit 0; errors 0; warnings 2; sorryAx 0
+borg schedule: J1628 queued 2 CPU 8315 MiB
+borg schedule: J1628 running 2 CPU 8315 MiB backend="affinity"
+Recon/Scratch/<R>/r56_pmplus_gate_test_A_E.lean:7:4: warning: The declaration 'S_<E>__x__rest__r__pm_plus' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+Recon/Scratch/<R>/r56_pmplus_gate_test_A_E.lean:961:8: warning: The declaration 'Recon.Checked.L_<E>__x__rest__r__pm_plus' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+'Recon.Checked.L_<E>__x__rest__r__pm_plus' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+borg schedule: J1628 I/O peak_dev_tps=unavailable stall_pct=0.01 accounted_requests=unavailable
+borg schedule: J1628 finished status=0 wall_ms=5461
+
+## cd lean && borg schedule run --label r56 -- lake env lean Recon/Scratch/<R>/r56_pmplus_gate_test_B_D.lean
+exit 0; errors 0; warnings 2; sorryAx 0
+borg schedule: J1629 queued 2 CPU 8313 MiB
+borg schedule: J1629 running 2 CPU 8313 MiB backend="affinity"
+Recon/Scratch/<R>/r56_pmplus_gate_test_B_D.lean:7:4: warning: The declaration 'S_<R>__x__rest__r__walk_diag' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+Recon/Scratch/<R>/r56_pmplus_gate_test_B_D.lean:961:8: warning: The declaration 'Recon.Checked.L_<R>__x__rest__r__walk_diag' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+'Recon.Checked.L_<R>__x__rest__r__walk_diag' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+borg schedule: J1629 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1629 finished status=0 wall_ms=5564
+
+## cd lean && borg schedule run --label r56 -- lake env lean Recon/Scratch/<R>/r56_pmplus_gate_test_B_E.lean
+exit 0; errors 0; warnings 2; sorryAx 0
+borg schedule: J1630 queued 2 CPU 8319 MiB
+borg schedule: J1630 running 2 CPU 8319 MiB backend="affinity"
+Recon/Scratch/<R>/r56_pmplus_gate_test_B_E.lean:7:4: warning: The declaration 'S_<E>__x__rest__r__walk_diag' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+Recon/Scratch/<R>/r56_pmplus_gate_test_B_E.lean:961:8: warning: The declaration 'Recon.Checked.L_<E>__x__rest__r__walk_diag' contains '__', which does not follow the mathlib naming conventions. Consider using single underscores instead.
+
+Note: This linter can be disabled with `set_option linter.style.nameCheck false`
+'Recon.Checked.L_<E>__x__rest__r__walk_diag' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+borg schedule: J1630 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1630 finished status=0 wall_ms=5563
+
+## notes
+- gate_test_* files = gate-shaped L candidate + a MOCK def of the child statement (the child step does not exist yet).
+  The 2 warnings per file are the Mathlib naming linter on the double-underscore names only.
+- grep -c sorry over all five files: 0 each.
+- direct run without borg: lake env lean Recon/Scratch/<R>/r56_pmplus.lean -> exit 0, 21 axiom lines, about 6 s.
+- negative control (earlier revision): swapping two hypotheses in the last line of wd_of_pure gives 1 error.
+- lint: gen.py runs gate.FORBIDDEN_RE, the set_option whitelist, gate.shape_check and the size limit on the four
+  L candidates (gate.py imported read-only): 'lint+shape ok' A D / A E / B D / B E (50112..50138 bytes).
+- NOT run: gate.py precheck/check/check-reduction, desk.py writes, git, borg messaging.
