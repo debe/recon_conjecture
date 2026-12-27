@@ -206,3 +206,8 @@ E-cyc. D-noH1 and E-noH1 stay parked until a new formal reduction is on the tabl
   `card_iso_orbit`, leaf down to 22 conjuncts, `no_det_of_c11` (leaf members have drn ≥ 3).
   Right-polarity residuals: `∃ u ≠ v, TwoCardDet` (PC+) and `ResidualRigidTriple` (W3). Both
   need control of 2-card isomorphisms under H1. noH1 leaves: exact forms only, dead end logged.
+
+- Rounds 75–76 (local compiles, nothing checked): leaf-emptiness via W3/T+ is dead on
+  positive conjuncts (CE12, `ce12_posD`; ¬W3 is script evidence). The DET residual with Core
+  as hypothesis is a restatement of emptiness (r75 review F1). Only PC+ contains every
+  positive-conjunct graph on record; informative residual untyped.

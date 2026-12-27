@@ -1,0 +1,7 @@
+DS seed 8 n 22 m 122 g6 Urh^xfKNMB}NoU{v`}ny|o\BMa}?`pyBGANxoFJ?
+positive conjuncts {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 3, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True} twins []
+r44 conjunct values (True = leaf conjunct holds): {'C0': True, 'P': False, 'D': False, 'N': True, 'GLUE': False, 'PP': False, 'SW': True, 'AB': True, 'CR1': True, 'WR': False, 'BS4': False, 'TW': False, 'PH': False, 'H1': True, 'CYC': True, 'RC': True, 'g': True, 'q': False, 'p': True}
+   PP (False, '(u,v)=(0,2) |S1|=0 |S2|=2')
+   SW (True, '')
+   TW (False, '(u,v,w)=(0, 2, 1) |T1|=0 |T2|=2')
+   PH (False, '2-type of (0, 1) (class size 1): no K among 0 H1-candidates')
