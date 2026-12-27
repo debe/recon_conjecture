@@ -1,0 +1,29 @@
+== K10 n 16 |Aut(G)| 2  D2: (True, 'diam=2 codiam=2')  H1: rank U = 10, |Aut| = 2, H1 involutions: 1  cyclic MG: [True]
+   ordered pair reps 126  WTame reps 76  first [(0, 4, '|Aut(M)|=1'), (0, 8, '|Aut(M)|=1'), (0, 9, '|Aut(M)|=1')]  failures {'aut': 10, 'copy': 40}
+   W3 : (True, '(u,v,w)=(0, 1, 12) |T1|=0 |T2|=2')
+   (triple reps, TameTriple reps, first, RigidTriple reps): (1692, 1052, (0, 1, 12), 1016)
+== half6 n 12 |Aut(G)| 2  D2: (False, 'diam=3 codiam=3')  H1: rank U = 6, |Aut| = 2, H1 involutions: 1  cyclic MG: [True]
+   ordered pair reps 66  WTame reps 0  first []  failures {'aut': 57, 'copy': 9}
+   W3 : (True, '(u,v,w)=(0, 2, 1) |T1|=0 |T2|=4')
+   (triple reps, TameTriple reps, first, RigidTriple reps): (660, 146, (0, 2, 1), 40)
+== TW4 n 17 |Aut(G)| 32  D2: (True, 'diam=2 codiam=2')  H1: rank U = 9, |Aut| = 32, H1 involutions: 1  cyclic MG: [True]
+   ordered pair reps 92  WTame reps 60  first [(0, 2, '|Aut(M)|=16'), (0, 6, '|Aut(M)|=16'), (0, 7, '|Aut(M)|=16')]  failures {'aut': 4, 'copy': 28}
+   W3 : (True, '(u,v,w)=(0, 1, 8) |T1|=0 |T2|=4')
+   (triple reps, TameTriple reps, first, RigidTriple reps): (984, 657, (0, 1, 8), 0)
+== W2 n 19 |Aut(G)| 2  D2: (True, 'diam=2 codiam=2')  H1: rank U = 11, |Aut| = 2, H1 involutions: 1  cyclic MG: [True]
+   ordered pair reps 174  WTame reps 118  first [(0, 6, '|Aut(M)|=1'), (0, 7, '|Aut(M)|=1'), (0, 9, '|Aut(M)|=1')]  failures {'aut': 8, 'copy': 48}
+   W3 : (True, '(u,v,w)=(0, 1, 16) |T1|=0 |T2|=2')
+   (triple reps, TameTriple reps, first, RigidTriple reps): (2910, 1990, (0, 1, 16), 1961)
+== A n 18 |Aut(G)| 2  D2: (True, 'diam=2 codiam=2')  H1: rank U = 9, |Aut| = 2, H1 involutions: 1  cyclic MG: [True]
+   ordered pair reps 153  WTame reps 0  first []  failures {'copy': 106, 'aut': 47}
+   W3 : (True, '(u,v,w)=(0, 6, 1) |T1|=0 |T2|=4')
+   (triple reps, TameTriple reps, first, RigidTriple reps): (2448, 532, (0, 6, 1), 388)
+== hz4_8 n 20 |Aut(G)| 2  D2: (True, 'diam=2 codiam=2')  H1: rank U = 11, |Aut| = 2, H1 involutions: 1  cyclic MG: [True]
+   ordered pair reps 191  WTame reps 34  first [(0, 2, '|Aut(M)|=2'), (0, 3, '|Aut(M)|=2'), (0, 5, '|Aut(M)|=2')]  failures {'copy': 93, 'aut': 64}
+   W3 : (True, '(u,v,w)=(0, 2, 1) |T1|=0 |T2|=2')
+   (triple reps, TameTriple reps, first, RigidTriple reps): (3420, 698, (0, 2, 1), 136)
+== halfz5 n 16 |Aut(G)| 2  D2: (True, 'diam=2 codiam=2')  H1: rank U = 9, |Aut| = 2, H1 involutions: 1  cyclic MG: [True]
+   ordered pair reps 121  WTame reps 40  first [(0, 2, '|Aut(M)|=2'), (0, 3, '|Aut(M)|=2'), (0, 4, '|Aut(M)|=2')]  failures {'copy': 15, 'aut': 66}
+   W3 : (True, '(u,v,w)=(0, 2, 1) |T1|=0 |T2|=2')
+   (triple reps, TameTriple reps, first, RigidTriple reps): (1680, 642, (0, 2, 1), 304)
+done

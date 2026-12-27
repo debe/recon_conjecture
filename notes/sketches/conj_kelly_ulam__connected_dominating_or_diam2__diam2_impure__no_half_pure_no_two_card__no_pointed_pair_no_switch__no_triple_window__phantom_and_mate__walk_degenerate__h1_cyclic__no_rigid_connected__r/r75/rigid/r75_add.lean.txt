@@ -1,0 +1,619 @@
+
+/-! ## ROUND 75 ADDITIONS (line RIGID; thinker draft, nothing here is checked)
+
+* `aut_orbit`              : under integral H1 every automorphism of `G` preserves every orbit of
+                             the involution (idea (a) of the brief).
+* `twoCard_aut_ext`,
+  `twoCard_aut_orbit`      : a 2-card automorphism that preserves the traces of `N(u)` and `N(v)`
+                             extends to `G`; under H1 it preserves every orbit.
+* `not_rigidTriple_of_four_twins` : four pairwise disjoint twin pairs kill `RigidTriple`.  With
+                             the explicit graph TW4 (script) this is evidence that
+                             `ResidualRigidTriple` of round 74 is false as typed.
+* `TameTriple`, `w3_of_tameTriple` : the corrected residual (the automorphism clause of C10
+                             itself, with `T1 = ∅`) and its consumer.
+* `WTame`, `tameTriple_of_wtame`, `w3_of_wtame`, `exotic_of_c10` : a pair condition without
+                             mates or stabilisers that gives W3 with no H1; its negation on the
+                             leaf.  Its residual is contradicted by the explicit graph A.
+* `t1_ge_of_window`, `w3_shape`, `selfMate_moved` : a witness triple of W3 has `deg u` outside
+                             the degree window of `(u, v)` or is a mate of its own pointed type;
+                             under H1 the second case needs `u` moved.
+* `twin_tau`, `twin_auto_clause` : twins are `τ`-orbits; the automorphism clause of C10 is free
+                             at `(a, v, b)` for twins `a`, `b`.
+* `ResidualTameTriple`     : candidate Prop only (statement probe, unproved). -/
+
+namespace Recon.Scratch.R74TW
+
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+section r75
+
+variable {n : ℕ}
+
+/-! ### (a) Automorphisms under integral H1 -/
+
+/-- Under integral H1 every automorphism of `G` maps each vertex into its `τ`-orbit. -/
+theorem aut_orbit (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (hH1 : H1w G τ)
+    (φ : G ≃g G) (x : Fin n) : φ x = x ∨ φ x = τ x := by
+  refine card_iso_orbit n G τ hH1 x (φ x) ⟨isoOn φ.toEquiv _ _ ?_ ?_⟩
+  · intro y
+    simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+    exact ⟨fun h h' => h (φ.injective h'), fun h h' => h (by rw [h']; rfl)⟩
+  · intro a b _ _
+    exact φ.map_rel_iff
+
+/-- A 2-card automorphism that preserves the traces of `N(u)` and `N(v)` extends to an
+automorphism of `G` fixing `u` and `v`. -/
+theorem twoCard_aut_ext (G : SimpleGraph (Fin n)) (u v : Fin n)
+    (g : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)))
+    (hu : ∀ t : ({u, v}ᶜ : Set (Fin n)), G.Adj u (g t).1 ↔ G.Adj u t.1)
+    (hv : ∀ t : ({u, v}ᶜ : Set (Fin n)), G.Adj v (g t).1 ↔ G.Adj v t.1) :
+    ∃ φ : G ≃g G, φ u = u ∧ φ v = v ∧ ∀ t : ({u, v}ᶜ : Set (Fin n)), φ t.1 = (g t).1 := by
+  classical
+  let σ : Equiv.Perm (Fin n) :=
+    Equiv.Perm.ofSubtype (p := fun a => a ∈ ({u, v}ᶜ : Set (Fin n))) g.toEquiv
+  have hin : ∀ a (ha : a ∈ ({u, v}ᶜ : Set (Fin n))), σ a = (g ⟨a, ha⟩).1 :=
+    fun a ha => Equiv.Perm.ofSubtype_apply_of_mem _ ha
+  have hout : ∀ a, a ∉ ({u, v}ᶜ : Set (Fin n)) → σ a = a :=
+    fun a ha => Equiv.Perm.ofSubtype_apply_of_not_mem _ ha
+  have hσu : σ u = u := hout u (by simp)
+  have hσv : σ v = v := hout v (by simp)
+  have hadj : ∀ a b, G.Adj (σ a) (σ b) ↔ G.Adj a b := by
+    intro a b
+    by_cases ha : a ∈ ({u, v}ᶜ : Set (Fin n))
+    · by_cases hb : b ∈ ({u, v}ᶜ : Set (Fin n))
+      · rw [hin a ha, hin b hb]
+        exact g.map_rel_iff (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)
+      · rw [hin a ha, hout b hb]
+        simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_not] at hb
+        rcases hb with hb | hb
+        · rw [hb, G.adj_comm, hu ⟨a, ha⟩, G.adj_comm]
+        · rw [hb, G.adj_comm, hv ⟨a, ha⟩, G.adj_comm]
+    · rw [hout a ha]
+      simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_not] at ha
+      by_cases hb : b ∈ ({u, v}ᶜ : Set (Fin n))
+      · rw [hin b hb]
+        rcases ha with ha | ha
+        · rw [ha]; exact hu ⟨b, hb⟩
+        · rw [ha]; exact hv ⟨b, hb⟩
+      · rw [hout b hb]
+  exact ⟨⟨σ, fun {a b} => hadj a b⟩, hσu, hσv, fun t => hin t.1 t.2⟩
+
+/-- Under integral H1 a 2-card automorphism that preserves the traces of `N(u)` and `N(v)`
+maps every vertex into its `τ`-orbit. -/
+theorem twoCard_aut_orbit (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (hH1 : H1w G τ)
+    (u v : Fin n) (g : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)))
+    (hu : ∀ t : ({u, v}ᶜ : Set (Fin n)), G.Adj u (g t).1 ↔ G.Adj u t.1)
+    (hv : ∀ t : ({u, v}ᶜ : Set (Fin n)), G.Adj v (g t).1 ↔ G.Adj v t.1) :
+    ∀ t : ({u, v}ᶜ : Set (Fin n)), (g t).1 = t.1 ∨ (g t).1 = τ t.1 := by
+  obtain ⟨φ, -, -, hφ⟩ := twoCard_aut_ext G u v g hu hv
+  intro t
+  rw [← hφ t]
+  exact aut_orbit G τ hH1 φ t.1
+
+/-! ### The round-74 residual `RigidTriple` is killed by twins -/
+
+/-- `a` and `b` are twins of `G`: the same neighbours outside `{a, b}`. -/
+def Twin (G : SimpleGraph (Fin n)) (a b : Fin n) : Prop :=
+  ∀ t : Fin n, t ≠ a → t ≠ b → (G.Adj a t ↔ G.Adj b t)
+
+/-- The transposition of a twin pair preserves adjacency. -/
+lemma twin_swap_adj (G : SimpleGraph (Fin n)) (a b : Fin n) (h : Twin G a b) (x y : Fin n) :
+    G.Adj (Equiv.swap a b x) (Equiv.swap a b y) ↔ G.Adj x y := by
+  by_cases hxa : x = a
+  · rw [hxa, Equiv.swap_apply_left]
+    by_cases hya : y = a
+    · rw [hya, Equiv.swap_apply_left]
+      exact ⟨fun h' => absurd h' (G.loopless.irrefl b), fun h' => absurd h' (G.loopless.irrefl a)⟩
+    · by_cases hyb : y = b
+      · rw [hyb, Equiv.swap_apply_right]
+        exact G.adj_comm b a
+      · rw [Equiv.swap_apply_of_ne_of_ne hya hyb]
+        exact (h y hya hyb).symm
+  · by_cases hxb : x = b
+    · rw [hxb, Equiv.swap_apply_right]
+      by_cases hya : y = a
+      · rw [hya, Equiv.swap_apply_left]
+        exact G.adj_comm a b
+      · by_cases hyb : y = b
+        · rw [hyb, Equiv.swap_apply_right]
+          exact ⟨fun h' => absurd h' (G.loopless.irrefl a),
+            fun h' => absurd h' (G.loopless.irrefl b)⟩
+        · rw [Equiv.swap_apply_of_ne_of_ne hya hyb]
+          exact h y hya hyb
+    · rw [Equiv.swap_apply_of_ne_of_ne hxa hxb]
+      by_cases hya : y = a
+      · rw [hya, Equiv.swap_apply_left, G.adj_comm x b, G.adj_comm x a]
+        exact (h x hxa hxb).symm
+      · by_cases hyb : y = b
+        · rw [hyb, Equiv.swap_apply_right, G.adj_comm x a, G.adj_comm x b]
+          exact h x hxa hxb
+        · rw [Equiv.swap_apply_of_ne_of_ne hya hyb]
+
+/-- The transposition of a twin pair is an automorphism of every 2-card that contains the pair. -/
+lemma twin_swap_iso (G : SimpleGraph (Fin n)) (a b u v : Fin n) (h : Twin G a b)
+    (ha : a ∈ ({u, v}ᶜ : Set (Fin n))) (hb : b ∈ ({u, v}ᶜ : Set (Fin n))) :
+    ∃ g : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)),
+      ∀ t : ({u, v}ᶜ : Set (Fin n)), (g t).1 = Equiv.swap a b t.1 := by
+  simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at ha hb
+  refine ⟨isoOn (Equiv.swap a b) _ _ ?_ (fun x y _ _ => twin_swap_adj G a b h x y), fun t => rfl⟩
+  intro x
+  simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
+  have e1 : Equiv.swap a b x = u ↔ x = u := by
+    rw [Equiv.swap_apply_eq_iff, Equiv.swap_apply_of_ne_of_ne (Ne.symm ha.1) (Ne.symm hb.1)]
+  have e2 : Equiv.swap a b x = v ↔ x = v := by
+    rw [Equiv.swap_apply_eq_iff, Equiv.swap_apply_of_ne_of_ne (Ne.symm ha.2) (Ne.symm hb.2)]
+  rw [e1, e2]
+
+/-- **Flaw of the round-74 residual.**  A graph with four pairwise disjoint twin pairs has no
+rigid triple: every 2-card keeps two intact twin pairs, so for every `w` a twin transposition
+fixes `w`.  (Under integral H1 twin pairs are `τ`-orbits and are compatible with the positive
+conjuncts; explicit graph TW4, `notes/.../r75/rigid/twin4.py`.) -/
+theorem not_rigidTriple_of_four_twins (n : ℕ) (G : SimpleGraph (Fin n)) (a b : Fin 4 → Fin n)
+    (hne : ∀ i, a i ≠ b i)
+    (hdisj : ∀ i j, i ≠ j → a i ≠ a j ∧ a i ≠ b j ∧ b i ≠ b j)
+    (htw : ∀ i, Twin G (a i) (b i)) : ¬ RigidTriple n G := by
+  rintro ⟨u, v, w, huv, huw, hvw, hrig, -⟩
+  have hex : ∃ i, ∀ s, (s = u ∨ s = v ∨ s = w) → s ≠ a i ∧ s ≠ b i := by
+    by_contra hcon
+    push_neg at hcon
+    choose s hs1 hs2 using hcon
+    let c : Fin 4 → Fin 3 := fun i => if s i = u then 0 else if s i = v then 1 else 2
+    obtain ⟨i, j, hij, hc⟩ := Fintype.exists_ne_map_eq_of_card_lt c (by simp)
+    have hsij : s i = s j := by
+      rcases hs1 i with hi | hi | hi <;> rcases hs1 j with hj | hj | hj <;>
+        first
+        | exact hi.trans hj.symm
+        | (exfalso
+           simp [c, hi, hj, huv, huw, hvw, huv.symm, huw.symm, hvw.symm] at hc)
+    have hi : s i = a i ∨ s i = b i := by
+      by_cases h : s i = a i
+      · exact Or.inl h
+      · exact Or.inr (hs2 i h)
+    have hj : s j = a j ∨ s j = b j := by
+      by_cases h : s j = a j
+      · exact Or.inl h
+      · exact Or.inr (hs2 j h)
+    obtain ⟨d1, d2, d3⟩ := hdisj i j hij
+    obtain ⟨-, d4, -⟩ := hdisj j i (Ne.symm hij)
+    rcases hi with hi | hi <;> rcases hj with hj | hj
+    · exact d1 (by rw [← hi, ← hj, hsij])
+    · exact d2 (by rw [← hi, ← hj, hsij])
+    · exact d4 (by rw [← hi, ← hj, hsij])
+    · exact d3 (by rw [← hi, ← hj, hsij])
+  obtain ⟨i, hi⟩ := hex
+  have hu := hi u (Or.inl rfl)
+  have hv := hi v (Or.inr (Or.inl rfl))
+  have hw := hi w (Or.inr (Or.inr rfl))
+  have ha : a i ∈ ({u, v}ᶜ : Set (Fin n)) := by
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
+    exact ⟨Ne.symm hu.1, Ne.symm hv.1⟩
+  have hb : b i ∈ ({u, v}ᶜ : Set (Fin n)) := by
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
+    exact ⟨Ne.symm hu.2, Ne.symm hv.2⟩
+  obtain ⟨g, hg⟩ := twin_swap_iso G (a i) (b i) u v (htw i) ha hb
+  have hfix : ∀ t : ({u, v}ᶜ : Set (Fin n)), t.1 = w → (g t).1 = w := by
+    intro t ht
+    rw [hg t, ht, Equiv.swap_apply_of_ne_of_ne hw.1 hw.2]
+  have h := congrArg Subtype.val (hrig g hfix ⟨a i, ha⟩)
+  rw [hg] at h
+  simp only [Equiv.swap_apply_left] at h
+  exact hne i h.symm
+
+
+/-- Under integral H1 a twin pair is an orbit of the involution. -/
+theorem twin_tau (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (hH1 : H1w G τ) (a b : Fin n)
+    (hab : a ≠ b) (h : Twin G a b) : τ a = b := by
+  refine h1_no_pseudosimilar n G τ hH1 a b hab
+    ⟨isoOn (Equiv.swap a b) _ _ ?_ (fun x y _ _ => twin_swap_adj G a b h x y)⟩
+  intro x
+  simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+  rw [Equiv.swap_apply_eq_iff, Equiv.swap_apply_right]
+
+/-- **Twin clause.**  If `a`, `b` are twins, a 2-card automorphism of `G - {a, v}` that fixes `b`
+preserves the trace of `N(a)`: the automorphism clause of C10 holds at the base triple
+`(a, v, b)` for free. -/
+theorem twin_auto_clause (G : SimpleGraph (Fin n)) (a b v : Fin n) (hab : a ≠ b) (hvb : v ≠ b)
+    (h : Twin G a b)
+    (g : G.induce ({a, v}ᶜ : Set (Fin n)) ≃g G.induce ({a, v}ᶜ : Set (Fin n)))
+    (hg : ∀ t : ({a, v}ᶜ : Set (Fin n)), t.1 = b → (g t).1 = b) :
+    ∀ t : ({a, v}ᶜ : Set (Fin n)), G.Adj a (g t).1 ↔ G.Adj a t.1 := by
+  have hb : b ∈ ({a, v}ᶜ : Set (Fin n)) := by
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
+    exact ⟨Ne.symm hab, Ne.symm hvb⟩
+  have hgb : g ⟨b, hb⟩ = ⟨b, hb⟩ := Subtype.ext (hg ⟨b, hb⟩ rfl)
+  intro t
+  by_cases htb : t.1 = b
+  · rw [hg t htb, htb]
+  · have hta : t.1 ≠ a := by
+      have := t.2
+      simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at this
+      exact this.1
+    have hga : (g t).1 ≠ a := by
+      have := (g t).2
+      simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at this
+      exact this.1
+    have hgtb : (g t).1 ≠ b := by
+      intro h'
+      have : g t = g ⟨b, hb⟩ := by rw [hgb]; exact Subtype.ext h'
+      exact htb (congrArg Subtype.val (g.injective this))
+    have hrel : G.Adj b (g t).1 ↔ G.Adj b t.1 := by
+      have := g.map_rel_iff (a := ⟨b, hb⟩) (b := t)
+      rw [hgb] at this
+      exact this
+    rw [h (g t).1 hga hgtb, h t.1 hta htb]
+    exact hrel
+
+/-! ### The corrected residual `TameTriple` -/
+
+/-- The set `T1` of C10 at `(u, v, w)` is empty: every pointed 2-card copy inside the degree
+window is a mate.  (Second clause of `RigidTriple`, verbatim.) -/
+def T1Empty (G : SimpleGraph (Fin n)) (u v w : Fin n) : Prop :=
+  ∀ p1 p2 p3 : Fin n, p1 ≠ p2 → p1 ≠ p3 → p2 ≠ p3 →
+    (∃ e : G.induce ({p1, p2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), ∀ t : ({p1, p2}ᶜ : Set (Fin n)), t.1 = p3 → (e t).1 = w) →
+    (G.Adj u v → ((G.neighborSet p1).ncard + 1 = (G.neighborSet v).ncard ∨ (G.neighborSet p1).ncard = (G.neighborSet v).ncard)) →
+    (¬ G.Adj u v → ((G.neighborSet p1).ncard = (G.neighborSet v).ncard ∨ (G.neighborSet p1).ncard = (G.neighborSet v).ncard + 1)) →
+    ∃ x' y' z' : Fin n, TT G x' y' z' u v w ∧ ∃ e : G.induce ({p1}ᶜ : Set (Fin n)) ≃g G.induce ({y'}ᶜ : Set (Fin n)), ∀ t : ({p1}ᶜ : Set (Fin n)), (t.1 = p2 → (e t).1 = x') ∧ (t.1 = p3 → (e t).1 = z')
+
+/-- **Corrected residual `TameTriple`.**  A triple `(u, v, w)` with the automorphism clause of
+C10 (verbatim: for every triple of the pointed type of `(u, v, w)`, a 2-card automorphism fixing
+the third vertex preserves the trace of the first neighbourhood or all degrees) and `T1 = ∅`.
+Unlike `RigidTriple` it tolerates twin transpositions. -/
+def TameTriple (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  ∃ u v w : Fin n, u ≠ v ∧ u ≠ w ∧ v ≠ w ∧
+    (∀ x y z : Fin n, TT G x y z u v w →
+      ∀ g : G.induce ({x, y}ᶜ : Set (Fin n)) ≃g G.induce ({x, y}ᶜ : Set (Fin n)),
+      (∀ t : ({x, y}ᶜ : Set (Fin n)), t.1 = z → (g t).1 = z) →
+      (∀ t : ({x, y}ᶜ : Set (Fin n)), G.Adj x (g t).1 ↔ G.Adj x t.1) ∨
+      (∀ t : ({x, y}ᶜ : Set (Fin n)), (G.neighborSet (g t).1).ncard = (G.neighborSet t.1).ncard)) ∧
+    T1Empty G u v w
+
+/-- A tame triple puts the graph in the checked class W3 (no H1 needed). -/
+theorem w3_of_tameTriple (n : ℕ) (G : SimpleGraph (Fin n)) (h : TameTriple n G) : W3 n G := by
+  classical
+  obtain ⟨u, v, w, huv, huw, hvw, haut, hcop⟩ := h
+  refine ⟨u, v, w, huv, huw, hvw, ?_, haut⟩
+  have hT1 : {p : Fin n × Fin n × Fin n | p.1 ≠ p.2.1 ∧ p.1 ≠ p.2.2 ∧ p.2.1 ≠ p.2.2 ∧ (∃ e : G.induce ({p.1, p.2.1}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), ∀ t : ({p.1, p.2.1}ᶜ : Set (Fin n)), t.1 = p.2.2 → (e t).1 = w) ∧ (G.Adj u v → ((G.neighborSet p.1).ncard + 1 = (G.neighborSet v).ncard ∨ (G.neighborSet p.1).ncard = (G.neighborSet v).ncard)) ∧ (¬ G.Adj u v → ((G.neighborSet p.1).ncard = (G.neighborSet v).ncard ∨ (G.neighborSet p.1).ncard = (G.neighborSet v).ncard + 1)) ∧ ¬ ∃ x' y' z' : Fin n, (x' ≠ y' ∧ x' ≠ z' ∧ y' ≠ z' ∧ ∃ e : G.induce ({x'}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ t : ({x'}ᶜ : Set (Fin n)), (t.1 = y' → (e t).1 = v) ∧ (t.1 = z' → (e t).1 = w)) ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({y'}ᶜ : Set (Fin n)), ∀ t : ({p.1}ᶜ : Set (Fin n)), (t.1 = p.2.1 → (e t).1 = x') ∧ (t.1 = p.2.2 → (e t).1 = z')} = ∅ := by
+    ext p
+    simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+    rintro ⟨h12, h13, h23, hiso, hwA, hwN, hnot⟩
+    exact hnot (hcop p.1 p.2.1 p.2.2 h12 h13 h23 hiso hwA hwN)
+  rw [hT1, Set.ncard_empty]
+  exact (Set.ncard_pos (Set.toFinite _)).mpr
+    ⟨(u, v, w), huv, huw, hvw, SimpleGraph.Iso.refl, fun t => ⟨fun ht => ht, fun ht => ht⟩⟩
+
+/-- Leaf consequence: the negated W3 conjunct C10 forbids every tame triple. -/
+theorem no_tameTriple_of_C10 (n : ℕ) (G : SimpleGraph (Fin n)) (h10 : ¬ W3 n G) :
+    ¬ TameTriple n G := fun h => h10 (w3_of_tameTriple n G h)
+
+/-- **Corrected open residual of the W3 route (a candidate Prop, NOT proved; a statement probe
+only).**  The positive conjuncts of the D leaf force a tame triple.  With `w3_of_tameTriple` this
+would contradict C10 and make the leaf empty.  It holds on every explicit graph profiled so far
+(scripts, round 75), including the twin graph TW4 that kills `ResidualRigidTriple`. -/
+def ResidualTameTriple : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)), G.Connected → Gᶜ.Connected →
+    (∀ u v : Fin n, G.edist u v ≤ 2 ∧ Gᶜ.edist u v ≤ 2) →
+    (∃ τ : Fin n ≃ Fin n, (∀ x : Fin n, τ (τ x) = x) ∧
+      (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ H1w G τ) →
+    (∀ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧
+      (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ H1w G τ) →
+      ¬ (SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧
+        ¬ (G.Adj i j ↔ G.Adj i (τ j)))).IsAcyclic) →
+    TameTriple n G
+
+/-! ### A pair condition without mates or stabilisers: `WTame` -/
+
+/-- **`WTame`.**  Every 2-card isomorphism onto `G - {u, v}` from a pair `(p1, p2)` whose first
+vertex lies in the degree window of C10 carries the trace of `N(p2)` onto the trace of `N(u)`
+(it extends to a card isomorphism `G - p1 → G - v` with `p2 ↦ u`). -/
+def WTame (G : SimpleGraph (Fin n)) (u v : Fin n) : Prop :=
+  ∀ p1 p2 : Fin n, p1 ≠ p2 →
+    (G.Adj u v → ((G.neighborSet p1).ncard + 1 = (G.neighborSet v).ncard ∨ (G.neighborSet p1).ncard = (G.neighborSet v).ncard)) →
+    (¬ G.Adj u v → ((G.neighborSet p1).ncard = (G.neighborSet v).ncard ∨ (G.neighborSet p1).ncard = (G.neighborSet v).ncard + 1)) →
+    ∀ e : G.induce ({p1, p2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)),
+      ∀ t : ({p1, p2}ᶜ : Set (Fin n)), G.Adj u (e t).1 ↔ G.Adj p2 t.1
+
+/-- Extension of a bijection between 2-cards to a permutation: `p1 ↦ v`, `p2 ↦ u`. -/
+def ext2 {p1 p2 u v : Fin n} (h12 : p1 ≠ p2) (huv : u ≠ v)
+    (ψ : ({p1, p2}ᶜ : Set (Fin n)) ≃ ({u, v}ᶜ : Set (Fin n))) : Fin n ≃ Fin n where
+  toFun x := if h1 : x = p1 then v else if h2 : x = p2 then u else
+    (ψ ⟨x, by simp [h1, h2]⟩ : Fin n)
+  invFun y := if h1 : y = v then p1 else if h2 : y = u then p2 else
+    (ψ.symm ⟨y, by simp [h1, h2]⟩ : Fin n)
+  left_inv x := by
+    by_cases h1 : x = p1
+    · simp [h1]
+    · by_cases h2 : x = p2
+      · simp [h2, h12.symm, huv]
+      · have h3 := (ψ ⟨x, by simp [h1, h2]⟩).2
+        simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at h3
+        simp [h1, h2, h3.1, h3.2]
+  right_inv y := by
+    by_cases h1 : y = v
+    · simp [h1]
+    · by_cases h2 : y = u
+      · simp [h2, h12.symm, huv]
+      · have h3 := (ψ.symm ⟨y, by simp [h1, h2]⟩).2
+        simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at h3
+        simp [h1, h2, h3.1, h3.2]
+
+lemma ext2_fst {p1 p2 u v : Fin n} (h12 : p1 ≠ p2) (huv : u ≠ v)
+    (ψ : ({p1, p2}ᶜ : Set (Fin n)) ≃ ({u, v}ᶜ : Set (Fin n))) : ext2 h12 huv ψ p1 = v := by
+  simp [ext2]
+
+lemma ext2_snd {p1 p2 u v : Fin n} (h12 : p1 ≠ p2) (huv : u ≠ v)
+    (ψ : ({p1, p2}ᶜ : Set (Fin n)) ≃ ({u, v}ᶜ : Set (Fin n))) : ext2 h12 huv ψ p2 = u := by
+  simp [ext2, h12.symm]
+
+lemma ext2_mem {p1 p2 u v : Fin n} (h12 : p1 ≠ p2) (huv : u ≠ v)
+    (ψ : ({p1, p2}ᶜ : Set (Fin n)) ≃ ({u, v}ᶜ : Set (Fin n))) (x : Fin n)
+    (hx : x ∈ ({p1, p2}ᶜ : Set (Fin n))) : ext2 h12 huv ψ x = (ψ ⟨x, hx⟩ : Fin n) := by
+  have h := hx
+  simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at h
+  simp [ext2, h.1, h.2]
+
+/-- `WTame` makes `T1` empty at every third vertex: each window copy is a mate of `(u, v, w)`
+itself, through the extension of the 2-card isomorphism. -/
+theorem t1Empty_of_wtame (G : SimpleGraph (Fin n)) (u v w : Fin n) (huv : u ≠ v) (huw : u ≠ w)
+    (hvw : v ≠ w) (h : WTame G u v) : T1Empty G u v w := by
+  rintro p1 p2 p3 h12 h13 h23 ⟨e, he⟩ hwA hwN
+  have hN := h p1 p2 h12 hwA hwN e
+  refine ⟨u, v, w, ⟨huv, huw, hvw, SimpleGraph.Iso.refl, fun t => ⟨fun ht => ht, fun ht => ht⟩⟩, ?_⟩
+  have hσ1 : ext2 h12 huv e.toEquiv p1 = v := ext2_fst h12 huv e.toEquiv
+  have hσ2 : ext2 h12 huv e.toEquiv p2 = u := ext2_snd h12 huv e.toEquiv
+  have hσm : ∀ x (hx : x ∈ ({p1, p2}ᶜ : Set (Fin n))),
+      ext2 h12 huv e.toEquiv x = (e ⟨x, hx⟩ : Fin n) := fun x hx => ext2_mem h12 huv e.toEquiv x hx
+  have hp3 : p3 ∈ ({p1, p2}ᶜ : Set (Fin n)) := by
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
+    exact ⟨Ne.symm h13, Ne.symm h23⟩
+  refine ⟨isoOn (ext2 h12 huv e.toEquiv) _ _ ?_ ?_, ?_⟩
+  · intro x
+    simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+    exact ⟨fun hx hx' => hx ((ext2 h12 huv e.toEquiv).injective (hx'.trans hσ1.symm)),
+      fun hx hx' => hx (by rw [hx']; exact hσ1)⟩
+  · intro x y hx hy
+    simp only [Set.mem_compl_iff, Set.mem_singleton_iff] at hx hy
+    by_cases hx2 : x = p2
+    · by_cases hy2 : y = p2
+      · rw [hx2, hy2]
+        exact ⟨fun h' => absurd h' (G.loopless.irrefl _), fun h' => absurd h' (G.loopless.irrefl _)⟩
+      · have hym : y ∈ ({p1, p2}ᶜ : Set (Fin n)) := by
+          simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
+          exact ⟨hy, hy2⟩
+        rw [hx2, hσ2, hσm y hym]
+        exact hN ⟨y, hym⟩
+    · have hxm : x ∈ ({p1, p2}ᶜ : Set (Fin n)) := by
+        simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
+        exact ⟨hx, hx2⟩
+      by_cases hy2 : y = p2
+      · rw [hy2, hσ2, hσm x hxm, G.adj_comm, G.adj_comm x p2]
+        exact hN ⟨x, hxm⟩
+      · have hym : y ∈ ({p1, p2}ᶜ : Set (Fin n)) := by
+          simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
+          exact ⟨hy, hy2⟩
+        rw [hσm x hxm, hσm y hym]
+        exact e.map_rel_iff (a := ⟨x, hxm⟩) (b := ⟨y, hym⟩)
+  · intro t
+    refine ⟨fun ht => ?_, fun ht => ?_⟩
+    · show ext2 h12 huv e.toEquiv t.1 = u
+      rw [ht]
+      exact hσ2
+    · show ext2 h12 huv e.toEquiv t.1 = w
+      rw [ht, hσm p3 hp3]
+      exact he ⟨p3, hp3⟩ rfl
+
+/-- Restriction of a pointed card isomorphism to the 2-cards, with its values. -/
+lemma tt_restrict (G : SimpleGraph (Fin n)) (x y u v : Fin n)
+    (e : G.induce ({x}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n))) (_hy : y ≠ x)
+    (hcy : extE e y = v) :
+    ∃ f2 : G.induce ({x, y}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)),
+      ∀ t : ({x, y}ᶜ : Set (Fin n)), (f2 t).1 = extE e t.1 := by
+  have hmem : ∀ a, a ∈ ({x, y}ᶜ : Set (Fin n)) ↔ extE e a ∈ ({u, v}ᶜ : Set (Fin n)) := by
+    intro a
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
+    constructor
+    · rintro ⟨h1, h2⟩
+      exact ⟨fun h => h1 ((extE e).injective (h.trans (extE_a e).symm)),
+        fun h => h2 ((extE e).injective (h.trans hcy.symm))⟩
+    · rintro ⟨h1, h2⟩
+      exact ⟨fun h => h1 (by rw [h]; exact extE_a e), fun h => h2 (by rw [h]; exact hcy)⟩
+  refine ⟨isoOn (extE e) _ _ hmem (fun a b ha hb => ?_), fun t => rfl⟩
+  simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at ha hb
+  exact extE_adj e a b ha.1 hb.1
+
+/-- The two orders of a deleted pair give the same 2-card. -/
+lemma pair_comm_iso (G : SimpleGraph (Fin n)) (x y : Fin n) :
+    ∃ c : G.induce ({y, x}ᶜ : Set (Fin n)) ≃g G.induce ({x, y}ᶜ : Set (Fin n)),
+      ∀ t : ({y, x}ᶜ : Set (Fin n)), (c t).1 = t.1 := by
+  refine ⟨isoOn (Equiv.refl _) _ _ (fun a => ?_) (fun _ _ _ _ => Iff.rfl), fun t => rfl⟩
+  simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, Equiv.refl_apply,
+    or_comm]
+
+/-- The degree window of C10 is exactly the degree shift of a pointed card isomorphism. -/
+lemma window_of_tt (G : SimpleGraph (Fin n)) (x y u v : Fin n)
+    (e : G.induce ({x}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n))) (hy : y ≠ x)
+    (hcy : extE e y = v) :
+    (G.Adj u v → ((G.neighborSet y).ncard + 1 = (G.neighborSet v).ncard ∨ (G.neighborSet y).ncard = (G.neighborSet v).ncard)) ∧
+    (¬ G.Adj u v → ((G.neighborSet y).ncard = (G.neighborSet v).ncard ∨ (G.neighborSet y).ncard = (G.neighborSet v).ncard + 1)) := by
+  have hdeg := deg_extE e y hy
+  rw [hcy] at hdeg
+  constructor
+  · intro ha
+    rw [if_pos ha] at hdeg
+    by_cases hxy : G.Adj x y
+    · rw [if_pos hxy] at hdeg
+      right; omega
+    · rw [if_neg hxy] at hdeg
+      left; omega
+  · intro ha
+    rw [if_neg ha] at hdeg
+    by_cases hxy : G.Adj x y
+    · rw [if_pos hxy] at hdeg
+      right; omega
+    · rw [if_neg hxy] at hdeg
+      left; omega
+
+/-- `WTame` gives the automorphism clause of C10 at every triple of the pointed type of
+`(u, v, w)`, for every 2-card automorphism (no stabiliser condition is needed). -/
+theorem auto_of_wtame (G : SimpleGraph (Fin n)) (u v w : Fin n) (h : WTame G u v)
+    (x y z : Fin n) (hT : TT G x y z u v w)
+    (g : G.induce ({x, y}ᶜ : Set (Fin n)) ≃g G.induce ({x, y}ᶜ : Set (Fin n))) :
+    ∀ t : ({x, y}ᶜ : Set (Fin n)), G.Adj x (g t).1 ↔ G.Adj x t.1 := by
+  obtain ⟨hxy, -, -, e, he⟩ := hT
+  have hy : y ≠ x := Ne.symm hxy
+  have hcy : extE e y = v := by
+    rw [extE_ne e hy]
+    exact (he ⟨y, hy⟩).1 rfl
+  obtain ⟨hwA, hwN⟩ := window_of_tt G x y u v e hy hcy
+  obtain ⟨f2, -⟩ := tt_restrict G x y u v e hy hcy
+  obtain ⟨c, hc⟩ := pair_comm_iso G x y
+  have hP0 := h y x hy hwA hwN (c.trans f2)
+  have hP1 := h y x hy hwA hwN (c.trans (g.trans f2))
+  have hm : ∀ a : ({x, y}ᶜ : Set (Fin n)), a.1 ∈ ({y, x}ᶜ : Set (Fin n)) := by
+    intro a
+    have := a.2
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at this ⊢
+    exact ⟨this.2, this.1⟩
+  have hc' : ∀ a : ({x, y}ᶜ : Set (Fin n)), c ⟨a.1, hm a⟩ = a := fun a => Subtype.ext (hc _)
+  intro t
+  have h1 := hP1 ⟨t.1, hm t⟩
+  have h0 := hP0 ⟨(g t).1, hm (g t)⟩
+  have e1 : (c.trans (g.trans f2)) ⟨t.1, hm t⟩ = f2 (g t) := by
+    show f2 (g (c ⟨t.1, hm t⟩)) = _
+    rw [hc' t]
+  have e0 : (c.trans f2) ⟨(g t).1, hm (g t)⟩ = f2 (g t) := by
+    show f2 (c ⟨(g t).1, hm (g t)⟩) = _
+    rw [hc' (g t)]
+  rw [e1] at h1
+  rw [e0] at h0
+  exact h0.symm.trans h1
+
+/-- A `WTame` pair and any third vertex form a tame triple (no H1 needed). -/
+theorem tameTriple_of_wtame (G : SimpleGraph (Fin n)) (u v w : Fin n) (huv : u ≠ v)
+    (huw : u ≠ w) (hvw : v ≠ w) (h : WTame G u v) : TameTriple n G :=
+  ⟨u, v, w, huv, huw, hvw, fun x y z hT g _ => Or.inl (auto_of_wtame G u v w h x y z hT g),
+    t1Empty_of_wtame G u v w huv huw hvw h⟩
+
+/-- A `WTame` pair puts a graph on at least three vertices in the checked class W3. -/
+theorem w3_of_wtame (G : SimpleGraph (Fin n)) (u v w : Fin n) (huv : u ≠ v)
+    (huw : u ≠ w) (hvw : v ≠ w) (h : WTame G u v) : W3 n G :=
+  w3_of_tameTriple n G (tameTriple_of_wtame G u v w huv huw hvw h)
+
+/-- **Leaf consequence of C10 (right polarity: an existence statement on leaf members).**
+Outside W3, every pair `(u, v)` has a window 2-card isomorphism onto `G - {u, v}` that does not
+carry the trace of `N(p2)` onto the trace of `N(u)`. -/
+theorem exotic_of_c10 (G : SimpleGraph (Fin n)) (h10 : ¬ W3 n G) (u v w : Fin n) (huv : u ≠ v)
+    (huw : u ≠ w) (hvw : v ≠ w) :
+    ∃ p1 p2 : Fin n, p1 ≠ p2 ∧
+      (G.Adj u v → ((G.neighborSet p1).ncard + 1 = (G.neighborSet v).ncard ∨ (G.neighborSet p1).ncard = (G.neighborSet v).ncard)) ∧
+      (¬ G.Adj u v → ((G.neighborSet p1).ncard = (G.neighborSet v).ncard ∨ (G.neighborSet p1).ncard = (G.neighborSet v).ncard + 1)) ∧
+      ∃ e : G.induce ({p1, p2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)),
+        ∃ t : ({p1, p2}ᶜ : Set (Fin n)), ¬ (G.Adj u (e t).1 ↔ G.Adj p2 t.1) := by
+  by_contra hcon
+  refine h10 (w3_of_wtame G u v w huv huw hvw fun p1 p2 h12 hwA hwN e t => ?_)
+  by_contra ht
+  exact hcon ⟨p1, p2, h12, hwA, hwN, e, t, ht⟩
+
+/-! ### Shape of a W3 witness -/
+
+/-- The degree window of C10 at `(u, v)`, as a condition on a vertex `p`. -/
+def InWindow (G : SimpleGraph (Fin n)) (u v p : Fin n) : Prop :=
+  (G.Adj u v → ((G.neighborSet p).ncard + 1 = (G.neighborSet v).ncard ∨ (G.neighborSet p).ncard = (G.neighborSet v).ncard)) ∧
+  (¬ G.Adj u v → ((G.neighborSet p).ncard = (G.neighborSet v).ncard ∨ (G.neighborSet p).ncard = (G.neighborSet v).ncard + 1))
+
+/-- `(u, v, w)` is a mate of a triple of its own pointed type. -/
+def SelfMate (G : SimpleGraph (Fin n)) (u v w : Fin n) : Prop :=
+  ∃ x' y' z' : Fin n, TT G x' y' z' u v w ∧ ∃ e : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({y'}ᶜ : Set (Fin n)), ∀ t : ({u}ᶜ : Set (Fin n)), (t.1 = v → (e t).1 = x') ∧ (t.1 = w → (e t).1 = z')
+
+/-- If `deg u` lies in the window of `(u, v)` and `(u, v, w)` is not a mate of its own type, then
+`T2 ⊆ T1`, so the counting clause of C10 fails at `(u, v, w)`. -/
+theorem t1_ge_of_window (G : SimpleGraph (Fin n)) (u v w : Fin n) (hwin : InWindow G u v u)
+    (hnm : ¬ SelfMate G u v w) :
+    ¬ ({p : Fin n × Fin n × Fin n | p.1 ≠ p.2.1 ∧ p.1 ≠ p.2.2 ∧ p.2.1 ≠ p.2.2 ∧ (∃ e : G.induce ({p.1, p.2.1}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), ∀ t : ({p.1, p.2.1}ᶜ : Set (Fin n)), t.1 = p.2.2 → (e t).1 = w) ∧ (G.Adj u v → ((G.neighborSet p.1).ncard + 1 = (G.neighborSet v).ncard ∨ (G.neighborSet p.1).ncard = (G.neighborSet v).ncard)) ∧ (¬ G.Adj u v → ((G.neighborSet p.1).ncard = (G.neighborSet v).ncard ∨ (G.neighborSet p.1).ncard = (G.neighborSet v).ncard + 1)) ∧ ¬ ∃ x' y' z' : Fin n, (x' ≠ y' ∧ x' ≠ z' ∧ y' ≠ z' ∧ ∃ e : G.induce ({x'}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ t : ({x'}ᶜ : Set (Fin n)), (t.1 = y' → (e t).1 = v) ∧ (t.1 = z' → (e t).1 = w)) ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({y'}ᶜ : Set (Fin n)), ∀ t : ({p.1}ᶜ : Set (Fin n)), (t.1 = p.2.1 → (e t).1 = x') ∧ (t.1 = p.2.2 → (e t).1 = z')}.ncard < {p : Fin n × Fin n × Fin n | p.1 ≠ p.2.1 ∧ p.1 ≠ p.2.2 ∧ p.2.1 ≠ p.2.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ t : ({p.1}ᶜ : Set (Fin n)), (t.1 = p.2.1 → (e t).1 = v) ∧ (t.1 = p.2.2 → (e t).1 = w)}.ncard) := by
+  classical
+  refine not_lt.mpr (Set.ncard_le_ncard ?_ (Set.toFinite _))
+  rintro ⟨x, y, z⟩ ⟨hxy, hxz, hyz, e, he⟩
+  dsimp only at hxy hxz hyz e he
+  have hy : y ≠ x := Ne.symm hxy
+  have hz : z ≠ x := Ne.symm hxz
+  have hcy : extE e y = v := by
+    rw [extE_ne e hy]
+    exact (he ⟨y, hy⟩).1 rfl
+  have hcz : extE e z = w := by
+    rw [extE_ne e hz]
+    exact (he ⟨z, hz⟩).2 rfl
+  have hd : (G.neighborSet x).ncard = (G.neighborSet u).ncard := by
+    have h1 := cardIsoWalkEq n G x u ⟨e⟩ 1
+    rw [wk_one, wk_one] at h1
+    exact_mod_cast h1
+  refine ⟨hxy, hxz, hyz, ?_, ?_, ?_, ?_⟩
+  · obtain ⟨f2, hf2⟩ := tt_restrict G x y u v e hy hcy
+    exact ⟨f2, fun t ht => by rw [hf2, ht, hcz]⟩
+  · intro ha
+    dsimp only
+    rw [hd]
+    exact hwin.1 ha
+  · intro ha
+    dsimp only
+    rw [hd]
+    exact hwin.2 ha
+  · rintro ⟨x', y', z', hT, e2, he2⟩
+    dsimp only at e2 he2
+    refine hnm ⟨x', y', z', hT, e.symm.trans e2, fun t => ⟨fun ht => ?_, fun ht => ?_⟩⟩
+    · have hey : e ⟨y, hy⟩ = t := Subtype.ext (by rw [ht]; exact (he ⟨y, hy⟩).1 rfl)
+      have hsy : e.symm t = ⟨y, hy⟩ := by rw [← hey, RelIso.symm_apply_apply]
+      show (e2 (e.symm t)).1 = x'
+      rw [hsy]
+      exact (he2 ⟨y, hy⟩).1 rfl
+    · have hez : e ⟨z, hz⟩ = t := Subtype.ext (by rw [ht]; exact (he ⟨z, hz⟩).2 rfl)
+      have hsz : e.symm t = ⟨z, hz⟩ := by rw [← hez, RelIso.symm_apply_apply]
+      show (e2 (e.symm t)).1 = z'
+      rw [hsz]
+      exact (he2 ⟨z, hz⟩).2 rfl
+
+/-- **Shape of a W3 witness (no H1).**  A witness triple of W3 has `deg u` outside the degree
+window of `(u, v)`, or is a mate of a triple of its own pointed type. -/
+theorem w3_shape (n : ℕ) (G : SimpleGraph (Fin n)) (h : W3 n G) :
+    ∃ u v w : Fin n, u ≠ v ∧ u ≠ w ∧ v ≠ w ∧ (¬ InWindow G u v u ∨ SelfMate G u v w) := by
+  obtain ⟨u, v, w, huv, huw, hvw, hlt, -⟩ := h
+  refine ⟨u, v, w, huv, huw, hvw, ?_⟩
+  by_contra hcon
+  rw [not_or, not_not] at hcon
+  exact t1_ge_of_window G u v w hcon.1 hcon.2 hlt
+
+/-- Under integral H1 a self-mate triple is swap-like: `u` is moved, and some card isomorphism
+`G - u → G - τ u` or card automorphism of `G - u` sends `v` into the orbit of `u`. -/
+theorem selfMate_moved (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (hτ : ∀ x, τ (τ x) = x)
+    (hH1 : H1w G τ) (u v w : Fin n) (h : SelfMate G u v w) :
+    τ u ≠ u ∧ ∃ y' : Fin n, (y' = u ∨ y' = τ u) ∧
+      ∃ e : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({y'}ᶜ : Set (Fin n)),
+        ∀ t : ({u}ᶜ : Set (Fin n)), t.1 = v → ((e t).1 = u ∨ (e t).1 = τ u) ∧ (e t).1 ≠ y' := by
+  obtain ⟨x', y', z', hT, e, he⟩ := h
+  have hx' := tt_fst_orbit G τ hτ hH1 x' y' z' u v w hT
+  have hy' := card_iso_orbit n G τ hH1 u y' ⟨e⟩
+  have hne : x' ≠ y' := hT.1
+  refine ⟨?_, y', hy', e, fun t ht => ⟨?_, ?_⟩⟩
+  · intro hfix
+    rw [hfix] at hx' hy'
+    rcases hx' with h1 | h1 <;> rcases hy' with h2 | h2 <;> exact hne (h1.trans h2.symm)
+  · rw [(he t).1 ht]
+    exact hx'
+  · exact (e t).2
+
+end r75
+
+#print axioms Recon.Scratch.R74TW.aut_orbit
+#print axioms Recon.Scratch.R74TW.twoCard_aut_ext
+#print axioms Recon.Scratch.R74TW.twoCard_aut_orbit
+#print axioms Recon.Scratch.R74TW.not_rigidTriple_of_four_twins
+#print axioms Recon.Scratch.R74TW.twin_tau
+#print axioms Recon.Scratch.R74TW.twin_auto_clause
+#print axioms Recon.Scratch.R74TW.w3_of_tameTriple
+#print axioms Recon.Scratch.R74TW.t1Empty_of_wtame
+#print axioms Recon.Scratch.R74TW.auto_of_wtame
+#print axioms Recon.Scratch.R74TW.w3_of_wtame
+#print axioms Recon.Scratch.R74TW.exotic_of_c10
+#print axioms Recon.Scratch.R74TW.t1_ge_of_window
+#print axioms Recon.Scratch.R74TW.w3_shape
+#print axioms Recon.Scratch.R74TW.selfMate_moved
+
+end Recon.Scratch.R74TW

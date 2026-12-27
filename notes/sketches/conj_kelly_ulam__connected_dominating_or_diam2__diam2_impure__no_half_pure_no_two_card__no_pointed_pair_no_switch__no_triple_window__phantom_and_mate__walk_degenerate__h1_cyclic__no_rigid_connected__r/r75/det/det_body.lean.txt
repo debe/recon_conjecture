@@ -1,0 +1,828 @@
+/-! ## ROUND 75 ADDITIONS (line DET; thinker draft, nothing here is checked) -/
+
+section R75
+
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+variable {n : ℕ}
+
+/-- A bijection of the complements of two pairs extends to a permutation with prescribed values
+on the first pair. -/
+lemma ext_two {u p v q : Fin n} (hup : u ≠ p)
+    (ψ : ({u, p}ᶜ : Set (Fin n)) ≃ ({v, q}ᶜ : Set (Fin n))) :
+    ∃ π : Fin n ≃ Fin n, π u = q ∧ π p = v ∧ ∀ x : ({u, p}ᶜ : Set (Fin n)), π x.1 = (ψ x).1 := by
+  classical
+  let σ : Equiv.Perm (Fin n) := Equiv.extendSubtype ψ
+  have hσ : ∀ x : ({u, p}ᶜ : Set (Fin n)), σ x.1 = (ψ x).1 := fun x =>
+    Equiv.extendSubtype_apply_of_mem ψ x.1 x.2
+  have hnot : ∀ x : Fin n, x ∉ ({u, p}ᶜ : Set (Fin n)) → σ x ∉ ({v, q}ᶜ : Set (Fin n)) := fun x hx =>
+    Equiv.extendSubtype_not_mem ψ x hx
+  have hu : σ u = v ∨ σ u = q := by
+    have := hnot u (by simp)
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_not] at this
+    exact this
+  have hp : σ p = v ∨ σ p = q := by
+    have := hnot p (by simp)
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_not] at this
+    exact this
+  have hne : σ u ≠ σ p := fun h => hup (σ.injective h)
+  have hfix : ∀ x : ({u, p}ᶜ : Set (Fin n)), Equiv.swap v q (ψ x).1 = (ψ x).1 := by
+    intro x
+    have hx := (ψ x).2
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hx
+    exact Equiv.swap_apply_of_ne_of_ne hx.1 hx.2
+  rcases hu with hu | hu
+  · have hp' : σ p = q := by
+      rcases hp with hp | hp
+      · exact (hne (hu.trans hp.symm)).elim
+      · exact hp
+    refine ⟨σ.trans (Equiv.swap v q), ?_, ?_, fun x => ?_⟩
+    · simp [hu]
+    · simp [hp']
+    · simp only [Equiv.trans_apply, hσ x, hfix x]
+  · have hp' : σ p = v := by
+      rcases hp with hp | hp
+      · exact hp
+      · exact (hne (hu.trans hp.symm)).elim
+    exact ⟨σ, hu, hp', hσ⟩
+
+/-- **Converse of `phantom_two_card`.**  A 2-card isomorphism `ψ : G - {u,p} ≅ G - {v,q}` that
+carries the trace of `N_K(u)` onto the trace of `N_G(q)` extends (by `u ↦ q`) to a card
+isomorphism `K - p ≅ G - v`, for every `K` that agrees with `G` off `u`. -/
+theorem card_of_triple (G K : SimpleGraph (Fin n)) (u v p q : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) (hpu : p ≠ u)
+    (ψ : G.induce ({u, p}ᶜ : Set (Fin n)) ≃g G.induce ({v, q}ᶜ : Set (Fin n)))
+    (hψ : ∀ x : ({u, p}ᶜ : Set (Fin n)), G.Adj q (ψ x).1 ↔ K.Adj u x.1) :
+    Nonempty (K.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n))) := by
+  classical
+  obtain ⟨π, hπu, hπp, hπ⟩ := ext_two (Ne.symm hpu) ψ.toEquiv
+  have hCD : ∀ x : Fin n, x ∈ ({p}ᶜ : Set (Fin n)) ↔ π x ∈ ({v}ᶜ : Set (Fin n)) := by
+    intro x
+    simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+    rw [← hπp]
+    exact not_congr π.injective.eq_iff.symm
+  have hmem : ∀ x : Fin n, x ≠ u → x ≠ p → x ∈ ({u, p}ᶜ : Set (Fin n)) := by
+    intro x h1 h2; simp [h1, h2]
+  have hux : ∀ y : Fin n, y ≠ u → y ≠ p → (G.Adj (π u) (π y) ↔ K.Adj u y) := by
+    intro y hy hyp
+    have h := hψ ⟨y, hmem y hy hyp⟩
+    have h2 := hπ ⟨y, hmem y hy hyp⟩
+    simp only at h2
+    rw [hπu, h2]
+    exact h
+  refine ⟨isoOn (G := K) (H := G) π _ _ hCD (fun x y hx hy => ?_)⟩
+  have hxp : x ≠ p := by simpa using hx
+  have hyp : y ≠ p := by simpa using hy
+  by_cases hxu : x = u
+  · by_cases hyu : y = u
+    · subst hxu; subst hyu; simp
+    · subst hxu
+      exact hux y hyu hyp
+  · by_cases hyu : y = u
+    · subst hyu
+      rw [G.adj_comm, K.adj_comm]
+      exact hux x hxu hxp
+    · have h1 := hπ ⟨x, hmem x hxu hxp⟩
+      have h2 := hπ ⟨y, hmem y hyu hyp⟩
+      simp only at h1 h2
+      rw [h1, h2, hagree x y hxu hyu]
+      exact ψ.map_rel_iff (a := ⟨x, hmem x hxu hxp⟩) (b := ⟨y, hmem y hyu hyp⟩)
+
+/-- The one-vertex re-extension `(G - u) + (u joined to N)`. -/
+def reext (G : SimpleGraph (Fin n)) (u : Fin n) (N : Set (Fin n)) : SimpleGraph (Fin n) :=
+  SimpleGraph.fromRel (fun a b => (a ≠ u ∧ b ≠ u ∧ G.Adj a b) ∨ (a = u ∧ b ∈ N))
+
+lemma reext_off (G : SimpleGraph (Fin n)) (u : Fin n) (N : Set (Fin n)) (a b : Fin n)
+    (ha : a ≠ u) (hb : b ≠ u) : (reext G u N).Adj a b ↔ G.Adj a b := by
+  unfold reext
+  rw [SimpleGraph.fromRel_adj]
+  constructor
+  · rintro ⟨_, h | h⟩
+    · rcases h with h | h
+      · exact h.2.2
+      · exact (ha h.1).elim
+    · rcases h with h | h
+      · exact h.2.2.symm
+      · exact (hb h.1).elim
+  · intro h
+    exact ⟨G.ne_of_adj h, Or.inl (Or.inl ⟨ha, hb, h⟩)⟩
+
+lemma reext_u (G : SimpleGraph (Fin n)) (u : Fin n) (N : Set (Fin n)) (x : Fin n) (hx : x ≠ u) :
+    (reext G u N).Adj u x ↔ x ∈ N := by
+  unfold reext
+  rw [SimpleGraph.fromRel_adj]
+  constructor
+  · rintro ⟨_, h | h⟩
+    · rcases h with h | h
+      · exact (h.1 rfl).elim
+      · exact h.2
+    · rcases h with h | h
+      · exact (h.2.1 rfl).elim
+      · exact (hx h.1).elim
+  · intro h
+    exact ⟨Ne.symm hx, Or.inl (Or.inr ⟨rfl, h⟩)⟩
+
+/-- `K` agreeing with `G` off `u` is the re-extension of `G - u` by its own neighbourhood of `u`. -/
+lemma eq_reext (G K : SimpleGraph (Fin n)) (u : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) :
+    K = reext G u (K.neighborSet u) := by
+  ext a b
+  by_cases ha : a = u
+  · by_cases hb : b = u
+    · subst ha; subst hb; simp
+    · subst ha
+      rw [reext_u G a _ b hb]
+      rfl
+  · by_cases hb : b = u
+    · subst hb
+      rw [K.adj_comm, (reext G b (K.neighborSet b)).adj_comm, reext_u G b _ a ha]
+      rfl
+    · rw [reext_off G u _ a b ha hb]
+      exact hagree a b ha hb
+
+/-- An automorphism of the card `G - u` carrying `N_K(u)` onto `N_G(u)` gives `G ≅ K` (no H1). -/
+lemma iso_of_orbit (G K : SimpleGraph (Fin n)) (u : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b))
+    (φ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)))
+    (hφ : ∀ x : ({u}ᶜ : Set (Fin n)), G.Adj u (φ x).1 ↔ K.Adj u x.1) : Nonempty (G ≃g K) := by
+  classical
+  let f : K.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)) :=
+    isoOn (G := K) (H := G) (Equiv.refl (Fin n)) _ _ (fun x => Iff.rfl)
+      (fun x y hx hy => (hagree x y (by simpa using hx) (by simpa using hy)).symm)
+  let g : Recon.card K u ≃g Recon.card G u := f.trans φ
+  have hgu : extE g u = u := extE_a g
+  have hgx : ∀ x : Fin n, ∀ hx : x ≠ u, extE g x = (φ ⟨x, hx⟩).1 := by
+    intro x hx
+    rw [extE_ne g hx]
+    rfl
+  have hadj : ∀ a b : Fin n, G.Adj (extE g a) (extE g b) ↔ K.Adj a b := by
+    intro a b
+    by_cases ha : a = u
+    · by_cases hb : b = u
+      · subst ha; subst hb; simp
+      · subst ha
+        rw [hgu, hgx b hb]
+        exact hφ ⟨b, hb⟩
+    · by_cases hb : b = u
+      · subst hb
+        rw [hgu, hgx a ha, G.adj_comm, K.adj_comm]
+        exact hφ ⟨a, ha⟩
+      · exact extE_adj g a b ha hb
+  exact ⟨(⟨extE g, fun {a b} => hadj a b⟩ : K ≃g G).symm⟩
+
+/-- Conversely, under integral H1 an isomorphism `G ≅ K` onto a re-extension of `G - u` can be
+normalised to fix `u`, and then restricts to an automorphism of the card carrying `N_K(u)` onto
+`N_G(u)`.  (`card_iso_orbit` is the only use of H1.) -/
+lemma orbit_of_iso (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (haut : ∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) (hH1 : H1w G τ) (u : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) (θ : G ≃g K) :
+    ∃ φ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)),
+      ∀ x : ({u}ᶜ : Set (Fin n)), G.Adj u (φ x).1 ↔ K.Adj u x.1 := by
+  classical
+  have hθ : ∃ θ' : G ≃g K, θ' u = u := by
+    obtain ⟨c⟩ := iso_cards θ (θ.symm u)
+    rw [RelIso.apply_symm_apply] at c
+    let f : K.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)) :=
+      isoOn (G := K) (H := G) (Equiv.refl (Fin n)) _ _ (fun x => Iff.rfl)
+        (fun x y hx hy => (hagree x y (by simpa using hx) (by simpa using hy)).symm)
+    have h := card_iso_orbit n G τ hH1 u (θ.symm u) ⟨(c.trans f).symm⟩
+    rcases h with h | h
+    · exact ⟨θ, (congrArg θ h.symm).trans (RelIso.apply_symm_apply θ u)⟩
+    · let T : G ≃g G := ⟨τ, fun {a b} => haut a b⟩
+      refine ⟨T.trans θ, ?_⟩
+      show θ (τ u) = u
+      exact (congrArg θ h.symm).trans (RelIso.apply_symm_apply θ u)
+  obtain ⟨θ', hθu⟩ := hθ
+  have hsu : θ'.symm u = u :=
+    (congrArg θ'.symm hθu.symm).trans (RelIso.symm_apply_apply θ' u)
+  have hCD : ∀ x : Fin n, x ∈ ({u}ᶜ : Set (Fin n)) ↔ θ'.symm.toEquiv x ∈ ({u}ᶜ : Set (Fin n)) := by
+    intro x
+    simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+    constructor
+    · intro hx h
+      apply hx
+      have : θ'.symm x = θ'.symm u := by rw [hsu]; exact h
+      exact θ'.symm.injective this
+    · intro hx h
+      apply hx
+      subst h
+      exact hsu
+  refine ⟨isoOn (G := G) (H := G) θ'.symm.toEquiv _ _ hCD (fun x y hx hy => ?_), fun x => ?_⟩
+  · have hx' : x ≠ u := by simpa using hx
+    have hy' : y ≠ u := by simpa using hy
+    rw [← hagree x y hx' hy']
+    exact θ'.symm.map_rel_iff
+  · show G.Adj u (θ'.symm x.1) ↔ _
+    have := θ'.symm.map_rel_iff (a := u) (b := x.1)
+    rw [hsu] at this
+    exact this
+
+/-- **G-only form of `TwoCardDet`.**  For every 2-card isomorphism `ψ : G - {u,p} ≅ G - {v,q}`
+(`p ≠ u`, `q ≠ v`) and every completion `N` (of size `deg u`, avoiding `u`) of the pulled-back
+trace `ψ⁻¹ (N(q))`, some automorphism of the card `G - u` carries `N` onto `N(u)`. -/
+def TwoCardOrb (G : SimpleGraph (Fin n)) (u v : Fin n) : Prop :=
+  ∀ p q : Fin n, p ≠ u → q ≠ v →
+    ∀ ψ : G.induce ({u, p}ᶜ : Set (Fin n)) ≃g G.induce ({v, q}ᶜ : Set (Fin n)),
+    ∀ N : Set (Fin n), u ∉ N → N.ncard = (G.neighborSet u).ncard →
+      (∀ x : ({u, p}ᶜ : Set (Fin n)), G.Adj q (ψ x).1 ↔ x.1 ∈ N) →
+      ∃ φ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)),
+        ∀ x : ({u}ᶜ : Set (Fin n)), G.Adj u (φ x).1 ↔ x.1 ∈ N
+
+/-- `TwoCardOrb` implies `TwoCardDet` (no H1). -/
+theorem det_of_orb (G : SimpleGraph (Fin n)) (u v : Fin n) (ho : TwoCardOrb G u v) :
+    TwoCardDet G u v := by
+  intro K hagree hdeg hp
+  obtain ⟨p, hpu, ⟨e⟩⟩ := hp
+  obtain ⟨q, hq, ψ, hψ⟩ := phantom_two_card G K u v p hagree hpu e
+  obtain ⟨φ, hφ⟩ := ho p q hpu hq ψ (K.neighborSet u) (by simp) hdeg hψ
+  exact iso_of_orbit G K u hagree φ hφ
+
+lemma reext_nbr (G : SimpleGraph (Fin n)) (u : Fin n) (N : Set (Fin n)) (huN : u ∉ N) :
+    (reext G u N).neighborSet u = N := by
+  ext x
+  by_cases hx : x = u
+  · subst hx
+    simp [huN]
+  · exact reext_u G u N x hx
+
+lemma reext_trace (G : SimpleGraph (Fin n)) (u p q : Fin n) (N : Set (Fin n)) {D : Set (Fin n)}
+    (ψ : ({u, p}ᶜ : Set (Fin n)) → D)
+    (hψ : ∀ x : ({u, p}ᶜ : Set (Fin n)), G.Adj q (ψ x).1 ↔ x.1 ∈ N) :
+    ∀ x : ({u, p}ᶜ : Set (Fin n)), G.Adj q (ψ x).1 ↔ (reext G u N).Adj u x.1 := by
+  intro x
+  have hx : x.1 ≠ u := by
+    have := x.2
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at this
+    exact this.1
+  rw [reext_u G u N x.1 hx]
+  exact hψ x
+
+lemma reext_orbit (G : SimpleGraph (Fin n)) (u : Fin n) (N : Set (Fin n))
+    (φ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)))
+    (hφ : ∀ x : ({u}ᶜ : Set (Fin n)), G.Adj u (φ x).1 ↔ (reext G u N).Adj u x.1) :
+    ∀ x : ({u}ᶜ : Set (Fin n)), G.Adj u (φ x).1 ↔ x.1 ∈ N := by
+  intro x
+  rw [← reext_u G u N x.1 x.2]
+  exact hφ x
+
+/-- Under integral H1, `TwoCardDet` implies `TwoCardOrb`. -/
+theorem orb_of_det (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (haut : ∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) (hH1 : H1w G τ) (u v : Fin n)
+    (hd : TwoCardDet G u v) : TwoCardOrb G u v := by
+  intro p q hpu _ ψ N huN hN hψ
+  have hagree := reext_off G u N
+  have hcard := card_of_triple G (reext G u N) u v p q hagree hpu ψ (reext_trace G u p q N ψ hψ)
+  obtain ⟨θ⟩ := hd (reext G u N) hagree (by rw [reext_nbr G u N huN, hN]) ⟨p, hpu, hcard⟩
+  obtain ⟨φ, hφ⟩ := orbit_of_iso G (reext G u N) τ haut hH1 u hagree θ
+  exact ⟨φ, reext_orbit G u N φ hφ⟩
+
+/-- **Exact G-only form** of the `drn`-pair condition under integral H1. -/
+theorem det_iff_orb (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (haut : ∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) (hH1 : H1w G τ) (u v : Fin n) :
+    TwoCardDet G u v ↔ TwoCardOrb G u v :=
+  ⟨orb_of_det G τ haut hH1 u v, det_of_orb G u v⟩
+
+/-! ### Profile constraints on one-vertex re-extensions (idea (b): `Σ deg²`) -/
+
+/-- Integer adjacency indicator of `u`. -/
+noncomputable def adjI (K : SimpleGraph (Fin n)) (u x : Fin n) : ℤ := by
+  classical exact if K.Adj u x then 1 else 0
+
+/-- Integer degree. -/
+noncomputable def degI (K : SimpleGraph (Fin n)) (x : Fin n) : ℤ := ((K.neighborSet x).ncard : ℤ)
+
+lemma adjI_of_adj {K : SimpleGraph (Fin n)} {u x : Fin n} (h : K.Adj u x) : adjI K u x = 1 := by
+  classical
+  unfold adjI
+  rw [if_pos h]
+
+lemma adjI_of_not {K : SimpleGraph (Fin n)} {u x : Fin n} (h : ¬ K.Adj u x) : adjI K u x = 0 := by
+  classical
+  unfold adjI
+  rw [if_neg h]
+
+lemma adjI_cases (K : SimpleGraph (Fin n)) (u x : Fin n) :
+    (adjI K u x = 1 ∧ K.Adj u x) ∨ (adjI K u x = 0 ∧ ¬ K.Adj u x) := by
+  by_cases h : K.Adj u x
+  · exact Or.inl ⟨adjI_of_adj h, h⟩
+  · exact Or.inr ⟨adjI_of_not h, h⟩
+
+lemma adjI_self (K : SimpleGraph (Fin n)) (u : Fin n) : adjI K u u = 0 :=
+  adjI_of_not (K.loopless.irrefl u)
+
+/-- Off `u`, the degree changes by the change of adjacency to `u`. -/
+lemma deg_shift (G K : SimpleGraph (Fin n)) (u : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) (x : Fin n) (hx : x ≠ u) :
+    degI K x = degI G x + (adjI K u x - adjI G u x) := by
+  classical
+  let f : Recon.card K u ≃g Recon.card G u :=
+    isoOn (G := K) (H := G) (Equiv.refl (Fin n)) _ _ (fun x => Iff.rfl)
+      (fun x y hx hy => (hagree x y (by simpa using hx) (by simpa using hy)).symm)
+  have hfx : extE f x = x := by
+    rw [extE_ne f hx]
+    rfl
+  have h := deg_extE f x hx
+  rw [hfx] at h
+  unfold degI adjI
+  by_cases hK : K.Adj u x <;> by_cases hG : G.Adj u x <;> simp only [hK, hG, ite_true, ite_false] at h ⊢ <;> linarith
+
+/-- The same at every vertex, given `deg_K u = deg_G u`. -/
+lemma deg_shift_all (G K : SimpleGraph (Fin n)) (u : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b))
+    (hdeg : (K.neighborSet u).ncard = (G.neighborSet u).ncard) (x : Fin n) :
+    degI K x = degI G x + (adjI K u x - adjI G u x) := by
+  by_cases hx : x = u
+  · subst hx
+    rw [adjI_self, adjI_self]
+    unfold degI
+    rw [hdeg]
+    ring
+  · exact deg_shift G K u hagree x hx
+
+/-- A profile bijection transports every degree statistic. -/
+lemma profile_stat {G K : SimpleGraph (Fin n)} (hprof : PCprofile G K) (F : ℤ → ℤ) :
+    ∑ x : Fin n, F (degI G x) = ∑ x : Fin n, F (degI K x) := by
+  obtain ⟨σ, hσ⟩ := hprof
+  rw [← Equiv.sum_comp σ (fun x => F (degI K x))]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  unfold degI
+  rw [(hσ x).1]
+
+/-- Two re-extensions with the same adjacency at `u` are equal. -/
+lemma eq_of_adjI (G K : SimpleGraph (Fin n)) (u : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b))
+    (h : ∀ x : Fin n, adjI K u x = adjI G u x) : K = G := by
+  have hu : ∀ x : Fin n, K.Adj u x ↔ G.Adj u x := by
+    intro x
+    have hx := h x
+    rcases adjI_cases K u x with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
+      rcases adjI_cases G u x with ⟨h3, h4⟩ | ⟨h3, h4⟩
+    · exact ⟨fun _ => h4, fun _ => h2⟩
+    · rw [h1, h3] at hx; exact absurd hx (by norm_num)
+    · rw [h1, h3] at hx; exact absurd hx (by norm_num)
+    · exact ⟨fun a => (h2 a).elim, fun a => (h4 a).elim⟩
+  ext a b
+  by_cases ha : a = u
+  · subst ha
+    exact hu b
+  by_cases hb : b = u
+  · subst hb
+    rw [K.adj_comm, G.adj_comm]
+    exact hu a
+  exact hagree a b ha hb
+
+/-- **`Σ deg²` balance.**  If `K` agrees with `G` off `u`, `deg_K u = deg_G u` and
+`Σ deg_K² = Σ deg_G²`, then twice the change of the `G`-degree sum over the neighbourhood of `u`
+plus the size of the symmetric difference of the two neighbourhoods is zero. -/
+theorem sumsq_balance (G K : SimpleGraph (Fin n)) (u : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b))
+    (hdeg : (K.neighborSet u).ncard = (G.neighborSet u).ncard)
+    (hsq : ∑ x : Fin n, degI K x ^ 2 = ∑ x : Fin n, degI G x ^ 2) :
+    2 * ∑ x : Fin n, (adjI K u x - adjI G u x) * degI G x
+      + ∑ x : Fin n, (adjI K u x - adjI G u x) ^ 2 = 0 := by
+  have e : ∀ x : Fin n, degI K x ^ 2 =
+      degI G x ^ 2 + (2 * ((adjI K u x - adjI G u x) * degI G x) + (adjI K u x - adjI G u x) ^ 2) := by
+    intro x
+    rw [deg_shift_all G K u hagree hdeg x]
+    ring
+  rw [Finset.sum_congr rfl (fun x _ => e x), Finset.sum_add_distrib, Finset.sum_add_distrib,
+    ← Finset.mul_sum] at hsq
+  linarith
+
+/-- **`Σ deg²` rejection.**  A re-extension `K` of `G - u` with `deg_K u = deg_G u` and
+`Σ deg_K² = Σ deg_G²` whose new neighbourhood does not have a smaller `G`-degree sum is `G`. -/
+theorem sumsq_reject (G K : SimpleGraph (Fin n)) (u : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b))
+    (hdeg : (K.neighborSet u).ncard = (G.neighborSet u).ncard)
+    (hsq : ∑ x : Fin n, degI K x ^ 2 = ∑ x : Fin n, degI G x ^ 2)
+    (hmono : ∑ x : Fin n, adjI G u x * degI G x ≤ ∑ x : Fin n, adjI K u x * degI G x) : K = G := by
+  have hb := sumsq_balance G K u hagree hdeg hsq
+  have hsplit : ∑ x : Fin n, (adjI K u x - adjI G u x) * degI G x =
+      ∑ x : Fin n, adjI K u x * degI G x - ∑ x : Fin n, adjI G u x * degI G x := by
+    rw [← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun x _ => by ring
+  have hnn : 0 ≤ ∑ x : Fin n, (adjI K u x - adjI G u x) ^ 2 :=
+    Finset.sum_nonneg fun x _ => sq_nonneg _
+  have hz : ∑ x : Fin n, (adjI K u x - adjI G u x) ^ 2 = 0 := by
+    rw [hsplit] at hb
+    linarith
+  have hall := (Finset.sum_eq_zero_iff_of_nonneg (fun x _ => sq_nonneg _)).1 hz
+  refine eq_of_adjI G K u hagree fun x => ?_
+  have h := hall x (Finset.mem_univ x)
+  have h2 : adjI K u x - adjI G u x = 0 := by
+    simpa using h
+  linarith
+
+/-- The profile gives `Σ deg²`. -/
+lemma sumsq_of_profile {G K : SimpleGraph (Fin n)} (hprof : PCprofile G K) :
+    ∑ x : Fin n, degI K x ^ 2 = ∑ x : Fin n, degI G x ^ 2 :=
+  (profile_stat hprof (fun d => d ^ 2)).symm
+
+/-- **Degree-preserving images are rejected by the profile.**  If the new neighbourhood of `u` is
+the image of the old one under a permutation that preserves `G`-degrees on `N_G(u)`, and `K` has
+the profile of `G`, then `K = G`.  (Twin and orbit-flip phantoms at a swap pair are of this kind.) -/
+theorem profile_reject_perm (G K : SimpleGraph (Fin n)) (u : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) (hprof : PCprofile G K)
+    (σ : Equiv.Perm (Fin n)) (hσ : ∀ x : Fin n, K.Adj u (σ x) ↔ G.Adj u x)
+    (hσd : ∀ x : Fin n, G.Adj u x → (G.neighborSet (σ x)).ncard = (G.neighborSet x).ncard) :
+    K = G := by
+  refine sumsq_reject G K u hagree (deg_u_of_profile G K u hagree hprof) (sumsq_of_profile hprof)
+    (le_of_eq ?_)
+  rw [← Equiv.sum_comp σ (fun x => adjI K u x * degI G x)]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  by_cases h : G.Adj u x
+  · rw [adjI_of_adj h, adjI_of_adj ((hσ x).2 h)]
+    unfold degI
+    rw [hσd x h]
+  · rw [adjI_of_not h, adjI_of_not (fun h' => h ((hσ x).1 h'))]
+    ring
+
+/-- **Degree-swap structure of a profile phantom.**  A re-extension `K ≠ G` of `G - u` with the
+profile of `G` trades a neighbour `y` of `u` for a non-neighbour `y'` with
+`deg_G y = deg_G y' + 1`. -/
+theorem phantom_deg_swap (G K : SimpleGraph (Fin n)) (u : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) (hprof : PCprofile G K)
+    (hne : K ≠ G) :
+    ∃ y y' : Fin n, G.Adj u y ∧ ¬ K.Adj u y ∧ ¬ G.Adj u y' ∧ K.Adj u y' ∧
+      (G.neighborSet y).ncard = (G.neighborSet y').ncard + 1 := by
+  classical
+  have hdeg := deg_u_of_profile G K u hagree hprof
+  have hsh := deg_shift_all G K u hagree hdeg
+  set c : Fin n → ℤ := fun x => adjI K u x - adjI G u x with hc
+  have hcval : ∀ x : Fin n, c x = 1 ∨ c x = 0 ∨ c x = -1 := by
+    intro x
+    simp only [hc]
+    rcases adjI_cases K u x with ⟨h1, _⟩ | ⟨h1, _⟩ <;>
+      rcases adjI_cases G u x with ⟨h3, _⟩ | ⟨h3, _⟩ <;> rw [h1, h3] <;> norm_num
+  have hex : ∃ x : Fin n, c x ≠ 0 := by
+    by_contra h
+    push Not at h
+    exact hne (eq_of_adjI G K u hagree fun x => by have := h x; simp only [hc] at this; linarith)
+  obtain ⟨x0, hx0, hmin⟩ := Finset.exists_min_image (Finset.univ.filter fun x : Fin n => c x ≠ 0)
+    (fun x => degI G x) (by obtain ⟨x, hx⟩ := hex; exact ⟨x, by simp [hx]⟩)
+  have hx0c : c x0 ≠ 0 := (Finset.mem_filter.1 hx0).2
+  have hmin' : ∀ x : Fin n, c x ≠ 0 → degI G x0 ≤ degI G x := fun x hx =>
+    hmin x (Finset.mem_filter.2 ⟨Finset.mem_univ x, hx⟩)
+  set j0 := degI G x0 with hj0
+  -- Step 1: a changed vertex on the lowest level gains.
+  have step1 : ∀ x1 : Fin n, c x1 ≠ 0 → degI G x1 = j0 → c x1 = 1 := by
+    intro x1 hx1 hd1
+    rcases hcval x1 with h | h | h
+    · exact h
+    · exact (hx1 h).elim
+    · exfalso
+      have hstat := profile_stat hprof (fun d => if d = j0 - 1 then 1 else 0)
+      have hnn : ∀ x ∈ (Finset.univ : Finset (Fin n)),
+          0 ≤ (fun x => (if degI K x = j0 - 1 then (1 : ℤ) else 0) -
+            (if degI G x = j0 - 1 then (1 : ℤ) else 0)) x := by
+        intro x _
+        show 0 ≤ (if degI K x = j0 - 1 then (1 : ℤ) else 0) - (if degI G x = j0 - 1 then (1 : ℤ) else 0)
+        by_cases hG : degI G x = j0 - 1
+        · have hcx : c x = 0 := by
+            by_contra hcx
+            have := hmin' x hcx
+            linarith
+          have hK : degI K x = j0 - 1 := by rw [hsh x]; show degI G x + c x = _; rw [hcx, hG]; ring
+          rw [if_pos hG, if_pos hK]
+          norm_num
+        · rw [if_neg hG]
+          split_ifs <;> norm_num
+      have hle := Finset.single_le_sum hnn (Finset.mem_univ x1)
+      have hK1 : degI K x1 = j0 - 1 := by rw [hsh x1]; show degI G x1 + c x1 = _; rw [h, hd1]; ring
+      have hG1 : ¬ degI G x1 = j0 - 1 := by rw [hd1]; intro h'; linarith
+      simp only [if_pos hK1, if_neg hG1] at hle
+      rw [Finset.sum_sub_distrib] at hle
+      linarith
+  have hc0 : c x0 = 1 := step1 x0 hx0c rfl
+  -- Step 2: the gain at level `j0` is paid for by a loss at level `j0 + 1`.
+  have hstat := profile_stat hprof (fun d => if d = j0 then 1 else 0)
+  have hy : ∃ y : Fin n, 0 < (if degI K y = j0 then (1 : ℤ) else 0) -
+      (if degI G y = j0 then (1 : ℤ) else 0) := by
+    by_contra h
+    push Not at h
+    have hK0 : ¬ degI K x0 = j0 := by rw [hsh x0]; show ¬ degI G x0 + c x0 = _; rw [hc0]; intro h'; linarith
+    have hlt : ∑ x : Fin n, ((if degI K x = j0 then (1 : ℤ) else 0) -
+        (if degI G x = j0 then (1 : ℤ) else 0)) < ∑ _x : Fin n, (0 : ℤ) := by
+      refine Finset.sum_lt_sum (fun x _ => h x) ⟨x0, Finset.mem_univ x0, ?_⟩
+      rw [if_neg hK0, if_pos hj0.symm]
+      norm_num
+    rw [Finset.sum_sub_distrib, Finset.sum_const_zero] at hlt
+    linarith
+  obtain ⟨y, hy⟩ := hy
+  have hKy : degI K y = j0 := by
+    by_contra h
+    rw [if_neg h] at hy
+    split_ifs at hy <;> linarith
+  have hGy : ¬ degI G y = j0 := by
+    intro h
+    rw [if_pos hKy, if_pos h] at hy
+    linarith
+  have hcy : c y ≠ 0 := by
+    intro h
+    apply hGy
+    rw [← hKy, hsh y]
+    show degI G y = degI G y + c y
+    rw [h]; ring
+  have hge := hmin' y hcy
+  have hrel : degI G y + c y = j0 := by rw [← hKy, hsh y]
+  have hcy' : c y = -1 := by
+    rcases hcval y with h | h | h
+    · exfalso
+      rw [h] at hrel
+      linarith
+    · exact (hcy h).elim
+    · exact h
+  have hdy : degI G y = degI G x0 + 1 := by rw [hcy'] at hrel; linarith
+  refine ⟨y, x0, ?_, ?_, ?_, ?_, ?_⟩
+  · rcases adjI_cases G u y with ⟨_, h2⟩ | ⟨h1, _⟩
+    · exact h2
+    · exfalso
+      simp only [hc] at hcy'
+      rcases adjI_cases K u y with ⟨h3, _⟩ | ⟨h3, _⟩ <;> rw [h1, h3] at hcy' <;> norm_num at hcy'
+  · rcases adjI_cases K u y with ⟨h1, _⟩ | ⟨_, h2⟩
+    · exfalso
+      simp only [hc] at hcy'
+      rcases adjI_cases G u y with ⟨h3, _⟩ | ⟨h3, _⟩ <;> rw [h1, h3] at hcy' <;> norm_num at hcy'
+    · exact h2
+  · rcases adjI_cases G u x0 with ⟨h1, _⟩ | ⟨_, h2⟩
+    · exfalso
+      simp only [hc] at hc0
+      rcases adjI_cases K u x0 with ⟨h3, _⟩ | ⟨h3, _⟩ <;> rw [h1, h3] at hc0 <;> norm_num at hc0
+    · exact h2
+  · rcases adjI_cases K u x0 with ⟨_, h2⟩ | ⟨h1, _⟩
+    · exact h2
+    · exfalso
+      simp only [hc] at hc0
+      rcases adjI_cases G u x0 with ⟨h3, _⟩ | ⟨h3, _⟩ <;> rw [h1, h3] at hc0 <;> norm_num at hc0
+  · unfold degI at hdy
+    exact_mod_cast hdy
+
+lemma sum_adjI (K : SimpleGraph (Fin n)) (u : Fin n) : ∑ x : Fin n, adjI K u x = degI K u := by
+  classical
+  unfold degI
+  rw [ncard_sum K u]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  by_cases h : K.Adj u x
+  · rw [adjI_of_adj h, if_pos h]
+  · rw [adjI_of_not h, if_neg h]
+
+/-- **Automorphism-type triples with a degree-preserving `ψ` are rejected by the profile**
+(idea (b)).  If `ψ` is a bijection of `V ∖ {u, v}` that preserves `G`-degrees and pulls the trace
+of `N_G(u)` back to the trace of `N_K(u)`, and `K` (agreeing with `G` off `u`) has the profile of
+`G`, then `K = G`.  At a swap pair `v = τ u` this covers `ψ = τ` (the twin phantom) and the flips
+of unions of components of the matching graph. -/
+theorem aut_triple_reject (G K : SimpleGraph (Fin n)) (u v : Fin n) (huv : u ≠ v)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) (hprof : PCprofile G K)
+    (ψ : ({u, v}ᶜ : Set (Fin n)) ≃ ({u, v}ᶜ : Set (Fin n)))
+    (hψ : ∀ x : ({u, v}ᶜ : Set (Fin n)), G.Adj u (ψ x).1 ↔ K.Adj u x.1)
+    (hd : ∀ x : ({u, v}ᶜ : Set (Fin n)),
+      (G.neighborSet (ψ x).1).ncard = (G.neighborSet x.1).ncard) : K = G := by
+  classical
+  have hdeg := deg_u_of_profile G K u hagree hprof
+  have hvu : ∀ x : Fin n, x ∈ ({u, v}ᶜ : Set (Fin n)) ↔ x ∈ ({v, u}ᶜ : Set (Fin n)) := by
+    intro x
+    rw [Set.pair_comm]
+  obtain ⟨π, hπu, hπv, hπ⟩ : ∃ π : Fin n ≃ Fin n, π u = u ∧ π v = v ∧
+      ∀ x : ({u, v}ᶜ : Set (Fin n)), π x.1 = (ψ x).1 := by
+    obtain ⟨π, h1, h2, h3⟩ := ext_two huv (ψ.trans (Equiv.subtypeEquivRight hvu))
+    exact ⟨π, h1, h2, fun x => h3 x⟩
+  have hmem : ∀ x : Fin n, x ≠ u → x ≠ v → x ∈ ({u, v}ᶜ : Set (Fin n)) := by
+    intro x h1 h2; simp [h1, h2]
+  have hterm : ∀ x : Fin n, x ≠ v → adjI G u (π x) = adjI K u x := by
+    intro x hxv
+    by_cases hxu : x = u
+    · subst hxu
+      rw [hπu, adjI_self, adjI_self]
+    · have h1 := hπ ⟨x, hmem x hxu hxv⟩
+      have h2 := hψ ⟨x, hmem x hxu hxv⟩
+      simp only at h1 h2
+      rw [h1]
+      by_cases hK : K.Adj u x
+      · rw [adjI_of_adj hK, adjI_of_adj (h2.2 hK)]
+      · rw [adjI_of_not hK, adjI_of_not (fun h => hK (h2.1 h))]
+  have hdterm : ∀ x : Fin n, x ≠ v → x ≠ u → degI G (π x) = degI G x := by
+    intro x hxv hxu
+    have h1 := hπ ⟨x, hmem x hxu hxv⟩
+    have h2 := hd ⟨x, hmem x hxu hxv⟩
+    simp only at h1 h2
+    unfold degI
+    rw [h1, h2]
+  -- the status of `v` is forced by the degree of `u`
+  have hv : adjI G u v = adjI K u v := by
+    have hs : ∑ x : Fin n, (adjI K u x - adjI G u (π x)) = 0 := by
+      rw [Finset.sum_sub_distrib, Equiv.sum_comp π (fun x => adjI G u x), sum_adjI, sum_adjI]
+      unfold degI
+      rw [hdeg]
+      ring
+    rw [Finset.sum_eq_single v] at hs
+    · rw [hπv] at hs
+      linarith
+    · intro x _ hx
+      rw [hterm x hx]
+      ring
+    · intro h
+      exact (h (Finset.mem_univ v)).elim
+  refine sumsq_reject G K u hagree hdeg (sumsq_of_profile hprof) (le_of_eq ?_)
+  rw [← Equiv.sum_comp π (fun x => adjI G u x * degI G x)]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  by_cases hxv : x = v
+  · subst hxv
+    rw [hπv, hv]
+  · by_cases hxu : x = u
+    · subst hxu
+      rw [hπu, adjI_self, adjI_self]
+    · rw [hterm x hxv, hdterm x hxv hxu]
+
+/-- **The twin phantom has no profile.**  At a swap pair `(u, τ u)`: if `K` agrees with `G` off
+`u`, makes `u` a twin of `τ u` on `V ∖ {u, τ u}`, and has the profile of `G`, then `K = G`. -/
+theorem twin_phantom_reject (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hinv : ∀ x : Fin n, τ (τ x) = x) (haut : ∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (u : Fin n) (hu : τ u ≠ u)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) (hprof : PCprofile G K)
+    (htwin : ∀ x : Fin n, x ≠ u → x ≠ τ u → (K.Adj u x ↔ G.Adj (τ u) x)) : K = G := by
+  classical
+  have hmaps : ∀ x : Fin n, x ∈ ({u, τ u}ᶜ : Set (Fin n)) → τ x ∈ ({u, τ u}ᶜ : Set (Fin n)) := by
+    intro x hx
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hx ⊢
+    refine ⟨fun h => hx.2 ?_, fun h => hx.1 (τ.injective h)⟩
+    rw [← h, hinv]
+  let ψ : ({u, τ u}ᶜ : Set (Fin n)) ≃ ({u, τ u}ᶜ : Set (Fin n)) :=
+    { toFun := fun x => ⟨τ x.1, hmaps x.1 x.2⟩
+      invFun := fun x => ⟨τ x.1, hmaps x.1 x.2⟩
+      left_inv := fun x => Subtype.ext (hinv x.1)
+      right_inv := fun x => Subtype.ext (hinv x.1) }
+  refine aut_triple_reject G K u (τ u) (Ne.symm hu) hagree hprof ψ (fun x => ?_) (fun x => ?_)
+  · have hx := x.2
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hx
+    show G.Adj u (τ x.1) ↔ K.Adj u x.1
+    rw [htwin x.1 hx.1 hx.2, ← haut u (τ x.1), hinv]
+  · show (G.neighborSet (τ x.1)).ncard = (G.neighborSet x.1).ncard
+    exact deg_iso (⟨τ, fun {a b} => haut a b⟩ : G ≃g G) x.1
+
+
+/-! ### The profile-sharpened residual: `TwoCardDetP` / `TwoCardOrbP` -/
+
+/-- `TwoCardDet` with the PC+ profile hypothesis (1) kept: every re-extension `K` of `G - u` with
+the degree / neighbour-degree-sum profile of `G` and a card `K - p ≅ G - v` (`p ≠ u`) is `≅ G`. -/
+def TwoCardDetP (G : SimpleGraph (Fin n)) (u v : Fin n) : Prop :=
+  ∀ K : SimpleGraph (Fin n),
+    (∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) →
+    PCprofile G K →
+    (∃ p : Fin n, p ≠ u ∧ Nonempty (K.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)))) →
+    Nonempty (G ≃g K)
+
+theorem detP_of_det (G : SimpleGraph (Fin n)) (u v : Fin n) (h : TwoCardDet G u v) :
+    TwoCardDetP G u v :=
+  fun K ha hp hc => h K ha (deg_u_of_profile G K u ha hp) hc
+
+/-- **`TwoCardDetP` gives PC+** (every graph, no H1).  Proof of `pcat_of_det` with the profile
+carried along. -/
+theorem pcat_of_detP (G : SimpleGraph (Fin n)) (u v : Fin n) (huv : u ≠ v)
+    (hDet : TwoCardDetP G u v) : PCat G u v := by
+  classical
+  intro K hprof hpt _
+  have h1 := hpt u v huv ⟨SimpleGraph.Iso.refl⟩
+  have hpos : 0 < (ptdSet G G u v).ncard :=
+    (Set.ncard_pos).2 ⟨(u, v), huv, SimpleGraph.Iso.refl, fun z hz => hz⟩
+  have hne : (ptdSet K G u v).Nonempty := by
+    rw [← Set.ncard_pos]
+    omega
+  obtain ⟨⟨p1, p2⟩, _, e, _⟩ := hne
+  obtain ⟨K', ⟨θ⟩, hagree⟩ := relabel e
+  have hσ := iso_cards θ
+  have hprof' := profile_iso θ hprof
+  have h2 := hpt v u (Ne.symm huv) ⟨by rw [Set.pair_comm]⟩
+  rw [← census_A (M := G) θ.toEquiv hσ v u] at h2
+  have hm := (ptd_iff_mult K' G v u (Ne.symm huv)).1 h2
+  have hp : ∃ p : Fin n, p ≠ u ∧
+      Nonempty (K'.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n))) := by
+    by_cases hu : Nonempty (K'.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)))
+    · obtain ⟨g⟩ := hu
+      let f : G.induce ({u}ᶜ : Set (Fin n)) ≃g K'.induce ({u}ᶜ : Set (Fin n)) :=
+        isoOn (G := G) (H := K') (Equiv.refl (Fin n)) _ _ (fun x => Iff.rfl)
+          (fun x y hx hy => hagree x y (by simpa using hx) (by simpa using hy))
+      have h2G : 1 < {p : Fin n | Nonempty (G.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)))}.ncard :=
+        (Set.one_lt_ncard_iff).2 ⟨u, v, ⟨f.trans g⟩, ⟨SimpleGraph.Iso.refl⟩, huv⟩
+      rw [← hm] at h2G
+      obtain ⟨p, hp, hpu⟩ := Set.exists_ne_of_one_lt_ncard h2G u
+      exact ⟨p, hpu, hp⟩
+    · have hpos : 0 < {p : Fin n | Nonempty (K'.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)))}.ncard := by
+        rw [hm]
+        exact (Set.ncard_pos).2 ⟨v, ⟨SimpleGraph.Iso.refl⟩⟩
+      obtain ⟨p, hp⟩ := (Set.ncard_pos).1 hpos
+      exact ⟨p, fun h => hu (h ▸ hp), hp⟩
+  obtain ⟨f⟩ := hDet K' hagree hprof' hp
+  exact ⟨f.trans θ.symm⟩
+
+/-- **The G-only residual clause.**  Every 2-card isomorphism `ψ : G - {u,p} ≅ G - {v,q}`
+(`p ≠ u`, `q ≠ v`) whose pulled-back trace completes to a set `N` such that `(G - u) + (u ∼ N)`
+has the profile of `G` is harmless: an automorphism of the card `G - u` carries `N` onto `N(u)`.
+No graph `K` is quantified. -/
+def TwoCardOrbP (G : SimpleGraph (Fin n)) (u v : Fin n) : Prop :=
+  ∀ p q : Fin n, p ≠ u → q ≠ v →
+    ∀ ψ : G.induce ({u, p}ᶜ : Set (Fin n)) ≃g G.induce ({v, q}ᶜ : Set (Fin n)),
+    ∀ N : Set (Fin n), u ∉ N → PCprofile G (reext G u N) →
+      (∀ x : ({u, p}ᶜ : Set (Fin n)), G.Adj q (ψ x).1 ↔ x.1 ∈ N) →
+      ∃ φ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)),
+        ∀ x : ({u}ᶜ : Set (Fin n)), G.Adj u (φ x).1 ↔ x.1 ∈ N
+
+/-- `TwoCardOrbP` implies `TwoCardDetP` (no H1). -/
+theorem detP_of_orbP (G : SimpleGraph (Fin n)) (u v : Fin n) (ho : TwoCardOrbP G u v) :
+    TwoCardDetP G u v := by
+  intro K hagree hprof hp
+  obtain ⟨p, hpu, ⟨e⟩⟩ := hp
+  obtain ⟨q, hq, ψ, hψ⟩ := phantom_two_card G K u v p hagree hpu e
+  have hK := eq_reext G K u hagree
+  obtain ⟨φ, hφ⟩ := ho p q hpu hq ψ (K.neighborSet u) (by simp) (hK ▸ hprof) hψ
+  exact iso_of_orbit G K u hagree φ hφ
+
+/-- Under integral H1, `TwoCardDetP` implies `TwoCardOrbP`. -/
+theorem orbP_of_detP (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (haut : ∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) (hH1 : H1w G τ) (u v : Fin n)
+    (hd : TwoCardDetP G u v) : TwoCardOrbP G u v := by
+  intro p q hpu _ ψ N _ hprof hψ
+  have hagree := reext_off G u N
+  have hcard := card_of_triple G (reext G u N) u v p q hagree hpu ψ (reext_trace G u p q N ψ hψ)
+  obtain ⟨θ⟩ := hd (reext G u N) hagree hprof ⟨p, hpu, hcard⟩
+  obtain ⟨φ, hφ⟩ := orbit_of_iso G (reext G u N) τ haut hH1 u hagree θ
+  exact ⟨φ, reext_orbit G u N φ hφ⟩
+
+/-- **Exact G-only form** of the profile-sharpened `drn`-pair condition under integral H1. -/
+theorem detP_iff_orbP (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (haut : ∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) (hH1 : H1w G τ) (u v : Fin n) :
+    TwoCardDetP G u v ↔ TwoCardOrbP G u v :=
+  ⟨orbP_of_detP G τ haut hH1 u v, detP_of_orbP G u v⟩
+
+/-- `TwoCardOrb` implies `TwoCardOrbP` (the profile fixes `|N| = deg u`). -/
+theorem orbP_of_orb (G : SimpleGraph (Fin n)) (u v : Fin n) (ho : TwoCardOrb G u v) :
+    TwoCardOrbP G u v := by
+  intro p q hpu hqv ψ N huN hprof hψ
+  refine ho p q hpu hqv ψ N huN ?_ hψ
+  have h := deg_u_of_profile G (reext G u N) u (reext_off G u N) hprof
+  rwa [reext_nbr G u N huN] at h
+
+/-- **C11 excludes `TwoCardDetP`, `TwoCardOrbP` (hence `TwoCardOrb`) at every pair.** -/
+theorem no_detP_of_c11 (n : ℕ) (G : SimpleGraph (Fin n)) (h : C11 n G) :
+    ∀ u v : Fin n, u ≠ v → ¬ TwoCardDetP G u v :=
+  fun u v huv hDet => h ⟨u, v, huv, pcat_of_detP G u v huv hDet⟩
+
+theorem no_orbP_of_c11 (n : ℕ) (G : SimpleGraph (Fin n)) (h : C11 n G) :
+    ∀ u v : Fin n, u ≠ v → ¬ TwoCardOrbP G u v :=
+  fun u v huv ho => no_detP_of_c11 n G h u v huv (detP_of_orbP G u v ho)
+
+/-- **The leaf's phantom in G-only form** (no H1, no `K`): on a graph with C11, at every ordered
+pair `(u, v)` there are a 2-card isomorphism `ψ : G - {u,p} ≅ G - {v,q}` and a set `N ∌ u`
+completing the pulled-back trace such that `(G - u) + (u ∼ N)` has the profile of `G`, no
+automorphism of the card `G - u` carries `N` onto `N(u)`, and `N` trades a neighbour `y` of `u`
+for a non-neighbour `y'` with `deg y = deg y' + 1`. -/
+theorem leaf_phantom_Gonly (n : ℕ) (G : SimpleGraph (Fin n)) (h : C11 n G) (u v : Fin n)
+    (huv : u ≠ v) :
+    ∃ p q : Fin n, p ≠ u ∧ q ≠ v ∧
+      ∃ ψ : G.induce ({u, p}ᶜ : Set (Fin n)) ≃g G.induce ({v, q}ᶜ : Set (Fin n)),
+      ∃ N : Set (Fin n), u ∉ N ∧ PCprofile G (reext G u N) ∧
+        (∀ x : ({u, p}ᶜ : Set (Fin n)), G.Adj q (ψ x).1 ↔ x.1 ∈ N) ∧
+        (¬ ∃ φ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)),
+          ∀ x : ({u}ᶜ : Set (Fin n)), G.Adj u (φ x).1 ↔ x.1 ∈ N) ∧
+        ∃ y y' : Fin n, G.Adj u y ∧ y ∉ N ∧ ¬ G.Adj u y' ∧ y' ∈ N ∧ y' ≠ u ∧
+          (G.neighborSet y).ncard = (G.neighborSet y').ncard + 1 := by
+  have hn := no_orbP_of_c11 n G h u v huv
+  unfold TwoCardOrbP at hn
+  push Not at hn
+  obtain ⟨p, q, hpu, hqv, ψ, N, huN, hprof, hψ, hno0⟩ := hn
+  have hno : ∀ φ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)),
+      ¬ ∀ x : ({u}ᶜ : Set (Fin n)), G.Adj u (φ x).1 ↔ x.1 ∈ N := by
+    intro φ hall
+    obtain ⟨x, hx⟩ := hno0 φ
+    rcases hx with ⟨a, b⟩ | ⟨a, b⟩
+    · exact b ((hall x).1 a)
+    · exact a ((hall x).2 b)
+  refine ⟨p, q, hpu, hqv, ψ, N, huN, hprof, hψ, fun ⟨φ, hφ⟩ => hno φ hφ, ?_⟩
+  · have hneq : reext G u N ≠ G := by
+      intro hEq
+      refine hno SimpleGraph.Iso.refl fun x => ?_
+      show G.Adj u x.1 ↔ x.1 ∈ N
+      rw [← reext_u G u N x.1 x.2, hEq]
+    obtain ⟨y, y', h1, h2, h3, h4, h5⟩ :=
+      phantom_deg_swap G (reext G u N) u (reext_off G u N) hprof hneq
+    have hyu : y ≠ u := fun e => G.loopless.irrefl u (e ▸ h1)
+    have hy'u : y' ≠ u := fun e => (reext G u N).loopless.irrefl u (e ▸ h4)
+    exact ⟨y, y', h1, fun hy => h2 ((reext_u G u N y hyu).2 hy), h3,
+      (reext_u G u N y' hy'u).1 h4, hy'u, h5⟩
+
+/-- Consumer (D leaf): a `TwoCardOrbP` pair in every member empties the class. -/
+theorem leaf_empty_of_orbP
+    (hT : ∀ (n : ℕ) (G : SimpleGraph (Fin n)), CoreD n G → ∃ u v : Fin n, u ≠ v ∧ TwoCardOrbP G u v) :
+    ∀ (n : ℕ) (G : SimpleGraph (Fin n)), CoreD n G → False := by
+  intro n G h
+  obtain ⟨u, v, huv, ho⟩ := hT n G h
+  exact no_orbP_of_c11 n G (c11_of_coreD n G h) u v huv ho
+
+/-- Consumer (E leaf). -/
+theorem leaf_empty_of_orbP_E
+    (hT : ∀ (n : ℕ) (G : SimpleGraph (Fin n)), CoreE n G → ∃ u v : Fin n, u ≠ v ∧ TwoCardOrbP G u v) :
+    ∀ (n : ℕ) (G : SimpleGraph (Fin n)), CoreE n G → False := by
+  intro n G h
+  obtain ⟨u, v, huv, ho⟩ := hT n G h
+  exact no_orbP_of_c11 n G (c11_of_coreE n G h) u v huv ho
+
+end R75

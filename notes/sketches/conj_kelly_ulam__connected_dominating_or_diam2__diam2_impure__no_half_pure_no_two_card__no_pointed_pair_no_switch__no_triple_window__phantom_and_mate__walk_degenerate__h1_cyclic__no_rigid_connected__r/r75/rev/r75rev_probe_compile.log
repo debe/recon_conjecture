@@ -1,0 +1,12 @@
+Hint: Replace the deprecated name:
+Hint: Replace the deprecated name:
+Hint: Replace the deprecated name:
+'Recon.Scratch.R75Rev.leafD_of_tame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R75Rev.leafD_of_rigid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R75Rev.det_residual_iff_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R75Rev.leafD_of_orbP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R75Rev.cores_agree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R75Rev.det_residual_iff_orbP_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+real	0m24,388s
+user	0m39,905s
+sys	0m1,217s

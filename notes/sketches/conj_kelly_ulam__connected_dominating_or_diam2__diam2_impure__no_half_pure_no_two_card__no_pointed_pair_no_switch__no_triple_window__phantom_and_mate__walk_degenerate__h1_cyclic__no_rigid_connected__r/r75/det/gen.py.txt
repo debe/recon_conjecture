@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""r75 DET generator: r75_det.lean = r74_pcplus.lean (verbatim, lines up to `end R74`) + det_body.lean.txt
++ the `#print axioms` block.  Usage (repository root): python3 notes/sketches/<R>/r75/det/gen.py.txt"""
+import glob, os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, *(['..'] * 5)))
+RD = os.path.join(REPO, 'lean', 'Recon', 'Scratch', os.path.basename(os.path.abspath(os.path.join(HERE, '..', '..'))))
+body_path = sys.argv[1] if len(sys.argv) > 1 else HERE + '/det_body.lean.txt'
+base = open(RD + '/r74_pcplus.lean').read().split('\n')
+i = base.index('end R74')
+pre = base[:i + 1]
+old_axioms = [l for l in base[i + 1:] if l.startswith('#print axioms')]
+body = open(body_path).read()
+new = ['ext_two', 'card_of_triple', 'eq_reext', 'iso_of_orbit', 'orbit_of_iso', 'det_of_orb', 'orb_of_det',
+       'det_iff_orb', 'deg_shift', 'profile_stat', 'sumsq_balance', 'sumsq_reject', 'profile_reject_perm',
+       'phantom_deg_swap', 'aut_triple_reject', 'twin_phantom_reject', 'detP_of_det', 'pcat_of_detP',
+       'detP_of_orbP', 'orbP_of_detP', 'detP_iff_orbP', 'orbP_of_orb', 'no_detP_of_c11', 'no_orbP_of_c11',
+       'leaf_phantom_Gonly', 'leaf_empty_of_orbP', 'leaf_empty_of_orbP_E']
+out = '\n'.join(pre) + '\n\n' + body.rstrip('\n') + '\n\n' + '\n'.join(old_axioms) + '\n' + \
+      '\n'.join('#print axioms Recon.Scratch.R73Leaf.' + x for x in new) + '\n\nend Recon.Scratch.R73Leaf\n'
+open(RD + '/r75_det.lean', 'w').write(out)
+print('wrote', RD + '/r75_det.lean', len(out.split('\n')), 'lines')
