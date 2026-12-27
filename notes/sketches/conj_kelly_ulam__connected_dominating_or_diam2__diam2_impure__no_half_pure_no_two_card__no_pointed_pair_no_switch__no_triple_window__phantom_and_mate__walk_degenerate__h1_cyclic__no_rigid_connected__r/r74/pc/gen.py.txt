@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""Round 74 (PCPLUS): build lean/Recon/Scratch/<R>/r74_pcplus.lean = r73_leaf.lean (verbatim, minus its
+trailing #print lines) + one extra checked import + pc_body.lean.txt + #print axioms.
+Run from the repository root: python3 notes/sketches/<R>/r74/pc/gen.py.txt"""
+import os, glob
+HERE = os.path.dirname(os.path.abspath(__file__))
+R = os.path.basename(os.path.abspath(os.path.join(HERE, '..', '..')))
+root = os.path.abspath(os.path.join(HERE, *(['..'] * 5)))
+src = open(os.path.join(root, 'lean', 'Recon', 'Scratch', R, 'r73_leaf.lean')).read().split('\n')
+cut = next(i for i, l in enumerate(src) if l.startswith('#print axioms'))
+head = src[:cut]
+imp = ('import Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__'
+       'no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__slice_determined')
+last_import = max(i for i, l in enumerate(head) if l.startswith('import '))
+head.insert(last_import + 1, imp)
+body = open(os.path.join(HERE, 'pc_body.lean.txt')).read()
+names = ['ptd_prod', 'ptd_iff_mult', 'h1_card_class', 'pcat_iff_pin', 'phantom_two_card', 'deg_u_of_profile',
+         'det_of_tame', 'pcat_of_det', 'no_det_of_c11', 'leaf_empty_of_pin', 'leaf_empty_of_det', 'leaf_empty_of_tame', 'S_leaf_D_of_pin', 'c11_of_coreD', 'c11_of_coreE', 'leaf_empty_of_pin_E', 'leaf_empty_of_det_E', 'exotic_of_c11', 'phantom_of_c11']
+tail = '\n' + '\n'.join(f'#print axioms Recon.Scratch.R73Leaf.{x}' for x in names) + '\n\nend Recon.Scratch.R73Leaf\n'
+out = os.path.join(root, 'lean', 'Recon', 'Scratch', R, 'r74_pcplus.lean')
+open(out, 'w').write('\n'.join(head) + body + tail)
+print('wrote', out, len(open(out).read().split('\n')), 'lines')

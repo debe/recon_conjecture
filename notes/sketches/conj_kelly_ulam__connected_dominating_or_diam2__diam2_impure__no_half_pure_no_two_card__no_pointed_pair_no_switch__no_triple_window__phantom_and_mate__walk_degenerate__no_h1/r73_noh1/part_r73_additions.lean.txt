@@ -1,0 +1,759 @@
+
+/-! # ROUND 73 ADDITIONS, line NOH1 (namespace `Recon.Scratch.R73N`).  Scratch: NOT a checked result.
+
+No H1 anywhere in this part.  Contents:
+1. Hagos ties for a hypomorph without H1 (`aligned_ties`, `hypo_ties`, `cardmap_profile`).
+2. Walk form of Kocay's Lemma 1.5 (`walk_kocay_mat`, `walk_kocay`, `walk_kocay_self`): a card map
+   keeps the ambient walk profile at `x` iff the Krylov span of its degree defect vanishes at `x`.
+3. Gram ties at one card (`quad_tie_mat`, `card_gram_ties`): the linear (walk) and the quadratic
+   (closed-walk) tie of the pulled-back neighbourhood.
+4. Exactness of the degree-faithful step (`degFaithful_iff`, `selfFaithful_iff`).
+5. Class forms and the pins to the two no-H1 leaves (`classRecon_iff_kocay`, `faithfulClass_iff`,
+   `leafD_forms`, `leafE_forms`).
+6. Candidate side class `GramRigid` and `gramRigid_reconstructible` (not consumed; see handoff). -/
+
+namespace Recon.Scratch.R73N
+
+open SimpleGraph
+open Recon.Scratch.R67S Recon.Scratch.R68F Recon.Scratch.R69A Recon.Scratch.R70M Recon.Scratch.R71O Recon.Scratch.R72K
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__walk_diag
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degree_corank_one
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+variable {n : ℕ}
+
+/-! ## 1. Hagos ties without H1 -/
+
+/-- **Hagos ties, identically card-aligned twin, no H1.**  Closed-walk numbers and walk numbers
+agree at every vertex (the checked `hagos_induction`, packaged). -/
+theorem aligned_ties (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (g : ∀ x, Recon.card G x ≃g Recon.card K x) :
+    (∀ k v, (K.adjMatrix ℤ ^ k) v v = (G.adjMatrix ℤ ^ k) v v) ∧
+    (∀ k v, ∑ b, (K.adjMatrix ℤ ^ k) v b = ∑ b, (G.adjMatrix ℤ ^ k) v b) := by
+  have hgG := good (G.adjMatrix ℤ) (G.isSymm_adjMatrix)
+  have hgK := good (K.adjMatrix ℤ) (K.isSymm_adjMatrix)
+  have e1 : (fun k v => tr (del (K.adjMatrix ℤ) v) k) = (fun k v => tr (del (G.adjMatrix ℤ) v) k) :=
+    funext fun k => funext fun v => (card_tr G K v (g v) k).1
+  have e2 : (fun k v => WW (del (K.adjMatrix ℤ) v) k) = (fun k v => WW (del (G.adjMatrix ℤ) v) k) :=
+    funext fun k => funext fun v => (card_tr G K v (g v) k).2
+  rw [e1, e2] at hgK
+  have hn' : 3 ≤ Fintype.card (Fin n) := by simpa using hn
+  have hHg := hagos_induction hn' _ _ _ _ _ _ _ _ _ _ hgG hgK
+  exact ⟨fun k v => ((hHg k).2.2.1 v).symm, fun k v => ((hHg k).2.2.2 v).symm⟩
+
+/-- **Hagos ties along the bijection of a hypomorphism, no H1.** -/
+theorem hypo_ties (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (σ₀ : Equiv.Perm (Fin n))
+    (hσ : ∀ x, Nonempty (Recon.card G x ≃g Recon.card K (σ₀ x))) :
+    (∀ k v, (K.adjMatrix ℤ ^ k) (σ₀ v) (σ₀ v) = (G.adjMatrix ℤ ^ k) v v) ∧
+    (∀ k v, ∑ b, (K.adjMatrix ℤ ^ k) (σ₀ v) b = ∑ b, (G.adjMatrix ℤ ^ k) v b) := by
+  classical
+  have g : ∀ v, Recon.card G v ≃g Recon.card (K.comap σ₀) v := fun v =>
+    (hσ v).some.trans (cardTransport K σ₀ v).symm
+  have hsub : (K.comap σ₀).adjMatrix ℤ = (K.adjMatrix ℤ).submatrix σ₀ σ₀ := by
+    ext a b
+    by_cases h : K.Adj (σ₀ a) (σ₀ b) <;> simp [h]
+  have hpow : ∀ k, ((K.comap σ₀).adjMatrix ℤ) ^ k = (K.adjMatrix ℤ ^ k).submatrix σ₀ σ₀ :=
+    fun k => by rw [hsub, submatrix_pow_equiv]
+  obtain ⟨h1, h2⟩ := aligned_ties hn G (K.comap σ₀) g
+  refine ⟨fun k v => ?_, fun k v => ?_⟩
+  · have h := h1 k v
+    rw [hpow k] at h
+    exact h
+  · have h := h2 k v
+    rw [hpow k] at h
+    simp only [Matrix.submatrix_apply] at h
+    rw [← h]
+    exact (Equiv.sum_comp σ₀ (fun b => (K.adjMatrix ℤ ^ k) (σ₀ v) b)).symm
+
+/-- **Every card map between hypomorphic graphs joins walk twins, no H1.**  If `G - x ≅ K - y`
+by any map (not only along the bijection of the hypomorphism), then `y` has in `K` the
+closed-walk numbers and the walk numbers of `x` in `G`. -/
+theorem cardmap_profile (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (hyp : Recon.Hypomorphic G K) (x y : Fin n) (f : Equiv.Perm (Fin n))
+    (hf : CardMap G K x y f) :
+    (∀ k, (K.adjMatrix ℤ ^ k) y y = (G.adjMatrix ℤ ^ k) x x) ∧
+    (∀ k, ∑ b, (K.adjMatrix ℤ ^ k) y b = ∑ b, (G.adjMatrix ℤ ^ k) x b) := by
+  obtain ⟨σ₀, hσ⟩ := hyp
+  obtain ⟨h1, h2⟩ := hypo_ties hn G K σ₀ hσ
+  obtain ⟨f₀, hf₀⟩ := cardMap_of_card G K σ₀ x (hσ x).some
+  have hΦ : ∀ a b, a ≠ σ₀ x → b ≠ σ₀ x →
+      (K.Adj ((f * f₀⁻¹) a) ((f * f₀⁻¹) b) ↔ K.Adj a b) := by
+    intro a b ha hb
+    have ha' : f₀⁻¹ a ≠ x := fun h => ha (by rw [← hf₀.1, ← h, perm_apply_inv])
+    have hb' : f₀⁻¹ b ≠ x := fun h => hb (by rw [← hf₀.1, ← h, perm_apply_inv])
+    show K.Adj (f (f₀⁻¹ a)) (f (f₀⁻¹ b)) ↔ K.Adj a b
+    rw [hf.2 _ _ ha' hb', ← hf₀.2 _ _ ha' hb', perm_apply_inv, perm_apply_inv]
+  have hx : (f * f₀⁻¹) (σ₀ x) = y := by
+    show f (f₀.symm (σ₀ x)) = y
+    rw [← hf₀.1, Equiv.symm_apply_apply, hf.1]
+  obtain ⟨p1, p2⟩ := pseudo_walks K (f * f₀⁻¹) (σ₀ x) y hx hΦ
+  exact ⟨fun k => by rw [← p1 k, h1 k x], fun k => by rw [← p2 k, h2 k x]⟩
+
+/-! ## 2. Walk form of Kocay's Lemma 1.5 -/
+
+/-- **Walk-Kocay, matrix core.**  `A` and `A'` agree off the index `z` and have the same walk
+numbers at `z`.  Then they have the same walk numbers at `a ≠ z` iff every first-hit number from
+`a` to `z` agrees, i.e. iff `(B ^ j) (A' - A) e_z` vanishes at `a` for all `j`, `B = del A z`. -/
+theorem walk_kocay_mat (A A' : Matrix (Fin n) (Fin n) ℤ) (z a : Fin n) (ha : a ≠ z)
+    (hdel : del A' z = del A z) (hz : ∀ k, ∑ b, (A' ^ k) z b = ∑ b, (A ^ k) z b) :
+    (∀ k, ∑ b, (A' ^ k) a b = ∑ b, (A ^ k) a b) ↔
+      ∀ j, ((del A z) ^ j * A') a z = ((del A z) ^ j * A) a z := by
+  have key : ∀ (M : Matrix (Fin n) (Fin n) ℤ) (k : ℕ),
+      ∑ b, (M ^ k) a b - ∑ b, ((del M z) ^ k) a b
+        = ∑ j ∈ Finset.range k, ((del M z) ^ j * M) a z * ∑ b, (M ^ (k - 1 - j)) z b := by
+    intro M k
+    rw [Finset.sum_congr rfl (fun b _ => first_hit M z a ha k b), Finset.sum_add_distrib,
+      Finset.sum_comm, add_sub_cancel_left]
+    exact Finset.sum_congr rfl fun j _ => by rw [Finset.mul_sum]
+  constructor
+  · intro h
+    refine hit_unique _ _ (fun m => ∑ b, (A ^ m) z b)
+      (fun k => ∑ b, (A ^ k) a b - ∑ b, ((del A z) ^ k) a b)
+      (by simp [Matrix.one_apply]) (fun k => ?_) (fun k => key A k)
+    have h' := key A' k
+    rw [hdel, h k] at h'
+    rw [h']
+    exact Finset.sum_congr rfl fun j _ => by rw [hz]
+  · intro h k
+    have h1 := key A k
+    have h2 := key A' k
+    rw [hdel] at h2
+    have e : ∑ j ∈ Finset.range k, ((del A z) ^ j * A') a z * ∑ b, (A' ^ (k - 1 - j)) z b
+        = ∑ j ∈ Finset.range k, ((del A z) ^ j * A) a z * ∑ b, (A ^ (k - 1 - j)) z b :=
+      Finset.sum_congr rfl fun j _ => by rw [h j, hz]
+    linarith
+
+/-- Degree defect of a card map at a vertex of the card, as a difference of adjacencies to the
+deleted vertices. -/
+lemma cardmap_dg_sub (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (z z' : Fin n) (f : Equiv.Perm (Fin n)) (hf : CardMap G K z z' f) (x : Fin n) (hx : x ≠ z) :
+    dg K (f x) - dg G x = (K.adjMatrix ℤ) (f x) z' - (G.adjMatrix ℤ) x z := by
+  have e : ∑ y, (if K.Adj (f x) y then (1 : ℤ) else 0)
+      = ∑ y, (if K.Adj (f x) (f y) then (1 : ℤ) else 0) :=
+    (Equiv.sum_comp f (fun y => if K.Adj (f x) y then (1 : ℤ) else 0)).symm
+  have a1 := Finset.add_sum_erase Finset.univ
+    (fun y => if K.Adj (f x) (f y) then (1 : ℤ) else 0) (Finset.mem_univ z)
+  have a2 := Finset.add_sum_erase Finset.univ (fun y => if G.Adj x y then (1 : ℤ) else 0)
+    (Finset.mem_univ z)
+  have e2 : ∑ y ∈ Finset.univ.erase z, (if K.Adj (f x) (f y) then (1 : ℤ) else 0)
+      = ∑ y ∈ Finset.univ.erase z, (if G.Adj x y then (1 : ℤ) else 0) :=
+    Finset.sum_congr rfl fun y hy => by
+      simp only [hf.2 x y hx (Finset.ne_of_mem_erase hy)]
+  rw [hf.1] at a1
+  rw [dg_sum, dg_sum, SimpleGraph.adjMatrix_apply, SimpleGraph.adjMatrix_apply]
+  linarith
+
+/-- **Walk-Kocay, core form.**  `f` a card map `G - z → K - z'` whose deleted vertices have the
+same walk numbers.  For `x ≠ z`: `f x` has in `K` the walk numbers of `x` in `G` iff every power
+of the card matrix `B = del A_G z` applied to the degree defect `y ↦ dg K (f y) - dg G y` vanishes
+at `x`.  (`j = 0` is the degree.) -/
+theorem walk_kocay_core (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (z z' : Fin n) (f : Equiv.Perm (Fin n)) (hf : CardMap G K z z' f)
+    (hz : ∀ k, ∑ b, (K.adjMatrix ℤ ^ k) z' b = ∑ b, (G.adjMatrix ℤ ^ k) z b)
+    (x : Fin n) (hx : x ≠ z) :
+    (∀ k, ∑ b, (K.adjMatrix ℤ ^ k) (f x) b = ∑ b, (G.adjMatrix ℤ ^ k) x b) ↔
+      ∀ j, ∑ y, ((del (G.adjMatrix ℤ) z) ^ j) x y * (dg K (f y) - dg G y) = 0 := by
+  have hpow : ∀ k, ((K.adjMatrix ℤ).submatrix f f) ^ k = (K.adjMatrix ℤ ^ k).submatrix f f :=
+    fun k => submatrix_pow_equiv (K.adjMatrix ℤ) f k
+  have hdel : del ((K.adjMatrix ℤ).submatrix f f) z = del (G.adjMatrix ℤ) z := by
+    ext a b
+    rw [del_apply, del_apply]
+    by_cases ha : a = z
+    · simp [ha]
+    by_cases hb : b = z
+    · simp [hb]
+    simp only [ha, hb, or_self, ite_false, Matrix.submatrix_apply,
+      SimpleGraph.adjMatrix_apply, hf.2 a b ha hb]
+  have hrow : ∀ k a, ∑ b, (((K.adjMatrix ℤ).submatrix f f) ^ k) a b
+      = ∑ b, (K.adjMatrix ℤ ^ k) (f a) b := by
+    intro k a
+    rw [hpow k]
+    simp only [Matrix.submatrix_apply]
+    exact Equiv.sum_comp f (fun b => (K.adjMatrix ℤ ^ k) (f a) b)
+  have hz' : ∀ k, ∑ b, (((K.adjMatrix ℤ).submatrix f f) ^ k) z b = ∑ b, (G.adjMatrix ℤ ^ k) z b :=
+    fun k => by rw [hrow k z, hf.1, hz k]
+  have hdz : dg K (f z) - dg G z = 0 := by
+    have h := hz 1
+    rw [pow_one, pow_one] at h
+    rw [hf.1, dg_sum, dg_sum]
+    simp only [SimpleGraph.adjMatrix_apply] at h
+    linarith
+  have hcol : ∀ y, ((K.adjMatrix ℤ).submatrix f f) y z - (G.adjMatrix ℤ) y z
+      = dg K (f y) - dg G y := by
+    intro y
+    by_cases hy : y = z
+    · rw [hy, hdz]
+      simp
+    · rw [cardmap_dg_sub G K z z' f hf y hy, Matrix.submatrix_apply, hf.1]
+  have h0 : (∀ k, ∑ b, (K.adjMatrix ℤ ^ k) (f x) b = ∑ b, (G.adjMatrix ℤ ^ k) x b) ↔
+      (∀ k, ∑ b, (((K.adjMatrix ℤ).submatrix f f) ^ k) x b = ∑ b, (G.adjMatrix ℤ ^ k) x b) :=
+    forall_congr' fun k => by rw [hrow k x]
+  rw [h0, walk_kocay_mat (G.adjMatrix ℤ) ((K.adjMatrix ℤ).submatrix f f) z x hx hdel hz']
+  refine forall_congr' fun j => ?_
+  rw [Matrix.mul_apply, Matrix.mul_apply, ← sub_eq_zero, ← Finset.sum_sub_distrib]
+  have e : ∀ y, ((del (G.adjMatrix ℤ) z) ^ j) x y * ((K.adjMatrix ℤ).submatrix f f) y z
+      - ((del (G.adjMatrix ℤ) z) ^ j) x y * (G.adjMatrix ℤ) y z
+      = ((del (G.adjMatrix ℤ) z) ^ j) x y * (dg K (f y) - dg G y) := by
+    intro y
+    rw [← hcol y]
+    ring
+  rw [Finset.sum_congr rfl fun y _ => e y]
+
+/-- **Walk-Kocay for a hypomorph, no H1.** -/
+theorem walk_kocay (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (hyp : Recon.Hypomorphic G K) (z z' : Fin n) (f : Equiv.Perm (Fin n))
+    (hf : CardMap G K z z' f) (x : Fin n) (hx : x ≠ z) :
+    (∀ k, ∑ b, (K.adjMatrix ℤ ^ k) (f x) b = ∑ b, (G.adjMatrix ℤ ^ k) x b) ↔
+      ∀ j, ∑ y, ((del (G.adjMatrix ℤ) z) ^ j) x y * (dg K (f y) - dg G y) = 0 :=
+  walk_kocay_core G K z z' f hf (cardmap_profile hn G K hyp z z' f hf).2 x hx
+
+/-- **Walk-Kocay inside one graph** (card-similar or pseudo-similar vertices; any `n`). -/
+theorem walk_kocay_self (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (u u' : Fin n)
+    (f : Equiv.Perm (Fin n)) (hf : CardMap G G u u' f) (x : Fin n) (hx : x ≠ u) :
+    (∀ k, ∑ b, (G.adjMatrix ℤ ^ k) (f x) b = ∑ b, (G.adjMatrix ℤ ^ k) x b) ↔
+      ∀ j, ∑ y, ((del (G.adjMatrix ℤ) u) ^ j) x y * (dg G (f y) - dg G y) = 0 :=
+  walk_kocay_core G G u u' f hf (fun k => ((pseudo_walks G f u u' hf.1 hf.2).2 k).symm) x hx
+
+/-- **The identically aligned reading.**  For an identically card-aligned twin, a card map keeps
+the walk profile at `x` iff `f x` is a walk twin of `x` inside `G`. -/
+theorem walk_kocay_aligned (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (g : ∀ x, Recon.card G x ≃g Recon.card K x) (z z' : Fin n)
+    (f : Equiv.Perm (Fin n)) (hf : CardMap G K z z' f) (x : Fin n) (hx : x ≠ z) :
+    (∀ k, ∑ b, (G.adjMatrix ℤ ^ k) (f x) b = ∑ b, (G.adjMatrix ℤ ^ k) x b) ↔
+      ∀ j, ∑ y, ((del (G.adjMatrix ℤ) z) ^ j) x y * (dg K (f y) - dg G y) = 0 := by
+  have hyp : Recon.Hypomorphic G K := ⟨Equiv.refl _, fun x => ⟨g x⟩⟩
+  rw [← walk_kocay hn G K hyp z z' f hf x hx]
+  exact forall_congr' fun k => by rw [(aligned_ties hn G K g).2 k (f x)]
+
+/-- **The Krylov span of the defect vanishes at the fixed points of an aligned card map.** -/
+theorem fixed_krylov (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (g : ∀ x, Recon.card G x ≃g Recon.card K x) (z z' : Fin n)
+    (f : Equiv.Perm (Fin n)) (hf : CardMap G K z z' f) (x : Fin n) (hx : x ≠ z) (hfx : f x = x) :
+    ∀ j, ∑ y, ((del (G.adjMatrix ℤ) z) ^ j) x y * (dg K (f y) - dg G y) = 0 :=
+  (walk_kocay_aligned hn G K g z z' f hf x hx).mp (fun k => by rw [hfx])
+
+/-! ## 3. Gram ties at one card: the linear (walk) and the quadratic (closed-walk) tie -/
+
+/-- **First-return decomposition and its inversion.**  `A` and `A'` agree off the index `z`.
+They have the same closed-walk numbers at `z` iff they have the same first-return numbers
+`(A B^j A) z z`, `B = del A z`. -/
+theorem quad_tie_mat (A A' : Matrix (Fin n) (Fin n) ℤ) (z : Fin n) (hA : A z z = 0)
+    (hA' : A' z z = 0) (hdel : del A' z = del A z) :
+    (∀ k, (A' ^ k) z z = (A ^ k) z z) ↔
+      ∀ j, (A' * (del A z) ^ j * A') z z = (A * (del A z) ^ j * A) z z := by
+  have key : ∀ (M : Matrix (Fin n) (Fin n) ℤ), M z z = 0 → ∀ k : ℕ,
+      (M ^ (k + 1)) z z
+        = ∑ j ∈ Finset.range k, (M * (del M z) ^ j * M) z z * (M ^ (k - 1 - j)) z z := by
+    intro M hM k
+    rw [pow_succ', Matrix.mul_apply]
+    have e : ∀ y, M z y * (M ^ k) y z
+        = ∑ j ∈ Finset.range k, (M z y * ((del M z) ^ j * M) y z) * (M ^ (k - 1 - j)) z z := by
+      intro y
+      by_cases hy : y = z
+      · rw [hy, hM]
+        simp
+      · rw [first_hit M z y hy k z, del_pow_col M z y hy k, zero_add, Finset.mul_sum]
+        exact Finset.sum_congr rfl fun j _ => by ring
+    rw [Finset.sum_congr rfl fun y _ => e y, Finset.sum_comm]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [← Finset.sum_mul, Matrix.mul_assoc, Matrix.mul_apply]
+  constructor
+  · intro h
+    refine hit_unique _ _ (fun m => (A ^ m) z z) (fun k => (A ^ (k + 1)) z z) (by simp)
+      (fun k => ?_) (fun k => key A hA k)
+    have h' := key A' hA' k
+    rw [hdel, h (k + 1)] at h'
+    rw [h']
+    exact Finset.sum_congr rfl fun j _ => by rw [h]
+  · intro h k
+    induction k using Nat.strong_induction_on with
+    | _ k ih =>
+      rcases k with _ | k
+      · simp
+      · rw [key A' hA' k, key A hA k, hdel]
+        exact Finset.sum_congr rfl fun j hj => by
+          rw [h j, ih (k - 1 - j) (by have := Finset.mem_range.mp hj; omega)]
+
+lemma row_mul_sum (M N : Matrix (Fin n) (Fin n) ℤ) (z : Fin n) :
+    ∑ b, (M * N) z b = ∑ w, M z w * ∑ b, N w b := by
+  simp only [Matrix.mul_apply, Finset.mul_sum]
+  exact Finset.sum_comm
+
+/-- The pull-back of `A_K` along a card map agrees with `A_G` off the deleted index. -/
+lemma cardmap_del (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (z z' : Fin n) (f : Equiv.Perm (Fin n)) (hf : CardMap G K z z' f) :
+    del ((K.adjMatrix ℤ).submatrix f f) z = del (G.adjMatrix ℤ) z := by
+  ext a b
+  rw [del_apply, del_apply]
+  by_cases ha : a = z
+  · simp [ha]
+  by_cases hb : b = z
+  · simp [hb]
+  simp only [ha, hb, or_self, ite_false, Matrix.submatrix_apply,
+    SimpleGraph.adjMatrix_apply, hf.2 a b ha hb]
+
+/-- **Gram ties at one card, no H1.**  `f` a card map `G - z → K - z'` between hypomorphic graphs,
+`A' = A_K ∘ (f × f)` the pull-back (so row `z` of `A'` is the indicator of the pulled-back
+neighbourhood `N' = f⁻¹ N_K(z')`), `B = del A_G z` the card.  Then for every `j`
+(L) `1ᵀ Bʲ N' = 1ᵀ Bʲ N` and (Q) `N'ᵀ Bʲ N' = Nᵀ Bʲ N`. -/
+theorem card_gram_ties (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (hyp : Recon.Hypomorphic G K) (z z' : Fin n) (f : Equiv.Perm (Fin n))
+    (hf : CardMap G K z z' f) :
+    (∀ j, ∑ b, ((K.adjMatrix ℤ).submatrix f f * (del (G.adjMatrix ℤ) z) ^ j) z b
+        = ∑ b, (G.adjMatrix ℤ * (del (G.adjMatrix ℤ) z) ^ j) z b) ∧
+    (∀ j, ((K.adjMatrix ℤ).submatrix f f * (del (G.adjMatrix ℤ) z) ^ j
+          * (K.adjMatrix ℤ).submatrix f f) z z
+        = (G.adjMatrix ℤ * (del (G.adjMatrix ℤ) z) ^ j * G.adjMatrix ℤ) z z) := by
+  obtain ⟨p1, p2⟩ := cardmap_profile hn G K hyp z z' f hf
+  have hpow : ∀ k, ((K.adjMatrix ℤ).submatrix f f) ^ k = (K.adjMatrix ℤ ^ k).submatrix f f :=
+    fun k => submatrix_pow_equiv (K.adjMatrix ℤ) f k
+  have hdel := cardmap_del G K z z' f hf
+  have hA : (G.adjMatrix ℤ) z z = 0 := by simp
+  have hA' : ((K.adjMatrix ℤ).submatrix f f) z z = 0 := by simp
+  have hcc : ∀ k, (((K.adjMatrix ℤ).submatrix f f) ^ k) z z = (G.adjMatrix ℤ ^ k) z z :=
+    fun k => by rw [hpow k, Matrix.submatrix_apply, hf.1, p1 k]
+  have hww : ∀ k, ∑ b, (((K.adjMatrix ℤ).submatrix f f) ^ k) z b = ∑ b, (G.adjMatrix ℤ ^ k) z b := by
+    intro k
+    rw [hpow k]
+    simp only [Matrix.submatrix_apply, hf.1]
+    rw [← p2 k]
+    exact Equiv.sum_comp f (fun b => (K.adjMatrix ℤ ^ k) z' b)
+  refine ⟨fun j => ?_, (quad_tie_mat _ _ z hA hA' hdel).mp hcc⟩
+  have h := Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_rigid_apex.u_eq (G.adjMatrix ℤ) ((K.adjMatrix ℤ).submatrix f f)
+    (del (G.adjMatrix ℤ) z) z hA hA' rfl hdel (fun k => (hcc k).symm) (fun k => (hww k).symm) j
+  rw [row_mul_sum, row_mul_sum]
+  exact h.symm
+
+/-- **The Hagos data at the deleted vertex is the Gram data of its neighbourhood in the card.**
+`A`, `A'` agree off `z`.  Equal closed-walk numbers and equal walk numbers at `z` iff the linear
+ties (L) `1ᵀ Bʲ N' = 1ᵀ Bʲ N` and the quadratic ties (Q) `N'ᵀ Bʲ N' = Nᵀ Bʲ N` for all `j`. -/
+theorem gram_iff_ties (A A' : Matrix (Fin n) (Fin n) ℤ) (z : Fin n) (hA : A z z = 0)
+    (hA' : A' z z = 0) (hdel : del A' z = del A z) :
+    ((∀ k, (A' ^ k) z z = (A ^ k) z z) ∧ (∀ k, ∑ b, (A' ^ k) z b = ∑ b, (A ^ k) z b)) ↔
+    ((∀ j, ∑ b, (A' * (del A z) ^ j) z b = ∑ b, (A * (del A z) ^ j) z b) ∧
+     (∀ j, (A' * (del A z) ^ j * A') z z = (A * (del A z) ^ j * A) z z)) := by
+  constructor
+  · rintro ⟨hcc, hww⟩
+    refine ⟨fun j => ?_, (quad_tie_mat A A' z hA hA' hdel).mp hcc⟩
+    have h := Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_rigid_apex.u_eq A A' (del A z) z hA hA' rfl hdel (fun k => (hcc k).symm)
+      (fun k => (hww k).symm) j
+    rw [row_mul_sum, row_mul_sum]
+    exact h.symm
+  · rintro ⟨hL, hQ⟩
+    have hcc := (quad_tie_mat A A' z hA hA' hdel).mpr hQ
+    refine ⟨hcc, fun k => ?_⟩
+    rcases k with _ | m
+    · simp
+    · have h1 := Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_rigid_apex.row_id A z hA m
+      have h2 := Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_rigid_apex.row_id A' z hA' m
+      rw [hdel] at h2
+      show ww A' (m + 1) z = ww A (m + 1) z
+      rw [h1, h2]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      have hu : Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_rigid_apex.u A' (del A z) z (m - i) = Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_rigid_apex.u A (del A z) z (m - i) := by
+        have h := hL (m - i)
+        rw [row_mul_sum, row_mul_sum] at h
+        exact h
+      rw [hu, show cc A' i z = cc A i z from hcc i, show cc A' (i + 1) z = cc A (i + 1) z from hcc (i + 1)]
+
+/-- **A non-isomorphic hypomorph moves a degree at every card map.** -/
+theorem noniso_defect (G K : SimpleGraph (Fin n)) (hno : ¬ Nonempty (G ≃g K)) (z z' : Fin n)
+    (f : Equiv.Perm (Fin n)) (hf : CardMap G K z z' f) : ∃ x, x ≠ z ∧ dg K (f x) ≠ dg G x := by
+  by_contra h
+  simp only [not_exists, not_and, not_not] at h
+  exact hno ⟨{ toEquiv := f, map_rel_iff' := fun {a b} => (kocay_iff G K z z' f hf).mpr h a b }⟩
+
+/-! ## 4. Exactness of the degree-faithful step -/
+
+lemma dg_iso (G K : SimpleGraph (Fin n)) (e : G ≃g K) (x : Fin n) : dg K (e x) = dg G x := by
+  classical
+  rw [dg_sum, dg_sum, ← Equiv.sum_comp e.toEquiv (fun y => if K.Adj (e x) y then (1 : ℤ) else 0)]
+  exact Finset.sum_congr rfl fun y _ => if_congr e.map_adj_iff rfl rfl
+
+/-- **Self-faithful = every card isomorphism from `G - z` is induced by an automorphism.** -/
+theorem selfFaithful_iff (G : SimpleGraph (Fin n)) (z : Fin n) :
+    DegFaithful G G z ↔ ∀ (z' : Fin n) (f : Equiv.Perm (Fin n)), CardMap G G z z' f →
+      ∀ a b, G.Adj (f a) (f b) ↔ G.Adj a b :=
+  ⟨fun h z' f hf => (kocay_iff G G z z' f hf).mpr (h z' f hf),
+   fun h z' f hf => (kocay_iff G G z z' f hf).mp (h z' f hf)⟩
+
+/-- **Exactness of Kocay's Lemma 1.5 as a reconstruction step.**  For a hypomorph `K`, the card
+of `G` at `z` is degree-faithful towards `K` iff `K ≅ G` and the card is degree-faithful towards
+`G` itself.  So the step never sees more of `K` than its isomorphism type. -/
+theorem degFaithful_iff (G K : SimpleGraph (Fin n)) (hyp : Recon.Hypomorphic G K) (z : Fin n) :
+    DegFaithful G K z ↔ Nonempty (G ≃g K) ∧ DegFaithful G G z := by
+  constructor
+  · intro h
+    obtain ⟨e⟩ := iso_of_degFaithful G K hyp z h
+    refine ⟨⟨e⟩, fun z' f hf x hx => ?_⟩
+    have hc : CardMap G K z (e z') (f.trans e.toEquiv) :=
+      ⟨by show e (f z) = e z'; rw [hf.1], fun a b ha hb => by
+        show K.Adj (e (f a)) (e (f b)) ↔ G.Adj a b
+        rw [e.map_adj_iff]
+        exact hf.2 a b ha hb⟩
+    have h1 : dg K (e (f x)) = dg G x := h (e z') _ hc x hx
+    rw [← h1, dg_iso G K e (f x)]
+  · rintro ⟨⟨e⟩, h⟩ z' f hf x hx
+    have hc : CardMap G G z (e.symm z') (f.trans e.symm.toEquiv) :=
+      ⟨by show e.symm (f z) = e.symm z'; rw [hf.1], fun a b ha hb => by
+        show G.Adj (e.symm (f a)) (e.symm (f b)) ↔ G.Adj a b
+        rw [e.symm.map_adj_iff]
+        exact hf.2 a b ha hb⟩
+    have h1 : dg G (e.symm (f x)) = dg G x := h (e.symm z') _ hc x hx
+    have h2 := dg_iso G K e (e.symm (f x))
+    rw [e.apply_symm_apply] at h2
+    rw [h2, h1]
+
+/-! ## 5. Class forms; pins to the two no-H1 leaves -/
+
+/-- Kocay form of class reconstruction: some card map to every hypomorph keeps ambient degrees. -/
+def KocayClass (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G : SimpleGraph (Fin n), C n G →
+    ∀ K : SimpleGraph (Fin n), Recon.Hypomorphic G K → KocayDeg G K
+
+theorem classRecon_iff_kocay (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) :
+    Recon.ClassReconstructible C ↔ KocayClass C := by
+  constructor
+  · intro h n hn G hG K hyp
+    exact (iso_iff_kocayDeg (by omega) G K).mp (h n hn G hG K hyp)
+  · intro h n hn G hG K hyp
+    exact (iso_iff_kocayDeg (by omega) G K).mpr (h n hn G hG K hyp)
+
+/-- The route "one degree-faithful card towards every hypomorph". -/
+def FaithfulClass (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G : SimpleGraph (Fin n), C n G →
+    ∀ K : SimpleGraph (Fin n), Recon.Hypomorphic G K → ∃ z, DegFaithful G K z
+
+/-- `G`-only: every member has a vertex all of whose card isomorphisms are induced by `Aut G`. -/
+def SelfFaithfulClass (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G : SimpleGraph (Fin n), C n G → ∃ z, DegFaithful G G z
+
+/-- **The degree-faithful route is the class statement plus a `G`-only side condition.** -/
+theorem faithfulClass_iff (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) :
+    FaithfulClass C ↔ Recon.ClassReconstructible C ∧ SelfFaithfulClass C := by
+  constructor
+  · intro h
+    refine ⟨fun n hn G hG K hyp => ?_, fun n hn G hG => ?_⟩
+    · obtain ⟨z, hz⟩ := h n hn G hG K hyp
+      exact iso_of_degFaithful G K hyp z hz
+    · exact h n hn G hG G ⟨Equiv.refl _, fun x => ⟨SimpleGraph.Iso.refl⟩⟩
+  · rintro ⟨h1, h2⟩ n hn G hG K hyp
+    obtain ⟨z, hz⟩ := h2 n hn G hG
+    exact ⟨z, (degFaithful_iff G K hyp z).mpr ⟨h1 n hn G hG K hyp, hz⟩⟩
+
+/-- Pin to the frozen D leaf `…walk_degenerate__no_h1__no_pair_rigid`. -/
+theorem leafD_forms : ∃ C : (n : ℕ) → SimpleGraph (Fin n) → Prop,
+    Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1__no_pair_rigid = Recon.ClassReconstructible C ∧ (Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1__no_pair_rigid ↔ KocayClass C) ∧
+    (FaithfulClass C ↔ Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1__no_pair_rigid ∧ SelfFaithfulClass C) :=
+  ⟨_, rfl, classRecon_iff_kocay _, faithfulClass_iff _⟩
+
+/-- Pin to the frozen E leaf (dominating-edge twin). -/
+theorem leafE_forms : ∃ C : (n : ℕ) → SimpleGraph (Fin n) → Prop,
+    Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1__no_pair_rigid = Recon.ClassReconstructible C ∧ (Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1__no_pair_rigid ↔ KocayClass C) ∧
+    (FaithfulClass C ↔ Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1__no_pair_rigid ∧ SelfFaithfulClass C) :=
+  ⟨_, rfl, classRecon_iff_kocay _, faithfulClass_iff _⟩
+
+/-! ## 6. Candidate side class: Gram-rigid card up to card automorphism -/
+
+open Classical in
+/-- **Candidate class `GramRigid`** (`G`-only).  At some vertex `x`, every 0/1 vector `ν` on the
+card `G - x` with the linear and the quadratic Gram ties of the neighbourhood of `x` is the
+neighbourhood of `x` up to an automorphism of the card. -/
+def GramRigid (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  ∃ x : Fin n, ∀ ν : Fin n → ℤ, ν x = 0 → (∀ y, ν y = 0 ∨ ν y = 1) →
+    (∀ j, ∑ a, ν a * ∑ b, ((del (G.adjMatrix ℤ) x) ^ j) a b
+        = ∑ a, (G.adjMatrix ℤ) x a * ∑ b, ((del (G.adjMatrix ℤ) x) ^ j) a b) →
+    (∀ j, ∑ b, ∑ a, ν a * ((del (G.adjMatrix ℤ) x) ^ j) a b * ν b
+        = ∑ b, ∑ a, (G.adjMatrix ℤ) x a * ((del (G.adjMatrix ℤ) x) ^ j) a b
+            * (G.adjMatrix ℤ) x b) →
+    ∃ ψ : Equiv.Perm (Fin n), IsoOff G G x ψ ∧ ∀ y, y ≠ x → (G.Adj x (ψ y) ↔ ν y = 1)
+
+/-- `GramRigid` graphs are reconstructible (Hagos ties at one card + re-attachment). -/
+theorem gramRigid_reconstructible : Recon.ClassReconstructible GramRigid := by
+  intro n hn G hG H hyp
+  classical
+  obtain ⟨x, hx⟩ := hG
+  obtain ⟨σ₀, hσ⟩ := id hyp
+  obtain ⟨f, hf⟩ := cardMap_of_card G H σ₀ x (hσ x).some
+  obtain ⟨hL, hQ⟩ := card_gram_ties hn G H hyp x (σ₀ x) f hf
+  have hsymH : ∀ b, (H.adjMatrix ℤ) (f b) (σ₀ x) = (H.adjMatrix ℤ) (σ₀ x) (f b) := fun b => by
+    simp only [SimpleGraph.adjMatrix_apply, H.adj_comm]
+  have hsymG : ∀ b, b ≠ x → (G.adjMatrix ℤ) b x = (G.adjMatrix ℤ) x b := fun b _ => by
+    simp only [SimpleGraph.adjMatrix_apply, G.adj_comm]
+  obtain ⟨ψ, hψ, hν⟩ := hx (fun y => (H.adjMatrix ℤ) (σ₀ x) (f y))
+    (by rw [hf.1]; simp)
+    (fun y => by by_cases h : H.Adj (σ₀ x) (f y) <;> simp [h])
+    (fun j => by
+      have h := hL j
+      rw [row_mul_sum, row_mul_sum] at h
+      simpa only [Matrix.submatrix_apply, hf.1] using h)
+    (fun j => by
+      have h := hQ j
+      rw [Matrix.mul_apply, Matrix.mul_apply] at h
+      simp only [Matrix.mul_apply, Finset.sum_mul, Matrix.submatrix_apply, hf.1, hsymH] at h
+      rw [h]
+      refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun a _ => ?_
+      by_cases hb : b = x
+      · rw [hb]
+      · rw [hsymG b hb])
+  have hψx : ψ⁻¹ x = x := ψ.injective (by rw [perm_apply_inv, hψ.1])
+  have hne : ∀ b, b ≠ x → ψ⁻¹ b ≠ x := fun b hb h =>
+    hb (by rw [← perm_apply_inv ψ b, h, hψ.1])
+  have hx1 : ∀ b, b ≠ x → (H.Adj (σ₀ x) (f (ψ⁻¹ b)) ↔ G.Adj x b) := by
+    intro b hb
+    have h := hν (ψ⁻¹ b) (hne b hb)
+    rw [perm_apply_inv] at h
+    rw [h, SimpleGraph.adjMatrix_apply]
+    constructor
+    · intro h'
+      simp only [h', ↓reduceIte]
+    · intro h'
+      by_contra h''
+      exact absurd h' (by simp only [h'', ↓reduceIte]; exact zero_ne_one)
+  have key : ∀ a b, H.Adj (f (ψ⁻¹ a)) (f (ψ⁻¹ b)) ↔ G.Adj a b := by
+    intro a b
+    by_cases ha : a = x
+    · by_cases hb : b = x
+      · rw [ha, hb]
+        simp
+      · rw [ha, hψx, hf.1]
+        exact hx1 b hb
+    · by_cases hb : b = x
+      · rw [hb, hψx, hf.1, H.adj_comm, G.adj_comm]
+        exact hx1 a ha
+      · rw [hf.2 _ _ (hne a ha) (hne b hb), ← hψ.2 _ _ (hne a ha) (hne b hb), perm_apply_inv,
+          perm_apply_inv]
+  exact ⟨{ toEquiv := f * ψ⁻¹, map_rel_iff' := fun {a b} => key a b }⟩
+
+lemma gram_quad_form (M B : Matrix (Fin n) (Fin n) ℤ) (x : Fin n) (hsym : ∀ b, M b x = M x b) :
+    (M * B * M) x x = ∑ b, ∑ a, M x a * B a b * M x b := by
+  rw [Matrix.mul_apply]
+  refine Finset.sum_congr rfl fun b _ => ?_
+  rw [Matrix.mul_apply, Finset.sum_mul, hsym b]
+
+open Classical in
+/-- **Meaning of `GramRigid`.**  `G` is Gram-rigid at `x` iff every graph `K` that agrees with `G`
+off `x` and gives `x` the closed-walk numbers and the walk numbers it has in `G` is `G` up to an
+automorphism of the card `G - x`: the card at `x` and the two walk series of `x` determine `G`. -/
+theorem gramRigid_iff_apex (n : ℕ) (G : SimpleGraph (Fin n)) :
+    GramRigid n G ↔ ∃ x : Fin n, ∀ K : SimpleGraph (Fin n),
+      (∀ a b, a ≠ x → b ≠ x → (K.Adj a b ↔ G.Adj a b)) →
+      (∀ k, (K.adjMatrix ℤ ^ k) x x = (G.adjMatrix ℤ ^ k) x x) →
+      (∀ k, ∑ b, (K.adjMatrix ℤ ^ k) x b = ∑ b, (G.adjMatrix ℤ ^ k) x b) →
+      ∃ ψ : Equiv.Perm (Fin n), IsoOff G G x ψ ∧ ∀ y, y ≠ x → (G.Adj x (ψ y) ↔ K.Adj x y) := by
+  have hsym : ∀ (X : SimpleGraph (Fin n)) (x b : Fin n),
+      (X.adjMatrix ℤ) b x = (X.adjMatrix ℤ) x b := fun X x b => by
+    simp only [SimpleGraph.adjMatrix_apply, X.adj_comm]
+  have hdelK : ∀ (K : SimpleGraph (Fin n)) (x : Fin n),
+      (∀ a b, a ≠ x → b ≠ x → (K.Adj a b ↔ G.Adj a b)) →
+      del (K.adjMatrix ℤ) x = del (G.adjMatrix ℤ) x := by
+    intro K x hoff
+    ext a b
+    rw [del_apply, del_apply]
+    by_cases ha : a = x
+    · simp [ha]
+    by_cases hb : b = x
+    · simp [hb]
+    simp only [ha, hb, or_self, ite_false, SimpleGraph.adjMatrix_apply, hoff a b ha hb]
+  constructor
+  · rintro ⟨x, hx⟩
+    refine ⟨x, fun K hoff hcc hww => ?_⟩
+    have hdel := hdelK K x hoff
+    obtain ⟨hL, hQ⟩ := (gram_iff_ties (G.adjMatrix ℤ) (K.adjMatrix ℤ) x (by simp) (by simp)
+      hdel).mp ⟨hcc, hww⟩
+    obtain ⟨ψ, hψ, hν⟩ := hx (fun y => (K.adjMatrix ℤ) x y) (by simp)
+      (fun y => by by_cases h : K.Adj x y <;> simp [h])
+      (fun j => by
+        have h := hL j
+        rw [row_mul_sum, row_mul_sum] at h
+        exact h)
+      (fun j => by
+        have h := hQ j
+        rw [gram_quad_form _ _ x (hsym K x), gram_quad_form _ _ x (hsym G x)] at h
+        exact h)
+    refine ⟨ψ, hψ, fun y hy => ?_⟩
+    rw [hν y hy, SimpleGraph.adjMatrix_apply]
+    constructor
+    · intro h'
+      by_contra h''
+      exact absurd h' (by simp only [h'', ↓reduceIte]; exact zero_ne_one)
+    · intro h'
+      simp only [h', ↓reduceIte]
+  · rintro ⟨x, hx⟩
+    refine ⟨x, fun ν h0 h01 hL hQ => ?_⟩
+    have hoff : ∀ a b, a ≠ x → b ≠ x →
+        ((reattach G x (fun y => ν y = 1)).Adj a b ↔ G.Adj a b) :=
+      fun a b ha hb => reattach_off G x _ a b ha hb
+    have hrow : ∀ a, ((reattach G x (fun y => ν y = 1)).adjMatrix ℤ) x a = ν a := by
+      intro a
+      by_cases ha : a = x
+      · rw [ha, h0]
+        simp
+      · rw [SimpleGraph.adjMatrix_apply]
+        by_cases h1 : ν a = 1
+        · have h2 := (reattach_at G x (fun y => ν y = 1) a ha).mpr h1
+          simp only [h2, ↓reduceIte, h1]
+        · have h2 : ¬ (reattach G x (fun y => ν y = 1)).Adj x a :=
+            fun h => h1 ((reattach_at G x _ a ha).mp h)
+          simp only [h2, ↓reduceIte]
+          rcases h01 a with h | h
+          · exact h.symm
+          · exact absurd h h1
+    have hdel := hdelK _ x hoff
+    obtain ⟨hcc, hww⟩ := (gram_iff_ties (G.adjMatrix ℤ)
+      ((reattach G x (fun y => ν y = 1)).adjMatrix ℤ) x (by simp) (by simp) hdel).mpr
+      ⟨fun j => by
+        rw [row_mul_sum, row_mul_sum]
+        simp only [hrow]
+        exact hL j,
+       fun j => by
+        rw [gram_quad_form _ _ x (hsym _ x), gram_quad_form _ _ x (hsym G x)]
+        simp only [hrow]
+        exact hQ j⟩
+    obtain ⟨ψ, hψ, hK⟩ := hx _ hoff hcc hww
+    exact ⟨ψ, hψ, fun y hy => by rw [hK y hy, reattach_at G x _ y hy]⟩
+
+open Classical in
+/-- **Candidate class `ApexWalkDet`** (`G`-only): at some vertex `x`, the card `G - x` together
+with the closed-walk series and the walk series of `x` determines `G` up to isomorphism. -/
+def ApexWalkDet (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  ∃ x : Fin n, ∀ K : SimpleGraph (Fin n),
+    (∀ a b, a ≠ x → b ≠ x → (K.Adj a b ↔ G.Adj a b)) →
+    (∀ k, (K.adjMatrix ℤ ^ k) x x = (G.adjMatrix ℤ ^ k) x x) →
+    (∀ k, ∑ b, (K.adjMatrix ℤ ^ k) x b = ∑ b, (G.adjMatrix ℤ ^ k) x b) → Nonempty (G ≃g K)
+
+/-- `ApexWalkDet` graphs are reconstructible (pull the hypomorph back along one card map; the
+Hagos ties at the deleted vertex are `cardmap_profile`). -/
+theorem apexWalkDet_reconstructible : Recon.ClassReconstructible ApexWalkDet := by
+  intro n hn G hG H hyp
+  classical
+  obtain ⟨x, hx⟩ := hG
+  obtain ⟨σ₀, hσ⟩ := id hyp
+  obtain ⟨f, hf⟩ := cardMap_of_card G H σ₀ x (hσ x).some
+  obtain ⟨p1, p2⟩ := cardmap_profile hn G H hyp x (σ₀ x) f hf
+  have hsub : (H.comap f).adjMatrix ℤ = (H.adjMatrix ℤ).submatrix f f := by
+    ext a b
+    by_cases h : H.Adj (f a) (f b) <;> simp [h]
+  have hpow : ∀ k, ((H.comap f).adjMatrix ℤ) ^ k = (H.adjMatrix ℤ ^ k).submatrix f f :=
+    fun k => by rw [hsub, submatrix_pow_equiv]
+  obtain ⟨e⟩ := hx (H.comap f) (fun a b ha hb => hf.2 a b ha hb)
+    (fun k => by
+      have h : (((H.comap f).adjMatrix ℤ) ^ k) x x = (G.adjMatrix ℤ ^ k) x x := by
+        rw [hpow k, Matrix.submatrix_apply, hf.1, p1 k]
+      convert h)
+    (fun k => by
+      have h : ∑ b, (((H.comap f).adjMatrix ℤ) ^ k) x b = ∑ b, (G.adjMatrix ℤ ^ k) x b := by
+        rw [hpow k]
+        simp only [Matrix.submatrix_apply, hf.1]
+        rw [← p2 k]
+        exact Equiv.sum_comp f (fun b => (H.adjMatrix ℤ ^ k) (σ₀ x) b)
+      convert h)
+  exact ⟨e.trans (comapIso H f)⟩
+
+/-- `GramRigid ⊆ ApexWalkDet`. -/
+theorem gramRigid_sub_apex (n : ℕ) (G : SimpleGraph (Fin n)) (h : GramRigid n G) :
+    ApexWalkDet n G := by
+  obtain ⟨x, hx⟩ := (gramRigid_iff_apex n G).mp h
+  refine ⟨x, fun K hoff hcc hww => ?_⟩
+  obtain ⟨ψ, hψ, hK⟩ := hx K hoff hcc hww
+  have hψx : ψ⁻¹ x = x := ψ.injective (by rw [perm_apply_inv, hψ.1])
+  have hne : ∀ b, b ≠ x → ψ⁻¹ b ≠ x := fun b hb h =>
+    hb (by rw [← perm_apply_inv ψ b, h, hψ.1])
+  have hx1 : ∀ b, b ≠ x → (K.Adj x (ψ⁻¹ b) ↔ G.Adj x b) := by
+    intro b hb
+    rw [← hK (ψ⁻¹ b) (hne b hb), perm_apply_inv]
+  have key : ∀ a b, K.Adj (ψ⁻¹ a) (ψ⁻¹ b) ↔ G.Adj a b := by
+    intro a b
+    by_cases ha : a = x
+    · by_cases hb : b = x
+      · rw [ha, hb]
+        simp
+      · rw [ha, hψx]
+        exact hx1 b hb
+    · by_cases hb : b = x
+      · rw [hb, hψx, K.adj_comm, G.adj_comm]
+        exact hx1 a ha
+      · rw [hoff _ _ (hne a ha) (hne b hb), ← hψ.2 _ _ (hne a ha) (hne b hb), perm_apply_inv,
+          perm_apply_inv]
+  exact ⟨{ toEquiv := ψ⁻¹, map_rel_iff' := fun {a b} => key a b }⟩
+
+open Classical in
+/-- **Candidate class `ApexHagosDet`** (`G`-only): at some vertex `x`, every graph `K` that agrees
+with `G` off `x` and carries a bijection `π` fixing `x` along which all closed-walk numbers and
+all walk numbers agree is isomorphic to `G`.  This is "one card plus the whole Hagos data". -/
+def ApexHagosDet (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  ∃ x : Fin n, ∀ K : SimpleGraph (Fin n),
+    (∀ a b, a ≠ x → b ≠ x → (K.Adj a b ↔ G.Adj a b)) →
+    (∃ π : Equiv.Perm (Fin n), π x = x ∧ ∀ k v,
+      (K.adjMatrix ℤ ^ k) (π v) (π v) = (G.adjMatrix ℤ ^ k) v v ∧
+      ∑ b, (K.adjMatrix ℤ ^ k) (π v) b = ∑ b, (G.adjMatrix ℤ ^ k) v b) → Nonempty (G ≃g K)
+
+/-- `ApexHagosDet` graphs are reconstructible. -/
+theorem apexHagosDet_reconstructible : Recon.ClassReconstructible ApexHagosDet := by
+  intro n hn G hG H hyp
+  classical
+  obtain ⟨x, hx⟩ := hG
+  obtain ⟨σ₀, hσ⟩ := id hyp
+  obtain ⟨f, hf⟩ := cardMap_of_card G H σ₀ x (hσ x).some
+  obtain ⟨h1, h2⟩ := hypo_ties hn G H σ₀ hσ
+  have hsub : (H.comap f).adjMatrix ℤ = (H.adjMatrix ℤ).submatrix f f := by
+    ext a b
+    by_cases h : H.Adj (f a) (f b) <;> simp [h]
+  have hpow : ∀ k, ((H.comap f).adjMatrix ℤ) ^ k = (H.adjMatrix ℤ ^ k).submatrix f f :=
+    fun k => by rw [hsub, submatrix_pow_equiv]
+  have hπ : ∀ v, f ((σ₀.trans f.symm) v) = σ₀ v := fun v => f.apply_symm_apply (σ₀ v)
+  obtain ⟨e⟩ := hx (H.comap f) (fun a b ha hb => hf.2 a b ha hb)
+    ⟨σ₀.trans f.symm, by
+      show f.symm (σ₀ x) = x
+      rw [← hf.1]
+      exact f.symm_apply_apply x, fun k v => by
+      have c1 : (((H.comap f).adjMatrix ℤ) ^ k) ((σ₀.trans f.symm) v) ((σ₀.trans f.symm) v)
+          = (G.adjMatrix ℤ ^ k) v v := by
+        rw [hpow k, Matrix.submatrix_apply, hπ v, h1 k v]
+      have c2 : ∑ b, (((H.comap f).adjMatrix ℤ) ^ k) ((σ₀.trans f.symm) v) b
+          = ∑ b, (G.adjMatrix ℤ ^ k) v b := by
+        rw [hpow k]
+        simp only [Matrix.submatrix_apply, hπ v]
+        rw [← h2 k v]
+        exact Equiv.sum_comp f (fun b => (H.adjMatrix ℤ ^ k) (σ₀ v) b)
+      constructor
+      · convert c1
+      · convert c2⟩
+  exact ⟨e.trans (comapIso H f)⟩
+
+/-- `ApexWalkDet ⊆ ApexHagosDet`. -/
+theorem apexWalkDet_sub_hagos (n : ℕ) (G : SimpleGraph (Fin n)) (h : ApexWalkDet n G) :
+    ApexHagosDet n G := by
+  obtain ⟨x, hx⟩ := h
+  refine ⟨x, fun K hoff hπ => ?_⟩
+  obtain ⟨π, hπx, hπ⟩ := hπ
+  refine hx K hoff (fun k => ?_) (fun k => ?_)
+  · have h := (hπ k x).1
+    rwa [hπx] at h
+  · have h := (hπ k x).2
+    rwa [hπx] at h
+
+/-- **The split in kernel-checkable shape (any class).**  Reconstruction of the members outside
+`ApexHagosDet` gives reconstruction of the class. -/
+theorem apex_split (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) :
+    Recon.ClassReconstructible (fun n G => C n G ∧ ¬ ApexHagosDet n G) →
+      Recon.ClassReconstructible C := by
+  intro h n hn G hG
+  by_cases hW : ApexHagosDet n G
+  · exact apexHagosDet_reconstructible n hn G hW
+  · exact h n hn G ⟨hG, hW⟩
+
+/-- The split against the frozen D leaf (NOT submitted; the remainder is not consumed). -/
+theorem leafD_split : ∃ C : (n : ℕ) → SimpleGraph (Fin n) → Prop,
+    Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1__no_pair_rigid = Recon.ClassReconstructible C ∧
+    (Recon.ClassReconstructible (fun n G => C n G ∧ ¬ ApexHagosDet n G) → Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1__no_pair_rigid) :=
+  ⟨_, rfl, apex_split _⟩
+
+/-- The split against the frozen E leaf (NOT submitted; the remainder is not consumed). -/
+theorem leafE_split : ∃ C : (n : ℕ) → SimpleGraph (Fin n) → Prop,
+    Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1__no_pair_rigid = Recon.ClassReconstructible C ∧
+    (Recon.ClassReconstructible (fun n G => C n G ∧ ¬ ApexHagosDet n G) → Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1__no_pair_rigid) :=
+  ⟨_, rfl, apex_split _⟩
+
+end Recon.Scratch.R73N

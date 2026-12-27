@@ -1,0 +1,9 @@
+seed 10 n 16 edges 54 graph6 OQ`@Wys]FByUBK?rWFp`~
+   C0 (D2): (True, 'diam=2 codiam=2')  |Aut G| = 2  H1: rank U = 10, |Aut| = 2, H1 involutions: 1  matching graph acyclic: False
+   tau = [1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 11, 10, 12, 13, 14, 15]
+   (x, y, p, q) = (12, 14, 13, 15)  degrees [6, 8, 5, 9]
+   G-{x,y} iso G-{p,q}: True  same 2-type in Ctx: True
+   card types c1: x 6 p 7 y 8 q 9  (G-x iso G-p: False )
+   at (u, v) = (x, y): S2 = [(12, 14)]  S1 = [(13, 15), (15, 13)]
+   c_PP (T+): (True, '(u,v)=(0,4) |S1|=0 |S2|=2')
+   c_TW (W3): (True, '(u,v,w)=(0, 1, 12) |T1|=0 |T2|=2')

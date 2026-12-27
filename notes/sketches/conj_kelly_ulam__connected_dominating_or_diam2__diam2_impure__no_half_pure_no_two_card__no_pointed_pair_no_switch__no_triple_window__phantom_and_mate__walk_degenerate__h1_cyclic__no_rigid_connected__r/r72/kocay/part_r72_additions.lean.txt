@@ -1,0 +1,1021 @@
+
+/-! # ROUND 72 ADDITIONS, line KOCAY (everything above is a verbatim copy of `r71_odd.lean`)
+
+Scratch: NOT a checked result.  Kocay's Lemma 1.5 mechanism for the two moved-card targets
+`R71O.OddSplitTarget` and `R70M.MirrorTarget`: a card map is an isomorphism iff it keeps ambient
+degrees; one pinned card map off the pair that respects the pair-card neighbourhood of the deleted
+vertex gives `Split`; the mirror target in split form; the card walk profile at the identity is
+preserved exactly where the signed walk numbers tie. -/
+
+namespace Recon.Scratch.R72K
+
+open SimpleGraph
+open Recon.Scratch.R67S Recon.Scratch.R68F Recon.Scratch.R69A Recon.Scratch.R70M Recon.Scratch.R71O
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__walk_diag
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degree_corank_one
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+variable {n : ℕ}
+
+/-! ## 1. Kocay's Lemma 1.5 in exact form (any two graphs, no H1) -/
+
+/-- `f z = z'` and `f` is an isomorphism from the card `G - z` onto the card `K - z'`. -/
+def CardMap (G K : SimpleGraph (Fin n)) (z z' : Fin n) (f : Equiv.Perm (Fin n)) : Prop :=
+  f z = z' ∧ ∀ a b, a ≠ z → b ≠ z → (K.Adj (f a) (f b) ↔ G.Adj a b)
+
+/-- The (ambient) degree as an integer. -/
+noncomputable def dg (G : SimpleGraph (Fin n)) (x : Fin n) : ℤ := ((G.neighborSet x).ncard : ℤ)
+
+lemma dg_sum (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (x : Fin n) :
+    dg G x = ∑ y, (if G.Adj x y then (1 : ℤ) else 0) := by
+  unfold dg
+  rw [Finset.sum_boole, Set.ncard_eq_toFinset_card']
+  congr 2
+  ext y
+  simp
+
+/-- A permutation that preserves a predicate at every point but one preserves it there too
+(counting). -/
+lemma pred_at_hole (g : Equiv.Perm (Fin n)) (S : Fin n → Prop) (z : Fin n)
+    (h : ∀ y, y ≠ z → (S (g y) ↔ S y)) : S (g z) ↔ S z := by
+  classical
+  have e : ∑ y, (if S (g y) then (1 : ℤ) else 0) = ∑ y, (if S y then (1 : ℤ) else 0) :=
+    Equiv.sum_comp g (fun y => if S y then (1 : ℤ) else 0)
+  have a1 := Finset.add_sum_erase Finset.univ (fun y => if S (g y) then (1 : ℤ) else 0)
+    (Finset.mem_univ z)
+  have a2 := Finset.add_sum_erase Finset.univ (fun y => if S y then (1 : ℤ) else 0)
+    (Finset.mem_univ z)
+  have e2 : ∑ y ∈ Finset.univ.erase z, (if S (g y) then (1 : ℤ) else 0)
+      = ∑ y ∈ Finset.univ.erase z, (if S y then (1 : ℤ) else 0) :=
+    Finset.sum_congr rfl fun y hy => by
+      simp only [h y (Finset.ne_of_mem_erase hy)]
+  have e3 : (if S (g z) then (1 : ℤ) else 0) = if S z then 1 else 0 := by linarith
+  by_cases h1 : S (g z) <;> by_cases h2 : S z <;> simp [h1, h2] at e3 ⊢
+
+/-- **Degree bookkeeping of a card map.**  For `x ≠ z`, the card map keeps the adjacency to the
+deleted vertex exactly when it keeps the ambient degree. -/
+lemma cardmap_adj_iff_deg (G K : SimpleGraph (Fin n)) (z z' : Fin n) (f : Equiv.Perm (Fin n))
+    (hf : CardMap G K z z' f) (x : Fin n) (hx : x ≠ z) :
+    (K.Adj z' (f x) ↔ G.Adj z x) ↔ dg K (f x) = dg G x := by
+  classical
+  have key : dg K (f x) - (if K.Adj z' (f x) then (1 : ℤ) else 0)
+      = dg G x - (if G.Adj z x then (1 : ℤ) else 0) := by
+    rw [dg_sum, dg_sum]
+    have e : ∑ y, (if K.Adj (f x) y then (1 : ℤ) else 0)
+        = ∑ y, (if K.Adj (f x) (f y) then (1 : ℤ) else 0) :=
+      (Equiv.sum_comp f (fun y => if K.Adj (f x) y then (1 : ℤ) else 0)).symm
+    have a1 := Finset.add_sum_erase Finset.univ
+      (fun y => if K.Adj (f x) (f y) then (1 : ℤ) else 0) (Finset.mem_univ z)
+    have a2 := Finset.add_sum_erase Finset.univ (fun y => if G.Adj x y then (1 : ℤ) else 0)
+      (Finset.mem_univ z)
+    have e2 : ∑ y ∈ Finset.univ.erase z, (if K.Adj (f x) (f y) then (1 : ℤ) else 0)
+        = ∑ y ∈ Finset.univ.erase z, (if G.Adj x y then (1 : ℤ) else 0) :=
+      Finset.sum_congr rfl fun y hy => by
+        simp only [hf.2 x y hx (Finset.ne_of_mem_erase hy)]
+    rw [hf.1] at a1
+    have c1 : (if K.Adj (f x) z' then (1 : ℤ) else 0) = if K.Adj z' (f x) then 1 else 0 :=
+      if_congr (K.adj_comm _ _) rfl rfl
+    have c2 : (if G.Adj x z then (1 : ℤ) else 0) = if G.Adj z x then 1 else 0 :=
+      if_congr (G.adj_comm _ _) rfl rfl
+    linarith
+  constructor
+  · intro h
+    have c : (if K.Adj z' (f x) then (1 : ℤ) else 0) = if G.Adj z x then 1 else 0 :=
+      if_congr h rfl rfl
+    linarith
+  · intro h
+    have c : (if K.Adj z' (f x) then (1 : ℤ) else 0) = if G.Adj z x then 1 else 0 := by linarith
+    by_cases h1 : K.Adj z' (f x) <;> by_cases h2 : G.Adj z x <;> simp [h1, h2] at c ⊢
+
+/-- **Kocay's Lemma 1.5, exact form.**  A card map `G - z → K - z'` (extended by `z ↦ z'`) is an
+isomorphism `G → K` iff it keeps the ambient degree of every vertex of the card. -/
+theorem kocay_iff (G K : SimpleGraph (Fin n)) (z z' : Fin n) (f : Equiv.Perm (Fin n))
+    (hf : CardMap G K z z' f) :
+    (∀ a b, K.Adj (f a) (f b) ↔ G.Adj a b) ↔ ∀ x, x ≠ z → dg K (f x) = dg G x := by
+  constructor
+  · intro h x hx
+    rw [← cardmap_adj_iff_deg G K z z' f hf x hx, ← hf.1]
+    exact h z x
+  · intro h a b
+    by_cases ha : a = z
+    · by_cases hb : b = z
+      · rw [ha, hb]
+        simp
+      · rw [ha, hf.1]
+        exact (cardmap_adj_iff_deg G K z z' f hf b hb).mpr (h b hb)
+    · by_cases hb : b = z
+      · rw [hb, hf.1, K.adj_comm, G.adj_comm]
+        exact (cardmap_adj_iff_deg G K z z' f hf a ha).mpr (h a ha)
+      · exact hf.2 a b ha hb
+
+/-- Some card map keeps the ambient degrees. -/
+def KocayDeg (G K : SimpleGraph (Fin n)) : Prop :=
+  ∃ (z z' : Fin n) (f : Equiv.Perm (Fin n)), CardMap G K z z' f ∧
+    ∀ x, x ≠ z → dg K (f x) = dg G x
+
+/-- Two graphs are isomorphic iff some card map between them keeps the ambient degrees. -/
+theorem iso_iff_kocayDeg (hn : 0 < n) (G K : SimpleGraph (Fin n)) :
+    Nonempty (G ≃g K) ↔ KocayDeg G K := by
+  constructor
+  · rintro ⟨e⟩
+    have hadj : ∀ a b, K.Adj (e.toEquiv a) (e.toEquiv b) ↔ G.Adj a b := fun a b => e.map_rel_iff
+    have hc : CardMap G K ⟨0, hn⟩ (e.toEquiv ⟨0, hn⟩) e.toEquiv := ⟨rfl, fun a b _ _ => hadj a b⟩
+    exact ⟨⟨0, hn⟩, e.toEquiv ⟨0, hn⟩, e.toEquiv, hc, (kocay_iff G K _ _ e.toEquiv hc).mp hadj⟩
+  · rintro ⟨z, z', f, hc, hd⟩
+    exact ⟨{ toEquiv := f, map_rel_iff' := fun {a b} => (kocay_iff G K z z' f hc).mpr hd a b }⟩
+
+/-- A card isomorphism of the hypomorphism, as a permutation. -/
+lemma cardMap_of_card (G K : SimpleGraph (Fin n)) (σ₀ : Equiv.Perm (Fin n)) (x : Fin n)
+    (g : Recon.card G x ≃g Recon.card K (σ₀ x)) :
+    ∃ f : Equiv.Perm (Fin n), CardMap G K x (σ₀ x) f := by
+  let g' : Recon.card G x ≃g Recon.card (K.comap σ₀) x := g.trans (cardTransport K σ₀ x).symm
+  have hΦ := isoOff_extE G (K.comap σ₀) x g'
+  refine ⟨σ₀ * extE g', ?_, fun a b ha hb => ?_⟩
+  · show σ₀ (extE g' x) = σ₀ x
+    rw [hΦ.1]
+  · show K.Adj (σ₀ (extE g' a)) (σ₀ (extE g' b)) ↔ G.Adj a b
+    exact hΦ.2 a b ha hb
+
+/-- The card at `z` is degree-faithful towards `K`: every card map from it keeps ambient degrees
+(the hypothesis of Kocay's Lemma 1.5). -/
+def DegFaithful (G K : SimpleGraph (Fin n)) (z : Fin n) : Prop :=
+  ∀ (z' : Fin n) (f : Equiv.Perm (Fin n)), CardMap G K z z' f →
+    ∀ x, x ≠ z → dg K (f x) = dg G x
+
+/-- **Kocay's Lemma 1.5 as a reconstruction step.**  A hypomorph with one degree-faithful card is
+isomorphic. -/
+theorem iso_of_degFaithful (G K : SimpleGraph (Fin n)) (hyp : Recon.Hypomorphic G K) (z : Fin n)
+    (hz : DegFaithful G K z) : Nonempty (G ≃g K) := by
+  obtain ⟨σ₀, hσ⟩ := hyp
+  obtain ⟨f, hf⟩ := cardMap_of_card G K σ₀ z (hσ z).some
+  exact ⟨{ toEquiv := f, map_rel_iff' := fun {a b} =>
+    (kocay_iff G K z (σ₀ z) f hf).mpr (hz (σ₀ z) f hf) a b }⟩
+
+/-! ## 2. One pinned card map off the pair that respects the pair-card gives `Split` -/
+
+/-- **Split from a card map fixing the pair.**  `z ∉ {u, w}`, `f` a card map `G - z → K - z'`
+onto the re-attachment through `ρ`, fixing `u` and `w`, and carrying the neighbourhood of `z` in
+the pair-card `G - {u, w}` onto that of `z'`.  Then `ρ` splits (with `β = f`); adjacency of `z`
+to `u` and `w` is forced by counting. -/
+theorem split_of_cardmap_fix (G : SimpleGraph (Fin n)) (u w : Fin n) (hw : w ≠ u)
+    (ρ : Equiv.Perm (Fin n)) (hρ : IsoOff2 G G u w ρ) (z z' : Fin n) (hz : z ≠ u) (hz' : z ≠ w)
+    (f : Equiv.Perm (Fin n))
+    (hf : CardMap G (reattach G u (fun y => G.Adj u (ρ y))) z z' f)
+    (hfu : f u = u) (hfw : f w = w)
+    (hX : ∀ y, y ≠ z → y ≠ u → y ≠ w → (G.Adj z' (f y) ↔ G.Adj z y)) :
+    Split G u w ρ := by
+  have hne : ∀ a, a ≠ u → f a ≠ u := fun a ha e => ha (f.injective (e.trans hfu.symm))
+  have hA0 : ∀ y, y ≠ z → (G.Adj w (f y) ↔ G.Adj w y) := by
+    intro y hyz
+    by_cases hyu : y = u
+    · rw [hyu, hfu]
+    · have h := hf.2 w y (Ne.symm hz') hyz
+      rw [hfw, reattach_off G u _ w (f y) hw (hne y hyu)] at h
+      exact h
+  have hB0 : ∀ y, y ≠ z → (G.Adj u ((ρ * f) y) ↔ G.Adj u y) := by
+    intro y hyz
+    show G.Adj u (ρ (f y)) ↔ G.Adj u y
+    by_cases hyu : y = u
+    · rw [hyu, hfu, hρ.1]
+    · have h := hf.2 u y (Ne.symm hz) hyz
+      rw [hfu, reattach_at G u _ (f y) (hne y hyu)] at h
+      exact h
+  have hA1 := pred_at_hole f (fun y => G.Adj w y) z hA0
+  have hB1 := pred_at_hole (ρ * f) (fun y => G.Adj u y) z hB0
+  refine ⟨f, ⟨hfu, hfw, fun x y hx hx' hy hy' => ?_⟩, fun y _ _ => ?_, fun y _ _ => ?_⟩
+  · by_cases hxz : x = z
+    · by_cases hyz : y = z
+      · rw [hxz, hyz]
+        simp
+      · rw [hxz, hf.1]
+        exact hX y hyz hy hy'
+    · by_cases hyz : y = z
+      · rw [hyz, hf.1, G.adj_comm, G.adj_comm x z]
+        exact hX x hxz hx hx'
+      · rw [← reattach_off G u (fun y => G.Adj u (ρ y)) (f x) (f y) (hne x hx) (hne y hy)]
+        exact hf.2 x y hxz hyz
+  · by_cases hyz : y = z
+    · rw [hyz]
+      exact hA1
+    · exact hA0 y hyz
+  · by_cases hyz : y = z
+    · rw [hyz]
+      exact hB1
+    · exact hB0 y hyz
+
+/-- **Split from one card map off the pair** (integral H1 is used only through the automorphism
+`τ`).  `z ∉ {u, τ u}`, `f` a card map `G - z → K - z'` that fixes or swaps `u, τ u` and carries
+the pair-card neighbourhood of `z` onto that of `z'`.  Then `ρ` splits. -/
+theorem split_of_cardmap (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (u : Fin n) (hu : τ u ≠ u) (ρ : Equiv.Perm (Fin n)) (hρ : IsoOff2 G G u (τ u) ρ)
+    (z z' : Fin n) (hz : z ≠ u) (hz' : z ≠ τ u) (f : Equiv.Perm (Fin n))
+    (hf : CardMap G (reattach G u (fun y => G.Adj u (ρ y))) z z' f)
+    (hP : (f u = u ∧ f (τ u) = τ u) ∨ (f u = τ u ∧ f (τ u) = u))
+    (hX : ∀ y, y ≠ z → y ≠ u → y ≠ τ u → (G.Adj z' (f y) ↔ G.Adj z y)) :
+    Split G u (τ u) ρ := by
+  have hτ := h1.1
+  rcases hP with ⟨a, b⟩ | ⟨a, b⟩
+  · exact split_of_cardmap_fix G u (τ u) hu ρ hρ z z' hz hz' f hf a b hX
+  · let T : Equiv.Perm (Fin n) := τ
+    refine split_of_cardmap_fix G u (τ u) hu ρ hρ (τ z) z' (fun e => hz' ?_)
+      (fun e => hz (τ.injective e)) (f * T) ⟨?_, fun x y hx hy => ?_⟩ ?_ ?_ (fun y hy hyu hyu' => ?_)
+    · rw [← e, hτ]
+    · show f (τ (τ z)) = z'
+      rw [hτ]
+      exact hf.1
+    · show (reattach G u (fun y => G.Adj u (ρ y))).Adj (f (τ x)) (f (τ y)) ↔ G.Adj x y
+      have hx' : τ x ≠ z := fun e => hx (by rw [← e, hτ])
+      have hy' : τ y ≠ z := fun e => hy (by rw [← e, hτ])
+      rw [hf.2 (τ x) (τ y) hx' hy']
+      exact h1.2.1 x y
+    · show f (τ u) = u
+      exact b
+    · show f (τ (τ u)) = τ u
+      rw [hτ]
+      exact a
+    · show G.Adj z' (f (τ y)) ↔ G.Adj (τ z) y
+      have h := hX (τ y) (fun e => hy (by rw [← e, hτ])) (fun e => hyu' (by rw [← e, hτ]))
+        (fun e => hyu (τ.injective e))
+      rw [h, ← h1.2.1 z (τ y), hτ]
+
+/-- Converse: a split of `ρ` is a card map at every vertex off the pair, fixing the pair,
+respecting the pair-card, and it is an isomorphism onto the re-attachment. -/
+theorem cardmap_of_split (G : SimpleGraph (Fin n)) (u w : Fin n) (ρ : Equiv.Perm (Fin n))
+    (hρ : IsoOff2 G G u w ρ) (h : Split G u w ρ) :
+    ∃ f : Equiv.Perm (Fin n), f u = u ∧ f w = w ∧
+      (∀ a b, (reattach G u (fun y => G.Adj u (ρ y))).Adj (f a) (f b) ↔ G.Adj a b) ∧
+      ∀ z, z ≠ u → z ≠ w → ∀ y, y ≠ u → y ≠ w → (G.Adj (f z) (f y) ↔ G.Adj z y) := by
+  obtain ⟨β, hβ, hA, hB⟩ := h
+  have hne : ∀ a, a ≠ u → β a ≠ u := fun a ha e => ha (β.injective (e.trans hβ.1.symm))
+  have hoff : ∀ a b, a ≠ u → b ≠ u →
+      ((reattach G u (fun y => G.Adj u (ρ y))).Adj (β a) (β b) ↔ G.Adj a b) := by
+    intro a b ha hb
+    rw [reattach_off G u _ _ _ (hne a ha) (hne b hb)]
+    by_cases haw : a = w
+    · by_cases hbw : b = w
+      · rw [haw, hbw]
+        simp
+      · rw [haw, hβ.2.1]
+        exact hA b hb hbw
+    · by_cases hbw : b = w
+      · rw [hbw, hβ.2.1, G.adj_comm, G.adj_comm a w]
+        exact hA a ha haw
+      · exact hβ.2.2 a b ha haw hb hbw
+  have hat : ∀ b, b ≠ u →
+      ((reattach G u (fun y => G.Adj u (ρ y))).Adj u (β b) ↔ G.Adj u b) := by
+    intro b hb
+    rw [reattach_at G u _ _ (hne b hb)]
+    by_cases hbw : b = w
+    · rw [hbw, hβ.2.1, hρ.2.1]
+    · exact hB b hb hbw
+  refine ⟨β, hβ.1, hβ.2.1, fun a b => ?_, fun z hz hz' y hy hy' => hβ.2.2 z y hz hz' hy hy'⟩
+  by_cases ha : a = u
+  · by_cases hb : b = u
+    · rw [ha, hb]
+      simp
+    · rw [ha, hβ.1]
+      exact hat b hb
+  · by_cases hb : b = u
+    · rw [hb, hβ.1, SimpleGraph.adj_comm, G.adj_comm]
+      exact hat a ha
+    · exact hoff a b ha hb
+
+lemma exists_third (hn : 3 ≤ n) (a b : Fin n) : ∃ z : Fin n, z ≠ a ∧ z ≠ b := by
+  by_contra h
+  push Not at h
+  have hsub : (Finset.univ : Finset (Fin n)) ⊆ {a, b} := fun z _ => by
+    by_cases hz : z = a
+    · rw [hz]
+      exact Finset.mem_insert_self a {b}
+    · rw [h z hz]
+      exact Finset.mem_insert_of_mem (Finset.mem_singleton_self b)
+  have h1 := Finset.card_le_card hsub
+  have h2 : ({a, b} : Finset (Fin n)).card ≤ 2 := Finset.card_le_two
+  rw [Finset.card_univ, Fintype.card_fin] at h1
+  omega
+
+/-- The pinned Kocay condition: one card map off the pair that fixes or swaps the pair and
+respects the pair-card neighbourhood of the deleted vertex. -/
+def KocayPin (G : SimpleGraph (Fin n)) (u w : Fin n) (ρ : Equiv.Perm (Fin n)) : Prop :=
+  ∃ (z z' : Fin n) (f : Equiv.Perm (Fin n)), z ≠ u ∧ z ≠ w ∧
+    CardMap G (reattach G u (fun y => G.Adj u (ρ y))) z z' f ∧
+    ((f u = u ∧ f w = w) ∨ (f u = w ∧ f w = u)) ∧
+    ∀ y, y ≠ z → y ≠ u → y ≠ w → (G.Adj z' (f y) ↔ G.Adj z y)
+
+/-- **Exact criterion (pinned form).**  Under integral H1, `ρ` splits iff one card map off the
+pair is pinned and respects the pair-card. -/
+theorem split_iff_kocayPin (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (u : Fin n) (hu : τ u ≠ u) (ρ : Equiv.Perm (Fin n))
+    (hρ : IsoOff2 G G u (τ u) ρ) : Split G u (τ u) ρ ↔ KocayPin G u (τ u) ρ := by
+  constructor
+  · intro h
+    obtain ⟨f, hfu, hfw, hiso, hX⟩ := cardmap_of_split G u (τ u) ρ hρ h
+    obtain ⟨z, hz, hz'⟩ := exists_third hn u (τ u)
+    exact ⟨z, f z, f, hz, hz', ⟨rfl, fun a b _ _ => hiso a b⟩, Or.inl ⟨hfu, hfw⟩,
+      fun y _ hy hy' => hX z hz hz' y hy hy'⟩
+  · rintro ⟨z, z', f, hz, hz', hf, hP, hX⟩
+    exact split_of_cardmap G τ h1 u hu ρ hρ z z' hz hz' f hf hP hX
+
+/-- **Exact criterion (degree form).**  Under integral H1, `ρ` splits iff some card map onto the
+re-attachment keeps ambient degrees. -/
+theorem split_iff_kocayDeg (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (u : Fin n) (hu : τ u ≠ u) (ρ : Equiv.Perm (Fin n))
+    (hρ : IsoOff2 G G u (τ u) ρ) :
+    Split G u (τ u) ρ ↔ KocayDeg G (reattach G u (fun y => G.Adj u (ρ y))) := by
+  rw [← odd_iso_iff G τ h1 u hu ρ hρ]
+  exact iso_iff_kocayDeg (by omega) G _
+
+/-- **`oddSplit_of_X`, X = one degree-faithful card.**  In the setting of `OddSplitTarget` (no
+oddness or inversion needed), a hypomorphic re-attachment with one degree-faithful card splits. -/
+theorem oddSplit_of_degFaithful (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (u : Fin n) (hu : τ u ≠ u) (ρ : Equiv.Perm (Fin n)) (hρ : IsoOff2 G G u (τ u) ρ)
+    (hyp : Recon.Hypomorphic G (reattach G u (fun z => G.Adj u (ρ z)))) (z : Fin n)
+    (hz : DegFaithful G (reattach G u (fun z => G.Adj u (ρ z))) z) : Split G u (τ u) ρ :=
+  (odd_iso_iff G τ h1 u hu ρ hρ).mp (iso_of_degFaithful G _ hyp z hz)
+
+/-- **Typed residual of the odd branch (candidate Prop, truth unknown; NOT a theorem).**
+`OddSplitTarget` with its conclusion replaced by the pinned Kocay condition. -/
+def OddKocayTarget : Prop := ∀ (n : ℕ), 3 ≤ n → ∀ (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n),
+  H1 G τ → ∀ u : Fin n, τ u ≠ u → ∀ ρ : Equiv.Perm (Fin n), IsoOff2 G G u (τ u) ρ →
+  Odd (orderOf ρ) → (∀ z, z ≠ u → z ≠ τ u → τ (ρ (τ z)) = ρ⁻¹ z) →
+  Recon.Hypomorphic G (reattach G u (fun z => G.Adj u (ρ z))) → KocayPin G u (τ u) ρ
+
+theorem oddSplitTarget_iff_kocay : OddSplitTarget ↔ OddKocayTarget := by
+  constructor
+  · intro h n hn G τ h1 u hu ρ hρ hodd hinv hyp
+    exact (split_iff_kocayPin hn G τ h1 u hu ρ hρ).mp (h n hn G τ h1 u hu ρ hρ hodd hinv hyp)
+  · intro h n hn G τ h1 u hu ρ hρ hodd hinv hyp
+    exact (split_iff_kocayPin hn G τ h1 u hu ρ hρ).mpr (h n hn G τ h1 u hu ρ hρ hodd hinv hyp)
+
+/-! ## 3. The mirror branch in split form -/
+
+/-- Every automorphism of an integral-H1 graph maps each vertex into its `τ`-orbit. -/
+lemma h1_aut_fibre (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (φ : Equiv.Perm (Fin n)) (hφ : ∀ a b, G.Adj (φ a) (φ b) ↔ G.Adj a b) (x : Fin n) :
+    φ x = x ∨ φ x = τ x := by
+  rcases h1_card_similar G τ h1 φ x (φ x) rfl (fun a b _ _ => hφ a b) with h | h
+  · exact Or.inl h.symm
+  · have h' := congrArg τ h
+    rw [h1.1] at h'
+    exact Or.inr h'.symm
+
+/-- The mirror involution is an automorphism of the mirror re-attachment. -/
+lemma mirror_aut (G : SimpleGraph (Fin n)) (u v : Fin n) (τ' : Equiv.Perm (Fin n)) (hvu : v ≠ u)
+    (h1' : τ' u = v) (hinv : ∀ x, τ' (τ' x) = x)
+    (haut : ∀ x y, x ≠ u → x ≠ v → y ≠ u → y ≠ v → (G.Adj (τ' x) (τ' y) ↔ G.Adj x y))
+    (p : Prop) (N : Fin n → Prop) (hN : ∀ z, N z ↔ (z = v ∧ p) ∨ (z ≠ v ∧ G.Adj v (τ' z)))
+    (a b : Fin n) :
+    (reattach G u N).Adj (τ' a) (τ' b) ↔ (reattach G u N).Adj a b := by
+  have hv : τ' v = u := by rw [← h1', hinv]
+  have hoff : ∀ x, x ≠ u → x ≠ v → τ' x ≠ u ∧ τ' x ≠ v := fun x hx hx' =>
+    ⟨fun e => hx' (by rw [← hinv x, e, h1']), fun e => hx (by rw [← hinv x, e, hv])⟩
+  have hNo : ∀ b, b ≠ v → (N b ↔ G.Adj v (τ' b)) := fun b hb => by
+    rw [hN b]
+    constructor
+    · rintro (⟨e, -⟩ | ⟨-, h⟩)
+      · exact absurd e hb
+      · exact h
+    · exact fun h => Or.inr ⟨hb, h⟩
+  have hu_row : ∀ b, b ≠ u → b ≠ v →
+      ((reattach G u N).Adj (τ' u) (τ' b) ↔ (reattach G u N).Adj u b) := by
+    intro b hb hb'
+    rw [h1', reattach_off G u N v (τ' b) hvu (hoff b hb hb').1, reattach_at G u N b hb, hNo b hb']
+  have hv_row : ∀ b, b ≠ u → b ≠ v →
+      ((reattach G u N).Adj (τ' v) (τ' b) ↔ (reattach G u N).Adj v b) := by
+    intro b hb hb'
+    rw [hv, reattach_at G u N (τ' b) (hoff b hb hb').1, hNo (τ' b) (hoff b hb hb').2, hinv,
+      reattach_off G u N v b hvu hb]
+  by_cases ha : a = u
+  · by_cases hb : b = u
+    · rw [ha, hb]
+      simp
+    · by_cases hb' : b = v
+      · rw [ha, hb', h1', hv]
+        exact (reattach G u N).adj_comm v u
+      · rw [ha]
+        exact hu_row b hb hb'
+  · by_cases ha' : a = v
+    · by_cases hb : b = u
+      · rw [ha', hb, h1', hv]
+        exact (reattach G u N).adj_comm u v
+      · by_cases hb' : b = v
+        · rw [ha', hb']
+          simp
+        · rw [ha']
+          exact hv_row b hb hb'
+    · by_cases hb : b = u
+      · rw [hb, (reattach G u N).adj_comm, (reattach G u N).adj_comm a u]
+        exact hu_row a ha ha'
+      · by_cases hb' : b = v
+        · rw [hb', (reattach G u N).adj_comm, (reattach G u N).adj_comm a v]
+          exact hv_row a ha ha'
+        · rw [reattach_off G u N _ _ (hoff a ha ha').1 (hoff b hb hb').1,
+            reattach_off G u N a b ha hb]
+          exact haut a b ha ha' hb hb'
+
+/-- **Mirror split condition.**  An automorphism `α` of the card `G - u` that carries the widow
+`τ u` to its twin `v` and `N(u)` onto the `τ'`-mirror of `N(v)` (off `u`, `τ u`). -/
+def MSplit (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (u v : Fin n)
+    (τ' : Equiv.Perm (Fin n)) : Prop :=
+  ∃ α : Equiv.Perm (Fin n), IsoOff G G u α ∧ α (τ u) = v ∧
+    ∀ z, z ≠ u → z ≠ τ u → (G.Adj v (τ' (α z)) ↔ G.Adj u z)
+
+/-- **`mirror_iso_iff`: the exact criterion of the mirror branch.**  Integral H1; `τ'` an
+involution with `τ' u = v ≠ u` that is an automorphism of `G - {u, v}` (no walk-twin hypothesis,
+no deck).  The mirror re-attachment is isomorphic to `G` iff the mirror split condition holds. -/
+theorem mirror_iso_iff (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (u v : Fin n) (τ' : Equiv.Perm (Fin n)) (hvu : v ≠ u) (h1' : τ' u = v)
+    (hinv : ∀ x, τ' (τ' x) = x)
+    (haut : ∀ x y, x ≠ u → x ≠ v → y ≠ u → y ≠ v → (G.Adj (τ' x) (τ' y) ↔ G.Adj x y)) :
+    Nonempty (G ≃g reattach G u (fun z => (z = v ∧ G.Adj u (τ u)) ∨ (z ≠ v ∧ G.Adj v (τ' z))))
+      ↔ MSplit G τ u v τ' := by
+  rw [h1_reattach_iff G τ h1 u _]
+  constructor
+  · rintro ⟨α, hα, hN⟩
+    have hαK : ∀ a b, (reattach G u
+        (fun z => (z = v ∧ G.Adj u (τ u)) ∨ (z ≠ v ∧ G.Adj v (τ' z)))).Adj (α a) (α b)
+        ↔ G.Adj a b := by
+      intro a b
+      by_cases ha : a = u
+      · by_cases hb : b = u
+        · rw [ha, hb]
+          simp
+        · rw [ha, hα.1, reattach_at G u _ _ (isoOff_ne hα hb)]
+          exact hN b hb
+      · by_cases hb : b = u
+        · rw [hb, hα.1]
+          exact (SimpleGraph.adj_comm _ _ _).trans
+            (((reattach_at G u _ _ (isoOff_ne hα ha)).trans (hN a ha)).trans (G.adj_comm u a))
+        · rw [reattach_off G u _ _ _ (isoOff_ne hα ha) (isoOff_ne hα hb)]
+          exact hα.2 a b ha hb
+    have hφ : ∀ a b, G.Adj ((α⁻¹ * τ' * α) a) ((α⁻¹ * τ' * α) b) ↔ G.Adj a b := by
+      intro a b
+      show G.Adj (α⁻¹ (τ' (α a))) (α⁻¹ (τ' (α b))) ↔ G.Adj a b
+      rw [← hαK (α⁻¹ (τ' (α a))) (α⁻¹ (τ' (α b))), perm_apply_inv, perm_apply_inv,
+        mirror_aut G u v τ' hvu h1' hinv haut (G.Adj u (τ u)) _ (fun _ => Iff.rfl), hαK]
+    have hαv : α (τ u) = v := by
+      have e : (α⁻¹ * τ' * α) u = α⁻¹ v := by
+        show α⁻¹ (τ' (α u)) = α⁻¹ v
+        rw [hα.1, h1']
+      rcases h1_aut_fibre G τ h1 _ hφ u with h | h
+      · rw [e] at h
+        exact absurd (by rw [← perm_apply_inv α v, h, hα.1]) hvu
+      · rw [e] at h
+        rw [← h, perm_apply_inv]
+    refine ⟨α, hα, hαv, fun z hz hz' => ?_⟩
+    have hne : α z ≠ v := fun e => hz' (α.injective (e.trans hαv.symm))
+    rw [← hN z hz]
+    constructor
+    · exact fun h => Or.inr ⟨hne, h⟩
+    · rintro (⟨e, -⟩ | ⟨-, h⟩)
+      · exact absurd e hne
+      · exact h
+  · rintro ⟨α, hα, hαv, hM⟩
+    refine ⟨α, hα, fun z hz => ?_⟩
+    by_cases hz' : z = τ u
+    · rw [hz', hαv]
+      constructor
+      · rintro (⟨-, h⟩ | ⟨h, -⟩)
+        · exact h
+        · exact absurd rfl h
+      · exact fun h => Or.inl ⟨rfl, h⟩
+    · have hne : α z ≠ v := fun e => hz' (α.injective (e.trans hαv.symm))
+      constructor
+      · rintro (⟨e, -⟩ | ⟨-, h⟩)
+        · exact absurd e hne
+        · exact (hM z hz hz').mp h
+      · exact fun h => Or.inr ⟨hne, (hM z hz hz').mpr h⟩
+
+/-- **Statement probe (candidate Prop, truth unknown; NOT a theorem).**  `MirrorTarget` with its
+conclusion replaced by the mirror split condition. -/
+def MirrorSplitTarget : Prop := ∀ (n : ℕ), 3 ≤ n → ∀ (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n),
+  H1 G τ → ∀ u : Fin n, τ u ≠ u → ∀ (v : Fin n) (τ' : Equiv.Perm (Fin n)), v ≠ u → v ≠ τ u →
+  WidowTwin G τ u v → τ' u = v → (∀ x, τ' (τ' x) = x) →
+  (∀ x y, x ≠ u → x ≠ v → y ≠ u → y ≠ v → (G.Adj (τ' x) (τ' y) ↔ G.Adj x y)) →
+  Recon.Hypomorphic G
+    (reattach G u (fun z => (z = v ∧ G.Adj u (τ u)) ∨ (z ≠ v ∧ G.Adj v (τ' z)))) →
+  MSplit G τ u v τ'
+
+/-- The mirror target is equivalent to its split form. -/
+theorem mirrorTarget_iff_split : MirrorTarget ↔ MirrorSplitTarget := by
+  constructor
+  · intro h n hn G τ h1 u hu v τ' hvu hvu' hw ht hinv haut hyp
+    exact (mirror_iso_iff G τ h1 u v τ' hvu ht hinv haut).mp
+      (h n hn G τ h1 u hu v τ' hvu hvu' hw ht hinv haut hyp)
+  · intro h n hn G τ h1 u hu v τ' hvu hvu' hw ht hinv haut hyp
+    exact (mirror_iso_iff G τ h1 u v τ' hvu ht hinv haut).mpr
+      (h n hn G τ h1 u hu v τ' hvu hvu' hw ht hinv haut hyp)
+
+/-- **`mirrorSplit_of_X`, X = one degree-faithful card.** -/
+theorem mirrorSplit_of_degFaithful (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (u v : Fin n) (τ' : Equiv.Perm (Fin n)) (hvu : v ≠ u) (h1' : τ' u = v)
+    (hinv : ∀ x, τ' (τ' x) = x)
+    (haut : ∀ x y, x ≠ u → x ≠ v → y ≠ u → y ≠ v → (G.Adj (τ' x) (τ' y) ↔ G.Adj x y))
+    (hyp : Recon.Hypomorphic G
+      (reattach G u (fun z => (z = v ∧ G.Adj u (τ u)) ∨ (z ≠ v ∧ G.Adj v (τ' z)))))
+    (z : Fin n)
+    (hz : DegFaithful G
+      (reattach G u (fun z => (z = v ∧ G.Adj u (τ u)) ∨ (z ≠ v ∧ G.Adj v (τ' z)))) z) :
+    MSplit G τ u v τ' :=
+  (mirror_iso_iff G τ h1 u v τ' hvu h1' hinv haut).mp (iso_of_degFaithful G _ hyp z hz)
+
+/-! ## 4. Polarity: the degree-level Kocay hypothesis is excluded on the leaf -/
+
+/-- Degree separation at `u`: no neighbour of `u` has degree one more than a non-neighbour.  (Then
+`N(u)` is recognisable by degree inside the card `G - u`.) -/
+def DegSep (G : SimpleGraph (Fin n)) (u : Fin n) : Prop :=
+  ∀ x y, G.Adj u x → y ≠ u → ¬ G.Adj u y →
+    (G.neighborSet x).ncard ≠ (G.neighborSet y).ncard + 1
+
+/-- A graph with a degree-separated vertex satisfies the body of the leaf's negated
+`level_half_pure` conjunct (text read with `desk.py status`): each disjunct holds vacuously.  So
+on the leaf no vertex is degree-separated. -/
+theorem degSep_level_half_pure (G : SimpleGraph (Fin n)) (h : ∃ u, DegSep G u) :
+    ∃ u : Fin n, ∀ j : ℕ,
+      (∀ y : Fin n, G.Adj u y → (G.neighborSet y).ncard = j + 1 → ∀ x' y' : Fin n,
+        (G.neighborSet x').ncard = (G.neighborSet u).ncard → x' ≠ y' →
+        Nonempty (G.induce ({u, y}ᶜ : Set (Fin n)) ≃g G.induce ({x', y'}ᶜ : Set (Fin n))) →
+        G.Adj x' y') ∨
+      (∀ y : Fin n, y ≠ u → ¬ G.Adj u y → (G.neighborSet y).ncard = j → ∀ x' y' : Fin n,
+        (G.neighborSet x').ncard = (G.neighborSet u).ncard → x' ≠ y' →
+        Nonempty (G.induce ({u, y}ᶜ : Set (Fin n)) ≃g G.induce ({x', y'}ᶜ : Set (Fin n))) →
+        ¬ G.Adj x' y') := by
+  obtain ⟨u, hu⟩ := h
+  refine ⟨u, fun j => ?_⟩
+  by_cases hex : ∃ x, G.Adj u x ∧ (G.neighborSet x).ncard = j + 1
+  · obtain ⟨x, hx, hxd⟩ := hex
+    right
+    intro y hy hny hyd
+    exact absurd (by rw [hxd, hyd]) (hu x y hx hy hny)
+  · left
+    intro y hy hyd
+    exact absurd ⟨y, hy, hyd⟩ hex
+
+/-! ## 5. The obstruction beyond degree: card walk profiles tie exactly at signed-walk ties -/
+
+/-- **Card walk profile at the identity, matrix core.**  Two matrices with the same return numbers
+at `u` and the same walk numbers everywhere.  The walk numbers of `a ≠ u` in the two cards at `u`
+agree for every length iff the walk numbers from `a` to `u` agree for every length. -/
+theorem card_profile_tie_iff (AG AK : Matrix (Fin n) (Fin n) ℤ) (u a : Fin n) (ha : a ≠ u)
+    (huu : ∀ k, (AK ^ k) u u = (AG ^ k) u u)
+    (hrow : ∀ k x, ∑ b, (AK ^ k) x b = ∑ b, (AG ^ k) x b) :
+    (∀ k, ∑ b, ((del AK u) ^ k) a b = ∑ b, ((del AG u) ^ k) a b) ↔
+      (∀ k, (AK ^ k) a u = (AG ^ k) a u) := by
+  constructor
+  · intro hcard
+    have key : ∀ (A : Matrix (Fin n) (Fin n) ℤ) (k : ℕ),
+        ∑ b, (A ^ k) a b - ∑ b, ((del A u) ^ k) a b
+          = ∑ j ∈ Finset.range k, ((del A u) ^ j * A) a u * ∑ b, (A ^ (k - 1 - j)) u b := by
+      intro A k
+      rw [Finset.sum_congr rfl (fun b _ => first_hit A u a ha k b), Finset.sum_add_distrib,
+        Finset.sum_comm, add_sub_cancel_left]
+      exact Finset.sum_congr rfl fun j _ => by rw [Finset.mul_sum]
+    have hd : ∀ j, ((del AK u) ^ j * AK) a u = ((del AG u) ^ j * AG) a u := by
+      refine hit_unique _ _ (fun m => ∑ b, (AG ^ m) u b)
+        (fun k => ∑ b, (AG ^ k) a b - ∑ b, ((del AG u) ^ k) a b)
+        (by simp [Matrix.one_apply]) (fun k => ?_)
+        (fun k => key AG k)
+      have h := key AK k
+      rw [hrow k a, hcard k] at h
+      rw [h]
+      exact Finset.sum_congr rfl fun j _ => by rw [hrow]
+    intro k
+    have hK := first_hit AK u a ha k u
+    have hG := first_hit AG u a ha k u
+    rw [del_pow_col AK u a ha k, zero_add] at hK
+    rw [del_pow_col AG u a ha k, zero_add] at hG
+    rw [hK, hG]
+    exact Finset.sum_congr rfl fun j _ => by rw [hd j, huu]
+  · intro hau k
+    exact widow_core_sum AG AK u a ha huu hau hrow k
+
+/-- **The walk profile of the card at `z` is preserved at the identity exactly at signed-walk
+ties.**  Integral H1, `K` identically card-aligned, `x ≠ z`.  The walk numbers of `x` in the cards
+`K - z` and `G - z` agree for every length iff the numbers of walks from `x` to `z` in `K` and in
+`G` agree for every length. -/
+theorem card_walk_tie_iff (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (g : ∀ x, Recon.card G x ≃g Recon.card K x) (z x : Fin n) (hx : x ≠ z) :
+    (∀ k, ∑ b, ((del (K.adjMatrix ℤ) z) ^ k) x b = ∑ b, ((del (G.adjMatrix ℤ) z) ^ k) x b) ↔
+      (∀ k, (K.adjMatrix ℤ ^ k) x z = (G.adjMatrix ℤ ^ k) x z) := by
+  obtain ⟨hΔ, hGi, -, -⟩ := aligned_facts hn G K τ h1 g
+  have hsym := sym_part (G.adjMatrix ℤ) (K.adjMatrix ℤ) τ h1.1 hGi hΔ
+  have hrow : ∀ k y, ∑ b, (K.adjMatrix ℤ ^ k) y b = ∑ b, (G.adjMatrix ℤ ^ k) y b := by
+    intro k y
+    have a : ∑ b, ((K.adjMatrix ℤ ^ k) y b + (K.adjMatrix ℤ ^ k) y (τ b))
+        = ∑ b, ((G.adjMatrix ℤ ^ k) y b + (G.adjMatrix ℤ ^ k) y (τ b)) :=
+      Finset.sum_congr rfl fun b _ => hsym k y b
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib,
+      Equiv.sum_comp τ (fun b => (K.adjMatrix ℤ ^ k) y b),
+      Equiv.sum_comp τ (fun b => (G.adjMatrix ℤ ^ k) y b)] at a
+    linarith
+  exact card_profile_tie_iff (G.adjMatrix ℤ) (K.adjMatrix ℤ) z x hx
+    (fun k => (closed_tie hn G K g k z).symm) hrow
+
+/-! ## 6. The hypomorph is integral-H1; the hypomorphism is the walk-profile matching -/
+
+/-- Row sums of the adjacency powers of an identically card-aligned twin (integral H1). -/
+lemma aligned_rows (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (g : ∀ x, Recon.card G x ≃g Recon.card K x) (k : ℕ) (y : Fin n) :
+    ∑ b, (K.adjMatrix ℤ ^ k) y b = ∑ b, (G.adjMatrix ℤ ^ k) y b := by
+  obtain ⟨hΔ, hGi, -, -⟩ := aligned_facts hn G K τ h1 g
+  have hsym := sym_part (G.adjMatrix ℤ) (K.adjMatrix ℤ) τ h1.1 hGi hΔ
+  have a : ∑ b, ((K.adjMatrix ℤ ^ k) y b + (K.adjMatrix ℤ ^ k) y (τ b))
+      = ∑ b, ((G.adjMatrix ℤ ^ k) y b + (G.adjMatrix ℤ ^ k) y (τ b)) :=
+    Finset.sum_congr rfl fun b _ => hsym k y b
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib,
+    Equiv.sum_comp τ (fun b => (K.adjMatrix ℤ ^ k) y b),
+    Equiv.sum_comp τ (fun b => (G.adjMatrix ℤ ^ k) y b)] at a
+  linarith
+
+/-- The recursion of integral H1 has the walk vectors as its only solution. -/
+lemma wv_unique (K : SimpleGraph (Fin n)) (w : ℕ → Fin n → ℤ) (hw0 : ∀ x, w 0 x = 1)
+    (hw1 : ∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y, Set.indicator (K.neighborSet x) (w k) y) :
+    ∀ (k : ℕ) (x : Fin n), w k x = wv K k x
+  | 0, x => hw0 x
+  | k + 1, x => by
+    rw [hw1 k x]
+    show _ = ∑ y, Set.indicator (K.neighborSet x) (wv K k) y
+    have e : w k = wv K k := funext (wv_unique K w hw0 hw1 k)
+    rw [e]
+
+/-- **An identically card-aligned twin of an integral-H1 graph is integral-H1, with the same
+`τ`.** -/
+theorem h1_of_aligned (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (g : ∀ x, Recon.card G x ≃g Recon.card K x) : H1 K τ := by
+  classical
+  obtain ⟨-, -, hKi, -⟩ := aligned_facts hn G K τ h1 g
+  have hKG : ∀ k x, wv K k x = wv G k x := fun k x => by
+    rw [wv_eq_pow, wv_eq_pow]
+    exact aligned_rows hn G K τ h1 g k x
+  have hdeg : ∀ y, (K.neighborSet y).ncard = (G.neighborSet y).ncard := fun y => by
+    have a := hKG 1 y
+    rw [wv_one, wv_one] at a
+    exact_mod_cast a
+  refine ⟨h1.1, fun x y => ?_, fun w hw0 hw1 f hf hd => ?_⟩
+  · have a := hKi x y
+    simp only [SimpleGraph.adjMatrix_apply] at a
+    by_cases h : K.Adj (τ x) (τ y) <;> by_cases h' : K.Adj x y <;> simp [h, h'] at a ⊢
+  · have hw : ∀ k x, w k x = wv K k x := wv_unique K w hw0 hw1
+    refine h1.2.2 (wv G) (fun _ => rfl) (fun _ _ => rfl) f (fun k => ?_) (fun j => ?_)
+    · rw [← hf k]
+      exact Finset.sum_congr rfl fun x _ => by rw [hw k x, hKG k x]
+    · rw [← hd j]
+      have e : {y : Fin n | (G.neighborSet y).ncard = j}
+          = {y : Fin n | (K.neighborSet y).ncard = j} := by
+        ext y
+        simp only [Set.mem_ofPred_eq, hdeg y]
+      rw [e]
+
+/-- Integral H1 transports along a relabelling. -/
+theorem h1_comap (K : SimpleGraph (Fin n)) (σ : Equiv.Perm (Fin n)) (τ : Fin n ≃ Fin n)
+    (h : H1 (K.comap σ) τ) : H1 K (σ * (τ : Equiv.Perm (Fin n)) * σ⁻¹) := by
+  obtain ⟨hinv, haut, hP⟩ := h
+  refine ⟨fun x => ?_, fun x y => ?_, fun w hw0 hw1 f hf hd x => ?_⟩
+  · show σ (τ (σ⁻¹ (σ (τ (σ⁻¹ x))))) = x
+    rw [show σ⁻¹ (σ (τ (σ⁻¹ x))) = τ (σ⁻¹ x) from σ.symm_apply_apply _, hinv, perm_apply_inv]
+  · show K.Adj (σ (τ (σ⁻¹ x))) (σ (τ (σ⁻¹ y))) ↔ K.Adj x y
+    have b : K.Adj (σ (τ (σ⁻¹ x))) (σ (τ (σ⁻¹ y))) ↔ K.Adj (σ (σ⁻¹ x)) (σ (σ⁻¹ y)) :=
+      haut (σ⁻¹ x) (σ⁻¹ y)
+    rw [perm_apply_inv, perm_apply_inv] at b
+    exact b
+  · have r1 : ∀ (k : ℕ) (x : Fin n), w (k + 1) (σ x)
+        = ∑ y, Set.indicator ((K.comap σ).neighborSet x) (fun y => w k (σ y)) y := by
+      intro k x
+      rw [hw1 k (σ x), ← Equiv.sum_comp σ]
+      refine Finset.sum_congr rfl fun y _ => ?_
+      by_cases hy : K.Adj (σ x) (σ y)
+      · rw [Set.indicator_of_mem (show σ y ∈ K.neighborSet (σ x) from hy),
+          Set.indicator_of_mem (show y ∈ (K.comap σ).neighborSet x from hy)]
+      · rw [Set.indicator_of_notMem (show σ y ∉ K.neighborSet (σ x) from hy),
+          Set.indicator_of_notMem (show y ∉ (K.comap σ).neighborSet x from hy)]
+    have r2 : ∀ k : ℕ, ∑ x, f (σ x) * w k (σ x) = 0 := fun k => by
+      rw [Equiv.sum_comp σ (fun x => f x * w k x)]
+      exact hf k
+    have hc : ∀ y, ((K.comap σ).neighborSet y).ncard = (K.neighborSet (σ y)).ncard := by
+      intro y
+      have himg : K.neighborSet (σ y) = σ '' ((K.comap σ).neighborSet y) := by
+        ext z
+        constructor
+        · intro hz
+          refine ⟨σ⁻¹ z, ?_, perm_apply_inv σ z⟩
+          show K.Adj (σ y) (σ (σ⁻¹ z))
+          rw [perm_apply_inv]
+          exact hz
+        · rintro ⟨z', hz', rfl⟩
+          exact hz'
+      rw [himg, Set.ncard_image_of_injective _ σ.injective]
+    have r3 : ∀ j : ℕ, ∑ x, Set.indicator {y : Fin n | ((K.comap σ).neighborSet y).ncard = j}
+        (fun x => f (σ x)) x = 0 := by
+      intro j
+      rw [← hd j, ← Equiv.sum_comp σ
+        (fun x => Set.indicator {y : Fin n | (K.neighborSet y).ncard = j} f x)]
+      refine Finset.sum_congr rfl fun y _ => ?_
+      by_cases hy : (K.neighborSet (σ y)).ncard = j
+      · rw [Set.indicator_of_mem (show σ y ∈ {y : Fin n | (K.neighborSet y).ncard = j} from hy),
+          Set.indicator_of_mem
+            (show y ∈ {y : Fin n | ((K.comap σ).neighborSet y).ncard = j} from (hc y).trans hy)]
+      · rw [Set.indicator_of_notMem
+            (show σ y ∉ {y : Fin n | (K.neighborSet y).ncard = j} from hy),
+          Set.indicator_of_notMem
+            (show y ∉ {y : Fin n | ((K.comap σ).neighborSet y).ncard = j} from
+              fun h => hy ((hc y).symm.trans h))]
+    have key := hP (fun k x => w k (σ x)) (fun x => hw0 (σ x)) r1 (fun x => f (σ x)) r2 r3 (σ⁻¹ x)
+    rw [perm_apply_inv] at key
+    exact key
+
+/-- **Obligation 1 of round 71: a hypomorph of an integral-H1 graph is integral-H1**, with the
+involution conjugated by the hypomorphism. -/
+theorem hypo_h1 (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (σ₀ : Equiv.Perm (Fin n)) (hσ : ∀ x, Nonempty (Recon.card G x ≃g Recon.card K (σ₀ x))) :
+    H1 K (σ₀ * (τ : Equiv.Perm (Fin n)) * σ₀⁻¹) :=
+  h1_comap K σ₀ τ (h1_of_aligned hn G (K.comap σ₀) τ h1
+    (fun v => (hσ v).some.trans (cardTransport K σ₀ v).symm))
+
+/-- A hypomorphism transports walk numbers. -/
+lemma hypo_rows (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (τ : Fin n ≃ Fin n) (h1 : H1 G τ) (σ₀ : Equiv.Perm (Fin n))
+    (hσ : ∀ x, Nonempty (Recon.card G x ≃g Recon.card K (σ₀ x))) (k : ℕ) (x : Fin n) :
+    ∑ b, (K.adjMatrix ℤ ^ k) (σ₀ x) b = ∑ b, (G.adjMatrix ℤ ^ k) x b := by
+  classical
+  have g : ∀ v, Recon.card G v ≃g Recon.card (K.comap σ₀) v := fun v =>
+    (hσ v).some.trans (cardTransport K σ₀ v).symm
+  have hsub : (K.comap σ₀).adjMatrix ℤ = (K.adjMatrix ℤ).submatrix σ₀ σ₀ := by
+    ext a b
+    by_cases h : K.Adj (σ₀ a) (σ₀ b) <;> simp [h]
+  have h := aligned_rows hn G (K.comap σ₀) τ h1 g k x
+  rw [hsub, submatrix_pow_equiv] at h
+  simp only [Matrix.submatrix_apply] at h
+  rw [← h]
+  exact (Equiv.sum_comp σ₀ (fun b => (K.adjMatrix ℤ ^ k) (σ₀ x) b)).symm
+
+/-- **The hypomorphism is the walk-profile matching.**  `G` integral-H1 and `K` hypomorphic.  The
+cards `G - x` and `K - y` are isomorphic iff `y` has in `K` the walk numbers of `x` in `G`. -/
+theorem hypo_card_iff_profile (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (τ : Fin n ≃ Fin n) (h1 : H1 G τ) (hyp : Recon.Hypomorphic G K)
+    (x y : Fin n) :
+    (∃ f : Equiv.Perm (Fin n), CardMap G K x y f) ↔
+      ∀ k, ∑ b, (K.adjMatrix ℤ ^ k) y b = ∑ b, (G.adjMatrix ℤ ^ k) x b := by
+  obtain ⟨σ₀, hσ⟩ := hyp
+  have hK := hypo_h1 hn G K τ h1 σ₀ hσ
+  have hrows := hypo_rows hn G K τ h1 σ₀ hσ
+  obtain ⟨f₀, hf₀⟩ := cardMap_of_card G K σ₀ x (hσ x).some
+  constructor
+  · rintro ⟨f, hf⟩ k
+    have e1 : (f₀ * f⁻¹) y = σ₀ x := by
+      show f₀ (f⁻¹ y) = σ₀ x
+      rw [← hf.1, show f⁻¹ (f x) = x from f.symm_apply_apply x]
+      exact hf₀.1
+    have e2 : ∀ a b, a ≠ y → b ≠ y → (K.Adj ((f₀ * f⁻¹) a) ((f₀ * f⁻¹) b) ↔ K.Adj a b) := by
+      intro a b ha hb
+      show K.Adj (f₀ (f⁻¹ a)) (f₀ (f⁻¹ b)) ↔ K.Adj a b
+      have ha' : f⁻¹ a ≠ x := fun e => ha (by rw [← hf.1, ← e, perm_apply_inv])
+      have hb' : f⁻¹ b ≠ x := fun e => hb (by rw [← hf.1, ← e, perm_apply_inv])
+      rw [hf₀.2 _ _ ha' hb', ← hf.2 _ _ ha' hb', perm_apply_inv, perm_apply_inv]
+    rw [(pseudo_walks K (f₀ * f⁻¹) y (σ₀ x) e1 e2).2 k]
+    exact hrows k x
+  · intro hrow
+    have hw : ∀ k, wv K k (σ₀ x) = wv K k y := fun k => by
+      rw [wv_eq_pow, wv_eq_pow, hrows k x, hrow k]
+    rcases h1_walk_pair K _ hK (σ₀ x) y hw with e | e
+    · exact ⟨f₀, by rw [e]; exact hf₀⟩
+    · have e' : y = σ₀ (τ x) := by
+        rw [e]
+        show σ₀ (τ (σ₀⁻¹ (σ₀ x))) = σ₀ (τ x)
+        rw [show σ₀⁻¹ (σ₀ x) = x from σ₀.symm_apply_apply x]
+      obtain ⟨f₁, hf₁⟩ := cardMap_of_card G K σ₀ (τ x) (hσ (τ x)).some
+      let T : Equiv.Perm (Fin n) := τ
+      refine ⟨f₁ * T, ?_, fun a b ha hb => ?_⟩
+      · show f₁ (τ x) = y
+        rw [e']
+        exact hf₁.1
+      · show K.Adj (f₁ (τ a)) (f₁ (τ b)) ↔ G.Adj a b
+        rw [hf₁.2 (τ a) (τ b) (fun h => ha (τ.injective h)) (fun h => hb (τ.injective h))]
+        exact h1.2.1 a b
+
+/-! ## 7. Still vertices of a re-attachment: where the card of `K` at `z` is the card of `G` at
+`z`; a walk-twin pin of `u` inside that card -/
+
+/-- Walk numbers through the first visit to `u`. -/
+lemma row_first_hit (A : Matrix (Fin n) (Fin n) ℤ) (u a : Fin n) (ha : a ≠ u) (k : ℕ) :
+    ∑ b, (A ^ k) a b - ∑ b, ((del A u) ^ k) a b
+      = ∑ j ∈ Finset.range k, ((del A u) ^ j * A) a u * ∑ b, (A ^ (k - 1 - j)) u b := by
+  rw [Finset.sum_congr rfl (fun b _ => first_hit A u a ha k b), Finset.sum_add_distrib,
+    Finset.sum_comm, add_sub_cancel_left]
+  exact Finset.sum_congr rfl fun j _ => by rw [Finset.mul_sum]
+
+/-- **Still vertices.**  `G` integral-H1, `K` equal to `G` off `u` and hypomorphic to `G`,
+`z ≠ u`.  The cards `G - z` and `K - z` (same vertex) are isomorphic iff `z` has the same
+first-hit numbers to `u` in `K` as in `G`: for every length, as many walks of the shared card
+`G - u` from `z` into `N_K(u)` as into `N_G(u)`. -/
+theorem still_iff_hits (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (τ : Fin n ≃ Fin n) (h1 : H1 G τ) (u : Fin n)
+    (hK : ∀ a b, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) (hyp : Recon.Hypomorphic G K)
+    (z : Fin n) (hz : z ≠ u) :
+    (∃ f : Equiv.Perm (Fin n), CardMap G K z z f) ↔
+      ∀ j, ((del (G.adjMatrix ℤ) u) ^ j * K.adjMatrix ℤ) z u
+        = ((del (G.adjMatrix ℤ) u) ^ j * G.adjMatrix ℤ) z u := by
+  rw [hypo_card_iff_profile hn G K τ h1 hyp z z]
+  have hD : del (K.adjMatrix ℤ) u = del (G.adjMatrix ℤ) u := by
+    ext a b
+    rw [del_apply, del_apply]
+    by_cases ha : a = u
+    · simp [ha]
+    by_cases hb : b = u
+    · simp [hb]
+    simp only [ha, hb, or_self, ite_false, SimpleGraph.adjMatrix_apply, hK a b ha hb]
+  obtain ⟨-, hrowu, -, -⟩ := reattach_walk_twin hn G K τ h1 u hK hyp
+  have hKk := row_first_hit (K.adjMatrix ℤ) u z hz
+  have hGk := row_first_hit (G.adjMatrix ℤ) u z hz
+  rw [hD] at hKk
+  constructor
+  · intro hrow
+    refine hit_unique _ _ (fun m => ∑ b, (G.adjMatrix ℤ ^ m) u b)
+      (fun k => ∑ b, (G.adjMatrix ℤ ^ k) z b - ∑ b, ((del (G.adjMatrix ℤ) u) ^ k) z b)
+      (by simp [Matrix.one_apply]) (fun k => ?_) (fun k => hGk k)
+    have h := hKk k
+    rw [hrow k] at h
+    rw [h]
+    exact Finset.sum_congr rfl fun j _ => by rw [hrowu]
+  · intro hhit k
+    have a := hKk k
+    have b := hGk k
+    have hs : ∑ j ∈ Finset.range k, ((del (G.adjMatrix ℤ) u) ^ j * K.adjMatrix ℤ) z u
+          * ∑ b, (K.adjMatrix ℤ ^ (k - 1 - j)) u b
+        = ∑ j ∈ Finset.range k, ((del (G.adjMatrix ℤ) u) ^ j * G.adjMatrix ℤ) z u
+          * ∑ b, (G.adjMatrix ℤ ^ (k - 1 - j)) u b :=
+      Finset.sum_congr rfl fun j _ => by rw [hhit j, hrowu]
+    linarith
+
+/-- Matrix form of `R71O.pseudo_walks`: a symmetric integer matrix with zero diagonal, and a
+permutation that is a symmetry of it off the index `x` and sends `x` to `u`. -/
+theorem pseudo_walks_mat (M : Matrix (Fin n) (Fin n) ℤ) (hM : M.transpose = M)
+    (h0 : ∀ a, M a a = 0) (Φ : Equiv.Perm (Fin n)) (x u : Fin n) (hx : Φ x = u)
+    (hΦ : ∀ a b, a ≠ x → b ≠ x → M (Φ a) (Φ b) = M a b) :
+    (∀ k, (M ^ k) x x = (M ^ k) u u) ∧ (∀ k, ∑ b, (M ^ k) x b = ∑ b, (M ^ k) u b) := by
+  have hpow : ∀ k, (M.submatrix Φ Φ) ^ k = (M ^ k).submatrix Φ Φ :=
+    fun k => submatrix_pow_equiv M Φ k
+  have hD : del M x = del (M.submatrix Φ Φ) x := by
+    ext a b
+    rw [del_apply, del_apply]
+    by_cases ha : a = x
+    · simp [ha]
+    by_cases hb : b = x
+    · simp [hb]
+    simp only [ha, hb, or_self, ite_false, Matrix.submatrix_apply, hΦ a b ha hb]
+  have h := share_del_ties M (M.submatrix Φ Φ) x hM
+    (by rw [Matrix.transpose_submatrix, hM]) (h0 x) (by rw [Matrix.submatrix_apply]; exact h0 _) hD
+    (fun k => by
+      rw [hpow k]
+      simp only [Matrix.submatrix_apply]
+      exact (Equiv.sum_comp Φ (fun a => (M ^ k) a a)).symm)
+    (fun k => by
+      rw [hpow k]
+      simp only [Matrix.submatrix_apply]
+      rw [← Equiv.sum_comp Φ (fun a => ∑ b, (M ^ k) a b)]
+      exact Finset.sum_congr rfl fun a _ =>
+        (Equiv.sum_comp Φ (fun b => (M ^ k) (Φ a) b)).symm)
+  refine ⟨fun k => ?_, fun k => ?_⟩
+  · rw [h.1 k, hpow k, Matrix.submatrix_apply, hx]
+  · rw [h.2.1 k, hpow k]
+    simp only [Matrix.submatrix_apply, hx]
+    exact Equiv.sum_comp Φ (fun b => (M ^ k) u b)
+
+/-- **Walk-twin pin inside a still card** (no H1, no deck).  `K` equal to `G` off `u`, `f` a card
+map `G - z → K - z` at the same vertex.  Then `f⁻¹ u` is card-similar to `u` inside the card
+`G - z`, so it has the closed-walk numbers and the walk numbers of `u` in `G - z`. -/
+theorem still_pin (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj] (u : Fin n)
+    (hK : ∀ a b, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) (z : Fin n)
+    (f : Equiv.Perm (Fin n)) (hf : CardMap G K z z f) :
+    (∀ k, ((del (G.adjMatrix ℤ) z) ^ k) (f⁻¹ u) (f⁻¹ u) = ((del (G.adjMatrix ℤ) z) ^ k) u u) ∧
+    (∀ k, ∑ b, ((del (G.adjMatrix ℤ) z) ^ k) (f⁻¹ u) b
+      = ∑ b, ((del (G.adjMatrix ℤ) z) ^ k) u b) := by
+  refine pseudo_walks_mat (del (G.adjMatrix ℤ) z) (del_symm _ G.transpose_adjMatrix z)
+    (fun a => by rw [del_apply]; simp) f (f⁻¹ u) u (perm_apply_inv f u) (fun a b ha hb => ?_)
+  have hfz : ∀ c, f c = z ↔ c = z := fun c =>
+    ⟨fun e => f.injective (e.trans hf.1.symm), fun e => by rw [e]; exact hf.1⟩
+  have hne : ∀ c, c ≠ f⁻¹ u → f c ≠ u := fun c hc e => hc (by rw [← e]; exact (f.symm_apply_apply c).symm)
+  rw [del_apply, del_apply]
+  by_cases haz : a = z
+  · simp [haz, hf.1]
+  by_cases hbz : b = z
+  · simp [hbz, hf.1]
+  have e := (hK (f a) (f b) (hne a ha) (hne b hb)).symm.trans (hf.2 a b haz hbz)
+  simp only [hfz, haz, hbz, or_self, ite_false, SimpleGraph.adjMatrix_apply, e]
+
+/-! ## 8. The Kocay step at a still vertex: `oddSplit_of_X` / `mirrorSplit_of_X` -/
+
+/-- **One card map off `u`, fixing `u` and respecting the shared card.**  `K` equal to `G` off
+`u` with `deg_K u = deg_G u`; `f` a card map `G - z → K - z'` (`z ≠ u`) with `f u = u` that carries
+the neighbourhood of `z` in `G - u` onto that of `z'`.  Then `f` is an isomorphism `G → K` (the
+adjacency of `z` to `u` is forced by the degree of `u`). -/
+theorem iso_of_pinned_cardmap (G K : SimpleGraph (Fin n)) (u : Fin n)
+    (hK : ∀ a b, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) (hdeg : dg K u = dg G u)
+    (z z' : Fin n) (hz : z ≠ u) (f : Equiv.Perm (Fin n)) (hf : CardMap G K z z' f)
+    (hfu : f u = u) (hY : ∀ y, y ≠ z → y ≠ u → (G.Adj z' (f y) ↔ G.Adj z y)) :
+    Nonempty (G ≃g K) := by
+  have hz' : z' ≠ u := fun e => hz (f.injective (by rw [hf.1, e, hfu]))
+  refine ⟨{ toEquiv := f, map_rel_iff' := fun {a b} =>
+    (kocay_iff G K z z' f hf).mpr (fun x hx => ?_) a b }⟩
+  rw [← cardmap_adj_iff_deg G K z z' f hf x hx]
+  by_cases hxu : x = u
+  · have h := (cardmap_adj_iff_deg G K z z' f hf u (Ne.symm hz)).mpr (by rw [hfu]; exact hdeg)
+    rw [hxu]
+    exact h
+  · have hne : f x ≠ u := fun e => hxu (f.injective (e.trans hfu.symm))
+    rw [hK z' (f x) hz' hne]
+    exact hY x hx hxu
+
+/-- **The Kocay step at a still vertex.**  `G` integral-H1, `K` equal to `G` off `u` and
+hypomorphic to `G`, `z ≠ u`.  Hypotheses (X): (still) `z` has the same first-hit numbers to `u`
+in `K` as in `G`; (named) no other vertex of the card `G - z` has the walk numbers of `u` there;
+(ext) every automorphism of the 2-card `G - {z, u}` carrying `N_G(u)` onto `N_K(u)` keeps
+`N(z)`.  Then `G ≅ K`. -/
+theorem iso_of_still_named (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (τ : Fin n ≃ Fin n) (h1 : H1 G τ) (u : Fin n)
+    (hK : ∀ a b, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) (hyp : Recon.Hypomorphic G K)
+    (z : Fin n) (hz : z ≠ u)
+    (hstill : ∀ j, ((del (G.adjMatrix ℤ) u) ^ j * K.adjMatrix ℤ) z u
+      = ((del (G.adjMatrix ℤ) u) ^ j * G.adjMatrix ℤ) z u)
+    (hname : ∀ x, x ≠ z → x ≠ u → ¬ ∀ k, ∑ b, ((del (G.adjMatrix ℤ) z) ^ k) x b
+      = ∑ b, ((del (G.adjMatrix ℤ) z) ^ k) u b)
+    (hext : ∀ α : Equiv.Perm (Fin n), IsoOff2 G G z u α →
+      (∀ y, y ≠ z → y ≠ u → (K.Adj u (α y) ↔ G.Adj u y)) →
+      ∀ y, y ≠ z → y ≠ u → (G.Adj z (α y) ↔ G.Adj z y)) :
+    Nonempty (G ≃g K) := by
+  obtain ⟨f, hf⟩ := (still_iff_hits hn G K τ h1 u hK hyp z hz).mpr hstill
+  have hpin := still_pin G K u hK z f hf
+  have hfu : f u = u := by
+    by_contra hne
+    have hx : f⁻¹ u ≠ u := fun e => hne (by
+      have h := perm_apply_inv f u
+      rw [e] at h
+      exact h)
+    have hxz : f⁻¹ u ≠ z := fun e => hz (by
+      have h := perm_apply_inv f u
+      rw [e, hf.1] at h
+      exact h)
+    exact hname (f⁻¹ u) hxz hx hpin.2
+  have hdeg : dg K u = dg G u := by
+    obtain ⟨-, hrowu, -, -⟩ := reattach_walk_twin hn G K τ h1 u hK hyp
+    have a := hrowu 1
+    rw [pow_one, pow_one] at a
+    simp only [SimpleGraph.adjMatrix_apply] at a
+    rw [dg_sum, dg_sum]
+    exact a
+  have hne : ∀ x, x ≠ u → f x ≠ u := fun x hx e => hx (f.injective (e.trans hfu.symm))
+  have hiso2 : IsoOff2 G G z u f := ⟨hf.1, hfu, fun x y hx hx' hy hy' => by
+    rw [← hK (f x) (f y) (hne x hx') (hne y hy')]
+    exact hf.2 x y hx hy⟩
+  have hNu : ∀ y, y ≠ z → y ≠ u → (K.Adj u (f y) ↔ G.Adj u y) := fun y hy _ => by
+    have h := hf.2 u y (Ne.symm hz) hy
+    rw [hfu] at h
+    exact h
+  exact iso_of_pinned_cardmap G K u hK hdeg z z hz f hf hfu (hext f hiso2 hNu)
+
+open Classical in
+/-- **`oddSplit_of_X`, X = (still, named, ext) at one vertex `z ≠ u`.** -/
+theorem oddSplit_of_still (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (u : Fin n) (hu : τ u ≠ u) (ρ : Equiv.Perm (Fin n))
+    (hρ : IsoOff2 G G u (τ u) ρ)
+    (hyp : Recon.Hypomorphic G (reattach G u (fun y => G.Adj u (ρ y)))) (z : Fin n) (hz : z ≠ u)
+    (hstill : ∀ j, ((del (G.adjMatrix ℤ) u) ^ j
+        * (reattach G u (fun y => G.Adj u (ρ y))).adjMatrix ℤ) z u
+      = ((del (G.adjMatrix ℤ) u) ^ j * G.adjMatrix ℤ) z u)
+    (hname : ∀ x, x ≠ z → x ≠ u → ¬ ∀ k, ∑ b, ((del (G.adjMatrix ℤ) z) ^ k) x b
+      = ∑ b, ((del (G.adjMatrix ℤ) z) ^ k) u b)
+    (hext : ∀ α : Equiv.Perm (Fin n), IsoOff2 G G z u α →
+      (∀ y, y ≠ z → y ≠ u → ((reattach G u (fun y => G.Adj u (ρ y))).Adj u (α y) ↔ G.Adj u y)) →
+      ∀ y, y ≠ z → y ≠ u → (G.Adj z (α y) ↔ G.Adj z y)) :
+    Split G u (τ u) ρ :=
+  (odd_iso_iff G τ h1 u hu ρ hρ).mp
+    (iso_of_still_named hn G _ τ h1 u (fun a b ha hb => reattach_off G u _ a b ha hb) hyp z hz
+      hstill hname hext)
+
+open Classical in
+/-- **`mirrorSplit_of_X`, X = (still, named, ext) at one vertex `z ≠ u`.** -/
+theorem mirrorSplit_of_still (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (u v : Fin n) (τ' : Equiv.Perm (Fin n)) (hvu : v ≠ u) (h1' : τ' u = v)
+    (hinv : ∀ x, τ' (τ' x) = x)
+    (haut : ∀ x y, x ≠ u → x ≠ v → y ≠ u → y ≠ v → (G.Adj (τ' x) (τ' y) ↔ G.Adj x y))
+    (hyp : Recon.Hypomorphic G
+      (reattach G u (fun z => (z = v ∧ G.Adj u (τ u)) ∨ (z ≠ v ∧ G.Adj v (τ' z)))))
+    (z : Fin n) (hz : z ≠ u)
+    (hstill : ∀ j, ((del (G.adjMatrix ℤ) u) ^ j
+        * (reattach G u (fun z => (z = v ∧ G.Adj u (τ u)) ∨ (z ≠ v ∧ G.Adj v (τ' z)))).adjMatrix ℤ)
+          z u
+      = ((del (G.adjMatrix ℤ) u) ^ j * G.adjMatrix ℤ) z u)
+    (hname : ∀ x, x ≠ z → x ≠ u → ¬ ∀ k, ∑ b, ((del (G.adjMatrix ℤ) z) ^ k) x b
+      = ∑ b, ((del (G.adjMatrix ℤ) z) ^ k) u b)
+    (hext : ∀ α : Equiv.Perm (Fin n), IsoOff2 G G z u α →
+      (∀ y, y ≠ z → y ≠ u →
+        ((reattach G u (fun z => (z = v ∧ G.Adj u (τ u)) ∨ (z ≠ v ∧ G.Adj v (τ' z)))).Adj u (α y)
+          ↔ G.Adj u y)) →
+      ∀ y, y ≠ z → y ≠ u → (G.Adj z (α y) ↔ G.Adj z y)) :
+    MSplit G τ u v τ' :=
+  (mirror_iso_iff G τ h1 u v τ' hvu h1' hinv haut).mp
+    (iso_of_still_named hn G _ τ h1 u (fun a b ha hb => reattach_off G u _ a b ha hb) hyp z hz
+      hstill hname hext)
+
+end Recon.Scratch.R72K

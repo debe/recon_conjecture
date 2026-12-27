@@ -1,0 +1,194 @@
+borg schedule: J1922 queued 2 CPU 1024 MiB
+borg schedule: J1922 running 2 CPU 9750 MiB backend="affinity"
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:188:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:198:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:199:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:366:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:367:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:368:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:555:45: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:559:45: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:671:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:679:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:816:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:897:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:897:23: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:900:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:900:23: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:2022:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:3146:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:3382:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:3802:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:3835:29: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:3870:48: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:3943:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:3961:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+/tmp/claude-1000/s/425738153279/scratchpad/r72kocay/r72_kocay_axioms.lean:4040:32: warning: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+'Recon.Scratch.R72K.CardMap' depends on axioms: [Quot.sound]
+'Recon.Scratch.R72K.dg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.dg_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.pred_at_hole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.cardmap_adj_iff_deg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.kocay_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.KocayDeg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.iso_iff_kocayDeg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.cardMap_of_card' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R72K.DegFaithful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.iso_of_degFaithful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.split_of_cardmap_fix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.split_of_cardmap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.cardmap_of_split' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R72K.exists_third' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.KocayPin' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R72K.split_iff_kocayPin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.split_iff_kocayDeg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.oddSplit_of_degFaithful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.OddKocayTarget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.oddSplitTarget_iff_kocay' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.h1_aut_fibre' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.mirror_aut' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R72K.MSplit' depends on axioms: [Quot.sound]
+'Recon.Scratch.R72K.mirror_iso_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.MirrorSplitTarget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.mirrorTarget_iff_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.mirrorSplit_of_degFaithful' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.DegSep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.degSep_level_half_pure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.card_profile_tie_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.card_walk_tie_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.aligned_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.wv_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.h1_of_aligned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.h1_comap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.hypo_h1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.hypo_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.hypo_card_iff_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.row_first_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.still_iff_hits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.pseudo_walks_mat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.still_pin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.iso_of_pinned_cardmap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.iso_of_still_named' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.oddSplit_of_still' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72K.mirrorSplit_of_still' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J1922 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1922 finished status=0 wall_ms=11525
+exit 0

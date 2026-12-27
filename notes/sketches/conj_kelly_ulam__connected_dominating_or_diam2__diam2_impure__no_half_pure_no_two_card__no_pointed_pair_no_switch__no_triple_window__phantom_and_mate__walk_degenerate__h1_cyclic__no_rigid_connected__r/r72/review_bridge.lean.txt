@@ -1,0 +1,185 @@
+
+namespace Recon.Scratch.R72Rev
+open SimpleGraph
+open Recon.Scratch.R67S Recon.Scratch.R68F Recon.Scratch.R69A Recon.Scratch.R70M Recon.Scratch.R71O Recon.Scratch.R72K
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__walk_diag
+variable {n : ℕ}
+
+lemma inv_self (f : Equiv.Perm (Fin n)) (a : Fin n) : f⁻¹ (f a) = a := f.symm_apply_apply a
+
+/-- Review probe: the involution of integral H1 is unique. -/
+theorem h1_unique (K : SimpleGraph (Fin n)) (τ₁ τ₂ : Fin n ≃ Fin n) (h₁ : H1 K τ₁)
+    (h₂ : H1 K τ₂) (x : Fin n) : τ₂ x = τ₁ x := by
+  rcases h1_aut_fibre K τ₁ h₁ τ₂ h₂.2.1 x with h | h
+  · rcases h1_aut_fibre K τ₂ h₂ τ₁ h₁.2.1 x with h' | h'
+    · rw [h, h']
+    · exact h'.symm
+  · exact h
+
+/-- Review probe: `τ ρ` is an automorphism of the odd re-attachment. -/
+theorem tauRho_aut (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ) (u : Fin n)
+    (hu : τ u ≠ u) (ρ : Equiv.Perm (Fin n)) (hρ : IsoOff2 G G u (τ u) ρ)
+    (hfull : ∀ z, τ (ρ (τ z)) = ρ⁻¹ z) (a b : Fin n) :
+    (reattach G u (fun z => G.Adj u (ρ z))).Adj (τ (ρ a)) (τ (ρ b)) ↔
+      (reattach G u (fun z => G.Adj u (ρ z))).Adj a b := by
+  have hτ := h1.1
+  have hA := h1.2.1
+  have hρu : ρ u = u := hρ.1
+  have hρw : ρ (τ u) = τ u := hρ.2.1
+  have e1 : ∀ b, ρ (τ (ρ b)) = τ b := fun b => by
+    calc ρ (τ (ρ b)) = τ (τ (ρ (τ (ρ b)))) := (hτ _).symm
+    _ = τ (ρ⁻¹ (ρ b)) := by rw [hfull]
+    _ = τ b := by rw [inv_self]
+  have hP : ∀ x, x ≠ u → x ≠ τ u → τ (ρ x) ≠ u ∧ τ (ρ x) ≠ τ u := by
+    intro x hx hx'
+    have hd := isoOff2_ne hρ hx hx'
+    refine ⟨fun e => hd.2 ?_, fun e => hd.1 (τ.injective e)⟩
+    rw [← e, hτ]
+  have hU : ∀ b, b ≠ u → b ≠ τ u → ((reattach G u (fun z => G.Adj u (ρ z))).Adj (τ (ρ u))
+      (τ (ρ b)) ↔ (reattach G u (fun z => G.Adj u (ρ z))).Adj u b) := by
+    intro b hb hb'
+    rw [hρu, reattach_off G u _ (τ u) (τ (ρ b)) hu (hP b hb hb').1, reattach_at G u _ b hb]
+    exact hA u (ρ b)
+  have hW : ∀ b, b ≠ u → b ≠ τ u → ((reattach G u (fun z => G.Adj u (ρ z))).Adj (τ (ρ (τ u)))
+      (τ (ρ b)) ↔ (reattach G u (fun z => G.Adj u (ρ z))).Adj (τ u) b) := by
+    intro b hb hb'
+    rw [hρw, hτ, reattach_at G u _ _ (hP b hb hb').1, reattach_off G u _ (τ u) b hu hb]
+    show G.Adj u (ρ (τ (ρ b))) ↔ G.Adj (τ u) b
+    rw [e1 b]
+    have h := hA u (τ b)
+    rw [hτ] at h
+    exact h.symm
+  have hUW : (reattach G u (fun z => G.Adj u (ρ z))).Adj (τ (ρ u)) (τ (ρ (τ u))) ↔
+      (reattach G u (fun z => G.Adj u (ρ z))).Adj u (τ u) := by
+    rw [hρu, hρw, hτ]
+    exact (reattach G u (fun z => G.Adj u (ρ z))).adj_comm _ _
+  have hoff : ∀ a b, a ≠ u → a ≠ τ u → b ≠ u → b ≠ τ u →
+      ((reattach G u (fun z => G.Adj u (ρ z))).Adj (τ (ρ a)) (τ (ρ b)) ↔
+        (reattach G u (fun z => G.Adj u (ρ z))).Adj a b) := by
+    intro a b ha ha' hb hb'
+    rw [reattach_off G u _ _ _ (hP a ha ha').1 (hP b hb hb').1, reattach_off G u _ a b ha hb, hA]
+    exact hρ.2.2 a b ha ha' hb hb'
+  have cm := (reattach G u (fun z => G.Adj u (ρ z))).adj_comm
+  by_cases ha : a = u
+  · subst ha
+    by_cases hb : b = a
+    · subst hb
+      simp
+    · by_cases hb' : b = τ a
+      · subst hb'
+        exact hUW
+      · exact hU b hb hb'
+  · by_cases ha' : a = τ u
+    · subst ha'
+      by_cases hb : b = u
+      · subst hb
+        exact (cm _ _).trans (hUW.trans (cm _ _))
+      · by_cases hb' : b = τ u
+        · subst hb'
+          simp
+        · exact hW b hb hb'
+    · by_cases hb : b = u
+      · subst hb
+        exact (cm _ _).trans ((hU a ha ha').trans (cm _ _))
+      · by_cases hb' : b = τ u
+        · subst hb'
+          exact (cm _ _).trans ((hW a ha ha').trans (cm _ _))
+        · exact hoff a b ha ha' hb hb'
+
+/-- Review probe: round 71 obligation 1 **as stated** (`H1 K (τ * ρ)`), from `hypo_h1`, the
+uniqueness of the H1 involution, and a fixed-point count (odd order). -/
+theorem hypo_h1_tauRho (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (u : Fin n) (hu : τ u ≠ u) (ρ : Equiv.Perm (Fin n)) (hρ : IsoOff2 G G u (τ u) ρ)
+    (hodd : Odd (orderOf ρ)) (hinv : ∀ z, z ≠ u → z ≠ τ u → τ (ρ (τ z)) = ρ⁻¹ z)
+    (hyp : Recon.Hypomorphic G (reattach G u (fun z => G.Adj u (ρ z)))) :
+    H1 (reattach G u (fun z => G.Adj u (ρ z))) ((τ : Equiv.Perm (Fin n)) * ρ) := by
+  classical
+  obtain ⟨σ₀, hσ⟩ := hyp
+  have hT := hypo_h1 hn G _ τ h1 σ₀ hσ
+  have hτ := h1.1
+  have hfull : ∀ k z, τ ((ρ ^ k) (τ z)) = (ρ ^ k)⁻¹ z := by
+    intro k z
+    have hk := isoOff2_pow hρ k
+    by_cases hz : z = u
+    · subst hz
+      rw [hk.2.1, hτ]
+      exact ((Equiv.Perm.inv_eq_iff_eq).mpr hk.1.symm).symm
+    · by_cases hz' : z = τ u
+      · subst hz'
+        rw [hτ, hk.1]
+        exact ((Equiv.Perm.inv_eq_iff_eq).mpr hk.2.1.symm).symm
+      · exact inv_pow_off τ hτ u ρ G hρ hinv k z hz hz'
+  have hfull1 : ∀ z, τ (ρ (τ z)) = ρ⁻¹ z := fun z => by
+    have h := hfull 1 z
+    rw [pow_one] at h
+    exact h
+  obtain ⟨t, ht⟩ := hodd
+  have hsq : ρ ^ (t + 1) * ρ ^ (t + 1) = ρ := by
+    rw [← pow_add, show t + 1 + (t + 1) = orderOf ρ + 1 by omega, pow_succ, pow_orderOf_eq_one,
+      one_mul]
+  have hconj : ∀ x, τ (ρ x) = (ρ ^ (t + 1))⁻¹ (τ ((ρ ^ (t + 1)) x)) := by
+    intro x
+    have h2 : τ ((ρ ^ (t + 1)) x) = (ρ ^ (t + 1))⁻¹ (τ x) := by
+      have h := hfull (t + 1) (τ x)
+      rw [hτ] at h
+      exact h
+    rw [h2]
+    have h3 : τ (ρ x) = ρ⁻¹ (τ x) := by
+      have h := hfull1 (τ x)
+      rw [hτ] at h
+      exact h
+    rw [h3]
+    calc ρ⁻¹ (τ x) = (ρ ^ (t + 1) * ρ ^ (t + 1))⁻¹ (τ x) := by rw [hsq]
+    _ = (ρ ^ (t + 1))⁻¹ ((ρ ^ (t + 1))⁻¹ (τ x)) := by rw [mul_inv_rev, Equiv.Perm.mul_apply]
+  have hφ := tauRho_aut G τ h1 u hu ρ hρ hfull1
+  let T : Equiv.Perm (Fin n) := σ₀ * (τ : Equiv.Perm (Fin n)) * σ₀⁻¹
+  have hfib : ∀ x, τ (ρ x) = x ∨ τ (ρ x) = T x := fun x =>
+    h1_aut_fibre _ T hT ((τ : Equiv.Perm (Fin n)) * ρ) hφ x
+  have c1 : (Finset.univ.filter (fun x => τ (ρ x) = x)).card
+      = (Finset.univ.filter (fun x : Fin n => τ x = x)).card := by
+    refine Finset.card_equiv (ρ ^ (t + 1)) fun x => ?_
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    rw [hconj x]
+    constructor
+    · intro h
+      have h' := congrArg (ρ ^ (t + 1)) h
+      rw [perm_apply_inv] at h'
+      exact h'
+    · intro h
+      rw [h, inv_self]
+  have c2 : (Finset.univ.filter (fun x => T x = x)).card
+      = (Finset.univ.filter (fun x : Fin n => τ x = x)).card := by
+    refine Finset.card_equiv (σ₀⁻¹ : Equiv.Perm (Fin n)) fun x => ?_
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    show σ₀ (τ (σ₀⁻¹ x)) = x ↔ τ (σ₀⁻¹ x) = σ₀⁻¹ x
+    constructor
+    · intro h
+      have h' := congrArg (fun y => (σ₀⁻¹ : Equiv.Perm (Fin n)) y) h
+      rw [inv_self] at h'
+      exact h'
+    · intro h
+      rw [h, perm_apply_inv]
+  have hsub : Finset.univ.filter (fun x => T x = x) ⊆ Finset.univ.filter (fun x => τ (ρ x) = x) := by
+    intro x hx
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
+    rcases hfib x with h | h
+    · exact h
+    · exact h.trans hx
+  have heq := Finset.eq_of_subset_of_card_le hsub (by rw [c1, c2])
+  have hpt : ∀ x, ((τ : Equiv.Perm (Fin n)) * ρ) x = T x := fun x => by
+    show τ (ρ x) = T x
+    rcases hfib x with h | h
+    · have hx : x ∈ Finset.univ.filter (fun x => τ (ρ x) = x) := by simp [h]
+      rw [← heq] at hx
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx
+      rw [h, hx]
+    · exact h
+  have e : ((τ : Equiv.Perm (Fin n)) * ρ) = T := Equiv.ext hpt
+  rw [e]
+  exact hT
+
+end Recon.Scratch.R72Rev
+
+#print axioms Recon.Scratch.R72Rev.h1_unique
+#print axioms Recon.Scratch.R72Rev.tauRho_aut
+#print axioms Recon.Scratch.R72Rev.hypo_h1_tauRho

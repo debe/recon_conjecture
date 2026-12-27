@@ -1,0 +1,41 @@
+import json
+pre='Recon.ClassReconstructible (fun n G => '
+def strip(t):
+    t=t.strip()
+    while t.startswith('('):
+        d=0
+        for i,c in enumerate(t):
+            if c=='(': d+=1
+            elif c==')':
+                d-=1
+                if d==0: break
+        if i==len(t)-1: t=t[1:-1].strip()
+        else: break
+    return t
+def split_and(t):
+    d=0
+    for i in range(len(t)):
+        c=t[i]
+        if c in '({[': d+=1
+        elif c in ')}]': d-=1
+        elif d==0 and t.startswith(' ∧ ',i):
+            return t[:i], t[i+3:]
+    return None
+def leaves(t, path=''):
+    t=strip(t)
+    if t.startswith(('∀','∃','fun','let')): return [(path,t)]
+    s=split_and(t)
+    if not s: return [(path,t)]
+    l,r=s
+    return leaves(l,path+'.1')+leaves(r,path+'.2')
+out={}
+for tag in 'DE':
+    s=json.load(open(f'status_{tag}.txt'))
+    body=s['statement_lean'][len(pre):-1]
+    L=leaves(body)
+    out[tag]={'id':s['id'],'leaves':L}
+    print(tag,len(L))
+    for i,(p,t) in enumerate(L): print(i,p,len(t),t[:50])
+json.dump(out,open('leaves.json','w'),ensure_ascii=False)
+D=[t for p,t in out['D']['leaves']]; E=[t for p,t in out['E']['leaves']]
+print('diff idx',[i for i in range(max(len(D),len(E))) if i>=len(D) or i>=len(E) or D[i]!=E[i]])

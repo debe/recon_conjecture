@@ -1,0 +1,14 @@
+== A n 18 |Aut(G)| 2
+   ordered-pair orbit reps: 153  degree-separated: 40
+   reps with |S1| = 0 (2-card orbit control holds at the pair): 153 of 153 ; among degree-separated: 40 of 40
+   T+ witnesses (reps): 20  rigid-pair witnesses (|S1| = 0, pres): 20
+   first rigid pair (u, v, |S1|, |S2|, |Aut(G-{u,v})|): (0, 6, 0, 4, 1)
+   c_PP: (True, '(u,v)=(0,6) |S1|=0 |S2|=4')
+   c_TW: (True, '(u,v,w)=(0, 6, 1) |T1|=0 |T2|=4')
+== W2 n 19 |Aut(G)| 2
+   ordered-pair orbit reps: 174  degree-separated: 118
+   reps with |S1| = 0 (2-card orbit control holds at the pair): 174 of 174 ; among degree-separated: 118 of 118
+   T+ witnesses (reps): 118  rigid-pair witnesses (|S1| = 0, pres): 118
+   first rigid pair (u, v, |S1|, |S2|, |Aut(G-{u,v})|): (0, 6, 0, 2, 1)
+   c_PP: (True, '(u,v)=(0,6) |S1|=0 |S2|=2')
+   c_TW: (True, '(u,v,w)=(0, 1, 16) |T1|=0 |T2|=2')
