@@ -1,0 +1,8 @@
+== K10: n=16, m=54, |Aut G|=2, diam=2
+  (13,14) class=2 triples=4 Ns=2 exact=1 iso=0 raw=1 prof=1 full=0 tame=0
+  (12,13) class=2 triples=6 Ns=2 exact=1 iso=0 raw=1 prof=0 full=0 tame=0
+  (12,15) class=2 triples=4 Ns=1 exact=1 iso=0 raw=0 prof=0 full=0 tame=0
+  (14,15) class=2 triples=6 Ns=2 exact=1 iso=0 raw=1 prof=0 full=0 tame=0
+  (0,1) class=2 triples=18 Ns=11 exact=1 iso=0 raw=10 prof=0 full=0 tame=0
+  (0,2) class=4 triples=2 Ns=1 exact=1 iso=0 raw=0 prof=0 full=0 tame=1
+  SUMMARY K10: pairs=6  TwoCardTame=1  only-exact(K=G)=2  no-raw-phantom=2  no-profile-phantom=5  PC+ holds=6

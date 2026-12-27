@@ -1,0 +1,7 @@
+K10: card-similar pairs inside cards: similar=24 pseudo-similar=0 examples (u; p, v)=[]
+half6: card-similar pairs inside cards: similar=20 pseudo-similar=0 examples (u; p, v)=[]
+A: card-similar pairs inside cards: similar=144 pseudo-similar=0 examples (u; p, v)=[]
+W2: card-similar pairs inside cards: similar=24 pseudo-similar=0 examples (u; p, v)=[]
+A: |Aut(A)| = 2  tau(0) = 17  nontrivial automorphisms of A - 0: 1
+A - 0: (p, sigma p, tau p) = [(1, 17, 16), (2, 16, 15), (3, 15, 14), (4, 14, 13)]
+walk vectors (length <= 12) equal at (p, sigma p): in A - 0 True ; in A False ; sigma p == tau p: False

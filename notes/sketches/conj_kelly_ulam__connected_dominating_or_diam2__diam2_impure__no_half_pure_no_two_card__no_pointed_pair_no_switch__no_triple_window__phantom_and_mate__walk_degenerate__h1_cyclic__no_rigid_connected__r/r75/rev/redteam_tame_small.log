@@ -1,0 +1,9 @@
+borg schedule: J2005 queued 2 CPU 1024 MiB
+borg schedule: J2005 running 2 CPU 9083 MiB backend="affinity"
+NO WITNESS after 7249 checks (exhaustive n=3..7, random n=[8, 9, 10])
+borg schedule: J2005 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J2005 finished status=1 wall_ms=1503
+
+real	0m1,556s
+user	0m1,539s
+sys	0m0,084s

@@ -1,0 +1,5 @@
+n 17 edges 77  diam 2  co-diam 2
+tau involutive automorphism: True
+rank U 9  tau-orbits 9  dim kernel 8  kernel tau-antisymmetric (integral H1): True
+matching graph edges [(0, 2), (0, 4), (2, 4), (4, 6)]  has a cycle: True
+twin tau-orbits: [(8, 9), (10, 11), (12, 13), (14, 15)]

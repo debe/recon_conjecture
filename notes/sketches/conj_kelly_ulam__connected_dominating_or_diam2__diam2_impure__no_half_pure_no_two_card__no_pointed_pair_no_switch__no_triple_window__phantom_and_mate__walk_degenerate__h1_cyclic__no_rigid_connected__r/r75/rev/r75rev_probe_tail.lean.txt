@@ -1,0 +1,72 @@
+/-! r75 red-team review probe (not a submission). Composes the r74/r75 consumers with the real
+D-leaf statement module. -/
+namespace Recon.Scratch.R75Rev
+
+/-- If `ResidualTameTriple` held, the frozen D leaf statement would follow. -/
+theorem leafD_of_tame (h : Recon.Scratch.R74TW.ResidualTameTriple) : Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__r__r__r := by
+  obtain ⟨C, hS, hC⟩ := Recon.Scratch.R74Forest.leaf_core_D
+  rw [hS]
+  intro n _ G hG
+  exfalso
+  obtain ⟨c0, c1, c2, _c4, _c5, _c7, _c8, _c9, c10, _c11, _c12, _c14, c15, c16, -⟩ := (hC n G).1 hG
+  exact c10 (Recon.Scratch.R74TW.w3_of_tameTriple n G (h n G c0 c1 c2 c15 c16))
+
+/-- Same for the (refuted-by-evidence) `ResidualRigidTriple`. -/
+theorem leafD_of_rigid (h : Recon.Scratch.R74TW.ResidualRigidTriple) : Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__r__r__r := by
+  obtain ⟨C, hS, hC⟩ := Recon.Scratch.R74Forest.leaf_core_D
+  rw [hS]
+  intro n _ G hG
+  exfalso
+  obtain ⟨c0, c1, c2, _c4, _c5, _c7, _c8, _c9, c10, _c11, _c12, _c14, c15, c16, -⟩ := (hC n G).1 hG
+  exact c10 (Recon.Scratch.R74TW.w3_of_rigidTriple n G (h n G c0 c1 c2 c15 c16))
+
+/-- The DET residual (as typed, with `CoreD` as hypothesis) is EQUIVALENT to emptiness of `CoreD`:
+no weakening is hidden in it, and it is not weaker than emptiness. -/
+theorem det_residual_iff_empty :
+    (∀ (n : ℕ) (G : SimpleGraph (Fin n)), Recon.Scratch.R73Leaf.CoreD n G →
+      ∃ u v : Fin n, u ≠ v ∧ Recon.Scratch.R73Leaf.TwoCardOrbP G u v) ↔
+    (∀ (n : ℕ) (G : SimpleGraph (Fin n)), ¬ Recon.Scratch.R73Leaf.CoreD n G) :=
+  ⟨fun h n G hG => Recon.Scratch.R73Leaf.leaf_empty_of_orbP h n G hG,
+   fun h n G hG => (h n G hG).elim⟩
+
+/-- The DET residual gives the frozen D leaf statement. -/
+theorem leafD_of_orbP
+    (hT : ∀ (n : ℕ) (G : SimpleGraph (Fin n)), Recon.Scratch.R73Leaf.CoreD n G →
+      ∃ u v : Fin n, u ≠ v ∧ Recon.Scratch.R73Leaf.TwoCardOrbP G u v) : Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__r__r__r := by
+  obtain ⟨C, hS, hC⟩ := Recon.Scratch.R73Leaf.leaf_core_D
+  rw [hS]
+  intro n _ G hG
+  exact (Recon.Scratch.R73Leaf.leaf_empty_of_orbP hT n G ((hC n G).1 hG)).elim
+
+/-- The two scratch copies of the D core agree (r73 copy in r75_det, r74 copy in r74_forest). -/
+theorem cores_agree (n : ℕ) (G : SimpleGraph (Fin n)) :
+    Recon.Scratch.R73Leaf.CoreD n G ↔ Recon.Scratch.R74Forest.CoreD n G := Iff.rfl
+
+/-- The r74 residual (`TwoCardDet`) and the r75 residual (`TwoCardOrbP`), both typed with `CoreD`
+as hypothesis, are the SAME proposition up to equivalence (both are `CoreD = ∅`): the r75
+"strictly weaker residual" is weaker only pairwise, not as a residual. -/
+theorem det_residual_iff_orbP_residual :
+    (∀ (n : ℕ) (G : SimpleGraph (Fin n)), Recon.Scratch.R73Leaf.CoreD n G →
+      ∃ u v : Fin n, u ≠ v ∧ Recon.Scratch.R73Leaf.TwoCardDet G u v) ↔
+    (∀ (n : ℕ) (G : SimpleGraph (Fin n)), Recon.Scratch.R73Leaf.CoreD n G →
+      ∃ u v : Fin n, u ≠ v ∧ Recon.Scratch.R73Leaf.TwoCardOrbP G u v) := by
+  constructor
+  · intro h n G hG
+    exact (Recon.Scratch.R73Leaf.leaf_empty_of_det h n G hG).elim
+  · intro h n G hG
+    exact (Recon.Scratch.R73Leaf.leaf_empty_of_orbP h n G hG).elim
+
+/-- Adding C10 (one of the "22 Core conjuncts may be added") to `ResidualTameTriple` makes it a
+restatement of emptiness of the positive-conjuncts-and-C10 class. -/
+theorem tame_with_c10_trivial (n : ℕ) (G : SimpleGraph (Fin n))
+    (h10 : ¬ Recon.Scratch.R74TW.W3 n G) (h : Recon.Scratch.R74TW.TameTriple n G) : False :=
+  Recon.Scratch.R74TW.no_tameTriple_of_C10 n G h10 h
+
+end Recon.Scratch.R75Rev
+
+#print axioms Recon.Scratch.R75Rev.leafD_of_tame
+#print axioms Recon.Scratch.R75Rev.leafD_of_rigid
+#print axioms Recon.Scratch.R75Rev.det_residual_iff_empty
+#print axioms Recon.Scratch.R75Rev.leafD_of_orbP
+#print axioms Recon.Scratch.R75Rev.cores_agree
+#print axioms Recon.Scratch.R75Rev.det_residual_iff_orbP_residual

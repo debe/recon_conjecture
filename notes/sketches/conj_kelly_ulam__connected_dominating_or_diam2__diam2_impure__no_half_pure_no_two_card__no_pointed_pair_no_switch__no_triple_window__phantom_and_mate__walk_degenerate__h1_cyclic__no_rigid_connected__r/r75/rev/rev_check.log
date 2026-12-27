@@ -1,0 +1,26 @@
+borg schedule: J2002 queued 2 CPU 1024 MiB
+borg schedule: J2002 running 2 CPU 9083 MiB backend="affinity"
+half(6) == archived graph6 up to iso: True
+TW4 n 17 m 77 {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 32, 'dimker': 8, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+   H1 involution (1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 11, 10, 13, 12, 15, 14, 16) MG cyclic True
+K10 n 16 m 54 {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+   H1 involution (1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 11, 10, 12, 13, 14, 15) MG cyclic True
+hz(4,8) n 20 m 94 {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 9, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+   H1 involution (7, 6, 5, 4, 3, 2, 1, 0, 8, 9, 15, 16, 17, 18, 19, 10, 11, 12, 13, 14) MG cyclic True
+half(6) n 12 m 21 {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+   H1 involution (11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0) MG cyclic True
+half(6) as D n 12 m 21 {'conn': True, 'coconn': True, 'C2': False, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': False}
+   H1 involution (11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0) MG cyclic True
+TW4 twin pairs [(8, 9), (10, 11), (12, 13), (14, 15)]
+TW4 TameTriple at (0,1,8): {'|T1|': 0, '|T2|': 4, 'aut clause': True, 'TameTriple here': True, 'W3 here': True}
+hz(4,8) Tplus witnesses: []
+half(6) Tplus witnesses: []
+K10 Tplus witnesses (first 3): [(0, 4, 0, 2), (0, 8, 0, 2), (0, 9, 0, 2)]
+K10 (12,14): S2 [(12, 14)] S1 [(13, 15), (15, 13)]  tau fixes 12..15: [True, True, True, True]
+K10 TwoCardDetP failures at (13,14): N = [(6, 7, 10, 11, 14)]
+borg schedule: J2002 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J2002 finished status=0 wall_ms=9169
+
+real	0m9,200s
+user	0m9,207s
+sys	0m0,057s

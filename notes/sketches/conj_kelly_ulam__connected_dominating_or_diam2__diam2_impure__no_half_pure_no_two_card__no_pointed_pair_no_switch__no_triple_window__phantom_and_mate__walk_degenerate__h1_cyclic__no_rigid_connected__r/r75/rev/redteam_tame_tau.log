@@ -1,0 +1,216 @@
+borg schedule: J2006 queued 2 CPU 1024 MiB
+borg schedule: J2006 running 2 CPU 9083 MiB backend="affinity"
+tau mode n 8 fix 0 seeds 400 {'graphs': 400, 'positive': 0} witnesses 0
+borg schedule: J2006 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J2006 finished status=0 wall_ms=551
+borg schedule: J2007 queued 2 CPU 1024 MiB
+borg schedule: J2007 running 2 CPU 9083 MiB backend="affinity"
+positive graph H`UczWr {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 4, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph HRlsrN? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 4, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph HLGYdFN {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 4, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph H_`DrgN {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 4, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph H`dmvGr {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 4, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph HqQGhS~ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 4, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph HqUjdco {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 4, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph Hrv`OkN {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 4, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph Hl?DYzK {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 4, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph Hk]{b?~ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 4, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph Hl`BSgN {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 4, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+tau mode n 9 fix 1 seeds 400 {'graphs': 400, 'positive': 11} witnesses 0
+borg schedule: J2007 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J2007 finished status=0 wall_ms=3507
+borg schedule: J2008 queued 2 CPU 1024 MiB
+borg schedule: J2008 running 2 CPU 9083 MiB backend="affinity"
+positive graph I_lrCcTIg {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph I@ltjrWx? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph I`hRCdMbO {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph IL?B[~gtG {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph IlQHGslFg {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph I`l|jprkw {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph IKv_pKuMW {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph IkhPplLb_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph IRdeMOlF_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph I^`J[wdEg {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph I@vfUjKr? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 8, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph IRYU]\KbG {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph I?z[jQr[w {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph I`zPhoYHW {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph I``Jlu{^? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+tau mode n 10 fix 0 seeds 400 {'graphs': 400, 'positive': 15} witnesses 0
+borg schedule: J2008 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J2008 finished status=0 wall_ms=7714
+borg schedule: J2009 queued 2 CPU 1024 MiB
+borg schedule: J2009 running 2 CPU 9083 MiB backend="affinity"
+positive graph JLrBSlOgG^_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph J`lqKSjDw]? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph J@l|QjasUE? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph JRdkIRhtmE? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph JKCitNHpn`_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph J`l|bdumUW? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph J]UgxXpk`f_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph J`zUfFitP`_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph JRrDYzQwU@_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph J`viCAjTpf_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph J_z[b@J`ve? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph JKzPhsmFXf_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph J_h\be\Z`f_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph Jld`WxJ`p~_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph JlKwhOtMe]? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph J~]sIUr[w]? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph J]YUMQgTG]? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph JRGSY\wlFe? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph JkCjKtkf@`_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph Jk?NvgDAhw? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph J?vcrIu]]E? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph JRrLb`EaX}? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph J@rLbet]_X_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph JQzRdaSYMW? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph JrK{IReuU]? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph JkhQ[XeePx_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph Jk~}UJIpXe? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+tau mode n 11 fix 1 seeds 400 {'graphs': 400, 'positive': 27} witnesses 0
+borg schedule: J2009 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J2009 finished status=0 wall_ms=20145
+borg schedule: J2011 queued 2 CPU 1024 MiB
+borg schedule: J2011 running 2 CPU 9083 MiB backend="affinity"
+positive graph KlYTA_vMy[Ph {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph K`ltjpkfNRyu {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph KkYSrGrKo}d{ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph K]`KjOtM_E_[ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph KQ?JtlsmEMXX {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph Kq]pOktM`ifT {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph K?hUnPtmbxve {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph KK~r|~cuHRav {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph K?z\rgjDrbUR {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph K~KpGobCuVWz {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph K`l}EEr[um|[ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph K]rHWwyLQiTP {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph K^z^vhKb?dCJ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph K^rDAa[ZNm^X {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph KRKtjvr{sOG` {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph KLrHxySYJjvU {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph K@vfvgH@kJhU {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph K~UgONasWmDX {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph KK]}]^bstgN@ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph Kl~tjt?_G~Dy {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph K@lxxz`skZHq {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph K`lzCc}NTPie {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph KKl~Ef`sccKH {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+tau mode n 12 fix 0 seeds 400 {'graphs': 400, 'positive': 23} witnesses 0
+borg schedule: J2011 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J2011 finished status=0 wall_ms=27359
+borg schedule: J2012 queued 2 CPU 1024 MiB
+borg schedule: J2012 running 2 CPU 8148 MiB backend="affinity"
+positive graph LLCaKRv}tKjLNo {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph Lqdb[w@?kxlf{o {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph LlQDbcmFXJBRNN {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph L}hVf_\JiXPa~K {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph LqK{bDqkVRyuBB {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph LkCljt?_?jdUBr {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph Lk?HpmBO|wncN{ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph LKCa|WdEjoU_o~ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph L@`Nnp{nJFQZBN {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph LR`N]wpKaes\o{ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph L@vdrgQGRlvNN{ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph LlhOOLnfzsulNo {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph L`hUfEeU^y^prB {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph LKh^MugTH|FjoB {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph L]vgpGeEZhVAK{ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph L_hWhS|NjHrF{o {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph L^]~E`KbLMj[{{ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph LlrA[]jTv[ZgN? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph LRzRdcQGVLZIrN {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph LqrF~|smGG`DN? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph LRK|bbgtCXHarr {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph L?YWGPVisSGh{~ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph L`K~Ul|nd?I@BN {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph LQ~r[wH@gR_uoB {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph LKvhGqv]rfu^{K {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph L^G^vjLrnQYo?o {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph LQd_pMz\t|nn{? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph L}]xOmJPrcuL?r {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph L^da|WvMsgL@?~ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph L^QGpM]ZRJRR{o {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph Lqr@GpqkZfUZr{ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph LkCa[^_sCGhD~B {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph L^`KYZPwmGxCoK {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph LkhZlrIpYXPaKN {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph L^`JKpzlrlVJo{ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph L_dbKtwlCLhNBB {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph LrlqKVGpLKjKNN {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph LQlohRbswT?jrN {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph L@zXpk^JrDQJBB {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph L`lrdePWdxneNr {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph LqKtbdQgPMb\NK {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph LLlufF?oDpmeB{ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph L@vdIvFq}`{Eo~ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph LqzYdBQw[zLqNo {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+tau mode n 13 fix 1 seeds 400 {'graphs': 400, 'positive': 44} witnesses 0
+borg schedule: J2012 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J2012 finished status=0 wall_ms=72961
+borg schedule: J2013 queued 2 CPU 1024 MiB
+borg schedule: J2013 running 2 CPU 8148 MiB backend="affinity"
+positive graph M_di[WNBz`uFtHyE? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M`z^EchDhjFRVkj[? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M@`@Ojas[wlc`tQy? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M@YZdbitVPYbs~w~? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M~KopIFQpHbEGfCZ_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M^`@WzYxU@wF[NkN? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M`vfMv[z@nFYVBjB? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MRrB[|ylXXBbqopo_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MkYX?c~N|eMXVwjs_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MQUn~}[ZA`sFQ]`l? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MRh^MsG@IbSRxvuz? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MLhUMQnVpWbdMRLb_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M`luUH[jJwV_PgaS_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph Mr?EnO\Jex|fc]Wl? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MRrMEFMrSml[m_\O? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M]zSzYjTrvUytSyg_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M?GVMrp{nMZXb[Rk? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MkC`x}q[YbSRudxY? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M~df]wkFAuSx`RQb? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MRUlbffupseloNoN? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M?rHhv@obiVOUFhJ_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M`h[z\gdI\Pjosow_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M^YYCEbSrbUQ@qAp? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MKviC?rKp`eEc}W|? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M?~tActMjqUoUrhr_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M_lrdb\zeGX?Al@]_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MkKszZbszLrM}D|I_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph Mk~x?ecUHhFBwWsc? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MkKpGojD~IzT~g~S? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M?QDAeFQzbuUvwzs? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M]~yC?fEpaEOOp_q? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MRlu][DAnq}soToi_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M]UeEANRpmf[fbZR? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MK~o?EBO|VIyKrKr_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 8, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MRvbCcsMEZxuqVpj_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MqvnnpceG{dlCjGV? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MQ?NnqNRoxDaEnH^_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M~hTItLb_xdfDqIp_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M`Ku~XokKXHa\Qm`? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M?rNEcOGJhVB`lQ]_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M^Cf]zZxuCwL\ImD? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MKCadBJppyft\gmS? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M]hZlodEl@IBVRjb? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M]Q@Wyv]yiTP}K|K? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MRzSrLkfIBoUNXNe? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MlKpWweEYMp[fiZT? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M~Q@Gr\z`mf\bRRb? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M]dkQHRgv@YBByBt? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MK`LYymVRqUpwSsg? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MldjSjKrAfSZIQD`_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MRl}EDzlxUAw|{}{? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 4, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M@~|IuaSYWP`NfNZ? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M}ChWx^jrPqe^Qn`? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MLddA_rKu`{FRdbY_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MKKoWYfUpGbCwns^? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph M}KunQAO]x|eUchW_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MRhX`fGpGV_}bZRf? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MLhVEbXxdYjsO~_~? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MR?A[ZEqQes\}U|h? {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MQCmnRw|HceLLrMr_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+positive graph MkrEvJ|~_jDRq@pA_ {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+tau mode n 14 fix 0 seeds 400 {'graphs': 400, 'positive': 61} witnesses 0
+borg schedule: J2013 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J2013 finished status=0 wall_ms=153710

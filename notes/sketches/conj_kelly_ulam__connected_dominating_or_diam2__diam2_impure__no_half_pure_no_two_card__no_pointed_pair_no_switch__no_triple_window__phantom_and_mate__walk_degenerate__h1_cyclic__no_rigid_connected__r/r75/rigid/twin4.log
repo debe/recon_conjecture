@@ -1,0 +1,7 @@
+seed 46 n 17 edges 77 graph6 PQYWOKB?~~~~roro}]^feKK{
+   C0 (D2): (True, 'diam=2 codiam=2')  |Aut G| = 32  H1: rank U = 9, |Aut| = 32, H1 involutions: 1  H1 involutions: 1  matching graph acyclic: False
+   tau = [1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 11, 10, 13, 12, 15, 14, 16]
+   twin tau-orbits: [(8, 9), (10, 11), (12, 13), (14, 15)]
+   c_PP (T+): (True, '(u,v)=(0,2) |S1|=0 |S2|=2')
+   c_TW (W3): (True, '(u,v,w)=(0, 1, 8) |T1|=0 |T2|=4')
+   triple reps 984  TameTriple reps 657 first (0, 1, 8)  RigidTriple reps (trivial w-stabiliser and T1 empty) 0
