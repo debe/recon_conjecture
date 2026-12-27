@@ -1,0 +1,1106 @@
+
+/-! ## ROUND 67 ADDITIONS, line SPAN (everything above is a verbatim copy of `r66_room.lean`,
+namespace renamed, final `#print axioms` lines dropped; Scratch modules cannot be imported)
+
+Nothing here is checked.  Two themes.
+
+1. An honest G-only bound on the spanning cost: a vertex whose τ-orbit is isolated by a list of
+   tests (pattern, excluded value) of total cost `c` has the orbit indicator (up to a nonzero
+   factor) in the span of the rooted counts on at most `c + 1` vertices
+   (`treeSpan_of_tests`, `spanBound_of_tests`).
+2. The trace form of the pairing method: with tree letters at EVERY position, base included, the
+   coloured closed-walk tie of the signed matrices holds as soon as the glued pattern has fewer
+   than `n` vertices (`tree_trace_tie`).  No spanning hypothesis and no side condition occur.
+-/
+
+/-! ### 1. Separation polynomials -/
+
+lemma wedgeL_rh (q q' : PatL) (X : SimpleGraph (Fin n)) (x : Fin n) :
+    rh (wedgeL q q').2 (Fin.last (wedgeL q q').1) X x
+      = rh q.2 (Fin.last q.1) X x * rh q'.2 (Fin.last q'.1) X x := by
+  show rh (wedge (k := q.1 + 1) (j := q'.1) q.2 (Fin.last q.1) q'.2)
+      (Fin.natAdd q'.1 (Fin.last q.1)) X x = _
+  rw [wedge_rh]
+
+/-- Cost of a list of tests `(P, a)`: the number of non-root vertices of the patterns. -/
+def tcost (L : List (PatL × ℤ)) : ℕ := (L.map fun t => t.1.1).sum
+
+/-- The separation polynomial of a list of tests: `∏ (rh P z - a)`. -/
+noncomputable def tpoly (G : SimpleGraph (Fin n)) (L : List (PatL × ℤ)) (z : Fin n) : ℤ :=
+  (L.map fun t => rh t.1.2 (Fin.last t.1.1) G z - t.2).prod
+
+lemma tcost_cons (t : PatL × ℤ) (L : List (PatL × ℤ)) : tcost (t :: L) = t.1.1 + tcost L := by
+  simp [tcost]
+
+lemma tpoly_cons (G : SimpleGraph (Fin n)) (t : PatL × ℤ) (L : List (PatL × ℤ)) (z : Fin n) :
+    tpoly G (t :: L) z = (rh t.1.2 (Fin.last t.1.1) G z - t.2) * tpoly G L z := by
+  simp [tpoly]
+
+/-- A vector orthogonal to the rooted counts of a wedge-closed family `T` on at most `s` vertices
+is orthogonal to every pattern of `T` times a separation polynomial of tests in `T`, at the total
+cost. -/
+lemma orth_tpoly (G : SimpleGraph (Fin n)) (T : PatL → Prop)
+    (hT : ∀ q q', T q → T q' → T (wedgeL q q')) (s : ℕ) (f : Fin n → ℤ)
+    (hf : ∀ p : PatL, T p → p.1 + 1 ≤ s → ∑ x, f x * rh p.2 (Fin.last p.1) G x = 0) :
+    ∀ (L : List (PatL × ℤ)) (q : PatL), T q → (∀ t ∈ L, T t.1) → q.1 + tcost L + 1 ≤ s →
+      ∑ x, f x * (rh q.2 (Fin.last q.1) G x * tpoly G L x) = 0
+  | [], q, hq, _, hc => by
+    have h := hf q hq (by simpa [tcost] using hc)
+    simpa [tpoly] using h
+  | t :: L, q, hq, hL, hc => by
+    rw [tcost_cons] at hc
+    have h1 := orth_tpoly G T hT s f hf L (wedgeL q t.1) (hT q t.1 hq (hL t List.mem_cons_self))
+      (fun u hu => hL u (List.mem_cons_of_mem _ hu)) (by
+        show t.1.1 + q.1 + tcost L + 1 ≤ s
+        omega)
+    have h2 := orth_tpoly G T hT s f hf L q hq
+      (fun u hu => hL u (List.mem_cons_of_mem _ hu)) (by omega)
+    have e : ∀ x, f x * (rh q.2 (Fin.last q.1) G x * tpoly G (t :: L) x)
+        = f x * (rh (wedgeL q t.1).2 (Fin.last (wedgeL q t.1).1) G x * tpoly G L x)
+          - t.2 * (f x * (rh q.2 (Fin.last q.1) G x * tpoly G L x)) := by
+      intro x
+      rw [wedgeL_rh, tpoly_cons]
+      ring
+    rw [Finset.sum_congr rfl fun x _ => e x, Finset.sum_sub_distrib, ← Finset.mul_sum, h1, h2]
+    simp
+
+lemma tpoly_zero (G : SimpleGraph (Fin n)) (L : List (PatL × ℤ)) (z : Fin n)
+    (h : ∃ t ∈ L, rh t.1.2 (Fin.last t.1.1) G z = t.2) : tpoly G L z = 0 := by
+  obtain ⟨t, ht, hz⟩ := h
+  unfold tpoly
+  apply List.prod_eq_zero
+  rw [List.mem_map]
+  exact ⟨t, ht, by rw [hz, sub_self]⟩
+
+lemma tpoly_ne (G : SimpleGraph (Fin n)) (L : List (PatL × ℤ)) (z : Fin n)
+    (h : ∀ t ∈ L, rh t.1.2 (Fin.last t.1.1) G z ≠ t.2) : tpoly G L z ≠ 0 := by
+  unfold tpoly
+  apply List.prod_ne_zero
+  intro h0
+  obtain ⟨t, ht, hz⟩ := List.mem_map.mp h0
+  exact h t ht (sub_eq_zero.mp hz)
+
+lemma tpoly_inv (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) (L : List (PatL × ℤ)) (z : Fin n) :
+    tpoly G L (τ z) = tpoly G L z := by
+  unfold tpoly
+  congr 1
+  refine List.map_congr_left fun t _ => ?_
+  rw [rh_inv t.1.2 (Fin.last t.1.1) G τ haut z]
+
+/-- The test list `L` isolates the τ-orbit of `x`: no excluded value is attained at `x`, and every
+vertex outside `{x, τ x}` attains one of them. -/
+def Isolates (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (L : List (PatL × ℤ)) (x : Fin n) :
+    Prop :=
+  (∀ t ∈ L, rh t.1.2 (Fin.last t.1.1) G x ≠ t.2) ∧
+    ∀ y, y ≠ x → y ≠ τ x → ∃ t ∈ L, rh t.1.2 (Fin.last t.1.1) G y = t.2
+
+/-- **Local annihilator bound.**  If the orbit of `x` is isolated by tests of a wedge-closed
+family `T` of total cost `c`, then every vector orthogonal to the rooted counts of the patterns of
+`T` on at most `c + 1` vertices is τ-antisymmetric AT `x`. -/
+lemma anti_of_isolates (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) (T : PatL → Prop)
+    (hT : ∀ q q', T q → T q' → T (wedgeL q q')) (hbase : T ⟨0, ⊥⟩) (s : ℕ) (f : Fin n → ℤ)
+    (hf : ∀ p : PatL, T p → p.1 + 1 ≤ s → ∑ x, f x * rh p.2 (Fin.last p.1) G x = 0)
+    (L : List (PatL × ℤ)) (hLT : ∀ t ∈ L, T t.1) (hc : tcost L + 1 ≤ s) (x : Fin n)
+    (hx : Isolates G τ L x) : f (τ x) = -f x := by
+  have h := orth_tpoly G T hT s f hf L ⟨0, ⊥⟩ hbase hLT (by
+    show 0 + tcost L + 1 ≤ s
+    omega)
+  have h' : ∑ z, f z * tpoly G L z = 0 := by
+    rw [← h]
+    refine Finset.sum_congr rfl fun z _ => ?_
+    have e : rh (⟨0, ⊥⟩ : PatL).2 (Fin.last (⟨0, ⊥⟩ : PatL).1) G z = 1 := rh_bot G z
+    rw [e, one_mul]
+  have hne := tpoly_ne G L x hx.1
+  by_cases hfix : τ x = x
+  · rw [Finset.sum_eq_single x (fun z _ hz => by
+      rw [tpoly_zero G L z (hx.2 z hz (by rw [hfix]; exact hz)), mul_zero])
+      (fun hx' => absurd (Finset.mem_univ _) hx')] at h'
+    have hfx : f x = 0 := (mul_eq_zero.mp h').resolve_right hne
+    rw [hfix, hfx, neg_zero]
+  · rw [Finset.sum_eq_add_of_mem x (τ x) (Finset.mem_univ _) (Finset.mem_univ _)
+      (fun e => hfix e.symm) (fun z _ hz => by
+        rw [tpoly_zero G L z (hx.2 z hz.1 hz.2), mul_zero]), tpoly_inv G τ haut L x] at h'
+    have h0 : (f x + f (τ x)) * tpoly G L x = 0 := by linarith
+    have := (mul_eq_zero.mp h0).resolve_right hne
+    linarith
+
+/-- **Tree-spanning cost from tests (G-only bound).**  If the τ-orbit of every vertex is isolated
+by a list of tree tests of cost at most `s - 1`, then `TreeSpan G τ s`. -/
+theorem treeSpan_of_tests (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) (s : ℕ)
+    (tests : Fin n → List (PatL × ℤ)) (htree : ∀ x, ∀ t ∈ tests x, IsTree t.1)
+    (hcost : ∀ x, tcost (tests x) + 1 ≤ s) (hiso : ∀ x, Isolates G τ (tests x) x) :
+    TreeSpan G τ s := fun f hf x =>
+  anti_of_isolates G τ haut IsTree (fun _ _ => isTree_wedge) isTree_base s f
+    (fun p hp hps => hf p hp hps) (tests x) (htree x) (hcost x) x (hiso x)
+
+/-- **Spanning cost from tests (G-only bound).**  The same with arbitrary patterns. -/
+theorem spanBound_of_tests (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) (s : ℕ)
+    (tests : Fin n → List (PatL × ℤ))
+    (hcost : ∀ x, tcost (tests x) + 1 ≤ s) (hiso : ∀ x, Isolates G τ (tests x) x) :
+    SpanBound G τ s := fun f hf x =>
+  anti_of_isolates G τ haut (fun _ => True) (fun _ _ _ _ => trivial) trivial s f
+    (fun p _ hps => hf (p.1 + 1) p.2 (Fin.last p.1) hps) (tests x) (fun _ _ => trivial)
+    (hcost x) x (hiso x)
+
+/-- **Large spanning cost has a hard vertex (contrapositive, G-only).**  If `SpanBound G τ s`
+fails, some vertex has no isolating test list of cost below `s`. -/
+theorem hard_vertex_of_not_spanBound (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) (s : ℕ) (h : ¬ SpanBound G τ s) :
+    ∃ x, ∀ L : List (PatL × ℤ), tcost L + 1 ≤ s → ¬ Isolates G τ L x := by
+  by_contra hcon
+  push_neg at hcon
+  choose tests hc hi using hcon
+  exact h (spanBound_of_tests G τ haut s tests hc hi)
+
+/-! ### 2. The trace form: tree letters at every position, no spanning hypothesis -/
+
+/-- Pointwise form of `col_signed_of_vertex`: on a representative the difference of the signed
+coloured diagonals is twice the difference of the coloured diagonals. -/
+lemma col_signed_pt (AG AK : Matrix (Fin n) (Fin n) ℤ) (τ : Fin n ≃ Fin n)
+    (hτ : ∀ x, τ (τ x) = x) (hG : ∀ x y, AG (τ x) (τ y) = AG x y)
+    (hK : ∀ x y, AK (τ x) (τ y) = AK x y)
+    (hΔ : ∀ u x, AK u (τ x) - AG u (τ x) = -(AK u x - AG u x))
+    (xs : List (Fin n → ℤ)) (hxs : ∀ x ∈ xs, ∀ u, x (τ u) = x u) (i : Fin n) (hi : i < τ i) :
+    cw (Bm AK τ) xs i i - cw (Bm AG τ) xs i i = 2 * (cw AK xs i i - cw AG xs i i) := by
+  rw [Bm_cw AK τ hτ hK xs hxs i i hi hi, Bm_cw AG τ hτ hG xs hxs i i hi hi]
+  have b := sym_cw AG AK τ hτ hG hΔ xs hxs i i
+  linarith
+
+/-- **Trace form of vertex-to-signed.**  For τ-invariant colours and a τ-invariant weight `g`:
+equal `g`-weighted traces of the coloured products give equal `g`-weighted traces of the signed
+coloured products. -/
+lemma trace_signed (AG AK : Matrix (Fin n) (Fin n) ℤ) (τ : Fin n ≃ Fin n)
+    (hτ : ∀ x, τ (τ x) = x) (hG : ∀ x y, AG (τ x) (τ y) = AG x y)
+    (hK : ∀ x y, AK (τ x) (τ y) = AK x y)
+    (hΔ : ∀ u x, AK u (τ x) - AG u (τ x) = -(AK u x - AG u x))
+    (xs : List (Fin n → ℤ)) (hxs : ∀ x ∈ xs, ∀ u, x (τ u) = x u)
+    (g : Fin n → ℤ) (hg : ∀ u, g (τ u) = g u)
+    (hv : ∑ x, g x * cw AK xs x x = ∑ x, g x * cw AG xs x x) :
+    ∑ i, g i * cw (Bm AK τ) xs i i = ∑ i, g i * cw (Bm AG τ) xs i i := by
+  have key := sum_pairs τ hτ (fun x => g x * (cw AK xs x x - cw AG xs x x)) (fun y hy => by
+    have b := sym_cw AG AK τ hτ hG hΔ xs hxs y y
+    rw [hy] at b
+    have e : cw AK xs y y = cw AG xs y y := by linarith
+    show g y * (cw AK xs y y - cw AG xs y y) = 0
+    rw [e, sub_self, mul_zero])
+  have h0 : ∑ x, g x * (cw AK xs x x - cw AG xs x x) = 0 := by
+    have : ∑ x, g x * (cw AK xs x x - cw AG xs x x)
+        = ∑ x, g x * cw AK xs x x - ∑ x, g x * cw AG xs x x := by
+      rw [← Finset.sum_sub_distrib]
+      exact Finset.sum_congr rfl fun x _ => by ring
+    rw [this, hv, sub_self]
+  have e : ∑ i, g i * (cw (Bm AK τ) xs i i - cw (Bm AG τ) xs i i)
+      = ∑ y, if y < τ y then g y * (cw AK xs y y - cw AG xs y y)
+          + g (τ y) * (cw AK xs (τ y) (τ y) - cw AG xs (τ y) (τ y)) else 0 := by
+    refine Finset.sum_congr rfl fun y _ => ?_
+    by_cases hy : y < τ y
+    · rw [if_pos hy, col_signed_pt AG AK τ hτ hG hK hΔ xs hxs y hy, hg,
+        cw_inv AK τ hK xs hxs y y, cw_inv AG τ hG xs hxs y y]
+      ring
+    · rw [if_neg hy, cw_row_zero _ y (fun u => by rw [Bm_apply]; simp [hy]),
+        cw_row_zero _ y (fun u => by rw [Bm_apply]; simp [hy])]
+      ring
+  have h1 : ∑ i, g i * (cw (Bm AK τ) xs i i - cw (Bm AG τ) xs i i) = 0 := by
+    rw [e, ← key, h0]
+  have h2 : ∑ i, g i * (cw (Bm AK τ) xs i i - cw (Bm AG τ) xs i i)
+      = ∑ i, g i * cw (Bm AK τ) xs i i - ∑ i, g i * cw (Bm AG τ) xs i i := by
+    rw [← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun x _ => by ring
+  linarith
+
+/-- The signed matrix is `Bm` of the adjacency matrix. -/
+lemma bs_eq_bm (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) :
+    by classical exact Bs G τ = Bm (G.adjMatrix ℤ) τ := by
+  classical
+  ext a b
+  simp only [Bs, Matrix.of_apply, Bm_apply, SimpleGraph.adjMatrix_apply]
+
+open Recon.Checked.L_found_matching_twist_normal_form in
+/-- The `Q`-twisted signed matrix is `Bm` of the adjacency matrix of a card-aligned twist (copy of
+a step of `signed_of_vertex_tw_inv`; `K` is a variable so that its decidability instance is). -/
+lemma bsQ_eq_bm (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (Q : Finset (Sym2 (Fin n)))
+    (hQM : (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet)
+    (K : SimpleGraph (Fin n)) (hK : K = TW G τ Q)
+    (hcards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card K v)) :
+    by classical exact BsQ G τ Q = Bm (K.adjMatrix ℤ) τ := by
+  classical
+  have hKQ : ∀ a b, a < τ a → b < τ b →
+      (K.Adj a b ↔ ((G.Adj a b ∧ s(a, b) ∉ Q) ∨ (s(a, b) ∈ Q ∧ ¬ G.Adj a b))) := by
+    intro a b ha hb
+    rw [hK]
+    change (G.Adj a b ∧ ¬ (SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).Adj
+        (min a (τ a)) (min b (τ b))) ∨
+      ((SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).Adj (min a (τ a)) (min b (τ b)) ∧
+        ¬ G.Adj a b) ↔ _
+    rw [min_eq_left ha.le, min_eq_left hb.le, SimpleGraph.fromEdgeSet_adj, Finset.mem_coe]
+    have hne : s(a, b) ∈ Q → a ≠ b := fun h => (show (MG G τ).Adj a b from hQM h).ne
+    tauto
+  have hΔ := pm_rows hn G K τ h1.2.2 (fun x => (hcards x).some)
+  ext a b
+  simp only [BsQ]
+  rw [Matrix.of_apply, Bm_apply]
+  by_cases hab : a < τ a ∧ b < τ b
+  · simp only [hab, and_self, ite_true]
+    have hd := hΔ a b
+    have hKab := hKQ a b hab.1 hab.2
+    simp only [SimpleGraph.adjMatrix_apply] at hd ⊢
+    by_cases hQ : s(a, b) ∈ Q
+    · have hadj : (MG G τ).Adj a b := hQM hQ
+      obtain ⟨-, -, hiff⟩ := mg_adj G τ h1.1 h1.2.1 a b hadj
+      have hK' : K.Adj a b ↔ ¬ G.Adj a b := by
+        rw [hKab]; tauto
+      simp only [hQ, ite_true]
+      by_cases h : G.Adj a b
+      · have h' : ¬ G.Adj a (τ b) := fun h' => hiff ⟨fun _ => h', fun _ => h⟩
+        have hk : ¬ K.Adj a b := fun hk => (hK'.mp hk) h
+        simp only [h, h', hk, ite_true, ite_false] at hd ⊢
+        linarith
+      · have h' : G.Adj a (τ b) := by
+          by_contra h'
+          exact hiff ⟨fun x => absurd x h, fun x => absurd x h'⟩
+        have hk : K.Adj a b := hK'.mpr h
+        simp only [h, h', hk, ite_true, ite_false] at hd ⊢
+        linarith
+    · have hK' : K.Adj a b ↔ G.Adj a b := by
+        rw [hKab]; tauto
+      simp only [hQ, ite_false, hK'] at hd ⊢
+      linarith
+  · simp only [hab, ite_false, mul_zero]
+
+/-- Kelly's lemma for a one-point union, pairing form: for hypomorphic `G`, `K` and a pattern `F`
+on `k` vertices, `(|P₀| - 1) + k < n`, the pairings of the rooted counts agree. -/
+lemma wedge_pair_tie (G K : SimpleGraph (Fin n)) (hyp : Recon.Hypomorphic G K) {k : ℕ}
+    (F : SimpleGraph (Fin k)) (ρ : Fin k) (P₀ : PatL) (hk : P₀.1 + k < n) :
+    ∑ x, rh F ρ K x * rh P₀.2 (Fin.last P₀.1) K x
+      = ∑ x, rh F ρ G x * rh P₀.2 (Fin.last P₀.1) G x := by
+  have e1 := wedge_bridge F ρ P₀.2 K
+  have e2 := wedge_bridge F ρ P₀.2 G
+  have e3 := Recon.Checked.L_kelly_hom_count n (P₀.1 + k) G K (wedge F ρ P₀.2) hk hyp
+  rw [← e1, ← e2, e3]
+
+open Recon.Checked.L_found_matching_twist_normal_form in
+/-- `tree_trace_tie` for a variable `K = G^Q`. -/
+lemma tree_trace_tie_aux (hn : 3 ≤ n) (G : SimpleGraph (Fin n))
+    (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (Q : Finset (Sym2 (Fin n))) (hQM : (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet)
+    (K : SimpleGraph (Fin n)) (hK : K = TW G τ Q)
+    (hcards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card K v))
+    (P₀ P : PatL) (Ps : List PatL)
+    (htied : ∀ R ∈ P₀ :: P :: Ps, ∀ z, rh R.2 (Fin.last R.1) K z = rh R.2 (Fin.last R.1) G z)
+    (hcost : 1 + P₀.1 + ((P :: Ps).map fun P : PatL => P.1 + 1).sum < n) :
+    ∑ i, rh P₀.2 (Fin.last P₀.1) G i
+        * cw (BsQ G τ Q) ((P :: Ps).map fun P z => rh P.2 (Fin.last P.1) G z) i i
+      = ∑ i, rh P₀.2 (Fin.last P₀.1) G i
+        * cw (Bs G τ) ((P :: Ps).map fun P z => rh P.2 (Fin.last P.1) G z) i i := by
+  classical
+  have hBQ := bsQ_eq_bm hn G τ h1 Q hQM K hK hcards
+  have hB := bs_eq_bm G τ
+  have hyp : Recon.Hypomorphic G K := ⟨Equiv.refl _, fun x => hcards x⟩
+  have hΔ := pm_rows hn G K τ h1.2.2 (fun x => (hcards x).some)
+  have hGs : ∀ x y, G.adjMatrix ℤ x y = G.adjMatrix ℤ y x := fun x y =>
+    G.isSymm_adjMatrix.apply y x
+  have hKs : ∀ x y, K.adjMatrix ℤ x y = K.adjMatrix ℤ y x := fun x y =>
+    K.isSymm_adjMatrix.apply y x
+  have hGi : ∀ x y, G.adjMatrix ℤ (τ x) (τ y) = G.adjMatrix ℤ x y := fun x y => by
+    simp only [SimpleGraph.adjMatrix_apply, h1.2.1]
+  have hKi : ∀ x y, K.adjMatrix ℤ (τ x) (τ y) = K.adjMatrix ℤ x y := by
+    intro x y
+    have a1 := hΔ (τ x) y
+    have a2 := hΔ y x
+    have a3 := hKs (τ x) y
+    have a4 := hGs (τ x) y
+    have a5 := hKs y x
+    have a6 := hGs y x
+    have a7 := hGi x y
+    linarith
+  have hsz := patword_size P Ps
+  have e3 := wedge_pair_tie G K hyp (buildW (gluP (stepP p0) P) Ps).2.1
+    (buildW (gluP (stepP p0) P) Ps).2.2 P₀ (by omega)
+  have cK : ((P :: Ps).map fun (P : PatL) (z : Fin n) => rh P.2 (Fin.last P.1) K z)
+      = (P :: Ps).map fun (P : PatL) (z : Fin n) => rh P.2 (Fin.last P.1) G z :=
+    List.map_congr_left fun R hR => funext (htied R (List.mem_cons_of_mem _ hR))
+  have hv : ∑ x, rh P₀.2 (Fin.last P₀.1) G x
+        * cw (K.adjMatrix ℤ) ((P :: Ps).map fun P z => rh P.2 (Fin.last P.1) G z) x x
+      = ∑ x, rh P₀.2 (Fin.last P₀.1) G x
+        * cw (G.adjMatrix ℤ) ((P :: Ps).map fun P z => rh P.2 (Fin.last P.1) G z) x x := by
+    have a1 : ∑ x, rh P₀.2 (Fin.last P₀.1) G x
+          * cw (K.adjMatrix ℤ) ((P :: Ps).map fun P z => rh P.2 (Fin.last P.1) G z) x x
+        = ∑ x, rh (buildW (gluP (stepP p0) P) Ps).2.1 (buildW (gluP (stepP p0) P) Ps).2.2
+            K x * rh P₀.2 (Fin.last P₀.1) K x := by
+      refine Finset.sum_congr rfl fun x _ => ?_
+      rw [patword_count K P Ps x, cK, htied P₀ List.mem_cons_self x]
+      ring
+    have a2 : ∑ x, rh P₀.2 (Fin.last P₀.1) G x
+          * cw (G.adjMatrix ℤ) ((P :: Ps).map fun P z => rh P.2 (Fin.last P.1) G z) x x
+        = ∑ x, rh (buildW (gluP (stepP p0) P) Ps).2.1 (buildW (gluP (stepP p0) P) Ps).2.2
+            G x * rh P₀.2 (Fin.last P₀.1) G x := by
+      refine Finset.sum_congr rfl fun x _ => ?_
+      rw [patword_count G P Ps x]
+      ring
+    rw [a1, a2, e3]
+  have hxs : ∀ x ∈ (P :: Ps).map (fun (P : PatL) (z : Fin n) => rh P.2 (Fin.last P.1) G z),
+      ∀ u, x (τ u) = x u := by
+    intro x hx u
+    obtain ⟨R, -, rfl⟩ := List.mem_map.mp hx
+    exact rh_inv R.2 (Fin.last R.1) G τ h1.2.1 u
+  have hg : ∀ u, rh P₀.2 (Fin.last P₀.1) G (τ u) = rh P₀.2 (Fin.last P₀.1) G u :=
+    fun u => rh_inv P₀.2 (Fin.last P₀.1) G τ h1.2.1 u
+  rw [hBQ, hB]
+  exact trace_signed (G.adjMatrix ℤ) (K.adjMatrix ℤ) τ h1.1 hGi hKi hΔ _ hxs
+    (rh P₀.2 (Fin.last P₀.1) G) hg hv
+
+/-- **Trace tie with tied letters (transport, no spanning hypothesis).**  Integral H1, `G^Q`
+identically card-aligned.  For patterns `P₀, P, Ps` whose rooted counts agree in `G^Q` and `G`
+(rooted trees always do, `tree_tie`) the closed walks of the signed matrix whose
+base carries the rooted count of `P₀` and whose inner positions carry those of `P :: Ps` have the
+same total for `B^Q` and `B`, as soon as the glued pattern has fewer than `n` vertices:
+`1 + (|P₀| - 1) + Σ |P_i| < n`.  Proof: Kelly's lemma for the cycle with all the trees glued,
+`tree_tie` for the letters, and the trace form of vertex-to-signed. -/
+theorem tree_trace_tie (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (Q : Finset (Sym2 (Fin n))) (hQM : (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet)
+    (hcards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card (TW G τ Q) v))
+    (P₀ P : PatL) (Ps : List PatL)
+    (htied : ∀ R ∈ P₀ :: P :: Ps, ∀ z,
+      rh R.2 (Fin.last R.1) (TW G τ Q) z = rh R.2 (Fin.last R.1) G z)
+    (hcost : 1 + P₀.1 + ((P :: Ps).map fun P : PatL => P.1 + 1).sum < n) :
+    ∑ i, rh P₀.2 (Fin.last P₀.1) G i
+        * cw (BsQ G τ Q) ((P :: Ps).map fun P z => rh P.2 (Fin.last P.1) G z) i i
+      = ∑ i, rh P₀.2 (Fin.last P₀.1) G i
+        * cw (Bs G τ) ((P :: Ps).map fun P z => rh P.2 (Fin.last P.1) G z) i i :=
+  tree_trace_tie_aux hn G τ h1 Q hQM (TW G τ Q) rfl hcards P₀ P Ps htied hcost
+
+/-- `tree_trace_tie` for every word (the empty word included). -/
+theorem tree_trace_tie' (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (Q : Finset (Sym2 (Fin n))) (hQM : (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet)
+    (hcards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card (TW G τ Q) v))
+    (P₀ : PatL) (Ps : List PatL)
+    (htied : ∀ R ∈ P₀ :: Ps, ∀ z,
+      rh R.2 (Fin.last R.1) (TW G τ Q) z = rh R.2 (Fin.last R.1) G z)
+    (hcost : 1 + P₀.1 + (Ps.map fun P : PatL => P.1 + 1).sum < n) :
+    ∑ i, rh P₀.2 (Fin.last P₀.1) G i
+        * cw (BsQ G τ Q) (Ps.map fun P z => rh P.2 (Fin.last P.1) G z) i i
+      = ∑ i, rh P₀.2 (Fin.last P₀.1) G i
+        * cw (Bs G τ) (Ps.map fun P z => rh P.2 (Fin.last P.1) G z) i i := by
+  classical
+  rcases Ps with _ | ⟨P, Ps⟩
+  · refine Finset.sum_congr rfl fun i _ => ?_
+    have hq : s(i, i) ∉ Q := fun h => (show (MG G τ).Adj i i from hQM h).ne rfl
+    rw [List.map_nil, cw_nil, cw_nil]
+    unfold BsQ Bs
+    rw [Matrix.of_apply, Matrix.of_apply, if_neg hq, one_mul]
+  · exact tree_trace_tie hn G τ h1 Q hQM hcards P₀ P Ps htied hcost
+
+/-- A letter: the rooted count of a pattern times a separation polynomial. -/
+noncomputable def lt (G : SimpleGraph (Fin n)) (p : PatL × List (PatL × ℤ)) (z : Fin n) : ℤ :=
+  rh p.1.2 (Fin.last p.1.1) G z * tpoly G p.2 z
+
+/-- Number of vertices a letter contributes to the glued pattern (its cycle vertex included). -/
+def lcost (p : PatL × List (PatL × ℤ)) : ℕ := p.1.1 + tcost p.2 + 1
+
+/-- A coloured product is linear in each letter. -/
+lemma cw_lin (M : Matrix (Fin n) (Fin n) ℤ) (ys xs : List (Fin n → ℤ)) (y₁ y₂ : Fin n → ℤ)
+    (a : ℤ) (i j : Fin n) :
+    cw M (ys ++ (fun u => y₁ u - a * y₂ u) :: xs) i j
+      = cw M (ys ++ y₁ :: xs) i j - a * cw M (ys ++ y₂ :: xs) i j := by
+  rw [cw_append_apply, cw_append_apply, cw_append_apply, Finset.mul_sum,
+    ← Finset.sum_sub_distrib]
+  exact Finset.sum_congr rfl fun u _ => by ring
+
+lemma lt_nil (G : SimpleGraph (Fin n)) (q : PatL) :
+    lt G (q, []) = fun z => rh q.2 (Fin.last q.1) G z := by
+  funext z
+  simp [lt, tpoly]
+
+lemma lt_cons (G : SimpleGraph (Fin n)) (q : PatL) (t : PatL × ℤ) (L : List (PatL × ℤ)) :
+    lt G (q, t :: L) = fun u => lt G (wedgeL q t.1, L) u - t.2 * lt G (q, L) u := by
+  funext u
+  simp only [lt]
+  rw [wedgeL_rh, tpoly_cons]
+  ring
+
+/-- One position: a pattern-times-polynomial letter is resolved into pattern letters. -/
+lemma mid_step (G : SimpleGraph (Fin n)) (T : PatL → Prop)
+    (hTw : ∀ q q', T q → T q' → T (wedgeL q q'))
+    (M N : Matrix (Fin n) (Fin n) ℤ) (g₀ : Fin n → ℤ)
+    (xs : List (Fin n → ℤ)) (c : ℕ)
+    (IH : ∀ pre : List PatL, (∀ R ∈ pre, T R) →
+      c + (pre.map fun P : PatL => P.1 + 1).sum < n →
+      ∑ i, g₀ i * cw M (pre.map (fun P z => rh P.2 (Fin.last P.1) G z) ++ xs) i i
+        = ∑ i, g₀ i * cw N (pre.map (fun P z => rh P.2 (Fin.last P.1) G z) ++ xs) i i) :
+    ∀ (L : List (PatL × ℤ)) (q : PatL) (pre : List PatL), T q → (∀ t ∈ L, T t.1) →
+      (∀ R ∈ pre, T R) →
+      c + (pre.map fun P : PatL => P.1 + 1).sum + (q.1 + tcost L + 1) < n →
+      ∑ i, g₀ i * cw M (pre.map (fun P z => rh P.2 (Fin.last P.1) G z) ++ lt G (q, L) :: xs) i i
+        = ∑ i, g₀ i
+          * cw N (pre.map (fun P z => rh P.2 (Fin.last P.1) G z) ++ lt G (q, L) :: xs) i i
+  | [], q, pre, hq, _, hpre, hc => by
+    have h := IH (pre ++ [q]) (by
+      intro R hR
+      rcases List.mem_append.mp hR with hR | hR
+      · exact hpre R hR
+      · rw [List.mem_singleton.mp hR]; exact hq) (by
+      simp only [tcost, List.map_nil, List.sum_nil] at hc
+      simp only [List.map_append, List.sum_append, List.map_cons, List.map_nil, List.sum_cons,
+        List.sum_nil]
+      omega)
+    rw [List.map_append, List.map_singleton, List.append_assoc, List.singleton_append] at h
+    rw [lt_nil]
+    exact h
+  | t :: L, q, pre, hq, hL, hpre, hc => by
+    rw [tcost_cons] at hc
+    have h1 := mid_step G T hTw M N g₀ xs c IH L (wedgeL q t.1) pre
+      (hTw _ _ hq (hL t List.mem_cons_self))
+      (fun u hu => hL u (List.mem_cons_of_mem _ hu)) hpre (by
+        show c + _ + (t.1.1 + q.1 + tcost L + 1) < n
+        omega)
+    have h2 := mid_step G T hTw M N g₀ xs c IH L q pre hq
+      (fun u hu => hL u (List.mem_cons_of_mem _ hu)) hpre (by omega)
+    have e : ∀ (K : Matrix (Fin n) (Fin n) ℤ),
+        ∑ i, g₀ i * cw K (pre.map (fun P z => rh P.2 (Fin.last P.1) G z)
+            ++ lt G (q, t :: L) :: xs) i i
+          = ∑ i, g₀ i * cw K (pre.map (fun P z => rh P.2 (Fin.last P.1) G z)
+              ++ lt G (wedgeL q t.1, L) :: xs) i i
+            - t.2 * ∑ i, g₀ i * cw K (pre.map (fun P z => rh P.2 (Fin.last P.1) G z)
+              ++ lt G (q, L) :: xs) i i := by
+      intro K
+      rw [lt_cons, Finset.mul_sum, ← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [cw_lin]
+      ring
+    rw [e M, e N, h1, h2]
+
+/-- **Trace tie, inner letters with separation polynomials.**  The base carries the rooted count
+of a tree `q₀`; the word is `pre` (tree letters) followed by `pend` (tree-times-polynomial
+letters with tree tests). -/
+theorem mid_trace_tie (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (Q : Finset (Sym2 (Fin n))) (hQM : (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet)
+    (hcards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card (TW G τ Q) v))
+    (T : PatL → Prop) (hTw : ∀ q q', T q → T q' → T (wedgeL q q'))
+    (hTt : ∀ R, T R → ∀ z, rh R.2 (Fin.last R.1) (TW G τ Q) z = rh R.2 (Fin.last R.1) G z)
+    (q₀ : PatL) (hq₀ : T q₀) :
+    ∀ (pend : List (PatL × List (PatL × ℤ))) (pre : List PatL),
+      (∀ R ∈ pre, T R) → (∀ p ∈ pend, T p.1 ∧ ∀ t ∈ p.2, T t.1) →
+      1 + q₀.1 + (pend.map lcost).sum + (pre.map fun P : PatL => P.1 + 1).sum < n →
+      ∑ i, rh q₀.2 (Fin.last q₀.1) G i * cw (BsQ G τ Q)
+          (pre.map (fun P z => rh P.2 (Fin.last P.1) G z) ++ pend.map (lt G)) i i
+        = ∑ i, rh q₀.2 (Fin.last q₀.1) G i * cw (Bs G τ)
+          (pre.map (fun P z => rh P.2 (Fin.last P.1) G z) ++ pend.map (lt G)) i i
+  | [], pre, hpre, _, hc => by
+    rw [List.map_nil, List.append_nil]
+    refine tree_trace_tie' hn G τ h1 Q hQM hcards q₀ pre ?_ ?_
+    · intro R hR
+      rcases List.mem_cons.mp hR with rfl | hR
+      · exact hTt _ hq₀
+      · exact hTt R (hpre R hR)
+    · simp only [List.map_nil, List.sum_nil] at hc
+      omega
+  | p :: pend, pre, hpre, hpend, hc => by
+    rw [List.map_cons]
+    rw [List.map_cons, List.sum_cons] at hc
+    refine mid_step G T hTw (BsQ G τ Q) (Bs G τ) (fun i => rh q₀.2 (Fin.last q₀.1) G i)
+      (pend.map (lt G)) (1 + q₀.1 + (pend.map lcost).sum) ?_ p.2 p.1 pre
+      (hpend p List.mem_cons_self).1 (hpend p List.mem_cons_self).2 hpre (by
+        have : lcost p = p.1.1 + tcost p.2 + 1 := rfl
+        omega)
+    intro pre' hpre' hc'
+    exact mid_trace_tie hn G τ h1 Q hQM hcards T hTw hTt q₀ hq₀ pend pre' hpre'
+      (fun p' hp' => hpend p' (List.mem_cons_of_mem _ hp')) hc'
+
+/-- The base letter is resolved too. -/
+lemma base_trace_tie (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (Q : Finset (Sym2 (Fin n))) (hQM : (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet)
+    (hcards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card (TW G τ Q) v))
+    (T : PatL → Prop) (hTw : ∀ q q', T q → T q' → T (wedgeL q q'))
+    (hTt : ∀ R, T R → ∀ z, rh R.2 (Fin.last R.1) (TW G τ Q) z = rh R.2 (Fin.last R.1) G z)
+    (pend : List (PatL × List (PatL × ℤ)))
+    (hpend : ∀ p ∈ pend, T p.1 ∧ ∀ t ∈ p.2, T t.1) :
+    ∀ (L₀ : List (PatL × ℤ)) (q₀ : PatL), T q₀ → (∀ t ∈ L₀, T t.1) →
+      1 + q₀.1 + tcost L₀ + (pend.map lcost).sum < n →
+      ∑ i, lt G (q₀, L₀) i * cw (BsQ G τ Q) (pend.map (lt G)) i i
+        = ∑ i, lt G (q₀, L₀) i * cw (Bs G τ) (pend.map (lt G)) i i
+  | [], q₀, hq₀, _, hc => by
+    have h := mid_trace_tie hn G τ h1 Q hQM hcards T hTw hTt q₀ hq₀ pend [] (by simp) hpend (by
+      simp only [tcost, List.map_nil, List.sum_nil] at hc ⊢
+      omega)
+    rw [List.map_nil, List.nil_append] at h
+    rw [lt_nil]
+    exact h
+  | t :: L₀, q₀, hq₀, hL, hc => by
+    rw [tcost_cons] at hc
+    have h1' := base_trace_tie hn G τ h1 Q hQM hcards T hTw hTt pend hpend L₀ (wedgeL q₀ t.1)
+      (hTw _ _ hq₀ (hL t List.mem_cons_self))
+      (fun u hu => hL u (List.mem_cons_of_mem _ hu)) (by
+        show 1 + (t.1.1 + q₀.1) + tcost L₀ + _ < n
+        omega)
+    have h2' := base_trace_tie hn G τ h1 Q hQM hcards T hTw hTt pend hpend L₀ q₀ hq₀
+      (fun u hu => hL u (List.mem_cons_of_mem _ hu)) (by omega)
+    have e : ∀ (K : Matrix (Fin n) (Fin n) ℤ),
+        ∑ i, lt G (q₀, t :: L₀) i * cw K (pend.map (lt G)) i i
+          = ∑ i, lt G (wedgeL q₀ t.1, L₀) i * cw K (pend.map (lt G)) i i
+            - t.2 * ∑ i, lt G (q₀, L₀) i * cw K (pend.map (lt G)) i i := by
+      intro K
+      rw [lt_cons, Finset.mul_sum, ← Finset.sum_sub_distrib]
+      exact Finset.sum_congr rfl fun i _ => by ring
+    rw [e, e, h1', h2']
+
+/-- **Trace tie with separation polynomials (transport; no spanning hypothesis, no side
+condition).**  Integral H1, `G^Q` identically card-aligned.  Let `L₀` and the members of `Ls` be
+lists of tests whose patterns are tied (rooted trees always are).  The closed walks of the signed matrix weighted by `tpoly L₀` at the base and
+by `tpoly L_t` at the `t`-th inner position have the same total for `B^Q` and `B` as soon as
+`1 + cost L₀ + Σ_t (cost L_t + 1) < n`: the cycle costs one vertex per position, every test costs
+the non-root vertices of its tree, and nothing else is paid. -/
+theorem test_trace_tie (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (Q : Finset (Sym2 (Fin n))) (hQM : (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet)
+    (hcards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card (TW G τ Q) v))
+    (L₀ : List (PatL × ℤ)) (Ls : List (List (PatL × ℤ)))
+    (h₀ : ∀ t ∈ L₀, ∀ z, rh t.1.2 (Fin.last t.1.1) (TW G τ Q) z = rh t.1.2 (Fin.last t.1.1) G z)
+    (hLs : ∀ L ∈ Ls, ∀ t ∈ L, ∀ z,
+      rh t.1.2 (Fin.last t.1.1) (TW G τ Q) z = rh t.1.2 (Fin.last t.1.1) G z)
+    (hcost : 1 + tcost L₀ + (Ls.map fun L => tcost L + 1).sum < n) :
+    ∑ i, tpoly G L₀ i * cw (BsQ G τ Q) (Ls.map (tpoly G)) i i
+      = ∑ i, tpoly G L₀ i * cw (Bs G τ) (Ls.map (tpoly G)) i i := by
+  have hTw : ∀ q q' : PatL,
+      (∀ z, rh q.2 (Fin.last q.1) (TW G τ Q) z = rh q.2 (Fin.last q.1) G z) →
+      (∀ z, rh q'.2 (Fin.last q'.1) (TW G τ Q) z = rh q'.2 (Fin.last q'.1) G z) →
+      ∀ z, rh (wedgeL q q').2 (Fin.last (wedgeL q q').1) (TW G τ Q) z
+        = rh (wedgeL q q').2 (Fin.last (wedgeL q q').1) G z := by
+    intro q q' hq hq' z
+    rw [wedgeL_rh, wedgeL_rh, hq z, hq' z]
+  have hTb : ∀ z, rh (⟨0, ⊥⟩ : PatL).2 (Fin.last (⟨0, ⊥⟩ : PatL).1) (TW G τ Q) z
+      = rh (⟨0, ⊥⟩ : PatL).2 (Fin.last (⟨0, ⊥⟩ : PatL).1) G z :=
+    fun z => (rh_bot (TW G τ Q) z).trans (rh_bot G z).symm
+  have hlt : ∀ L : List (PatL × ℤ), lt G ((⟨0, ⊥⟩ : PatL), L) = tpoly G L := by
+    intro L
+    funext z
+    have e : rh (⟨0, ⊥⟩ : PatL).2 (Fin.last (⟨0, ⊥⟩ : PatL).1) G z = 1 := rh_bot G z
+    simp only [lt]
+    rw [e, one_mul]
+  have hmap : (Ls.map fun L => ((⟨0, ⊥⟩ : PatL), L)).map (lt G) = Ls.map (tpoly G) := by
+    rw [List.map_map]
+    exact List.map_congr_left fun L _ => hlt L
+  have hsum : ((Ls.map fun L => ((⟨0, ⊥⟩ : PatL), L)).map lcost).sum
+      = (Ls.map fun L => tcost L + 1).sum := by
+    rw [List.map_map]
+    congr 1
+    refine List.map_congr_left fun L _ => ?_
+    show 0 + tcost L + 1 = tcost L + 1
+    omega
+  have h := base_trace_tie hn G τ h1 Q hQM hcards
+    (fun R : PatL => ∀ z, rh R.2 (Fin.last R.1) (TW G τ Q) z = rh R.2 (Fin.last R.1) G z)
+    hTw (fun _ hR => hR) (Ls.map fun L => ((⟨0, ⊥⟩ : PatL), L))
+    (by
+      intro p hp
+      obtain ⟨L, hL, rfl⟩ := List.mem_map.mp hp
+      exact ⟨hTb, hLs L hL⟩) L₀ ⟨0, ⊥⟩ hTb h₀ (by
+      rw [hsum]
+      show 1 + 0 + tcost L₀ + _ < n
+      omega)
+  rw [hmap, hlt] at h
+  exact h
+
+/-! ### 3. Isolated closed sequences are `Q`-even; the trace condition and its class -/
+
+/-- The signed weight `B` as a function (entries of `Bs`). -/
+noncomputable def cB (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (a b : Fin n) : ℤ := Bs G τ a b
+
+/-- The sign pattern of `Q`. -/
+noncomputable def qQ (Q : Finset (Sym2 (Fin n))) (a b : Fin n) : ℤ :=
+  by classical exact (if s(a, b) ∈ Q then (-1 : ℤ) else 1)
+
+lemma bs_of (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) : Bs G τ = Matrix.of (cB G τ) := rfl
+
+lemma bsQ_of (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (Q : Finset (Sym2 (Fin n))) :
+    BsQ G τ Q = Matrix.of (fun a b => qQ Q a b * cB G τ a b) := rfl
+
+lemma qQ_sign (Q : Finset (Sym2 (Fin n))) (a b : Fin n) : qQ Q a b = 1 ∨ qQ Q a b = -1 := by
+  unfold qQ
+  split_ifs <;> simp
+
+lemma qQ_symm (Q : Finset (Sym2 (Fin n))) (a b : Fin n) : qQ Q a b = qQ Q b a := by
+  unfold qQ
+  simp only [Sym2.eq_swap]
+
+lemma qQ_iff (Q : Finset (Sym2 (Fin n))) (a b : Fin n) : qQ Q a b = -1 ↔ s(a, b) ∈ Q := by
+  unfold qQ
+  split_ifs with h <;> simp [h]
+
+lemma cB_ne (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (hτ : ∀ x, τ (τ x) = x)
+    (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) (a b : Fin n) (hab : (MG G τ).Adj a b) :
+    cB G τ a b ≠ 0 := by
+  classical
+  obtain ⟨ha, hb, hiff⟩ := mg_adj G τ hτ haut a b hab
+  have e : cB G τ a b
+      = (if G.Adj a b then (1 : ℤ) else 0) - (if G.Adj a (τ b) then (1 : ℤ) else 0) := by
+    simp only [cB, Bs, Matrix.of_apply, ha, hb, and_self, ite_true]
+  rw [e]
+  by_cases h : G.Adj a b
+  · have h' : ¬ G.Adj a (τ b) := fun h' => hiff ⟨fun _ => h', fun _ => h⟩
+    simp [h, h']
+  · have h' : G.Adj a (τ b) := by
+      by_contra h'
+      exact hiff ⟨fun x => absurd x h, fun x => absurd x h'⟩
+    simp [h, h']
+
+/-- **Usable test patterns (G-only).**  Rooted trees, and every pattern on at most `n - s₀`
+vertices for an admissible pair (`SpanBound s₀`, `TreeSpan t`, `s₀ + t ≤ n`). -/
+def Usable (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (P : PatL) : Prop :=
+  IsTree P ∨ ∃ s₀ t : ℕ, SpanBound G τ s₀ ∧ TreeSpan G τ t ∧ s₀ + t ≤ n ∧ P.1 + 1 + s₀ ≤ n
+
+/-- Usable patterns are tied in an identically card-aligned graph (`tree_tie`, `pm_cheap_two`). -/
+lemma usable_tied (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (K : SimpleGraph (Fin n)) (hcards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card K v))
+    (P : PatL) (hP : Usable G τ P) (z : Fin n) :
+    rh P.2 (Fin.last P.1) K z = rh P.2 (Fin.last P.1) G z := by
+  rcases hP with ⟨d, hd⟩ | ⟨s₀, t, hspan, htree, hst, hk⟩
+  · exact tree_tie hn G τ h1 K hcards d P hd z
+  · exact pm_cheap_two hn G τ h1 K hcards s₀ t hspan htree hst P.2 (Fin.last P.1) hk z
+
+/-- **Isolation certificate (G-only, no `Q`).**  The closed sequence `i, l, i` is isolated in
+range: there are lists of usable tests `L₀` (base) and `Ls` (one per inner position) of total size
+`1 + cost L₀ + Σ (cost L_t + 1) < n` whose separation polynomials do not vanish along `i, l` and
+vanish, at some position, along every other closed sequence of the same length of nonzero signed
+weight. -/
+def IsoCert (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (i : Fin n) (l : List (Fin n)) : Prop :=
+  ∃ (L₀ : List (PatL × ℤ)) (Ls : List (List (PatL × ℤ))),
+    Ls.length = l.length ∧ (∀ t ∈ L₀, Usable G τ t.1) ∧ (∀ L ∈ Ls, ∀ t ∈ L, Usable G τ t.1) ∧
+    1 + tcost L₀ + (Ls.map fun L => tcost L + 1).sum < n ∧
+    tpoly G L₀ i * colw (Ls.map (tpoly G)) l ≠ 0 ∧
+    ∀ (i' : Fin n) (l' : List (Fin n)), l'.length = l.length →
+      wt (cB G τ) i' (l' ++ [i']) ≠ 0 → tpoly G L₀ i' * colw (Ls.map (tpoly G)) l' ≠ 0 →
+      i' = i ∧ l' = l
+
+/-- **Trace ties of a sign pattern `q` (G-only).**  For all lists of usable tests in range the
+`tpoly`-weighted closed walks of `q · B` and of `B` have the same total. -/
+def TraceTies (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (q : Fin n → Fin n → ℤ) : Prop :=
+  ∀ (L₀ : List (PatL × ℤ)) (Ls : List (List (PatL × ℤ))),
+    (∀ t ∈ L₀, Usable G τ t.1) → (∀ L ∈ Ls, ∀ t ∈ L, Usable G τ t.1) →
+    1 + tcost L₀ + (Ls.map fun L => tcost L + 1).sum < n →
+    ∑ i, tpoly G L₀ i * cw (Matrix.of fun a b => q a b * cB G τ a b) (Ls.map (tpoly G)) i i
+      = ∑ i, tpoly G L₀ i * cw (Matrix.of (cB G τ)) (Ls.map (tpoly G)) i i
+
+/-- Transport: the sign pattern of an identically card-aligned matching twist has the trace
+ties (`test_trace_tie`).  Only integral H1 is used. -/
+theorem hypo_traceTies (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (Q : Finset (Sym2 (Fin n))) (hQM : (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet)
+    (hcards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card (TW G τ Q) v)) :
+    TraceTies G τ (qQ Q) := fun L₀ Ls h₀ hLs hcost =>
+  test_trace_tie hn G τ h1 Q hQM hcards L₀ Ls
+    (fun t ht z => usable_tied hn G τ h1 (TW G τ Q) hcards t.1 (h₀ t ht) z)
+    (fun L hL t ht z => usable_tied hn G τ h1 (TW G τ Q) hcards t.1 (hLs L hL t ht) z) hcost
+
+/-- **An isolated closed sequence is even (G-only).**  For a sign pattern with the trace ties, a
+closed sequence of nonzero signed weight with an isolation certificate has `q`-weight `1`. -/
+theorem iso_even (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (q : Fin n → Fin n → ℤ)
+    (hq : TraceTies G τ q)
+    (i : Fin n) (l : List (Fin n)) (hne : wt (cB G τ) i (l ++ [i]) ≠ 0)
+    (hcert : IsoCert G τ i l) : wt q i (l ++ [i]) = 1 := by
+  classical
+  obtain ⟨L₀, Ls, hlen, h₀, hLs, hcost, hnz, huniq⟩ := hcert
+  have htie := hq L₀ Ls h₀ hLs hcost
+  have hk : (Ls.map (tpoly G)).length = l.length := by rw [List.length_map, hlen]
+  have hx : ∀ c' : Fin n → Fin n → ℤ,
+      ∑ i', tpoly G L₀ i' * cw (Matrix.of c') (Ls.map (tpoly G)) i' i'
+        = ∑ i', ∑ l' ∈ seqs (Fin n) l.length,
+            tpoly G L₀ i' * (colw (Ls.map (tpoly G)) l' * wt c' i' (l' ++ [i'])) := by
+    intro c'
+    refine Finset.sum_congr rfl fun i' _ => ?_
+    rw [cw_expand, Finset.mul_sum, hk]
+  rw [hx, hx] at htie
+  have hsub : ∑ i', ∑ l' ∈ seqs (Fin n) l.length,
+      tpoly G L₀ i' * (colw (Ls.map (tpoly G)) l' * wt (cB G τ) i' (l' ++ [i']))
+        * (wt q i' (l' ++ [i']) - 1) = 0 := by
+    have e : ∑ i', ∑ l' ∈ seqs (Fin n) l.length,
+        tpoly G L₀ i' * (colw (Ls.map (tpoly G)) l' * wt (cB G τ) i' (l' ++ [i']))
+          * (wt q i' (l' ++ [i']) - 1)
+        = ∑ i', ∑ l' ∈ seqs (Fin n) l.length, tpoly G L₀ i' * (colw (Ls.map (tpoly G)) l'
+            * wt (fun a b => q a b * cB G τ a b) i' (l' ++ [i']))
+          - ∑ i', ∑ l' ∈ seqs (Fin n) l.length,
+            tpoly G L₀ i' * (colw (Ls.map (tpoly G)) l' * wt (cB G τ) i' (l' ++ [i'])) := by
+      rw [← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun i' _ => ?_
+      rw [← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun l' _ => ?_
+      rw [wt_mul]
+      ring
+    rw [e, htie, sub_self]
+  have hF0 : ∀ (i' : Fin n) (l' : List (Fin n)), l' ∈ seqs (Fin n) l.length →
+      ¬ (i' = i ∧ l' = l) →
+      tpoly G L₀ i' * (colw (Ls.map (tpoly G)) l' * wt (cB G τ) i' (l' ++ [i']))
+        * (wt q i' (l' ++ [i']) - 1) = 0 := by
+    intro i' l' hl' hneq
+    by_contra hcon
+    have hw : wt (cB G τ) i' (l' ++ [i']) ≠ 0 := fun h0 => hcon (by rw [h0]; ring)
+    have hg : tpoly G L₀ i' * colw (Ls.map (tpoly G)) l' ≠ 0 := by
+      intro h0
+      apply hcon
+      have : tpoly G L₀ i' * (colw (Ls.map (tpoly G)) l' * wt (cB G τ) i' (l' ++ [i']))
+          = tpoly G L₀ i' * colw (Ls.map (tpoly G)) l' * wt (cB G τ) i' (l' ++ [i']) := by ring
+      rw [this, h0]
+      ring
+    exact hneq (huniq i' l' ((mem_seqs _ l').mp hl') hw hg)
+  rw [Finset.sum_eq_single i
+      (fun i' _ hi' => Finset.sum_eq_zero fun l' hl' => hF0 i' l' hl' (fun h => hi' h.1))
+      (fun h => absurd (Finset.mem_univ _) h),
+    Finset.sum_eq_single l (fun l' hl' hl'' => hF0 i l' hl' (fun h => hl'' h.2))
+      (fun h => absurd ((mem_seqs _ l).mpr rfl) h)] at hsub
+  have hcoef : tpoly G L₀ i * (colw (Ls.map (tpoly G)) l * wt (cB G τ) i (l ++ [i])) ≠ 0 := by
+    have : tpoly G L₀ i * (colw (Ls.map (tpoly G)) l * wt (cB G τ) i (l ++ [i]))
+        = tpoly G L₀ i * colw (Ls.map (tpoly G)) l * wt (cB G τ) i (l ++ [i]) := by ring
+    rw [this]
+    exact mul_ne_zero hnz hne
+  have := (mul_eq_zero.mp hsub).resolve_left hcoef
+  linarith
+
+/-- **The trace condition for `τ` (G-only).**  Every set `Q` of matching-graph edges with
+(a) the walk-diagonal tie in every length (the hypothesis of WD),
+(b) the word ties at every admissible cost (the hypothesis of the pinned condition of round 66),
+(c) the trace ties in range (round 67; no admissible cost is needed for them)
+is a cut of the matching graph. -/
+def TraceCond (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) : Prop :=
+  ∀ Q : Finset (Sym2 (Fin n)), (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet →
+    (∀ (k : ℕ) (i : Fin n), (BsQ G τ Q ^ k) i i = (Bs G τ ^ k) i i) →
+    (∀ s₀ t : ℕ, SpanBound G τ s₀ → TreeSpan G τ t → s₀ + t ≤ n → WordTies G τ Q s₀) →
+    TraceTies G τ (qQ Q) →
+    ∃ S : Finset (Fin n), Q = CUTS G τ S
+
+/-- The trace class: integral H1 with the trace condition. -/
+def TraceClass : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => ∃ τ : Fin n ≃ Fin n, H1 G τ ∧ TraceCond G τ
+
+/-- The pinned condition of round 66 implies the trace condition. -/
+theorem pin_traceCond (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h : PinCond G τ) :
+    TraceCond G τ := fun Q hQM hd hw _ => h Q hQM hd hw
+
+theorem pin_le_trace (n : ℕ) (G : SimpleGraph (Fin n)) (h : PinClass n G) : TraceClass n G := by
+  obtain ⟨τ, h1, hp⟩ := h
+  exact ⟨τ, h1, pin_traceCond G τ hp⟩
+
+/-- **Generation by isolated closed sequences gives the trace condition (G-only, no `Q`).**  If
+every symmetric sign pattern that is even on all closed sequences of nonzero signed weight with
+an isolation certificate has no odd closed sequence of nonzero signed weight, then the trace
+condition holds.  Only hypothesis (c) of `TraceCond` is used. -/
+theorem cert_traceCond (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (hτ : ∀ x, τ (τ x) = x)
+    (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (hgen : ∀ q : Fin n → Fin n → ℤ, (∀ a b, q a b = 1 ∨ q a b = -1) → (∀ a b, q a b = q b a) →
+      (∀ a, q a a = 1) →
+      (∀ (i : Fin n) (l : List (Fin n)), wt (cB G τ) i (l ++ [i]) ≠ 0 → IsoCert G τ i l →
+        wt q i (l ++ [i]) = 1) →
+      ∀ k, ¬ Bad q (cB G τ) k) : TraceCond G τ := by
+  intro Q hQM _ _ htr
+  have hqd : ∀ a, qQ Q a a = 1 := by
+    intro a
+    rcases qQ_sign Q a a with h | h
+    · exact h
+    · exact absurd (show (MG G τ).Adj a a from hQM ((qQ_iff Q a a).mp h)) (fun h' => h'.ne rfl)
+  have hnb := hgen (qQ Q) (qQ_sign Q) (qQ_symm Q) hqd (fun i l hne hcert =>
+    iso_even G τ (qQ Q) htr i l hne hcert)
+  obtain ⟨lab, hlab⟩ := labels_of_no_bad (MG G τ) (cB G τ) (qQ Q) (qQ_sign Q) (qQ_symm Q)
+    (cB_ne G τ hτ haut) hnb
+  refine cut_of_labels (MG G τ) Q hQM lab fun x y hxy => ?_
+  rw [← qQ_iff]
+  exact hlab x y hxy
+
+/-- Sufficient for the trace condition: every closed sequence of length at least 3 without
+repeated vertex and of nonzero signed weight (every cycle of the matching graph) has an isolation
+certificate. -/
+theorem traceCond_of_cycles (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hτ : ∀ x, τ (τ x) = x) (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (h : ∀ (i : Fin n) (l : List (Fin n)), 2 ≤ l.length → (l ++ [i]).Nodup →
+      wt (cB G τ) i (l ++ [i]) ≠ 0 → IsoCert G τ i l) : TraceCond G τ := by
+  refine cert_traceCond G τ hτ haut ?_
+  intro q hq hqs hqd hev k
+  induction k using Nat.strong_induction_on with
+  | _ k ih =>
+    rintro ⟨i, l, hlen, hcl, hodd, hne⟩
+    have hnd := nodup_of_min q (cB G τ) hq k ih i l hlen hcl hodd hne
+    rcases List.eq_nil_or_concat l with rfl | ⟨l', b, rfl⟩
+    · rw [wt_nil] at hodd
+      norm_num at hodd
+    · rw [List.concat_eq_append] at hcl hodd hne hnd
+      have hb : b = i := by
+        rw [lst_append, lst_cons, lst_nil] at hcl
+        exact hcl
+      subst hb
+      rcases l' with _ | ⟨j, l2⟩
+      · rw [List.nil_append, wt_cons, wt_nil, hqd] at hodd
+        norm_num at hodd
+      · rcases l2 with _ | ⟨j2, l3⟩
+        · rw [List.cons_append, List.nil_append, wt_cons, wt_cons, wt_nil, hqs j b] at hodd
+          rcases hq b j with h' | h' <;> rw [h'] at hodd <;> norm_num at hodd
+        · have := hev b (j :: j2 :: l3) hne (h b (j :: j2 :: l3) (by simp) hnd hne)
+          rw [this] at hodd
+          norm_num at hodd
+
+/-- **The trace class is reconstructible** (compiles; NOT checked, NOT proposed). -/
+theorem trace_reconstructible : Recon.ClassReconstructible TraceClass := by
+  intro n hn G hG H hhyp
+  obtain ⟨τ, h1, htr⟩ := hG
+  obtain ⟨σ, hσ⟩ := hhyp
+  have NF := Recon.Checked.L_found_matching_twist_normal_form n hn G τ h1.1 h1.2.1 h1.2.2
+  have hcK : ∀ x, Nonempty (Recon.card G x ≃g Recon.card (H.comap σ) x) := fun x =>
+    ⟨(hσ x).some.trans (cardTransport H σ x).symm⟩
+  obtain ⟨Q, hQM, hKQ⟩ := NF.1 (H.comap σ) hcK
+  have hKQ' : H.comap σ = TW G τ Q := hKQ
+  have hcards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card (TW G τ Q) v) := by
+    rw [← hKQ']
+    exact hcK
+  have hKQadj : ∀ a b, a < τ a → b < τ b →
+      ((TW G τ Q).Adj a b ↔ ((G.Adj a b ∧ s(a, b) ∉ Q) ∨ (s(a, b) ∈ Q ∧ ¬ G.Adj a b))) := by
+    intro a b ha hb
+    change (G.Adj a b ∧ ¬ (SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).Adj
+        (min a (τ a)) (min b (τ b))) ∨
+      ((SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).Adj (min a (τ a)) (min b (τ b)) ∧
+        ¬ G.Adj a b) ↔ _
+    rw [min_eq_left ha.le, min_eq_left hb.le, SimpleGraph.fromEdgeSet_adj, Finset.mem_coe]
+    have hne : s(a, b) ∈ Q → a ≠ b := fun h => (show (MG G τ).Adj a b from hQM h).ne
+    tauto
+  have hdiag := signed_tie hn G (TW G τ Q) τ h1 Q hQM (fun x => (hcards x).some) hKQadj
+  obtain ⟨S, hS⟩ := htr Q hQM hdiag (fun s₀ t hspan htree hst =>
+    hypo_wordTies hn G τ h1 Q hQM hcards s₀ t hspan htree hst)
+    (hypo_traceTies hn G τ h1 Q hQM hcards)
+  have e' : Nonempty (G ≃g TW G τ (CUTS G τ S)) := (NF.2.1 S).2
+  obtain ⟨e⟩ := e'
+  rw [← hS, ← hKQ'] at e
+  exact ⟨e.trans (comapIso H σ)⟩
+
+/-- **The remaining statement for a class `C` after round 67 (a Prop, NOT a theorem).**  G-only:
+every member of `C` lies in the local class (round 64) or in the trace class (round 67, which
+contains the pinned class of round 66 and WD). -/
+def RoomTarget67 (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)), C n G → LocalClass n G ∨ TraceClass n G
+
+/-- Consumer of `RoomTarget67 C`: the class `C` is reconstructible. -/
+theorem reconstructible_of_roomTarget67 (C : (n : ℕ) → SimpleGraph (Fin n) → Prop)
+    (h : RoomTarget67 C) : Recon.ClassReconstructible C :=
+  fun n hn G hG => (h n G hG).elim (local_reconstructible n hn G) (trace_reconstructible n hn G)
+
+/-- `RoomTarget66` implies `RoomTarget67`. -/
+theorem roomTarget67_of_66 (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) (h : RoomTarget66 C) :
+    RoomTarget67 C := fun n G hG => (h n G hG).elim Or.inl (fun h' => Or.inr (pin_le_trace n G h'))
+
+/-! ### 3b. Pins in trace form (helpers for the unified cost model; see the handoff) -/
+
+/-- **One inner position of a trace tie becomes arbitrary.**  Trace form of `tie_extend_one`: if
+the weighted trace tie holds for the words `ys ++ c :: xs` with `c` in a set `S` whose annihilator
+is τ-antisymmetric, it holds for every integer letter at that position. -/
+lemma trace_extend_one (τ : Fin n ≃ Fin n) (hτ : ∀ x, τ (τ x) = x) (S : Set (Fin n → ℤ))
+    (hS : ∀ f : Fin n → ℤ, (∀ c ∈ S, ∑ x, f x * c x = 0) → ∀ x, f (τ x) = -f x)
+    (M N : Matrix (Fin n) (Fin n) ℤ)
+    (hM : ∀ a u, ¬ u < τ u → M a u = 0) (hN : ∀ a u, ¬ u < τ u → N a u = 0)
+    (g₀ : Fin n → ℤ) (ys xs : List (Fin n → ℤ))
+    (h : ∀ c ∈ S, ∑ i, g₀ i * cw M (ys ++ c :: xs) i i = ∑ i, g₀ i * cw N (ys ++ c :: xs) i i)
+    (z : Fin n → ℤ) :
+    ∑ i, g₀ i * cw M (ys ++ z :: xs) i i = ∑ i, g₀ i * cw N (ys ++ z :: xs) i i := by
+  let f : Fin n → ℤ := fun u =>
+    ∑ i, g₀ i * (cw M ys i u * cw M xs u i - cw N ys i u * cw N xs u i)
+  have hsum : ∀ z : Fin n → ℤ, ∑ u, f u * z u
+      = ∑ i, g₀ i * cw M (ys ++ z :: xs) i i - ∑ i, g₀ i * cw N (ys ++ z :: xs) i i := by
+    intro z
+    simp only [f, Finset.sum_mul]
+    rw [Finset.sum_comm, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [cw_append_apply, cw_append_apply, Finset.mul_sum, Finset.mul_sum,
+      ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun u _ => ?_
+    ring
+  have hf1 : ∀ c ∈ S, ∑ x, f x * c x = 0 := by
+    intro c hc
+    rw [hsum, h c hc, sub_self]
+  have hanti := hS f hf1
+  have hzero : ∀ u, ¬ u < τ u → f u = 0 := by
+    intro u hu
+    simp only [f]
+    refine Finset.sum_eq_zero fun i _ => ?_
+    rw [cw_col_zero M u (fun a => hM a u hu) ys i, cw_col_zero N u (fun a => hN a u hu) ys i]
+    ring
+  have hf0 : ∀ u, f u = 0 := by
+    intro u
+    by_cases hu : u < τ u
+    · have hn' : ¬ τ u < τ (τ u) := by
+        rw [hτ]
+        exact lt_asymm hu
+      have := hanti u
+      rw [hzero (τ u) hn'] at this
+      linarith
+    · exact hzero u hu
+  have hfin := hsum z
+  rw [Finset.sum_eq_zero fun u _ => by rw [hf0 u, zero_mul]] at hfin
+  linarith
+
+/-- **The base of a trace tie becomes pointwise.**  If the weighted trace tie holds for every
+base weight in a set `S` whose annihilator is τ-antisymmetric, the diagonals agree at every
+vertex: the trace form with a pinned base is the pointwise form of round 66. -/
+lemma trace_extend_base (τ : Fin n ≃ Fin n) (hτ : ∀ x, τ (τ x) = x) (S : Set (Fin n → ℤ))
+    (hS : ∀ f : Fin n → ℤ, (∀ c ∈ S, ∑ x, f x * c x = 0) → ∀ x, f (τ x) = -f x)
+    (M N : Matrix (Fin n) (Fin n) ℤ)
+    (hM : ∀ a u, ¬ a < τ a → M a u = 0) (hN : ∀ a u, ¬ a < τ a → N a u = 0)
+    (xs : List (Fin n → ℤ))
+    (h : ∀ c ∈ S, ∑ i, c i * cw M xs i i = ∑ i, c i * cw N xs i i) (i : Fin n) :
+    cw M xs i i = cw N xs i i := by
+  have hanti := hS (fun u => cw M xs u u - cw N xs u u) (fun c hc => by
+    have e : ∑ x, (cw M xs x x - cw N xs x x) * c x
+        = ∑ x, c x * cw M xs x x - ∑ x, c x * cw N xs x x := by
+      rw [← Finset.sum_sub_distrib]
+      exact Finset.sum_congr rfl fun x _ => by ring
+    rw [e, h c hc, sub_self])
+  have hzero : ∀ u, ¬ u < τ u → cw M xs u u - cw N xs u u = 0 := by
+    intro u hu
+    rw [cw_row_zero M u (fun a => hM u a hu) xs u, cw_row_zero N u (fun a => hN u a hu) xs u]
+    ring
+  by_cases hi : i < τ i
+  · have hn' : ¬ τ i < τ (τ i) := by
+      rw [hτ]
+      exact lt_asymm hi
+    have h1 : cw M xs (τ i) (τ i) - cw N xs (τ i) (τ i) = -(cw M xs i i - cw N xs i i) :=
+      hanti i
+    have h2 := hzero (τ i) hn'
+    linarith
+  · have := hzero i hi
+    linarith
+
+/-- **Pinned base, test letters inside (transport, pointwise).**  Integral H1, `G^Q` identically
+card-aligned, an admissible pair `(s₀, t)`.  A word whose letters are separation polynomials of
+usable tests has the pointwise signed tie at every base vertex as soon as
+`s₀ + Σ_t (cost L_t + 1) < n`: the base is pinned by duality at the cost of the spanning family
+(`trace_extend_base`), the inner positions pay only their tests. -/
+theorem pin_base_tie (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (Q : Finset (Sym2 (Fin n))) (hQM : (Q : Set (Sym2 (Fin n))) ⊆ (MG G τ).edgeSet)
+    (hcards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card (TW G τ Q) v))
+    (s₀ t : ℕ) (hspan : SpanBound G τ s₀) (htree : TreeSpan G τ t) (hst : s₀ + t ≤ n)
+    (Ls : List (List (PatL × ℤ))) (hLs : ∀ L ∈ Ls, ∀ u ∈ L, Usable G τ u.1)
+    (hcost : s₀ + (Ls.map fun L => tcost L + 1).sum < n) (i : Fin n) :
+    cw (BsQ G τ Q) (Ls.map (tpoly G)) i i = cw (Bs G τ) (Ls.map (tpoly G)) i i := by
+  classical
+  have hTw : ∀ q q' : PatL,
+      (∀ z, rh q.2 (Fin.last q.1) (TW G τ Q) z = rh q.2 (Fin.last q.1) G z) →
+      (∀ z, rh q'.2 (Fin.last q'.1) (TW G τ Q) z = rh q'.2 (Fin.last q'.1) G z) →
+      ∀ z, rh (wedgeL q q').2 (Fin.last (wedgeL q q').1) (TW G τ Q) z
+        = rh (wedgeL q q').2 (Fin.last (wedgeL q q').1) G z := by
+    intro q q' hq hq' z
+    rw [wedgeL_rh, wedgeL_rh, hq z, hq' z]
+  have hTb : ∀ z, rh (⟨0, ⊥⟩ : PatL).2 (Fin.last (⟨0, ⊥⟩ : PatL).1) (TW G τ Q) z
+      = rh (⟨0, ⊥⟩ : PatL).2 (Fin.last (⟨0, ⊥⟩ : PatL).1) G z :=
+    fun z => (rh_bot (TW G τ Q) z).trans (rh_bot G z).symm
+  have hlt : ∀ L : List (PatL × ℤ), lt G ((⟨0, ⊥⟩ : PatL), L) = tpoly G L := by
+    intro L
+    funext z
+    have e : rh (⟨0, ⊥⟩ : PatL).2 (Fin.last (⟨0, ⊥⟩ : PatL).1) G z = 1 := rh_bot G z
+    simp only [lt]
+    rw [e, one_mul]
+  have hmap : (Ls.map fun L => ((⟨0, ⊥⟩ : PatL), L)).map (lt G) = Ls.map (tpoly G) := by
+    rw [List.map_map]
+    exact List.map_congr_left fun L _ => hlt L
+  have hsum : ((Ls.map fun L => ((⟨0, ⊥⟩ : PatL), L)).map lcost).sum
+      = (Ls.map fun L => tcost L + 1).sum := by
+    rw [List.map_map]
+    congr 1
+    refine List.map_congr_left fun L _ => ?_
+    show 0 + tcost L + 1 = tcost L + 1
+    omega
+  have hrow : ∀ a u, ¬ a < τ a → Bs G τ a u = 0 := by
+    intro a u ha
+    have : ¬ (a < τ a ∧ u < τ u) := fun h => ha h.1
+    simp only [Bs, Matrix.of_apply, this, ite_false]
+  have hrowQ : ∀ a u, ¬ a < τ a → BsQ G τ Q a u = 0 := by
+    intro a u ha
+    have : ¬ (a < τ a ∧ u < τ u) := fun h => ha h.1
+    simp only [BsQ, Matrix.of_apply, this, ite_false, mul_zero]
+  have hS : ∀ f : Fin n → ℤ, (∀ x ∈ PatCol G s₀, ∑ z, f z * x z = 0) →
+      ∀ x, f (τ x) = -f x := by
+    intro f hf
+    exact hspan f (orth_all_of_last G s₀ f fun j P hj => hf _ ⟨⟨j, P⟩, hj, rfl⟩)
+  refine trace_extend_base τ h1.1 (PatCol G s₀) hS (BsQ G τ Q) (Bs G τ) hrowQ hrow _ ?_ i
+  rintro c ⟨P, hP, rfl⟩
+  have hPt : ∀ z, rh P.2 (Fin.last P.1) (TW G τ Q) z = rh P.2 (Fin.last P.1) G z := fun z =>
+    pm_cheap_tree hn G τ h1 (TW G τ Q) hcards t htree P.2 (Fin.last P.1) (by omega) z
+  have h := base_trace_tie hn G τ h1 Q hQM hcards
+    (fun R : PatL => ∀ z, rh R.2 (Fin.last R.1) (TW G τ Q) z = rh R.2 (Fin.last R.1) G z)
+    hTw (fun _ hR => hR) (Ls.map fun L => ((⟨0, ⊥⟩ : PatL), L))
+    (by
+      intro p hp
+      obtain ⟨L, hL, rfl⟩ := List.mem_map.mp hp
+      exact ⟨hTb, fun u hu z =>
+        usable_tied hn G τ h1 (TW G τ Q) hcards u.1 (hLs L hL u hu) z⟩) [] P hPt (by simp) (by
+      have e0 : tcost ([] : List (PatL × ℤ)) = 0 := rfl
+      have e1 := hsum
+      omega)
+  rw [hmap, lt_nil] at h
+  exact h
+
+/-! ### 4. Fodder F1: an admissible pair for a fixed-point-free involution -/
+
+/-- **Missing lemma (a Prop, NOT a theorem; standard linear algebra, sketch).**  The walk vectors
+are τ-invariant, so the Krylov dimension is at most the number of τ-orbits. -/
+def OrbitKrylov : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n), (∀ x, τ (τ x) = x) →
+    (∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) →
+    KrylovBound G (Finset.univ.filter fun x : Fin n => x ≤ τ x).card
+
+lemma deg_inv (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) (x : Fin n) :
+    (((G.neighborSet (τ x)).ncard : ℕ) : ℤ) = (((G.neighborSet x).ncard : ℕ) : ℤ) := by
+  rw [← wv_one, ← wv_one]
+  exact gen_inv G τ haut (wv G) (fun _ => rfl) (fun _ _ => rfl) _ (Or.inl ⟨1, rfl⟩) x
+
+/-- **Admissible pair for a fixed-point-free involution, from `OrbitKrylov`.**  Integral H1 with
+`τ x ≠ x` for all `x`: with `m` the number of τ-pairs, `SpanBound G τ m`, `TreeSpan G τ m` and
+`m + m ≤ n`. -/
+theorem admissible_of_free (hK : OrbitKrylov) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (hfree : ∀ x, τ x ≠ x) :
+    ∃ s₀ t : ℕ, SpanBound G τ s₀ ∧ TreeSpan G τ t ∧ s₀ + t ≤ n := by
+  classical
+  set m := (Finset.univ.filter fun x : Fin n => x ≤ τ x).card with hm
+  have hKm : KrylovBound G m := hK n G τ h1.1 h1.2.1
+  have hD : (Finset.univ.image fun x : Fin n => (((G.neighborSet x).ncard : ℕ) : ℤ)).card ≤ m := by
+    have hsub : (Finset.univ.image fun x : Fin n => (((G.neighborSet x).ncard : ℕ) : ℤ))
+        ⊆ (Finset.univ.filter fun x : Fin n => x ≤ τ x).image
+          fun x : Fin n => (((G.neighborSet x).ncard : ℕ) : ℤ) := by
+      intro d hd
+      obtain ⟨x, -, rfl⟩ := Finset.mem_image.mp hd
+      rcases le_total x (τ x) with hx | hx
+      · exact Finset.mem_image.mpr ⟨x, by simp [hx], rfl⟩
+      · exact Finset.mem_image.mpr ⟨τ x, by simp [h1.1 x, hx], deg_inv G τ h1.2.1 x⟩
+    exact (Finset.card_le_card hsub).trans Finset.card_image_le
+  have h2 : m + m ≤ n := by
+    have hdisj : Disjoint (Finset.univ.filter fun x : Fin n => x ≤ τ x)
+        ((Finset.univ.filter fun x : Fin n => x ≤ τ x).image τ) := by
+      rw [Finset.disjoint_left]
+      intro x hx hx'
+      obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hx'
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx hy
+      rw [h1.1] at hx
+      exact hfree y (le_antisymm hx hy)
+    have hc := Finset.card_union_of_disjoint hdisj
+    rw [Finset.card_image_of_injective _ τ.injective] at hc
+    have hle := Finset.card_le_univ ((Finset.univ.filter fun x : Fin n => x ≤ τ x) ∪
+      ((Finset.univ.filter fun x : Fin n => x ≤ τ x).image τ))
+    rw [Fintype.card_fin] at hle
+    omega
+  refine ⟨max m m, max m m, spanBound_of_h1 G τ h1 m m hKm hD, treeSpan_of_h1 G τ h1 m m hKm hD,
+    ?_⟩
+  rw [max_self]
+  exact h2
+
+#print axioms treeSpan_of_tests
+#print axioms spanBound_of_tests
+#print axioms hard_vertex_of_not_spanBound
+#print axioms tree_trace_tie
+#print axioms usable_tied
+#print axioms test_trace_tie
+#print axioms iso_even
+#print axioms hypo_traceTies
+#print axioms cert_traceCond
+#print axioms pin_le_trace
+#print axioms roomTarget67_of_66
+#print axioms admissible_of_free
+#print axioms traceCond_of_cycles
+#print axioms trace_reconstructible
+#print axioms reconstructible_of_roomTarget67
+#print axioms trace_extend_one
+#print axioms trace_extend_base
+#print axioms pin_base_tie

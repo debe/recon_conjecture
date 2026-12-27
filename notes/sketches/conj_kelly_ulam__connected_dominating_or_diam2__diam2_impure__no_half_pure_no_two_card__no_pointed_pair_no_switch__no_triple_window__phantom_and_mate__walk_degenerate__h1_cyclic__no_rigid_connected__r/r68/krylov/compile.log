@@ -1,0 +1,23 @@
+exit 0 (borg schedule run --label r68k -- lake env lean Recon/Scratch/<R>/r68_krylov.lean)
+sha256 r68_krylov.lean 013af75c8645faef5d6622daf87648282f1bf9d9f279a90732d00b287f1307d8
+sha256 r67_span.lean   52bdfb9c4b90de2e664b6b21b4795e3d25737e5b096bb80de4989953919c2f9b (lines 1-7588 copied verbatim, cmp-checked)
+'Recon.Scratch.R67S.treeSpan_of_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67S.spanBound_of_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67S.hard_vertex_of_not_spanBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67S.tree_trace_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67S.usable_tied' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67S.test_trace_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67S.iso_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67S.hypo_traceTies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67S.cert_traceCond' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67S.pin_le_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67S.roomTarget67_of_66' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67S.admissible_of_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67S.traceCond_of_cycles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67S.trace_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67S.reconstructible_of_roomTarget67' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67S.trace_extend_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67S.trace_extend_base' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67S.pin_base_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67S.orbitKrylov' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67S.admissible_free' depends on axioms: [propext, Classical.choice, Quot.sound]

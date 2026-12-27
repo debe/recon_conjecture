@@ -1,0 +1,9 @@
+T_10: layered_entry hypotheses hold=True conclusion (nonzero on A)=True |A|=8 exceptional=[0, 1]
+T_12: layered_entry hypotheses hold=True conclusion (nonzero on A)=True |A|=8 exceptional=[0, 1, 6, 7]
+T_14: layered_entry hypotheses hold=True conclusion (nonzero on A)=True |A|=12 exceptional=[0, 1]
+T_16: layered_entry hypotheses hold=True conclusion (nonzero on A)=True |A|=12 exceptional=[0, 1, 8, 9]
+T_18: layered_entry hypotheses hold=True conclusion (nonzero on A)=True |A|=16 exceptional=[0, 1]
+T_20: layered_entry hypotheses hold=True conclusion (nonzero on A)=True |A|=16 exceptional=[0, 1, 10, 11]
+T_22: layered_entry hypotheses hold=True conclusion (nonzero on A)=True |A|=20 exceptional=[0, 1]
+S_14 support (biplane incidence, UNVERIFIED identification): cycle dim, 4-cycle span = (15, 15)
+S_16 support (4-cube): cycle dim, 4-cycle span = (17, 17)

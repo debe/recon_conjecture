@@ -1,0 +1,916 @@
+import Mathlib
+import Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__q
+import Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__walk_diag
+
+/-! Round 68, line FIXED (the fixed-card arena).  Scratch: NOT a checked result.
+
+At a vertex `x` fixed by the integral-H1 involution `τ`, an identically card-aligned `K`
+has the same neighbourhood of `x`, the same closed-walk counts at every vertex of the card
+`K - x` as `G - x`, and every card isomorphism `G - x ≃g K - x` preserves colour refinement
+of `G - x` seeded by those counts.  If the neighbourhood of `x` is a union of refined classes,
+the card isomorphism extends to `G ≃g K`. -/
+
+namespace Recon.Scratch.R68F
+
+open SimpleGraph
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__walk_diag
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degree_corank_one
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+variable {n : ℕ}
+
+/-! ## Part A: colour refinement from a seed relation, on matrices -/
+
+/-- The 0/1 indicator of a proposition. -/
+noncomputable def ind (p : Prop) : ℤ := by classical exact if p then 1 else 0
+
+lemma ind_congr {p q : Prop} (h : p ↔ q) : ind p = ind q := by rw [propext h]
+
+/-- Colour refinement of the weighted graph `A` started from the seed relation `S`.
+`CRS S A m z z'`: the vertices `z`, `z'` have the same colour after `m` rounds.  Round 0: the
+seed.  Round `m + 1`: same colour after round `m`, and for every round-`m` class (named by a
+member `w`) the same `A`-weight into it. -/
+def CRS (S : Fin n → Fin n → Prop) (A : Matrix (Fin n) (Fin n) ℤ) : ℕ → Fin n → Fin n → Prop
+  | 0 => S
+  | m + 1 => fun z z' => CRS S A m z z' ∧
+      ∀ w : Fin n, ∑ y, A z y * ind (CRS S A m y w) = ∑ y, A z' y * ind (CRS S A m y w)
+
+/-- The closed-walk seed: equal diagonal entries of every power of `A`. -/
+def walkSeed (A : Matrix (Fin n) (Fin n) ℤ) : Fin n → Fin n → Prop :=
+  fun z z' => ∀ k : ℕ, (A ^ k) z z = (A ^ k) z' z'
+
+lemma walkSeed_equiv (A : Matrix (Fin n) (Fin n) ℤ) : Equivalence (walkSeed A) :=
+  ⟨fun _ _ => rfl, fun h k => (h k).symm, fun h1 h2 k => (h1 k).trans (h2 k)⟩
+
+lemma true_equiv : Equivalence (fun _ _ : Fin n => True) :=
+  ⟨fun _ => trivial, fun _ => trivial, fun _ _ => trivial⟩
+
+/-- Colour refinement seeded by closed-walk counts. -/
+abbrev CR (A : Matrix (Fin n) (Fin n) ℤ) : ℕ → Fin n → Fin n → Prop := CRS (walkSeed A) A
+
+/-- Plain colour refinement (trivial seed). -/
+abbrev CRp (A : Matrix (Fin n) (Fin n) ℤ) : ℕ → Fin n → Fin n → Prop :=
+  CRS (fun _ _ => True) A
+
+lemma crs_refl {S : Fin n → Fin n → Prop} (hS : Equivalence S)
+    (A : Matrix (Fin n) (Fin n) ℤ) : ∀ (m : ℕ) (z : Fin n), CRS S A m z z
+  | 0, z => hS.refl z
+  | m + 1, z => ⟨crs_refl hS A m z, fun _ => rfl⟩
+
+lemma crs_symm {S : Fin n → Fin n → Prop} (hS : Equivalence S)
+    (A : Matrix (Fin n) (Fin n) ℤ) :
+    ∀ (m : ℕ) (z z' : Fin n), CRS S A m z z' → CRS S A m z' z
+  | 0, _, _, h => hS.symm h
+  | m + 1, z, z', h => ⟨crs_symm hS A m z z' h.1, fun w => (h.2 w).symm⟩
+
+lemma crs_trans {S : Fin n → Fin n → Prop} (hS : Equivalence S)
+    (A : Matrix (Fin n) (Fin n) ℤ) :
+    ∀ (m : ℕ) (a b c : Fin n), CRS S A m a b → CRS S A m b c → CRS S A m a c
+  | 0, _, _, _, h1, h2 => hS.trans h1 h2
+  | m + 1, a, b, c, h1, h2 =>
+    ⟨crs_trans hS A m a b c h1.1 h2.1, fun w => (h1.2 w).trans (h2.2 w)⟩
+
+/-- Later rounds refine earlier rounds. -/
+lemma crs_le (S : Fin n → Fin n → Prop) (A : Matrix (Fin n) (Fin n) ℤ) (m : ℕ) :
+    ∀ (d : ℕ) (z z' : Fin n), CRS S A (m + d) z z' → CRS S A m z z'
+  | 0, _, _, h => h
+  | d + 1, z, z', h => crs_le S A m d z z' h.1
+
+/-- Class indicators are constant on classes. -/
+lemma crs_ind {S : Fin n → Fin n → Prop} (hS : Equivalence S)
+    (A : Matrix (Fin n) (Fin n) ℤ) (m : ℕ) (y y' w : Fin n) (h : CRS S A m y y') :
+    ind (CRS S A m y w) = ind (CRS S A m y' w) :=
+  ind_congr ⟨fun h1 => crs_trans hS A m y' y w (crs_symm hS A m y y' h) h1,
+    fun h1 => crs_trans hS A m y y' w h h1⟩
+
+/-- Transport of a weighted row sum along a matrix isomorphism, for a colour it preserves. -/
+lemma sum_perm (A A' : Matrix (Fin n) (Fin n) ℤ) (f : Fin n ≃ Fin n)
+    (hf : ∀ a b, A' (f a) (f b) = A a b) (c : Fin n → ℤ) (hc : ∀ u, c (f u) = c u)
+    (z : Fin n) : ∑ y, A' (f z) y * c y = ∑ u, A z u * c u := by
+  rw [← Equiv.sum_comp f]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  rw [hf, hc]
+
+/-- A difference with `τ`-antisymmetric rows kills `τ`-invariant colours. -/
+lemma sum_kill (AG AK : Matrix (Fin n) (Fin n) ℤ) (τ : Fin n ≃ Fin n)
+    (hΔ : ∀ u x, AK u (τ x) - AG u (τ x) = -(AK u x - AG u x))
+    (c : Fin n → ℤ) (hc : ∀ u, c (τ u) = c u) (z : Fin n) :
+    ∑ y, AK z y * c y = ∑ y, AG z y * c y := by
+  have e : ∑ y, (AK z y - AG z y) * c y = ∑ y, (AK z (τ y) - AG z (τ y)) * c (τ y) :=
+    (Equiv.sum_comp τ (fun y => (AK z y - AG z y) * c y)).symm
+  have e' : ∑ y, (AK z (τ y) - AG z (τ y)) * c (τ y) = - ∑ y, (AK z y - AG z y) * c y := by
+    rw [← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun y _ => ?_
+    rw [hΔ, hc]; ring
+  have hz : ∑ y, (AK z y - AG z y) * c y = 0 := by linarith
+  simp only [sub_mul, Finset.sum_sub_distrib] at hz
+  linarith
+
+/-- Transport of a weighted row sum along a quotient automorphism `e` (a permutation commuting
+with `τ` that preserves the sums `A a b + A a (τ b)`), for a colour invariant under `τ` and `e`. -/
+lemma sum_quot (A : Matrix (Fin n) (Fin n) ℤ) (τ e : Fin n ≃ Fin n)
+    (hq : ∀ a b, A (e a) (e b) + A (e a) (τ (e b)) = A a b + A a (τ b))
+    (heτ : ∀ v, e (τ v) = τ (e v))
+    (c : Fin n → ℤ) (hcτ : ∀ u, c (τ u) = c u) (hce : ∀ u, c (e u) = c u) (z : Fin n) :
+    ∑ y, A (e z) y * c y = ∑ u, A z u * c u := by
+  have h1 : ∑ y, A (e z) y * c y = ∑ u, A (e z) (e u) * c u := by
+    have := (Equiv.sum_comp e (fun y => A (e z) y * c y)).symm
+    rw [this]
+    exact Finset.sum_congr rfl fun u _ => by rw [hce]
+  have h2 : ∑ u, A (e z) (e u) * c u = ∑ u, A (e z) (τ (e u)) * c u := by
+    have : ∑ u, A (e z) (e u) * c u = ∑ u, A (e z) (e (τ u)) * c (τ u) :=
+      (Equiv.sum_comp τ (fun u => A (e z) (e u) * c u)).symm
+    rw [this]
+    exact Finset.sum_congr rfl fun u _ => by rw [heτ, hcτ]
+  have h3 : ∑ u, A z u * c u = ∑ u, A z (τ u) * c u := by
+    have : ∑ u, A z u * c u = ∑ u, A z (τ u) * c (τ u) :=
+      (Equiv.sum_comp τ (fun u => A z u * c u)).symm
+    rw [this]
+    exact Finset.sum_congr rfl fun u _ => by rw [hcτ]
+  have h4 : ∑ u, A (e z) (e u) * c u + ∑ u, A (e z) (τ (e u)) * c u
+      = ∑ u, A z u * c u + ∑ u, A z (τ u) * c u := by
+    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun u _ => by rw [← add_mul, ← add_mul, hq]
+  linarith
+
+/-- An automorphism of `A` that preserves the seed preserves every refined colour pointwise. -/
+lemma crs_orbit {S : Fin n → Fin n → Prop} (hS : Equivalence S)
+    (A : Matrix (Fin n) (Fin n) ℤ) (f : Fin n ≃ Fin n)
+    (hf : ∀ a b, A (f a) (f b) = A a b) (hfS : ∀ y, S (f y) y) :
+    ∀ (m : ℕ) (y : Fin n), CRS S A m (f y) y
+  | 0, y => hfS y
+  | m + 1, y => ⟨crs_orbit hS A f hf hfS m y, fun w =>
+      sum_perm A A f hf (fun u => ind (CRS S A m u w))
+        (fun u => crs_ind hS A m (f u) u w (crs_orbit hS A f hf hfS m u)) y⟩
+
+/-- **The arena principle (general seed).**  Let `AG` be `τ`-invariant and let `AK - AG` have
+`τ`-antisymmetric rows.  Let `S` be an equivalence relation that `τ` preserves pointwise.  Then
+every isomorphism `φ` from `AG` to `AK` that preserves `S` pointwise preserves every refined
+colour of `AG` pointwise. -/
+theorem crs_psi {S : Fin n → Fin n → Prop} (hS : Equivalence S)
+    (AG AK : Matrix (Fin n) (Fin n) ℤ) (τ : Fin n ≃ Fin n)
+    (hG : ∀ a b, AG (τ a) (τ b) = AG a b)
+    (hΔ : ∀ u x, AK u (τ x) - AG u (τ x) = -(AK u x - AG u x))
+    (hτS : ∀ u, S (τ u) u)
+    (φ : Fin n ≃ Fin n) (hφ : ∀ a b, AK (φ a) (φ b) = AG a b) (hφS : ∀ z, S (φ z) z) :
+    ∀ (m : ℕ) (z : Fin n), CRS S AG m (φ z) z
+  | 0, z => hφS z
+  | m + 1, z => ⟨crs_psi hS AG AK τ hG hΔ hτS φ hφ hφS m z, fun w => by
+      have hc : ∀ u, ind (CRS S AG m (τ u) w) = ind (CRS S AG m u w) := fun u =>
+        crs_ind hS AG m (τ u) u w (crs_orbit hS AG τ hG hτS m u)
+      rw [← sum_kill AG AK τ hΔ (fun u => ind (CRS S AG m u w)) hc (φ z)]
+      exact sum_perm AG AK φ hφ (fun u => ind (CRS S AG m u w))
+        (fun u => crs_ind hS AG m (φ u) u w (crs_psi hS AG AK τ hG hΔ hτS φ hφ hφS m u)) z⟩
+
+/-- Under the same hypotheses the refined colourings of `AK` (seed `S'`) and `AG` (seed `S`) are
+the same partition, round by round, when the seeds are the same relation. -/
+theorem crs_twist_eq {S S' : Fin n → Fin n → Prop} (hS : Equivalence S)
+    (AG AK : Matrix (Fin n) (Fin n) ℤ) (τ : Fin n ≃ Fin n)
+    (hG : ∀ a b, AG (τ a) (τ b) = AG a b)
+    (hΔ : ∀ u x, AK u (τ x) - AG u (τ x) = -(AK u x - AG u x))
+    (hτS : ∀ u, S (τ u) u) (h0 : ∀ z z', S' z z' ↔ S z z') :
+    ∀ (m : ℕ) (z z' : Fin n), CRS S' AK m z z' ↔ CRS S AG m z z'
+  | 0, z, z' => h0 z z'
+  | m + 1, z, z' => by
+      have ih := crs_twist_eq hS AG AK τ hG hΔ hτS h0 m
+      have hc : ∀ w u, ind (CRS S AG m (τ u) w) = ind (CRS S AG m u w) := fun w u =>
+        crs_ind hS AG m (τ u) u w (crs_orbit hS AG τ hG hτS m u)
+      have hrow : ∀ w a,
+          ∑ y, AK a y * ind (CRS S' AK m y w) = ∑ y, AG a y * ind (CRS S AG m y w) := by
+        intro w a
+        rw [← sum_kill AG AK τ hΔ (fun u => ind (CRS S AG m u w)) (hc w) a]
+        refine Finset.sum_congr rfl fun y _ => ?_
+        rw [ind_congr (ih y w)]
+      constructor
+      · rintro ⟨h1, h2⟩
+        refine ⟨(ih z z').mp h1, fun w => ?_⟩
+        rw [← hrow w z, ← hrow w z']
+        exact h2 w
+      · rintro ⟨h1, h2⟩
+        refine ⟨(ih z z').mpr h1, fun w => ?_⟩
+        rw [hrow w z, hrow w z']
+        exact h2 w
+
+/-- **Blindness to quotient automorphisms.**  Let `A` be `τ`-invariant and let `e` commute with
+`τ` and preserve the sums `A a b + A a (τ b)` (an automorphism of the unsigned quotient).  If
+`τ` and `e` preserve the seed pointwise, `e` preserves every refined colour pointwise. -/
+theorem crs_quot {S : Fin n → Fin n → Prop} (hS : Equivalence S)
+    (A : Matrix (Fin n) (Fin n) ℤ) (τ e : Fin n ≃ Fin n)
+    (hA : ∀ a b, A (τ a) (τ b) = A a b) (hτS : ∀ u, S (τ u) u)
+    (hq : ∀ a b, A (e a) (e b) + A (e a) (τ (e b)) = A a b + A a (τ b))
+    (heτ : ∀ v, e (τ v) = τ (e v)) (heS : ∀ u, S (e u) u) :
+    ∀ (m : ℕ) (z : Fin n), CRS S A m (e z) z
+  | 0, z => heS z
+  | m + 1, z => ⟨crs_quot hS A τ e hA hτS hq heτ heS m z, fun w =>
+      sum_quot A τ e hq heτ (fun u => ind (CRS S A m u w))
+        (fun u => crs_ind hS A m (τ u) u w (crs_orbit hS A τ hA hτS m u))
+        (fun u => crs_ind hS A m (e u) u w (crs_quot hS A τ e hA hτS hq heτ heS m u)) z⟩
+
+/-- The closed-walk seed is preserved by automorphisms of `A`. -/
+lemma walkSeed_orbit (A : Matrix (Fin n) (Fin n) ℤ) (f : Fin n ≃ Fin n)
+    (hf : ∀ a b, A (f a) (f b) = A a b) (y : Fin n) : walkSeed A (f y) y :=
+  fun k => pow_inv A f hf k y y
+
+/-! ## Part B: the card at a `τ`-fixed vertex (matrix level) -/
+
+lemma fix_iff (τ : Fin n ≃ Fin n) (x : Fin n) (hx : τ x = x) (a : Fin n) : τ a = x ↔ a = x := by
+  constructor
+  · intro h
+    apply τ.injective
+    rw [h, hx]
+  · intro h
+    rw [h, hx]
+
+/-- Deleting a `τ`-fixed vertex keeps `τ`-invariance. -/
+lemma del_inv (A : Matrix (Fin n) (Fin n) ℤ) (τ : Fin n ≃ Fin n)
+    (hA : ∀ a b, A (τ a) (τ b) = A a b) (x : Fin n) (hx : τ x = x) (a b : Fin n) :
+    del A x (τ a) (τ b) = del A x a b := by
+  simp only [del_apply, hA, fix_iff τ x hx]
+
+/-- Deleting a `τ`-fixed vertex keeps the `τ`-antisymmetry of the rows of the difference. -/
+lemma del_rows (AG AK : Matrix (Fin n) (Fin n) ℤ) (τ : Fin n ≃ Fin n)
+    (hΔ : ∀ u y, AK u (τ y) - AG u (τ y) = -(AK u y - AG u y)) (x : Fin n) (hx : τ x = x)
+    (u y : Fin n) :
+    del AK x u (τ y) - del AG x u (τ y) = -(del AK x u y - del AG x u y) := by
+  simp only [del_apply, fix_iff τ x hx]
+  by_cases h : u = x ∨ y = x
+  · simp only [h, ite_true]
+    ring
+  · simp only [h, ite_false]
+    exact hΔ u y
+
+/-- A `τ`-fixed vertex is no representative, so deleting it does not change the signed matrix:
+the card `K - x` is the twist of `G - x` along the same matching edges. -/
+lemma Bm_del (A : Matrix (Fin n) (Fin n) ℤ) (τ : Fin n ≃ Fin n) (x : Fin n) (hx : τ x = x) :
+    Bm (del A x) τ = Bm A τ := by
+  ext i j
+  rw [Bm_apply, Bm_apply]
+  by_cases h : i < τ i ∧ j < τ j
+  · have hi : i ≠ x := by
+      rintro rfl
+      rw [hx] at h
+      exact lt_irrefl _ h.1
+    have hj : j ≠ x := by
+      rintro rfl
+      rw [hx] at h
+      exact lt_irrefl _ h.2
+    have hj' : τ j ≠ x := fun h' => hj ((fix_iff τ x hx j).mp h')
+    simp only [h, and_self, ite_true, del_apply, hi, hj, hj', or_self, ite_false]
+  · simp only [h, ite_false]
+
+/-- **The walk tie in the card, matrix form.**  If `AK - AG` has `τ`-antisymmetric rows, both
+are `τ`-invariant and the signed matrices have the same power diagonals, then after deleting a
+`τ`-fixed vertex the closed-walk counts agree at every vertex. -/
+theorem fixed_core (AG AK : Matrix (Fin n) (Fin n) ℤ) (τ : Fin n ≃ Fin n)
+    (hτ : ∀ x, τ (τ x) = x)
+    (hG : ∀ a b, AG (τ a) (τ b) = AG a b) (hK : ∀ a b, AK (τ a) (τ b) = AK a b)
+    (hΔ : ∀ u y, AK u (τ y) - AG u (τ y) = -(AK u y - AG u y))
+    (hB : ∀ (k : ℕ) (i : Fin n), (Bm AK τ ^ k) i i = (Bm AG τ ^ k) i i)
+    (x : Fin n) (hx : τ x = x) (k : ℕ) (z : Fin n) :
+    ((del AK x) ^ k) z z = ((del AG x) ^ k) z z := by
+  have hG0 := del_inv AG τ hG x hx
+  have hK0 := del_inv AK τ hK x hx
+  have hΔ0 := del_rows AG AK τ hΔ x hx
+  have hsym := sym_part (del AG x) (del AK x) τ hτ hG0 hΔ0 k
+  have key : ∀ i, i < τ i → ((del AK x) ^ k) i i = ((del AG x) ^ k) i i := by
+    intro i hi
+    have a := Bm_pow (del AK x) τ hτ hK0 k i i hi hi
+    have b := Bm_pow (del AG x) τ hτ hG0 k i i hi hi
+    rw [Bm_del AK τ x hx] at a
+    rw [Bm_del AG τ x hx] at b
+    have c := hB k i
+    have d := hsym i i
+    linarith
+  rcases lt_trichotomy z (τ z) with h | h | h
+  · exact key z h
+  · have d := hsym z z
+    rw [← h] at d
+    linarith
+  · have h' : τ z < τ (τ z) := by
+      rw [hτ]
+      exact h
+    have e := key (τ z) h'
+    rw [pow_inv (del AK x) τ hK0 k z z, pow_inv (del AG x) τ hG0 k z z] at e
+    exact e
+
+/-! ## Part C: identically card-aligned graphs under integral H1 -/
+
+open Recon.Checked.L_found_matching_twist_normal_form in
+/-- The facts about an identically card-aligned `K` used below (extracted from the proof of the
+checked `signed_tie`; no matching-twist form of `K` is needed). -/
+lemma aligned_facts (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (g : ∀ x, Recon.card G x ≃g Recon.card K x) :
+    (∀ u y, K.adjMatrix ℤ u (τ y) - G.adjMatrix ℤ u (τ y)
+        = -(K.adjMatrix ℤ u y - G.adjMatrix ℤ u y)) ∧
+    (∀ a b, G.adjMatrix ℤ (τ a) (τ b) = G.adjMatrix ℤ a b) ∧
+    (∀ a b, K.adjMatrix ℤ (τ a) (τ b) = K.adjMatrix ℤ a b) ∧
+    (∀ (k : ℕ) (i : Fin n),
+      (Bm (K.adjMatrix ℤ) τ ^ k) i i = (Bm (G.adjMatrix ℤ) τ ^ k) i i) := by
+  have hΔ := pm_rows hn G K τ h1.2.2 g
+  have htie := closed_tie hn G K g
+  have hGs : ∀ x y, G.adjMatrix ℤ x y = G.adjMatrix ℤ y x := fun x y =>
+    G.isSymm_adjMatrix.apply y x
+  have hKs : ∀ x y, K.adjMatrix ℤ x y = K.adjMatrix ℤ y x := fun x y =>
+    K.isSymm_adjMatrix.apply y x
+  have hGi : ∀ x y, G.adjMatrix ℤ (τ x) (τ y) = G.adjMatrix ℤ x y := fun x y => by
+    simp only [SimpleGraph.adjMatrix_apply, h1.2.1]
+  have hKi : ∀ x y, K.adjMatrix ℤ (τ x) (τ y) = K.adjMatrix ℤ x y := by
+    intro x y
+    have a1 := hΔ (τ x) y
+    have a2 := hΔ y x
+    have a3 := hKs (τ x) y
+    have a4 := hGs (τ x) y
+    have a5 := hKs y x
+    have a6 := hGs y x
+    have a7 := hGi x y
+    linarith
+  have hsym := sym_part (G.adjMatrix ℤ) (K.adjMatrix ℤ) τ h1.1 hGi hΔ
+  refine ⟨hΔ, hGi, hKi, ?_⟩
+  intro k i
+  by_cases hi : i < τ i
+  · rw [Bm_pow _ τ h1.1 hKi k i i hi hi, Bm_pow _ τ h1.1 hGi k i i hi hi]
+    have a := htie k i
+    have b := hsym k i i
+    linarith
+  · rcases k with _ | k
+    · rw [pow_zero, pow_zero]
+    · rw [Bm_pow_nonrep _ _ _ _ _ hi, Bm_pow_nonrep _ _ _ _ _ hi]
+
+/-- **Obligation 1 (neighbourhood).**  At a `τ`-fixed vertex an identically card-aligned graph
+has the same neighbourhood. -/
+theorem fixed_nbr (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (g : ∀ x, Recon.card G x ≃g Recon.card K x) (x : Fin n) (hx : τ x = x) (z : Fin n) :
+    K.Adj x z ↔ G.Adj x z := by
+  obtain ⟨hΔ, -, -, -⟩ := aligned_facts hn G K τ h1 g
+  have h := hΔ z x
+  rw [hx] at h
+  simp only [SimpleGraph.adjMatrix_apply] at h
+  rw [K.adj_comm, G.adj_comm]
+  by_cases a : K.Adj z x <;> by_cases b : G.Adj z x <;> simp [a, b] at h ⊢
+
+/-- **Obligation 1 (the card is the twist of the card).**  At a `τ`-fixed vertex `x`: the
+deleted matrices are `τ`-invariant, their difference has `τ`-antisymmetric rows, and their signed
+matrices are those of `K` and `G` (same flipped matching edges). -/
+theorem fixed_card_twist (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (g : ∀ x, Recon.card G x ≃g Recon.card K x) (x : Fin n) (hx : τ x = x) :
+    (∀ z, K.Adj x z ↔ G.Adj x z) ∧
+    (∀ a b, del (G.adjMatrix ℤ) x (τ a) (τ b) = del (G.adjMatrix ℤ) x a b) ∧
+    (∀ a b, del (K.adjMatrix ℤ) x (τ a) (τ b) = del (K.adjMatrix ℤ) x a b) ∧
+    (∀ u y, del (K.adjMatrix ℤ) x u (τ y) - del (G.adjMatrix ℤ) x u (τ y)
+        = -(del (K.adjMatrix ℤ) x u y - del (G.adjMatrix ℤ) x u y)) ∧
+    Bm (del (K.adjMatrix ℤ) x) τ = Bm (K.adjMatrix ℤ) τ ∧
+    Bm (del (G.adjMatrix ℤ) x) τ = Bm (G.adjMatrix ℤ) τ := by
+  obtain ⟨hΔ, hGi, hKi, -⟩ := aligned_facts hn G K τ h1 g
+  exact ⟨fixed_nbr hn G K τ h1 g x hx, del_inv _ τ hGi x hx, del_inv _ τ hKi x hx,
+    del_rows _ _ τ hΔ x hx, Bm_del _ τ x hx, Bm_del _ τ x hx⟩
+
+/-- **Obligation 2.**  At a `τ`-fixed vertex `x` the closed-walk counts of the cards `K - x` and
+`G - x` agree at every vertex (pointwise, at the identity). -/
+theorem fixed_walk_tie (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (g : ∀ x, Recon.card G x ≃g Recon.card K x) (x : Fin n) (hx : τ x = x) (k : ℕ) (z : Fin n) :
+    ((del (K.adjMatrix ℤ) x) ^ k) z z = ((del (G.adjMatrix ℤ) x) ^ k) z z := by
+  obtain ⟨hΔ, hGi, hKi, hB⟩ := aligned_facts hn G K τ h1 g
+  exact fixed_core _ _ τ h1.1 hGi hKi hΔ hB x hx k z
+
+/-- A card isomorphism, extended by `x ↦ x`, is an isomorphism of the deleted matrices. -/
+lemma card_sub (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj] [DecidableRel K.Adj] (x : Fin n)
+    (e : Recon.card G x ≃g Recon.card K x) (a b : Fin n) :
+    del (K.adjMatrix ℤ) x (extE e a) (extE e b) = del (G.adjMatrix ℤ) x a b := by
+  have hφv : extE e x = x := extE_a e
+  have hφne : ∀ y, y ≠ x → extE e y ≠ x := by
+    intro y hy h
+    apply hy
+    apply (extE e).injective
+    rw [h, hφv]
+  rw [del_apply, del_apply]
+  by_cases ha : a = x
+  · subst ha
+    simp [hφv]
+  by_cases hb : b = x
+  · subst hb
+    simp [hφv]
+  have h := extE_adj e a b ha hb
+  simp only [ha, hb, hφne a ha, hφne b hb, or_self, ite_false, SimpleGraph.adjMatrix_apply, h]
+
+/-- Naturality of the closed-walk counts of a card (the step-back's `fixed_card_transport`). -/
+theorem fixed_card_transport (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (x : Fin n) (e : Recon.card G x ≃g Recon.card K x) (k : ℕ) (z : Fin n) :
+    ((del (K.adjMatrix ℤ) x) ^ k) (extE e z) (extE e z) = ((del (G.adjMatrix ℤ) x) ^ k) z z := by
+  have hsub : (del (K.adjMatrix ℤ) x).submatrix (extE e) (extE e) = del (G.adjMatrix ℤ) x := by
+    ext a b
+    exact card_sub G K x e a b
+  rw [← hsub, submatrix_pow_equiv, Matrix.submatrix_apply]
+
+/-- **Obligation 3a.**  The refined colourings of the cards `K - x` and `G - x` coincide. -/
+theorem fixed_refine_eq (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (g : ∀ x, Recon.card G x ≃g Recon.card K x) (x : Fin n) (hx : τ x = x) (m : ℕ)
+    (z z' : Fin n) :
+    CR (del (K.adjMatrix ℤ) x) m z z' ↔ CR (del (G.adjMatrix ℤ) x) m z z' := by
+  obtain ⟨hΔ, hGi, -, -⟩ := aligned_facts hn G K τ h1 g
+  have hG0 := del_inv _ τ hGi x hx
+  refine crs_twist_eq (walkSeed_equiv _) _ _ τ hG0 (del_rows _ _ τ hΔ x hx)
+    (walkSeed_orbit _ τ hG0) (fun a b => ?_) m z z'
+  constructor
+  · intro h k
+    rw [← fixed_walk_tie hn G K τ h1 g x hx k a, ← fixed_walk_tie hn G K τ h1 g x hx k b]
+    exact h k
+  · intro h k
+    rw [fixed_walk_tie hn G K τ h1 g x hx k a, fixed_walk_tie hn G K τ h1 g x hx k b]
+    exact h k
+
+/-- **Obligation 3b.**  Every isomorphism `ψ : G - x ≃g K - x` preserves the refined colouring of
+`G - x` pointwise: `ψ z` and `z` have the same colour in `G - x`, in every round. -/
+theorem psi_preserves (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (g : ∀ x, Recon.card G x ≃g Recon.card K x) (x : Fin n) (hx : τ x = x)
+    (ψ : Recon.card G x ≃g Recon.card K x) (m : ℕ) (z : Fin n) :
+    CR (del (G.adjMatrix ℤ) x) m (extE ψ z) z := by
+  obtain ⟨hΔ, hGi, -, -⟩ := aligned_facts hn G K τ h1 g
+  have hG0 := del_inv _ τ hGi x hx
+  refine crs_psi (walkSeed_equiv _) _ _ τ hG0 (del_rows _ _ τ hΔ x hx)
+    (walkSeed_orbit _ τ hG0) (extE ψ) (card_sub G K x ψ) (fun u k => ?_) m z
+  rw [← fixed_walk_tie hn G K τ h1 g x hx k (extE ψ u)]
+  exact fixed_card_transport G K x ψ k u
+
+/-! ## Part D: extension and the reconstructible class -/
+
+/-- **Obligation 4 (extension; Kocay 1984, Lemma 1.5 in this setting).**  A card isomorphism at
+`x` that carries the neighbourhood of `x` onto the neighbourhood of `x` extends by `x ↦ x`. -/
+theorem fixed_extend (G K : SimpleGraph (Fin n)) (x : Fin n)
+    (ψ : Recon.card G x ≃g Recon.card K x)
+    (hN : ∀ z, z ≠ x → (K.Adj x (extE ψ z) ↔ G.Adj x z)) : Nonempty (G ≃g K) := by
+  refine ⟨{ toEquiv := extE ψ, map_rel_iff' := ?_ }⟩
+  intro a b
+  show K.Adj (extE ψ a) (extE ψ b) ↔ G.Adj a b
+  by_cases ha : a = x
+  · by_cases hb : b = x
+    · rw [ha, hb, extE_a]
+      simp
+    · rw [ha, extE_a]
+      exact hN b hb
+  · by_cases hb : b = x
+    · rw [hb, extE_a, K.adj_comm, G.adj_comm]
+      exact hN a ha
+    · exact extE_adj ψ a b ha hb
+
+/-- The neighbourhood of the `τ`-fixed vertex `x` is a union of classes of the colour refinement
+of `G - x` seeded by closed-walk counts (restricted to the vertices other than `x`). -/
+def FixedCRRecog (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (x : Fin n) : Prop :=
+  by classical exact (τ x = x ∧ ∀ z z' : Fin n, z ≠ x → z' ≠ x →
+    (∀ m : ℕ, CR (del (G.adjMatrix ℤ) x) m z z') → (G.Adj x z ↔ G.Adj x z'))
+
+/-- The round-0 form: the neighbourhood of `x` is a union of closed-walk-profile classes of
+`G - x` (the step-back's definition, verbatim up to the classical instance). -/
+def FixedWalkRecog (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (x : Fin n) : Prop :=
+  by classical exact (τ x = x ∧ ∀ z z' : Fin n, z ≠ x → z' ≠ x →
+    (∀ k : ℕ, ((del (G.adjMatrix ℤ) x) ^ k) z z = ((del (G.adjMatrix ℤ) x) ^ k) z' z') →
+    (G.Adj x z ↔ G.Adj x z'))
+
+theorem fixedCRRecog_of_walk (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (x : Fin n)
+    (h : FixedWalkRecog G τ x) : FixedCRRecog G τ x :=
+  ⟨h.1, fun z z' hz hz' hcr => h.2 z z' hz hz' (hcr 0)⟩
+
+/-- The failure of recognition at `x`: a neighbour and a non-neighbour of `x` with the same
+refined colour in `G - x`. -/
+def FixedResidual (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (x : Fin n) : Prop :=
+  by classical exact (τ x = x ∧ ∃ z z' : Fin n, z ≠ x ∧ z' ≠ x ∧
+    (∀ m : ℕ, CR (del (G.adjMatrix ℤ) x) m z z') ∧ G.Adj x z ∧ ¬ G.Adj x z')
+
+theorem fixedResidual_iff (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (x : Fin n)
+    (hx : τ x = x) : FixedResidual G τ x ↔ ¬ FixedCRRecog G τ x := by
+  classical
+  constructor
+  · rintro ⟨-, z, z', hz, hz', hcr, ha, hb⟩ ⟨-, hr⟩
+    exact hb ((hr z z' hz hz' hcr).mp ha)
+  · intro h
+    by_contra hres
+    apply h
+    refine ⟨hx, fun z z' hz hz' hcr => ?_⟩
+    constructor
+    · intro ha
+      by_contra hb
+      exact hres ⟨hx, z, z', hz, hz', hcr, ha, hb⟩
+    · intro hb
+      by_contra ha
+      exact hres ⟨hx, z', z, hz', hz,
+        fun m => crs_symm (walkSeed_equiv _) _ m z z' (hcr m), hb, ha⟩
+
+/-- **Obligation 4 (isomorphism).**  Under integral H1, if the neighbourhood of some `τ`-fixed
+vertex is recognised by the refined colouring of its card, every identically card-aligned graph
+is isomorphic to `G`. -/
+theorem fixedCRRecog_iso (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (g : ∀ x, Recon.card G x ≃g Recon.card K x) (x : Fin n)
+    (hrec : FixedCRRecog G τ x) : Nonempty (G ≃g K) := by
+  classical
+  obtain ⟨hx, hr⟩ := hrec
+  refine fixed_extend G K x (g x) (fun z hz => ?_)
+  have hφz : extE (g x) z ≠ x := by
+    intro h
+    apply hz
+    apply (extE (g x)).injective
+    rw [h, extE_a]
+  rw [fixed_nbr hn G K τ h1 g x hx]
+  exact hr (extE (g x) z) z hφz hz (fun m => psi_preserves hn G K τ h1 g x hx (g x) m z)
+
+/-- The matching-twist form: a card-aligned matching twist of a graph with a recognised fixed
+vertex is isomorphic to it. -/
+theorem fixedCRRecog_twist_iso (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (Q : Finset (Sym2 (Fin n)))
+    (hcards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card (TW G τ Q) v)) (x : Fin n)
+    (hrec : FixedCRRecog G τ x) : Nonempty (G ≃g TW G τ Q) :=
+  fixedCRRecog_iso hn G (TW G τ Q) τ h1 (fun v => (hcards v).some) x hrec
+
+/-- The class: integral H1 for some involution `τ`, and a `τ`-fixed vertex whose neighbourhood
+is recognised by the refined colouring of its card. -/
+def FixedCRClass : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => ∃ τ : Fin n ≃ Fin n, H1 G τ ∧ ∃ x : Fin n, FixedCRRecog G τ x
+
+/-- The round-0 class. -/
+def FixedWalkClass : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => ∃ τ : Fin n ≃ Fin n, H1 G τ ∧ ∃ x : Fin n, FixedWalkRecog G τ x
+
+/-- **Obligation 4 (class).**  Every graph of the class is reconstructible. -/
+theorem fixedCRRecog_reconstructible : Recon.ClassReconstructible FixedCRClass := by
+  intro n hn G hG H hhyp
+  obtain ⟨τ, h1, x, hrec⟩ := hG
+  obtain ⟨σ, hσ⟩ := hhyp
+  have g : ∀ v, Recon.card G v ≃g Recon.card (H.comap σ) v := fun v =>
+    (hσ v).some.trans (cardTransport H σ v).symm
+  obtain ⟨e⟩ := fixedCRRecog_iso hn G (H.comap σ) τ h1 g x hrec
+  exact ⟨e.trans (comapIso H σ)⟩
+
+theorem fixedWalkRecog_reconstructible : Recon.ClassReconstructible FixedWalkClass := by
+  intro n hn G hG
+  obtain ⟨τ, h1, x, hrec⟩ := hG
+  exact fixedCRRecog_reconstructible n hn G ⟨τ, h1, x, fixedCRRecog_of_walk G τ x hrec⟩
+
+/-- **The arena principle with an arbitrary seed (the consumer for paid recognisers).**  Under
+integral H1, let `K` be identically card-aligned, `τ x = x`, and let `S` be any equivalence
+relation on the vertices that `τ` preserves pointwise and that the card isomorphism at `x`
+(extended by `x ↦ x`) preserves pointwise.  If the neighbourhood of `x` is a union of classes of
+the colour refinement of `G - x` started from `S`, then `G ≃g K`. -/
+theorem fixed_seed_iso (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (g : ∀ x, Recon.card G x ≃g Recon.card K x) (x : Fin n) (hx : τ x = x)
+    (S : Fin n → Fin n → Prop) (hS : Equivalence S) (hτS : ∀ u, S (τ u) u)
+    (hψS : ∀ z, S (extE (g x) z) z)
+    (hrec : by classical exact (∀ z z' : Fin n, z ≠ x → z' ≠ x →
+      (∀ m : ℕ, CRS S (del (G.adjMatrix ℤ) x) m z z') → (G.Adj x z ↔ G.Adj x z'))) :
+    Nonempty (G ≃g K) := by
+  classical
+  obtain ⟨hΔ, hGi, -, -⟩ := aligned_facts hn G K τ h1 g
+  refine fixed_extend G K x (g x) (fun z hz => ?_)
+  have hφz : extE (g x) z ≠ x := by
+    intro h
+    apply hz
+    apply (extE (g x)).injective
+    rw [h, extE_a]
+  rw [fixed_nbr hn G K τ h1 g x hx]
+  exact hrec (extE (g x) z) z hφz hz (fun m =>
+    crs_psi hS _ _ τ (del_inv _ τ hGi x hx) (del_rows _ _ τ hΔ x hx) hτS (extE (g x))
+      (card_sub G K x (g x)) hψS m z)
+
+/-- **What a non-isomorphic aligned graph supplies (the residual, with its witness).**  Under
+integral H1, if `K` is identically card-aligned and not isomorphic to `G`, then at every
+`τ`-fixed vertex `x` the card isomorphism itself realises the residual: some `z ≠ x` has the same
+refined colour in `G - x` as its image, and exactly one of the two is adjacent to `x`. -/
+theorem residual_of_noniso (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (g : ∀ x, Recon.card G x ≃g Recon.card K x) (hno : ¬ Nonempty (G ≃g K))
+    (x : Fin n) (hx : τ x = x) :
+    by classical exact (∃ z : Fin n, z ≠ x ∧ extE (g x) z ≠ x ∧
+      (∀ m : ℕ, CR (del (G.adjMatrix ℤ) x) m (extE (g x) z) z) ∧
+      ¬ (G.Adj x (extE (g x) z) ↔ G.Adj x z)) := by
+  classical
+  by_contra hnone
+  apply hno
+  refine fixed_extend G K x (g x) (fun z hz => ?_)
+  have hφz : extE (g x) z ≠ x := by
+    intro h
+    apply hz
+    apply (extE (g x)).injective
+    rw [h, extE_a]
+  rw [fixed_nbr hn G K τ h1 g x hx]
+  by_contra hadj
+  exact hnone ⟨z, hz, hφz, fun m => psi_preserves hn G K τ h1 g x hx (g x) m z, hadj⟩
+
+/-! ## Part E: polarity.  Quotient automorphisms (the witnesses of the negated `__q` clause)
+against recognition -/
+
+/-- The walk-count vectors of `G` (the recursion of integral H1). -/
+noncomputable def wv (G : SimpleGraph (Fin n)) : ℕ → Fin n → ℤ
+  | 0 => fun _ => 1
+  | k + 1 => fun x => ∑ y, Set.indicator (G.neighborSet x) (wv G k) y
+
+lemma wv_succ_adj (X : SimpleGraph (Fin n)) [DecidableRel X.Adj] (j : ℕ) (x : Fin n) :
+    wv X (j + 1) x = ∑ y, X.adjMatrix ℤ x y * wv X j y := by
+  show ∑ y, Set.indicator (X.neighborSet x) (wv X j) y = _
+  refine Finset.sum_congr rfl fun y _ => ?_
+  rw [SimpleGraph.adjMatrix_apply]
+  by_cases h : X.Adj x y
+  · have h' : y ∈ X.neighborSet x := h
+    rw [Set.indicator_of_mem h']
+    simp [h]
+  · have h' : y ∉ X.neighborSet x := h
+    rw [Set.indicator_of_notMem h']
+    simp [h]
+
+lemma wv_one (X : SimpleGraph (Fin n)) (x : Fin n) :
+    wv X 1 x = (((X.neighborSet x).ncard : ℕ) : ℤ) := by
+  classical
+  show ∑ y, Set.indicator (X.neighborSet x) (fun _ => (1 : ℤ)) y = _
+  have h : ∀ y, Set.indicator (X.neighborSet x) (fun _ => (1 : ℤ)) y
+      = if y ∈ X.neighborSet x then 1 else 0 := fun y => Set.indicator_apply _ _ _
+  simp only [h, Finset.sum_boole]
+  rw [Set.ncard_eq_toFinset_card']
+  congr 2
+  ext y
+  simp
+
+/-- The two unsigned-type bits of a pair determine the sum of the two adjacency indicators. -/
+lemma bool_sum (P Q R T : Prop) [Decidable P] [Decidable Q] [Decidable R] [Decidable T]
+    (h1 : (P ∧ Q) ↔ (R ∧ T)) (h2 : (P ∨ Q) ↔ (R ∨ T)) :
+    (if P then (1 : ℤ) else 0) + (if Q then (1 : ℤ) else 0)
+      = (if R then (1 : ℤ) else 0) + (if T then (1 : ℤ) else 0) := by
+  by_cases hP : P <;> by_cases hQ : Q <;> by_cases hR : R <;> by_cases hT : T <;>
+    simp_all
+
+/-- Quotient automorphisms preserve the walk-count vectors (and so does `τ`). -/
+lemma wv_quot (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (τ e : Fin n ≃ Fin n)
+    (hGi : ∀ a b, G.adjMatrix ℤ (τ a) (τ b) = G.adjMatrix ℤ a b)
+    (heτ : ∀ v, e (τ v) = τ (e v))
+    (hq : ∀ a b, G.adjMatrix ℤ (e a) (e b) + G.adjMatrix ℤ (e a) (τ (e b))
+      = G.adjMatrix ℤ a b + G.adjMatrix ℤ a (τ b)) :
+    ∀ (k : ℕ) (v : Fin n), wv G k (e v) = wv G k v ∧ wv G k (τ v) = wv G k v := by
+  intro k
+  induction k with
+  | zero => intro v; exact ⟨rfl, rfl⟩
+  | succ k ih =>
+    intro v
+    rw [wv_succ_adj, wv_succ_adj, wv_succ_adj]
+    exact ⟨sum_quot _ τ e hq heτ (wv G k) (fun u => (ih u).2) (fun u => (ih u).1) v,
+      sum_perm _ _ τ hGi (wv G k) (fun u => (ih u).2) v⟩
+
+/-- **Integral H1 makes every automorphism of the unsigned quotient orbitwise.**  A permutation
+commuting with `τ` that preserves the unsigned type of every pair of vertices maps every vertex
+into its own `τ`-orbit. -/
+theorem quot_orbitwise_of_h1 (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (e : Fin n ≃ Fin n) (heτ : ∀ v, e (τ v) = τ (e v))
+    (hty : ∀ a b, ((G.Adj (e a) (e b) ∧ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∧ G.Adj a (τ b))) ∧
+      ((G.Adj (e a) (e b) ∨ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∨ G.Adj a (τ b)))) :
+    ∀ v, e v = v ∨ e v = τ v := by
+  classical
+  intro v
+  by_contra hne0
+  have hne : e v ≠ v ∧ e v ≠ τ v := not_or.mp hne0
+  obtain ⟨hτ, haut, hP⟩ := h1
+  have hGi : ∀ a b, G.adjMatrix ℤ (τ a) (τ b) = G.adjMatrix ℤ a b := fun a b => by
+    simp only [SimpleGraph.adjMatrix_apply, haut]
+  have hq : ∀ a b, G.adjMatrix ℤ (e a) (e b) + G.adjMatrix ℤ (e a) (τ (e b))
+      = G.adjMatrix ℤ a b + G.adjMatrix ℤ a (τ b) := fun a b => by
+    simp only [SimpleGraph.adjMatrix_apply]
+    exact bool_sum _ _ _ _ (hty a b).1 (hty a b).2
+  have hw := wv_quot G τ e hGi heτ hq
+  have hd : ∀ u, (G.neighborSet (e u)).ncard = (G.neighborSet u).ncard ∧
+      (G.neighborSet (τ u)).ncard = (G.neighborSet u).ncard := by
+    intro u
+    have a := (hw 1 u).1
+    have b := (hw 1 u).2
+    rw [wv_one, wv_one] at a b
+    exact ⟨by exact_mod_cast a, by exact_mod_cast b⟩
+  let f : Fin n → ℤ := fun y => (if y = v then 1 else 0) + (if y = τ v then 1 else 0)
+    - (if y = e v then 1 else 0) - (if y = τ (e v) then 1 else 0)
+  have hsum : ∀ F : Fin n → ℤ, ∑ y, f y * F y = F v + F (τ v) - F (e v) - F (τ (e v)) := by
+    intro F
+    simp only [f, sub_mul, add_mul, ite_mul, one_mul, zero_mul, Finset.sum_sub_distrib,
+      Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  have hwalk : ∀ k : ℕ, ∑ y, f y * wv G k y = 0 := by
+    intro k
+    rw [hsum, (hw k (e v)).2, (hw k v).2, (hw k v).1]
+    ring
+  have hdeg : ∀ j : ℕ, ∑ y, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f y = 0 := by
+    intro j
+    have hi : ∀ y, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f y
+        = f y * (if (G.neighborSet y).ncard = j then (1 : ℤ) else 0) := by
+      intro y
+      by_cases h : (G.neighborSet y).ncard = j
+      · have h' : y ∈ {y : Fin n | (G.neighborSet y).ncard = j} := h
+        rw [Set.indicator_of_mem h']
+        simp only [h, ite_true, mul_one]
+      · have h' : y ∉ {y : Fin n | (G.neighborSet y).ncard = j} := h
+        rw [Set.indicator_of_notMem h']
+        simp only [h, ite_false, mul_zero]
+    simp only [hi]
+    rw [hsum, (hd (e v)).2, (hd v).2, (hd v).1]
+    ring
+  have key := hP (wv G) (fun _ => rfl) (fun _ _ => rfl) f hwalk hdeg v
+  have h3 : v ≠ τ (e v) := by
+    intro h
+    apply hne.2
+    have := congrArg τ h
+    rw [hτ] at this
+    exact this.symm
+  have h4 : τ v ≠ τ (e v) := fun h => hne.1 (τ.injective h).symm
+  have h5 : v ≠ e v := fun h => hne.1 h.symm
+  have h6 : τ v ≠ e v := fun h => hne.2 h.symm
+  simp only [f, h3, h4, h5, h6, ite_true, ite_false] at key
+  by_cases hv : τ v = v
+  · have hv' : v = τ v := hv.symm
+    simp [hv] at key
+  · have hv' : ¬ v = τ v := fun h => hv h.symm
+    simp [hv, hv'] at key
+
+/-- The unsigned-type sums of the deleted matrix, from the clause of `__q` (types off `x`). -/
+lemma del_types (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (τ e : Fin n ≃ Fin n) (x : Fin n)
+    (hx : τ x = x) (hex : e x = x)
+    (hty : ∀ a b, a ≠ x → b ≠ x →
+      ((G.Adj (e a) (e b) ∧ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∧ G.Adj a (τ b))) ∧
+      ((G.Adj (e a) (e b) ∨ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∨ G.Adj a (τ b))))
+    (a b : Fin n) :
+    del (G.adjMatrix ℤ) x (e a) (e b) + del (G.adjMatrix ℤ) x (e a) (τ (e b))
+      = del (G.adjMatrix ℤ) x a b + del (G.adjMatrix ℤ) x a (τ b) := by
+  have he : ∀ u, e u = x ↔ u = x := fun u => fix_iff e x hex u
+  simp only [del_apply, fix_iff τ x hx, he]
+  by_cases h : a = x ∨ b = x
+  · simp only [h, ite_true]
+  · simp only [h, ite_false, SimpleGraph.adjMatrix_apply]
+    have h' := not_or.mp h
+    exact bool_sum _ _ _ _ (hty a b h'.1 h'.2).1 (hty a b h'.1 h'.2).2
+
+/-- **Under integral H1 a witness of the negated `__q` clause at `x` moves the neighbourhood of
+`x`.**  A permutation fixing `x`, commuting with `τ`, preserving the unsigned types off `x`, and
+not orbitwise, does not preserve adjacency to `x`. -/
+theorem not_q_moves_nbr (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (x : Fin n) (hx : τ x = x) (e : Equiv.Perm (Fin n)) (hex : e x = x)
+    (heτ : ∀ v, e (τ v) = τ (e v))
+    (hty : ∀ a b, a ≠ x → b ≠ x →
+      ((G.Adj (e a) (e b) ∧ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∧ G.Adj a (τ b))) ∧
+      ((G.Adj (e a) (e b) ∨ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∨ G.Adj a (τ b))))
+    (hno : ¬ ∀ v, e v = v ∨ e v = τ v) :
+    ∃ z, z ≠ x ∧ ¬ (G.Adj x (e z) ↔ G.Adj x z) := by
+  by_contra hall0
+  have hall : ∀ z, z ≠ x → (G.Adj x (e z) ↔ G.Adj x z) := fun z hz => by
+    by_contra h
+    exact hall0 ⟨z, hz, h⟩
+  apply hno
+  refine quot_orbitwise_of_h1 G τ h1 e heτ (fun a b => ?_)
+  by_cases ha : a = x
+  · by_cases hb : b = x
+    · subst ha
+      subst hb
+      simp [hex, hx]
+    · subst ha
+      have hτb : τ b ≠ a := fun h => hb ((fix_iff τ a hx b).mp h)
+      have e1 := hall b hb
+      have e2 := hall (τ b) hτb
+      rw [heτ] at e2
+      rw [hex, e1, e2]
+      exact ⟨Iff.rfl, Iff.rfl⟩
+  · by_cases hb : b = x
+    · subst hb
+      have e1 := hall a ha
+      rw [G.adj_comm b (e a), G.adj_comm b a] at e1
+      rw [hex, hx, e1]
+      exact ⟨Iff.rfl, Iff.rfl⟩
+    · exact hty a b ha hb
+
+/-- **The exact bridge from the negated `__q` clause to the residual.**  Under integral H1, a
+witness `e` of the negated `__q` clause at `x` that also preserves the closed-walk counts of the
+card `G - x` gives `FixedResidual` at `x`. -/
+theorem fixedResidual_of_not_q (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (x : Fin n) (hx : τ x = x) (e : Equiv.Perm (Fin n)) (hex : e x = x)
+    (heτ : ∀ v, e (τ v) = τ (e v))
+    (hty : ∀ a b, a ≠ x → b ≠ x →
+      ((G.Adj (e a) (e b) ∧ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∧ G.Adj a (τ b))) ∧
+      ((G.Adj (e a) (e b) ∨ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∨ G.Adj a (τ b))))
+    (hno : ¬ ∀ v, e v = v ∨ e v = τ v)
+    (hseed : by classical exact (∀ (k : ℕ) (z : Fin n),
+      ((del (G.adjMatrix ℤ) x) ^ k) (e z) (e z) = ((del (G.adjMatrix ℤ) x) ^ k) z z)) :
+    FixedResidual G τ x := by
+  classical
+  obtain ⟨z, hz, hmove⟩ := not_q_moves_nbr G τ h1 x hx e hex heτ hty hno
+  have hGi : ∀ a b, G.adjMatrix ℤ (τ a) (τ b) = G.adjMatrix ℤ a b := fun a b => by
+    simp only [SimpleGraph.adjMatrix_apply, h1.2.1]
+  have hG0 := del_inv _ τ hGi x hx
+  have hcr : ∀ m, CR (del (G.adjMatrix ℤ) x) m (e z) z := fun m =>
+    crs_quot (walkSeed_equiv _) _ τ e hG0 (walkSeed_orbit _ τ hG0)
+      (del_types G τ e x hx hex hty) heτ (fun u k => hseed k u) m z
+  have hez : e z ≠ x := fun h => hz ((fix_iff e x hex z).mp h)
+  by_cases ha : G.Adj x z
+  · have hb : ¬ G.Adj x (e z) := fun hb => hmove ⟨fun _ => ha, fun _ => hb⟩
+    exact ⟨hx, z, e z, hz, hez,
+      fun m => crs_symm (walkSeed_equiv _) _ m (e z) z (hcr m), ha, hb⟩
+  · have hb : G.Adj x (e z) := by
+      by_contra hb
+      exact hmove ⟨fun h => absurd h hb, fun h => absurd h ha⟩
+    exact ⟨hx, e z, z, hez, hz, hcr, hb, ha⟩
+
+/-- Recognition of the neighbourhood of `x` by plain colour refinement of the card (no seed). -/
+def FixedPlainRecog (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (x : Fin n) : Prop :=
+  by classical exact (τ x = x ∧ ∀ z z' : Fin n, z ≠ x → z' ≠ x →
+    (∀ m : ℕ, CRp (del (G.adjMatrix ℤ) x) m z z') → (G.Adj x z ↔ G.Adj x z'))
+
+/-- **The unseeded form is inside the checked `__q` class.**  Under integral H1, plain-CR
+recognition at `x` implies that the card at `x` is quotient-rigid (the hypothesis of `__q`,
+verbatim). -/
+theorem q_of_plainRecog (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ) (x : Fin n)
+    (hrec : FixedPlainRecog G τ x) :
+    τ x = x ∧ (∀ e : Equiv.Perm (Fin n), e x = x → (∀ v, e (τ v) = τ (e v)) →
+      (∀ a b, a ≠ x → b ≠ x →
+        ((G.Adj (e a) (e b) ∧ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∧ G.Adj a (τ b))) ∧
+        ((G.Adj (e a) (e b) ∨ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∨ G.Adj a (τ b)))) →
+      ∀ v, e v = v ∨ e v = τ v) := by
+  classical
+  obtain ⟨hx, hr⟩ := hrec
+  refine ⟨hx, fun e hex heτ hty => ?_⟩
+  by_contra hno
+  obtain ⟨z, hz, hmove⟩ := not_q_moves_nbr G τ h1 x hx e hex heτ hty hno
+  have hGi : ∀ a b, G.adjMatrix ℤ (τ a) (τ b) = G.adjMatrix ℤ a b := fun a b => by
+    simp only [SimpleGraph.adjMatrix_apply, h1.2.1]
+  have hG0 := del_inv _ τ hGi x hx
+  have hcr : ∀ m, CRp (del (G.adjMatrix ℤ) x) m (e z) z := fun m =>
+    crs_quot true_equiv _ τ e hG0 (fun _ => trivial)
+      (del_types G τ e x hx hex hty) heτ (fun _ => trivial) m z
+  have hez : e z ≠ x := fun h => hz ((fix_iff e x hex z).mp h)
+  exact hmove (hr (e z) z hez hz hcr)
+
+/-- The class of `__q`, verbatim from its frozen statement. -/
+def QClass : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ ∃ x : Fin n, τ x = x ∧ (∀ e : Equiv.Perm (Fin n), e x = x → (∀ v, e (τ v) = τ (e v)) → (∀ a b, a ≠ x → b ≠ x → ((G.Adj (e a) (e b) ∧ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∧ G.Adj a (τ b))) ∧ ((G.Adj (e a) (e b) ∨ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∨ G.Adj a (τ b)))) → ∀ v, e v = v ∨ e v = τ v))
+
+/-- The plain-CR class is contained in the class of the checked `__q`. -/
+theorem plainClass_sub_q (n : ℕ) (G : SimpleGraph (Fin n))
+    (h : ∃ τ : Fin n ≃ Fin n, H1 G τ ∧ ∃ x : Fin n, FixedPlainRecog G τ x) : QClass n G := by
+  obtain ⟨τ, h1, x, hrec⟩ := h
+  exact ⟨τ, h1, x, q_of_plainRecog G τ h1 x hrec⟩
+
+/-- **The fixed-vertex dichotomy outside the `__q` class.**  Let `G` be outside the class of the
+checked `__q` (as every graph of the open leaf is), with integral H1 for `τ` and `τ x = x`.  Then
+there is a witness `e` of the negated `__q` clause at `x` (fixing `x`, commuting with `τ`,
+preserving the unsigned types off `x`, not orbitwise) such that either `FixedResidual` holds at
+`x`, or `e` changes a closed-walk count of the card `G - x`. -/
+theorem residual_or_walk_visible (G : SimpleGraph (Fin n)) (hq : ¬ QClass n G)
+    (τ : Fin n ≃ Fin n) (h1 : H1 G τ) (x : Fin n) (hx : τ x = x) :
+    by classical exact (∃ e : Equiv.Perm (Fin n), e x = x ∧ (∀ v, e (τ v) = τ (e v)) ∧
+      (∀ a b, a ≠ x → b ≠ x →
+        ((G.Adj (e a) (e b) ∧ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∧ G.Adj a (τ b))) ∧
+        ((G.Adj (e a) (e b) ∨ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∨ G.Adj a (τ b)))) ∧
+      (¬ ∀ v, e v = v ∨ e v = τ v) ∧
+      (FixedResidual G τ x ∨ ∃ (k : ℕ) (z : Fin n),
+        ((del (G.adjMatrix ℤ) x) ^ k) (e z) (e z) ≠ ((del (G.adjMatrix ℤ) x) ^ k) z z)) := by
+  classical
+  have hex : ∃ e : Equiv.Perm (Fin n), e x = x ∧ (∀ v, e (τ v) = τ (e v)) ∧
+      (∀ a b, a ≠ x → b ≠ x →
+        ((G.Adj (e a) (e b) ∧ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∧ G.Adj a (τ b))) ∧
+        ((G.Adj (e a) (e b) ∨ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∨ G.Adj a (τ b)))) ∧
+      (¬ ∀ v, e v = v ∨ e v = τ v) := by
+    by_contra hnone
+    apply hq
+    refine ⟨τ, h1, x, hx, fun e he1 he2 he3 => ?_⟩
+    by_contra hno
+    exact hnone ⟨e, he1, he2, he3, hno⟩
+  obtain ⟨e, he1, he2, he3, hno⟩ := hex
+  refine ⟨e, he1, he2, he3, hno, ?_⟩
+  by_cases hseed : ∀ (k : ℕ) (z : Fin n),
+      ((del (G.adjMatrix ℤ) x) ^ k) (e z) (e z) = ((del (G.adjMatrix ℤ) x) ^ k) z z
+  · exact Or.inl (fixedResidual_of_not_q G τ h1 x hx e he1 he2 he3 hno hseed)
+  · right
+    by_contra hnone
+    apply hseed
+    intro k z
+    by_contra hkz
+    exact hnone ⟨k, z, hkz⟩
+
+end Recon.Scratch.R68F
+
+/-- Fidelity probe: `QClass` is the class of the frozen `__q` statement. -/
+example : Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__q = Recon.ClassReconstructible Recon.Scratch.R68F.QClass := rfl
+
+#print axioms Recon.Scratch.R68F.crs_psi
+#print axioms Recon.Scratch.R68F.crs_twist_eq
+#print axioms Recon.Scratch.R68F.crs_quot
+#print axioms Recon.Scratch.R68F.fixed_core
+#print axioms Recon.Scratch.R68F.fixed_nbr
+#print axioms Recon.Scratch.R68F.fixed_card_twist
+#print axioms Recon.Scratch.R68F.fixed_walk_tie
+#print axioms Recon.Scratch.R68F.fixed_card_transport
+#print axioms Recon.Scratch.R68F.fixed_refine_eq
+#print axioms Recon.Scratch.R68F.psi_preserves
+#print axioms Recon.Scratch.R68F.fixed_extend
+#print axioms Recon.Scratch.R68F.fixedCRRecog_of_walk
+#print axioms Recon.Scratch.R68F.fixedResidual_iff
+#print axioms Recon.Scratch.R68F.fixedCRRecog_iso
+#print axioms Recon.Scratch.R68F.fixedCRRecog_twist_iso
+#print axioms Recon.Scratch.R68F.fixedCRRecog_reconstructible
+#print axioms Recon.Scratch.R68F.fixedWalkRecog_reconstructible
+#print axioms Recon.Scratch.R68F.fixed_seed_iso
+#print axioms Recon.Scratch.R68F.residual_of_noniso
+#print axioms Recon.Scratch.R68F.quot_orbitwise_of_h1
+#print axioms Recon.Scratch.R68F.not_q_moves_nbr
+#print axioms Recon.Scratch.R68F.fixedResidual_of_not_q
+#print axioms Recon.Scratch.R68F.q_of_plainRecog
+#print axioms Recon.Scratch.R68F.plainClass_sub_q
+#print axioms Recon.Scratch.R68F.residual_or_walk_visible

@@ -1,0 +1,127 @@
+
+/-! ## ROUND 68 KRYLOV
+
+`OrbitKrylov` as a theorem.  Route: the restrictions of the walk vectors `wv G 0, …, wv G m` to
+the `m` orbit representatives `{x | x ≤ τ x}` are `m + 1` vectors in `ℤ^m`, hence linearly
+dependent (`LinearIndependent.fintype_card_le_finrank`); τ-invariance lifts the relation to all of
+`Fin n`; the relation shifts along `wv (j+1) = A · wv j`; its top coefficient is nonzero, so a
+strong induction gives orthogonality to every walk vector. -/
+
+/-- A linear relation among the walk vectors shifts along the adjacency matrix. -/
+lemma krylov_shift (G : SimpleGraph (Fin n)) (M : ℕ) (c : ℕ → ℤ)
+    (hrel : ∀ x, ∑ i ∈ Finset.range (M + 1), c i * wv G i x = 0) :
+    ∀ t x, ∑ i ∈ Finset.range (M + 1), c i * wv G (i + t) x = 0 := by
+  classical
+  intro t
+  induction t with
+  | zero => simpa using hrel
+  | succ t ih =>
+    intro x
+    have e : ∀ i, wv G (i + (t + 1)) x = ∑ y, G.adjMatrix ℤ x y * wv G (i + t) y := by
+      intro i
+      rw [← add_assoc]
+      exact wv_succ_adj G (i + t) x
+    simp only [e, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_eq_zero fun y _ => ?_
+    have h := ih y
+    calc ∑ i ∈ Finset.range (M + 1), c i * (G.adjMatrix ℤ x y * wv G (i + t) y)
+        = G.adjMatrix ℤ x y * ∑ i ∈ Finset.range (M + 1), c i * wv G (i + t) y := by
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun i _ => ?_
+          ring
+      _ = 0 := by rw [h, mul_zero]
+
+/-- A walk-vector relation with nonzero top coefficient `c K` turns orthogonality to the first `K`
+walk vectors into orthogonality to all of them. -/
+lemma krylov_of_rel (G : SimpleGraph (Fin n)) (M K : ℕ) (c : ℕ → ℤ) (hKM : K ≤ M)
+    (hK : c K ≠ 0) (htop : ∀ i, K < i → c i = 0)
+    (hrel : ∀ x, ∑ i ∈ Finset.range (M + 1), c i * wv G i x = 0)
+    (f : Fin n → ℤ) (hf : ∀ j, j < K → ∑ x, f x * wv G j x = 0) :
+    ∀ j, ∑ x, f x * wv G j x = 0 := by
+  intro j
+  induction j using Nat.strong_induction_on with
+  | _ j ih =>
+    by_cases hj : j < K
+    · exact hf j hj
+    · obtain ⟨t, rfl⟩ : ∃ t, j = K + t := ⟨j - K, by omega⟩
+      have hs := krylov_shift G M c hrel t
+      have h0 : ∑ i ∈ Finset.range (M + 1), c i * ∑ x, f x * wv G (i + t) x = 0 := by
+        have : ∑ x, f x * ∑ i ∈ Finset.range (M + 1), c i * wv G (i + t) x = 0 :=
+          Finset.sum_eq_zero fun x _ => by rw [hs x, mul_zero]
+        rw [← this]
+        simp only [Finset.mul_sum]
+        rw [Finset.sum_comm]
+        exact Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun i _ => by ring
+      rw [Finset.sum_eq_single K] at h0
+      · rcases mul_eq_zero.mp h0 with h | h
+        · exact absurd h hK
+        · exact h
+      · intro i _ hiK
+        rcases lt_or_gt_of_ne hiK with hi | hi
+        · rw [ih (i + t) (by omega), mul_zero]
+        · rw [htop i hi, zero_mul]
+      · intro hKr
+        exact absurd (Finset.mem_range.mpr (by omega)) hKr
+
+/-- **`OrbitKrylov` holds** (local compile; Scratch, NOT checked). -/
+theorem orbitKrylov : OrbitKrylov := by
+  classical
+  intro n G τ hinv haut
+  set S := Finset.univ.filter fun x : Fin n => x ≤ τ x with hS
+  set m := S.card with hm
+  have hwi : ∀ k u, wv G k (τ u) = wv G k u := fun k u =>
+    gen_inv G τ haut (wv G) (fun _ => rfl) (fun _ _ => rfl) _ (Or.inl ⟨k, rfl⟩) u
+  -- the restricted family is dependent
+  let v : Fin (m + 1) → (S → ℤ) := fun i s => wv G i.1 s.1
+  have hdep : ¬ LinearIndependent ℤ v := by
+    intro hli
+    have h := hli.fintype_card_le_finrank
+    rw [Module.finrank_fintype_fun_eq_card, Fintype.card_coe, Fintype.card_fin] at h
+    omega
+  obtain ⟨g, hg, i₀, hi₀⟩ := Fintype.not_linearIndependent_iff.mp hdep
+  let c : ℕ → ℤ := fun i => if h : i < m + 1 then g ⟨i, h⟩ else 0
+  have hrelS : ∀ x ∈ S, ∑ i ∈ Finset.range (m + 1), c i * wv G i x = 0 := by
+    intro x hx
+    have h := congrFun hg ⟨x, hx⟩
+    simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply, v] at h
+    rw [← h, ← Fin.sum_univ_eq_sum_range (fun i => c i * wv G i x)]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    have hci : c i = g i := by simp only [c, dif_pos i.isLt]
+    rw [hci]
+  have hrel : ∀ x, ∑ i ∈ Finset.range (m + 1), c i * wv G i x = 0 := by
+    intro x
+    by_cases hx : x ≤ τ x
+    · exact hrelS x (by simp [hS, hx])
+    · have hx' : τ x ∈ S := by
+        simp only [hS, Finset.mem_filter, Finset.mem_univ, true_and, hinv]
+        exact (lt_of_not_ge hx).le
+      have h := hrelS (τ x) hx'
+      simpa only [hwi] using h
+  -- top coefficient
+  have hex : ∃ i, i ≤ m ∧ c i ≠ 0 := by
+    refine ⟨i₀.1, by have := i₀.isLt; omega, ?_⟩
+    have hci : c i₀.1 = g i₀ := by simp only [c, dif_pos i₀.isLt]
+    rw [hci]
+    exact hi₀
+  obtain ⟨i₁, hi₁m, hi₁⟩ := hex
+  set K := Nat.findGreatest (fun i => c i ≠ 0) m with hKdef
+  have hKm : K ≤ m := Nat.findGreatest_le m
+  have hK : c K ≠ 0 := Nat.findGreatest_spec (P := fun i => c i ≠ 0) hi₁m hi₁
+  have htop : ∀ i, K < i → c i = 0 := by
+    intro i hi
+    by_cases him : i ≤ m
+    · exact not_not.mp (Nat.findGreatest_is_greatest hi him)
+    · exact dif_neg (show ¬ i < m + 1 by omega)
+  intro f hf j
+  exact krylov_of_rel G m K c hKm hK htop hrel f (fun j hj => hf j (by omega)) j
+
+/-- **Admissible pair for a fixed-point-free involution, unconditional** (local compile; Scratch,
+NOT checked). -/
+theorem admissible_free (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (hfree : ∀ x, τ x ≠ x) :
+    ∃ s₀ t : ℕ, SpanBound G τ s₀ ∧ TreeSpan G τ t ∧ s₀ + t ≤ n :=
+  admissible_of_free orbitKrylov G τ h1 hfree
+
+#print axioms orbitKrylov
+#print axioms admissible_free

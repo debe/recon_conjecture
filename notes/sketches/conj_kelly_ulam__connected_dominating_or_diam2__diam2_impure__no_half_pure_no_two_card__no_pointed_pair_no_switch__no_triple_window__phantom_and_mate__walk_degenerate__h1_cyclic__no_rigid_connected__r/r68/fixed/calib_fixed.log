@@ -1,0 +1,32 @@
+== W7: n = 20, fixed = [16, 17, 18, 19], pairs = 8, H1 (rank form) = True, degrees = [9, 10], diam G = 2, diam Gc = 2
+ x = 16: |N(x)| = 9, orbits of G-x = 11; classes walk0/seededCR/plainCR = 11/11/11 (rounds 0/3); FixedWalkRecog = True, FixedCRRecog = True, plain-CR recog = True; quotient automorphisms of G-x = 1 (__q hypothesis at x: True)
+    seeded-CR classes that merge several tau-orbits: none
+ x = 17: |N(x)| = 9, orbits of G-x = 11; classes walk0/seededCR/plainCR = 11/11/11 (rounds 0/3); FixedWalkRecog = True, FixedCRRecog = True, plain-CR recog = True; quotient automorphisms of G-x = 1 (__q hypothesis at x: True)
+    seeded-CR classes that merge several tau-orbits: none
+ x = 18: |N(x)| = 9, orbits of G-x = 11; classes walk0/seededCR/plainCR = 11/11/11 (rounds 0/3); FixedWalkRecog = True, FixedCRRecog = True, plain-CR recog = True; quotient automorphisms of G-x = 1 (__q hypothesis at x: True)
+    seeded-CR classes that merge several tau-orbits: none
+ x = 19: |N(x)| = 9, orbits of G-x = 11; classes walk0/seededCR/plainCR = 11/11/11 (rounds 0/3); FixedWalkRecog = True, FixedCRRecog = True, plain-CR recog = True; quotient automorphisms of G-x = 1 (__q hypothesis at x: True)
+    seeded-CR classes that merge several tau-orbits: none
+ => W7 in FixedCRClass (some fixed x recognised): True
+== T8: n = 20, fixed = [16, 17, 18, 19], pairs = 8, H1 (rank form) = True, degrees = [5, 6, 7], diam G = 2, diam Gc = 2
+ x = 16: |N(x)| = 6, orbits of G-x = 11; classes walk0/seededCR/plainCR = 11/11/11 (rounds 0/3); FixedWalkRecog = True, FixedCRRecog = True, plain-CR recog = True; quotient automorphisms of G-x = 1 (__q hypothesis at x: True)
+    seeded-CR classes that merge several tau-orbits: none
+ x = 17: |N(x)| = 6, orbits of G-x = 11; classes walk0/seededCR/plainCR = 11/11/11 (rounds 0/3); FixedWalkRecog = True, FixedCRRecog = True, plain-CR recog = True; quotient automorphisms of G-x = 1 (__q hypothesis at x: True)
+    seeded-CR classes that merge several tau-orbits: none
+ x = 18: |N(x)| = 6, orbits of G-x = 11; classes walk0/seededCR/plainCR = 11/11/11 (rounds 0/3); FixedWalkRecog = True, FixedCRRecog = True, plain-CR recog = True; quotient automorphisms of G-x = 1 (__q hypothesis at x: True)
+    seeded-CR classes that merge several tau-orbits: none
+ x = 19: |N(x)| = 6, orbits of G-x = 11; classes walk0/seededCR/plainCR = 11/11/11 (rounds 0/3); FixedWalkRecog = True, FixedCRRecog = True, plain-CR recog = True; quotient automorphisms of G-x = 1 (__q hypothesis at x: True)
+    seeded-CR classes that merge several tau-orbits: none
+ => T8 in FixedCRClass (some fixed x recognised): True
+== W8: n = 21, fixed = [16, 17, 18, 19, 20], pairs = 8, H1 (rank form) = True, degrees = [6, 12], diam G = 2, diam Gc = 2
+ x = 16: |N(x)| = 12, orbits of G-x = 12; classes walk0/seededCR/plainCR = 12/12/12 (rounds 0/3); FixedWalkRecog = True, FixedCRRecog = True, plain-CR recog = True; quotient automorphisms of G-x = 1 (__q hypothesis at x: True)
+    seeded-CR classes that merge several tau-orbits: none
+ x = 17: |N(x)| = 6, orbits of G-x = 12; classes walk0/seededCR/plainCR = 12/12/12 (rounds 0/3); FixedWalkRecog = True, FixedCRRecog = True, plain-CR recog = True; quotient automorphisms of G-x = 1 (__q hypothesis at x: True)
+    seeded-CR classes that merge several tau-orbits: none
+ x = 18: |N(x)| = 12, orbits of G-x = 12; classes walk0/seededCR/plainCR = 12/12/12 (rounds 0/3); FixedWalkRecog = True, FixedCRRecog = True, plain-CR recog = True; quotient automorphisms of G-x = 1 (__q hypothesis at x: True)
+    seeded-CR classes that merge several tau-orbits: none
+ x = 19: |N(x)| = 6, orbits of G-x = 12; classes walk0/seededCR/plainCR = 12/12/12 (rounds 0/3); FixedWalkRecog = True, FixedCRRecog = True, plain-CR recog = True; quotient automorphisms of G-x = 1 (__q hypothesis at x: True)
+    seeded-CR classes that merge several tau-orbits: none
+ x = 20: |N(x)| = 6, orbits of G-x = 12; classes walk0/seededCR/plainCR = 12/12/12 (rounds 0/3); FixedWalkRecog = True, FixedCRRecog = True, plain-CR recog = True; quotient automorphisms of G-x = 1 (__q hypothesis at x: True)
+    seeded-CR classes that merge several tau-orbits: none
+ => W8 in FixedCRClass (some fixed x recognised): True

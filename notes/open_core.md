@@ -190,6 +190,9 @@ StarConstant ⟺ reconstructibility of real-H1 graphs with one rigid orbit; gene
 - Rounds 65–66: averaged and pinned forms (local); no uniform-average proof; the open
   statement is `RoomTarget66` on the leaf: needs a bound on the spanning cost s₀ or a treatment
   of Hadamard-type MG blocks (`notes/rounds/66.md`).
+- Rounds 67–69: no new field needed (fodder audit); toral blocks reduce to cost; the fixed-card
+  arena removes the n ceiling but its residual is the `__q`/ML wall (`TransportTarget`); a closing
+  argument must use a moved card (`notes/rounds/69.md`).
 
 ## Next target
 
