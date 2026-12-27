@@ -1,0 +1,14 @@
+CE 14 [2, 3, 4] C [2, 3, 4, 10, 11, 12] edge {0,1} added m 43
+g6 MuxpowM@sFWMwM[F?
+positive conjuncts {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+tau (1, 0, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2) fixed points []
+degrees {7: 2, 6: 12} special [0, 1]
+|Aut(G - x)| for x = 0..n-1: [2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+|Aut(G - {0,x})| x = 2..n-1: [2, 2, 2, 2, 2, 4, 2, 2, 2, 2, 2, 2]  |Aut(G-{0,1})| 2
+pairs {x,y} disjoint from {0,1} with nontrivial Aut(G-{x,y}): 6
+ordered triples 2184 pointed-card classes 1014
+    1896 triples  A: deg u in window, not self-mate (T2 subset T1)   e.g. [((0, 1, 2), 6, 4, 'win', ''), ((0, 1, 3), 6, 4, 'win', ''), ((0, 1, 4), 6, 4, 'win', '')]
+     264 triples  B: |T1| >= |T2| (aut clause holds)   e.g. [((0, 2, 3), 4, 4, 'sep', ''), ((0, 2, 4), 4, 4, 'sep', ''), ((0, 2, 5), 4, 4, 'sep', '')]
+      24 triples  C: aut clause fails (|T1| < |T2|)   e.g. [((0, 2, 1), 0, 4, 'sep', ''), ((0, 2, 8), 0, 4, 'sep', ''), ((0, 4, 2), 0, 4, 'sep', '')]
+degree-separated ordered pairs (u,v): 24 all meet {0,1}: True
+self-mate classes: 0

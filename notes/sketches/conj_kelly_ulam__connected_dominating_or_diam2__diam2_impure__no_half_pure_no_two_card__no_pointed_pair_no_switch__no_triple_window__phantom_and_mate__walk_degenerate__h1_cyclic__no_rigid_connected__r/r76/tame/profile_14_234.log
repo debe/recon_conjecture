@@ -1,0 +1,37 @@
+borg schedule: J2015 queued 2 CPU 1024 MiB
+borg schedule: J2015 running 2 CPU 8152 MiB backend="affinity"
+== CE(14,[2, 3, 4]) n 14 edges 43 graph6 MuxpowM@sFWMwM[F?
+   r44 conjunct values (True = leaf conjunct holds): {'C0': True, 'P': False, 'D': False, 'N': True, 'GLUE': True, 'PP': True, 'SW': False, 'AB': True, 'CR1': True, 'WR': False, 'BS4': None, 'TW': True, 'PH': False, 'H1': True, 'CYC': True, 'RC': True, 'g': True, 'q': True, 'p': False}
+   |Aut| 2 verdict {'D-noH1': 'no', 'D-cyc': 'no'} fails ['P', 'D', 'SW', 'PH', 'WR'] undecided ['BS4']
+== CE(14,[2, 3, 4]) n = 14 edges 43 D2 (diam G, diam Gc <= 2): True
+   |Aut| = 2  nontrivial involutions: 1
+   tau [1, 0, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2] H1 holds
+     u 0 p1 True p2 False p3x True L_u [2, 5, 10, 13] RigidHub True YCond None
+     u 1 p1 True p2 False p3x True L_u [2, 5, 10, 13] RigidHub True YCond None
+     u 2 p1 True p2 True p3x True L_u [0, 1, 3, 4, 5, 6, 9, 10, 11, 12] RigidHub True YCond True
+     u 3 p1 True p2 True p3x True L_u [2, 5, 6, 7, 8, 9, 10, 13] RigidHub True YCond True
+     u 4 p1 True p2 True p3x True L_u [2, 6, 9, 13] RigidHub True YCond True
+     u 5 p1 True p2 True p3x True L_u [0, 1, 2, 3, 6, 9, 12, 13] RigidHub True YCond True
+     u 6 p1 True p2 True p3x True L_u [2, 3, 4, 5, 7, 8, 10, 11, 12, 13] RigidHub True YCond True
+     u 7 p1 True p2 True p3x True L_u [3, 6, 9, 12] RigidHub True YCond True
+     u 8 p1 True p2 True p3x True L_u [3, 6, 9, 12] RigidHub True YCond True
+     u 9 p1 True p2 True p3x True L_u [2, 3, 4, 5, 7, 8, 10, 11, 12, 13] RigidHub True YCond True
+     u 10 p1 True p2 True p3x True L_u [0, 1, 2, 3, 6, 9, 12, 13] RigidHub True YCond True
+     u 11 p1 True p2 True p3x True L_u [2, 6, 9, 13] RigidHub True YCond True
+     u 12 p1 True p2 True p3x True L_u [2, 5, 6, 7, 8, 9, 10, 13] RigidHub True YCond True
+     u 13 p1 True p2 True p3x True L_u [0, 1, 3, 4, 5, 6, 9, 10, 11, 12] RigidHub True YCond True
+   RESULT {'PinObsY': True, 'PinX': True, 'RigidHub': True}
+   matching graph: reps 7 edges 12 cycle rank 6
+== CE(14,[2, 3, 4]): n = 14, edges = 43
+   G, Gc connected: True True ; diam G = 2 ; diam Gc = 2
+   H1 rank 7 of 7 orbits: True
+   reps = 7, |E(M)| = 12, components(M) = 1, cycle rank = 6, non-zero classes = 63
+   non-cut classes with the full diagonal tie: 0  => notWD (for this tau): False
+   invariance under cut shifts (tie and separation): True
+   RESULT CE(14,[2, 3, 4]): tied non-cut classes surviving every card's fractional test = 0  => in WF via this tau: True
+borg schedule: J2015 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J2015 finished status=0 wall_ms=1102
+
+real	0m1,130s
+user	0m1,237s
+sys	0m0,062s

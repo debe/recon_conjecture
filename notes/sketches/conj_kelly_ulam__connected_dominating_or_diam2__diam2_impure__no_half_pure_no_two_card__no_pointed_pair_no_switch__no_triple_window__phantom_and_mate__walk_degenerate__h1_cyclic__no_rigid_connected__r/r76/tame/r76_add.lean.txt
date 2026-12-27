@@ -1,0 +1,353 @@
+
+/-!
+# ROUND 76 ADDITIONS (line TAME)
+
+Target of the round: `ResidualTameTriple` (positive D conjuncts ⇒ `TameTriple`).
+Outcome: a concrete flaw.  The explicit graph `CE12` below (the circulant `Cay(ℤ/12, {±2, ±5, 6})`
+plus the edge `{0, 1}`) satisfies the five positive conjuncts (`ce12_posD`, proved here), and two
+independent script evaluators report that it is outside the checked class W3 (evidence only, not a
+Lean theorem: `¬ W3 12 CE12` is the hypothesis of `not_residualTame_of_ce12`).
+Nothing below is a checked result.
+-/
+
+namespace Recon.Scratch.R74TW
+
+section r76
+
+variable {n : ℕ}
+
+/-! ### The positive D conjuncts as one Prop, and the residuals built on them -/
+
+/-- The five positive conjuncts of the D leaf (the hypotheses of `ResidualTameTriple`, verbatim). -/
+def PosD (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  G.Connected ∧ Gᶜ.Connected ∧
+    (∀ u v : Fin n, G.edist u v ≤ 2 ∧ Gᶜ.edist u v ≤ 2) ∧
+    (∃ τ : Fin n ≃ Fin n, (∀ x : Fin n, τ (τ x) = x) ∧
+      (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ H1w G τ) ∧
+    (∀ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧
+      (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ H1w G τ) →
+      ¬ (SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧
+        ¬ (G.Adj i j ↔ G.Adj i (τ j)))).IsAcyclic)
+
+theorem residualTame_iff :
+    ResidualTameTriple ↔ ∀ (n : ℕ) (G : SimpleGraph (Fin n)), PosD n G → TameTriple n G :=
+  ⟨fun h n G hp => h n G hp.1 hp.2.1 hp.2.2.1 hp.2.2.2.1 hp.2.2.2.2,
+   fun h n G h0 h1 h2 h3 h4 => h n G ⟨h0, h1, h2, h3, h4⟩⟩
+
+/-- The weakest residual of the W3 route: positive conjuncts ⇒ membership in W3 (candidate Prop). -/
+def ResidualW3 : Prop := ∀ (n : ℕ) (G : SimpleGraph (Fin n)), PosD n G → W3 n G
+
+/-- The round-74 target `tplus_or_w3_of_h1` as a Prop (candidate Prop). -/
+def ResidualTplusOrW3 : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)), PosD n G → Tplus n G ∨ W3 n G
+
+theorem residualW3_of_residualTame (h : ResidualTameTriple) : ResidualW3 :=
+  fun n G hp => w3_of_tameTriple n G (residualTame_iff.mp h n G hp)
+
+/-- One graph with the positive conjuncts outside W3 contradicts `ResidualTameTriple`
+(and every other residual of the form "positive conjuncts ⇒ a sufficient condition for W3"). -/
+theorem not_residualTame_of_witness (n : ℕ) (G : SimpleGraph (Fin n)) (hp : PosD n G)
+    (h : ¬ W3 n G) : ¬ ResidualTameTriple :=
+  fun hr => h (residualW3_of_residualTame hr n G hp)
+
+theorem not_residualW3_of_witness (n : ℕ) (G : SimpleGraph (Fin n)) (hp : PosD n G)
+    (h : ¬ W3 n G) : ¬ ResidualW3 :=
+  fun hr => h (hr n G hp)
+
+theorem not_residualTplusOrW3_of_witness (n : ℕ) (G : SimpleGraph (Fin n)) (hp : PosD n G)
+    (hT : ¬ Tplus n G) (h : ¬ W3 n G) : ¬ ResidualTplusOrW3 :=
+  fun hr => (hr n G hp).elim hT h
+
+/-! ### A criterion for `¬ W3`: the three spoilers -/
+
+/-- A 2-card automorphism of `G - {x, y}` that fixes `z`, moves the trace of `N(x)` and changes
+a degree: the negation of the automorphism clause of C10 at `(x, y, z)`. -/
+def BadAut (G : SimpleGraph (Fin n)) (x y z : Fin n) : Prop :=
+  ∃ g : G.induce ({x, y}ᶜ : Set (Fin n)) ≃g G.induce ({x, y}ᶜ : Set (Fin n)),
+    (∀ t : ({x, y}ᶜ : Set (Fin n)), t.1 = z → (g t).1 = z) ∧
+    (∃ t : ({x, y}ᶜ : Set (Fin n)), ¬ (G.Adj x (g t).1 ↔ G.Adj x t.1)) ∧
+    (∃ t : ({x, y}ᶜ : Set (Fin n)), (G.neighborSet (g t).1).ncard ≠ (G.neighborSet t.1).ncard)
+
+/-- The set `T1` of C10 at `(u, v, w)` (verbatim). -/
+def T1set (G : SimpleGraph (Fin n)) (u v w : Fin n) : Set (Fin n × Fin n × Fin n) :=
+  {p : Fin n × Fin n × Fin n | p.1 ≠ p.2.1 ∧ p.1 ≠ p.2.2 ∧ p.2.1 ≠ p.2.2 ∧ (∃ e : G.induce ({p.1, p.2.1}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), ∀ t : ({p.1, p.2.1}ᶜ : Set (Fin n)), t.1 = p.2.2 → (e t).1 = w) ∧ (G.Adj u v → ((G.neighborSet p.1).ncard + 1 = (G.neighborSet v).ncard ∨ (G.neighborSet p.1).ncard = (G.neighborSet v).ncard)) ∧ (¬ G.Adj u v → ((G.neighborSet p.1).ncard = (G.neighborSet v).ncard ∨ (G.neighborSet p.1).ncard = (G.neighborSet v).ncard + 1)) ∧ ¬ ∃ x' y' z' : Fin n, (x' ≠ y' ∧ x' ≠ z' ∧ y' ≠ z' ∧ ∃ e : G.induce ({x'}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ t : ({x'}ᶜ : Set (Fin n)), (t.1 = y' → (e t).1 = v) ∧ (t.1 = z' → (e t).1 = w)) ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({y'}ᶜ : Set (Fin n)), ∀ t : ({p.1}ᶜ : Set (Fin n)), (t.1 = p.2.1 → (e t).1 = x') ∧ (t.1 = p.2.2 → (e t).1 = z')}
+
+/-- The set `T2` of C10 at `(u, v, w)` (verbatim). -/
+def T2set (G : SimpleGraph (Fin n)) (u v w : Fin n) : Set (Fin n × Fin n × Fin n) :=
+  {p : Fin n × Fin n × Fin n | p.1 ≠ p.2.1 ∧ p.1 ≠ p.2.2 ∧ p.2.1 ≠ p.2.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ t : ({p.1}ᶜ : Set (Fin n)), (t.1 = p.2.1 → (e t).1 = v) ∧ (t.1 = p.2.2 → (e t).1 = w)}
+
+/-- `W3` in terms of `T1set`, `T2set` (by `Iff.rfl`: the sets are the verbatim ones). -/
+theorem w3_iff (n : ℕ) (G : SimpleGraph (Fin n)) :
+    W3 n G ↔ ∃ u v w : Fin n, u ≠ v ∧ u ≠ w ∧ v ≠ w ∧
+      (T1set G u v w).ncard < (T2set G u v w).ncard ∧
+      ∀ x y z : Fin n, TT G x y z u v w →
+        ∀ g : G.induce ({x, y}ᶜ : Set (Fin n)) ≃g G.induce ({x, y}ᶜ : Set (Fin n)),
+        (∀ t : ({x, y}ᶜ : Set (Fin n)), t.1 = z → (g t).1 = z) →
+        (∀ t : ({x, y}ᶜ : Set (Fin n)), G.Adj x (g t).1 ↔ G.Adj x t.1) ∨
+        (∀ t : ({x, y}ᶜ : Set (Fin n)), (G.neighborSet (g t).1).ncard = (G.neighborSet t.1).ncard) :=
+  Iff.rfl
+
+/-- **Spoiler criterion (no H1).**  `G` is outside W3 as soon as every triple `(u, v, w)` is
+spoiled in one of three ways: (A) `deg u` is in the window of `(u, v)` and the triple is not a
+mate of its own pointed type; (B) the counting clause fails; (C) a triple of the pointed type of
+`(u, v, w)` carries a bad 2-card automorphism. -/
+theorem not_w3_of_spoiled (n : ℕ) (G : SimpleGraph (Fin n))
+    (h : ∀ u v w : Fin n, u ≠ v → u ≠ w → v ≠ w →
+      (InWindow G u v u ∧ ¬ SelfMate G u v w) ∨
+      (T2set G u v w).ncard ≤ (T1set G u v w).ncard ∨
+      (∃ x y z : Fin n, TT G x y z u v w ∧ BadAut G x y z)) : ¬ W3 n G := by
+  rw [w3_iff]
+  rintro ⟨u, v, w, huv, huw, hvw, hlt, haut⟩
+  rcases h u v w huv huw hvw with ⟨hw, hs⟩ | hle | ⟨x, y, z, hT, g, hz, ⟨t, ht⟩, ⟨s, hs⟩⟩
+  · exact t1_ge_of_window G u v w hw hs hlt
+  · exact absurd hlt (not_lt.mpr hle)
+  · rcases haut x y z hT g hz with h1 | h2
+    · exact ht (h1 t)
+    · exact hs (h2 s)
+
+/-- The same for `TameTriple`, with (B) weakened to "`T1` is not empty". -/
+theorem not_tame_of_spoiled (n : ℕ) (G : SimpleGraph (Fin n))
+    (h : ∀ u v w : Fin n, u ≠ v → u ≠ w → v ≠ w →
+      ¬ T1Empty G u v w ∨ (∃ x y z : Fin n, TT G x y z u v w ∧ BadAut G x y z)) :
+    ¬ TameTriple n G := by
+  rintro ⟨u, v, w, huv, huw, hvw, haut, hT1⟩
+  rcases h u v w huv huw hvw with hne | ⟨x, y, z, hT, g, hz, ⟨t, ht⟩, ⟨s, hs⟩⟩
+  · exact hne hT1
+  · rcases haut x y z hT g hz with h1 | h2
+    · exact ht (h1 t)
+    · exact hs (h2 s)
+
+/-! ### The explicit witness `CE12 = Cay(ℤ/12, {±2, ±5, 6}) + {0, 1}` and its positive conjuncts -/
+
+/-- Adjacency of `CE12` as a Boolean function. -/
+def ceB (i j : Fin 12) : Bool :=
+  decide ((j.val + 12 - i.val) % 12 ∈ [2, 5, 6, 7, 10]) ||
+    (i.val == 0 && j.val == 1) || (i.val == 1 && j.val == 0)
+
+/-- The witness: the circulant graph on `ℤ/12` with connection set `{2, 5, 6, 7, 10}` plus the
+edge `{0, 1}` (graph6 `KqIUVHqMSxHq`).  All vertices have degree 5 except `0` and `1` (degree 6). -/
+def CE12 : SimpleGraph (Fin 12) := SimpleGraph.mk' ⟨ceB, by decide⟩
+
+lemma ce_adj (i j : Fin 12) : CE12.Adj i j ↔ ceB i j = true := Iff.rfl
+
+instance ceDec : DecidableRel CE12.Adj := fun i j => inferInstanceAs (Decidable (ceB i j = true))
+
+/-- The reflection `t ↦ 1 - t` of `ℤ/12`. -/
+def ceTauF (i : Fin 12) : Fin 12 := ⟨(13 - i.val) % 12, Nat.mod_lt _ (by norm_num)⟩
+
+def ceTau : Fin 12 ≃ Fin 12 := ⟨ceTauF, ceTauF, by decide, by decide⟩
+
+lemma ceTau_inv : ∀ x : Fin 12, ceTau (ceTau x) = x := by decide
+
+lemma ceTau_free : ∀ x : Fin 12, x ≠ ceTau x := by decide
+
+lemma ceTau_aut : ∀ x y : Fin 12, CE12.Adj (ceTau x) (ceTau y) ↔ CE12.Adj x y := by decide
+
+set_option maxRecDepth 100000 in
+lemma ce_local : ∀ u v : Fin 12, u = v ∨ CE12.Adj u v ∨ ∃ w, CE12.Adj u w ∧ CE12.Adj w v := by
+  decide
+
+set_option maxRecDepth 100000 in
+lemma ce_local_compl :
+    ∀ u v : Fin 12, u = v ∨ CE12ᶜ.Adj u v ∨ ∃ w, CE12ᶜ.Adj u w ∧ CE12ᶜ.Adj w v := by
+  decide
+
+lemma d2_of_local {V : Type*} (G : SimpleGraph V)
+    (h : ∀ u v : V, u = v ∨ G.Adj u v ∨ ∃ w, G.Adj u w ∧ G.Adj w v) (u v : V) :
+    G.edist u v ≤ 2 := by
+  rcases h u v with rfl | h1 | ⟨w, h1, h2⟩
+  · simp
+  · refine (SimpleGraph.edist_le (SimpleGraph.Walk.cons h1 SimpleGraph.Walk.nil)).trans ?_
+    simp
+  · refine (SimpleGraph.edist_le
+      (SimpleGraph.Walk.cons h1 (SimpleGraph.Walk.cons h2 SimpleGraph.Walk.nil))).trans ?_
+    simp
+
+lemma conn_of_local {V : Type*} [Nonempty V] (G : SimpleGraph V)
+    (h : ∀ u v : V, u = v ∨ G.Adj u v ∨ ∃ w, G.Adj u w ∧ G.Adj w v) : G.Connected := by
+  refine ⟨fun u v => ?_⟩
+  rcases h u v with rfl | h1 | ⟨w, h1, h2⟩
+  · exact SimpleGraph.Reachable.rfl
+  · exact h1.reachable
+  · exact h1.reachable.trans h2.reachable
+
+/-- The walk vectors `A^k 1`, `k = 0..5`, of `CE12` (a table; `ceT_step` checks the recursion). -/
+def ceT : ℕ → Fin 12 → ℤ
+  | 0 => ![1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  | 1 => ![6, 6, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
+  | 2 => ![31, 31, 26, 26, 25, 26, 27, 27, 26, 25, 26, 26]
+  | 3 => ![163, 163, 134, 134, 130, 136, 139, 139, 136, 130, 134, 134]
+  | 4 => ![845, 845, 698, 699, 671, 704, 726, 726, 704, 671, 699, 698]
+  | 5 => ![4398, 4398, 3617, 3623, 3492, 3667, 3763, 3763, 3667, 3492, 3623, 3617]
+  | _ => 0
+
+set_option maxRecDepth 100000 in
+lemma ceT_step : ∀ k : Fin 5, ∀ x : Fin 12,
+    ceT (k.val + 1) x = ∑ y : Fin 12, if ceB x y = true then ceT k.val y else 0 := by
+  decide
+
+lemma ceT_zero : ∀ x : Fin 12, ceT 0 x = 1 := by decide
+
+/-- Every solution of the walk recursion of `CE12` agrees with the table for `k ≤ 5`. -/
+lemma ce_wk (w : ℕ → Fin 12 → ℤ) (hw0 : ∀ x : Fin 12, w 0 x = 1)
+    (hws : ∀ (k : ℕ) (x : Fin 12),
+      w (k + 1) x = ∑ y : Fin 12, Set.indicator (CE12.neighborSet x) (w k) y) :
+    ∀ k : ℕ, k ≤ 5 → ∀ x : Fin 12, w k x = ceT k x := by
+  intro k
+  induction k with
+  | zero => intro _ x; rw [hw0, ceT_zero]
+  | succ k ih =>
+    intro hk x
+    rw [hws, ceT_step ⟨k, by omega⟩ x]
+    refine Finset.sum_congr rfl fun y _ => ?_
+    rw [Set.indicator_apply, ← ih (by omega) y]
+    by_cases hb : ceB x y = true
+    · rw [if_pos hb, if_pos (show y ∈ CE12.neighborSet x from hb)]
+    · rw [if_neg hb, if_neg (show y ∉ CE12.neighborSet x from hb)]
+
+/-- Certificate: `ceC x • (e_x + e_{τ x}) = Σ_k ceA x k • A^k 1`. -/
+def ceC : Fin 12 → ℤ := ![1, 1, 16, 4, 8, 16, 8, 8, 16, 8, 4, 16]
+
+def ceA : Fin 12 → Fin 6 → ℤ :=
+  ![![-5, 1, 0, 0, 0, 0], ![-5, 1, 0, 0, 0, 0], ![188, -117, -167, 89, 26, -7],
+    ![0, 39, 5, -19, -2, 1], ![-68, 19, 57, -7, -6, 1], ![196, -51, -97, 15, 6, -1],
+    ![-76, -21, 65, -7, -6, 1], ![-76, -21, 65, -7, -6, 1], ![196, -51, -97, 15, 6, -1],
+    ![-68, 19, 57, -7, -6, 1], ![0, 39, 5, -19, -2, 1], ![188, -117, -167, 89, 26, -7]]
+
+set_option maxRecDepth 100000 in
+lemma ce_cert : ∀ x y : Fin 12,
+    ceC x * ((if y = x then 1 else 0) + (if y = ceTau x then 1 else 0)) =
+      ∑ k : Fin 6, ceA x k * ceT k.val y := by
+  decide
+
+lemma ceC_ne : ∀ x : Fin 12, ceC x ≠ 0 := by decide
+
+/-- **Integral H1 for `CE12`** with the reflection `ceTau` (C15). -/
+theorem ce_h1 : H1w CE12 ceTau := by
+  intro w hw0 hws f horth _ x
+  have hT := ce_wk w hw0 hws
+  have hk : ∀ k : Fin 6, ∑ y : Fin 12, f y * ceT k.val y = 0 := by
+    intro k
+    rw [← horth k.val]
+    exact Finset.sum_congr rfl fun y _ => by rw [hT k.val (by omega) y]
+  have key : ceC x * (f x + f (ceTau x)) = 0 := by
+    have e1 : ceC x * (f x + f (ceTau x)) = ∑ y : Fin 12,
+        f y * (ceC x * ((if y = x then 1 else 0) + (if y = ceTau x then 1 else 0))) := by
+      simp only [mul_add, mul_ite, mul_one, mul_zero, Finset.sum_add_distrib,
+        Finset.sum_ite_eq', Finset.mem_univ, if_true]
+      ring
+    rw [e1]
+    simp_rw [ce_cert, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_eq_zero fun k _ => ?_
+    have : ∑ y : Fin 12, f y * (ceA x k * ceT k.val y) =
+        ceA x k * ∑ y : Fin 12, f y * ceT k.val y := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun y _ => by ring
+    rw [this, hk k, mul_zero]
+  have h2 := (mul_eq_zero.mp key).resolve_left (ceC_ne x)
+  linarith
+
+/-- Automorphisms preserve the walk vectors. -/
+lemma wk_aut (G : SimpleGraph (Fin n)) (φ : Fin n ≃ Fin n)
+    (hφ : ∀ x y : Fin n, G.Adj (φ x) (φ y) ↔ G.Adj x y) :
+    ∀ (k : ℕ) (x : Fin n), wk G k (φ x) = wk G k x := by
+  classical
+  intro k
+  induction k with
+  | zero => intro x; rw [wk_zero, wk_zero]
+  | succ k ih =>
+    intro x
+    rw [wk_succ, wk_succ, ← Equiv.sum_comp φ]
+    refine Finset.sum_congr rfl fun y _ => ?_
+    rw [Set.indicator_apply, Set.indicator_apply, ih y]
+    simp only [SimpleGraph.mem_neighborSet, hφ]
+
+/-- The H1 involution of `CE12` is unique. -/
+theorem ce_tau_unique (τ' : Fin 12 ≃ Fin 12) (h : H1w CE12 τ') : τ' = ceTau := by
+  refine Equiv.ext fun x => ?_
+  refine tau_of_walk_eq CE12 τ' h x (ceTau x) (ceTau_free x)
+    (fun k => (wk_aut CE12 ceTau ceTau_aut k x).symm) ?_
+  have h1 := wk_aut CE12 ceTau ceTau_aut 1 x
+  rw [wk_one, wk_one] at h1
+  exact_mod_cast h1.symm
+
+/-- **C16 for `CE12`**: the matching graph of every H1 involution contains the triangle
+`{0, 2, 5}`. -/
+theorem ce_c16 : ∀ τ : Fin 12 ≃ Fin 12, ((∀ x : Fin 12, τ (τ x) = x) ∧
+    (∀ x y : Fin 12, CE12.Adj (τ x) (τ y) ↔ CE12.Adj x y) ∧ H1w CE12 τ) →
+    ¬ (SimpleGraph.fromRel (fun i j : Fin 12 => i < τ i ∧ j < τ j ∧
+      ¬ (CE12.Adj i j ↔ CE12.Adj i (τ j)))).IsAcyclic := by
+  rintro τ ⟨-, -, h⟩ hac
+  obtain rfl := ce_tau_unique τ h
+  refine hac.cliqueFree_three {0, 2, 5} ?_
+  rw [SimpleGraph.is3Clique_triple_iff]
+  simp only [SimpleGraph.fromRel_adj]
+  decide
+
+/-- **`CE12` satisfies the five positive conjuncts of the D leaf.** -/
+theorem ce12_posD : PosD 12 CE12 :=
+  ⟨conn_of_local CE12 ce_local, conn_of_local CE12ᶜ ce_local_compl,
+    fun u v => ⟨d2_of_local CE12 ce_local u v, d2_of_local CE12ᶜ ce_local_compl u v⟩,
+    ⟨ceTau, ceTau_inv, ceTau_aut, ce_h1⟩, ce_c16⟩
+
+/-- **The flaw of `ResidualTameTriple`, conditional on one script-verified fact.**
+`¬ W3 12 CE12` is evidence only (two independent evaluators, `notes/.../r76/tame/`); everything
+else is proved. -/
+theorem not_residualTame_of_ce12 (h : ¬ W3 12 CE12) : ¬ ResidualTameTriple :=
+  not_residualTame_of_witness 12 CE12 ce12_posD h
+
+theorem not_residualW3_of_ce12 (h : ¬ W3 12 CE12) : ¬ ResidualW3 :=
+  not_residualW3_of_witness 12 CE12 ce12_posD h
+
+theorem not_residualTplusOrW3_of_ce12 (hT : ¬ Tplus 12 CE12) (h : ¬ W3 12 CE12) :
+    ¬ ResidualTplusOrW3 :=
+  not_residualTplusOrW3_of_witness 12 CE12 ce12_posD hT h
+
+/-! ### The exact residual Lean goal `¬ W3 12 CE12`, split by the degree window -/
+
+lemma ce_deg : ∀ x : Fin 12, (CE12.neighborSet x).ncard = if x.val ≤ 1 then 6 else 5 := by
+  intro x
+  rw [Set.ncard_eq_toFinset_card']
+  revert x
+  decide
+
+/-- The only ordered pairs `(u, v)` of `CE12` with `deg u` outside the degree window of `(u, v)`
+are the 20 pairs made of one vertex of `{0, 1}` and one other vertex: `(s, x)` if adjacent,
+`(x, s)` if not. -/
+lemma ce_window : ∀ u v : Fin 12, InWindow CE12 u v u ∨
+    (u.val ≤ 1 ∧ 1 < v.val ∧ CE12.Adj u v) ∨ (1 < u.val ∧ v.val ≤ 1 ∧ ¬ CE12.Adj u v) := by
+  intro u v
+  unfold InWindow
+  rw [ce_deg u, ce_deg v]
+  revert u v
+  decide
+
+/-- **Reduction of the evidence-only fact `¬ W3 12 CE12` to two explicit Props** (script
+classes A and B/C of `breakdown.py`): no triple of `CE12` is a mate of its own pointed type, and
+each of the 200 triples on the 20 degree-separated pairs fails the counting clause or carries a
+bad automorphism on its pointed type. -/
+theorem ce12_notW3_of (hsm : ∀ u v w : Fin 12, ¬ SelfMate CE12 u v w)
+    (hsp : ∀ u v w : Fin 12, u ≠ w → v ≠ w →
+      ((u.val ≤ 1 ∧ 1 < v.val ∧ CE12.Adj u v) ∨ (1 < u.val ∧ v.val ≤ 1 ∧ ¬ CE12.Adj u v)) →
+      (T2set CE12 u v w).ncard ≤ (T1set CE12 u v w).ncard ∨
+      (∃ x y z : Fin 12, TT CE12 x y z u v w ∧ BadAut CE12 x y z)) : ¬ W3 12 CE12 := by
+  refine not_w3_of_spoiled 12 CE12 fun u v w _ huw hvw => ?_
+  rcases ce_window u v with hw | hsep
+  · exact Or.inl ⟨hw, hsm u v w⟩
+  · exact Or.inr (hsp u v w huw hvw hsep)
+
+end r76
+
+#print axioms Recon.Scratch.R74TW.residualTame_iff
+#print axioms Recon.Scratch.R74TW.not_residualTame_of_witness
+#print axioms Recon.Scratch.R74TW.not_w3_of_spoiled
+#print axioms Recon.Scratch.R74TW.not_tame_of_spoiled
+#print axioms Recon.Scratch.R74TW.ce_h1
+#print axioms Recon.Scratch.R74TW.ce_c16
+#print axioms Recon.Scratch.R74TW.ce12_posD
+#print axioms Recon.Scratch.R74TW.not_residualTame_of_ce12
+#print axioms Recon.Scratch.R74TW.not_residualTplusOrW3_of_ce12
+#print axioms Recon.Scratch.R74TW.ce12_notW3_of
+
+end Recon.Scratch.R74TW

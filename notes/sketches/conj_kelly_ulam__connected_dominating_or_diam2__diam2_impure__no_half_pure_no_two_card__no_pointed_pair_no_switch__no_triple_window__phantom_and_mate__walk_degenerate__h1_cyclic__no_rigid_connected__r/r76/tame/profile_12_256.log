@@ -1,0 +1,27 @@
+== CE(12,[2, 5, 6]) n 12 edges 31 graph6 KqIUVHqMSxHq
+   r44 conjunct values (True = leaf conjunct holds): {'C0': True, 'P': False, 'D': False, 'N': True, 'GLUE': True, 'PP': True, 'SW': False, 'AB': True, 'CR1': True, 'WR': False, 'BS4': None, 'TW': True, 'PH': False, 'H1': True, 'CYC': True, 'RC': True, 'g': True, 'q': True, 'p': False}
+   |Aut| 2 verdict {'D-noH1': 'no', 'D-cyc': 'no'} fails ['P', 'D', 'SW', 'PH', 'WR'] undecided ['BS4']
+== CE(12,[2, 5, 6]) n = 12 edges 31 D2 (diam G, diam Gc <= 2): True
+   |Aut| = 2  nontrivial involutions: 1
+   tau [1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2] H1 holds
+     u 0 p1 True p2 False p3x True L_u [2, 3, 5, 8, 10, 11] RigidHub True YCond None
+     u 1 p1 True p2 False p3x True L_u [2, 3, 5, 8, 10, 11] RigidHub True YCond None
+     u 2 p1 True p2 True p3x True L_u [0, 1, 5, 6, 7, 8] RigidHub True YCond True
+     u 3 p1 True p2 True p3x True L_u [0, 1, 4, 9] RigidHub True YCond True
+     u 4 p1 True p2 True p3x True L_u [3, 6, 7, 10] RigidHub True YCond True
+     u 5 p1 False p2 True p3x True L_u [0, 1, 2, 6, 7, 11] RigidHub False YCond None
+     u 6 p1 True p2 True p3x True L_u [2, 4, 5, 8, 9, 11] RigidHub True YCond True
+     u 7 p1 True p2 True p3x True L_u [2, 4, 5, 8, 9, 11] RigidHub True YCond True
+     u 8 p1 False p2 True p3x True L_u [0, 1, 2, 6, 7, 11] RigidHub False YCond None
+     u 9 p1 True p2 True p3x True L_u [3, 6, 7, 10] RigidHub True YCond True
+     u 10 p1 True p2 True p3x True L_u [0, 1, 4, 9] RigidHub True YCond True
+     u 11 p1 True p2 True p3x True L_u [0, 1, 5, 6, 7, 8] RigidHub True YCond True
+   RESULT {'PinObsY': True, 'PinX': True, 'RigidHub': True}
+   matching graph: reps 6 edges 8 cycle rank 3
+== CE(12,[2, 5, 6]): n = 12, edges = 31
+   G, Gc connected: True True ; diam G = 2 ; diam Gc = 2
+   H1 rank 6 of 6 orbits: True
+   reps = 6, |E(M)| = 8, components(M) = 1, cycle rank = 3, non-zero classes = 7
+   non-cut classes with the full diagonal tie: 0  => notWD (for this tau): False
+   invariance under cut shifts (tie and separation): True
+   RESULT CE(12,[2, 5, 6]): tied non-cut classes surviving every card's fractional test = 0  => in WF via this tau: True
