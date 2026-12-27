@@ -1,0 +1,70 @@
+import json, sys, os
+HERE='/tmp/claude-1000/s/425738153279/scratchpad/r73leaf/'
+REPO='/home/db/repositories/recon_conjecture/'
+lv=json.load(open(HERE+'leaves.json'))
+D=lv['D']; E=lv['E']
+texts=[t for p,t in D['leaves']]
+mode=sys.argv[1] if len(sys.argv)>1 else 'full'
+R='conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r'
+body=open(HERE+'gen/body.lean').read()
+# round-59 proof of C15 ∧ C16 ⇒ C13
+a=open(REPO+'notes/sketches/'+R+'/audit_body.lean.txt').read()
+i=a.index('theorem notDWC1_of_h1c'); j=a.index('@PROBES@')
+r59=a[i:j].rstrip()
+old_head='''theorem notDWC1_of_h1c (n : ℕ) (G : SimpleGraph (Fin n)) (h : H1C n G) : NotDWC1 n G := by
+  classical
+  obtain ⟨⟨τ, hinv, haut, hH1⟩, hcyc⟩ := h'''
+new_head='''/-- **C15 ∧ C16 ⇒ C13** (round 59, `audit_dwc1.lean`, copied; only the header is adapted). -/
+theorem notDWC1_of_h1c (n : ℕ) (G : SimpleGraph (Fin n)) (h15 : C15 n G) (h16 : C16 n G) :
+    C13 n G := by
+  classical
+  obtain ⟨τ, hinv, haut, hH1⟩ := h15
+  have hcyc := h16'''
+assert old_head in r59
+r59=r59.replace(old_head,new_head)
+drop=[3,6,13]
+keep=[i for i in range(26) if i not in drop]
+probes=''
+imports=''
+if mode=='full':
+    imports='\n'.join('import Recon.Statements.S_'+X['id'] for X in (D,E))
+    for tag,X in (('D',D),('E',E)):
+        L=X['leaves']
+        core=' ∧\n    '.join('('+L[i][1]+')' for i in keep)
+        def acc(i):
+            k=keep.index(i)
+            return 'h'+'.2'*k+('.1' if k<len(keep)-1 else '')
+        # rebuild nested term following the paths
+        def build(prefix):
+            sub=[(i,p) for i,(p,t) in enumerate(L) if p.startswith(prefix)]
+            if len(sub)==1 and sub[0][1]==prefix:
+                i=sub[0][0]
+                if i==3: return '(notP_of_notD n G '+acc(5)+')'
+                if i==6: return '(notN_of_h1c n G '+acc(15)+' '+acc(16)+')'
+                if i==13: return '(notDWC1_of_h1c n G '+acc(15)+' '+acc(16)+')'
+                return acc(i)
+            return '⟨'+build(prefix+'.1')+', '+build(prefix+'.2')+'⟩'
+        fwd='⟨'+', '.join('h'+L[i][0] for i in keep)+'⟩'
+        probes+=f'''
+/-- The {tag}-leaf core: the 23 conjuncts other than C3, C6 and C13 (verbatim texts). -/
+def Core{tag} (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+    {core}
+
+/-- The {tag} leaf class is the 23-conjunct core: C3, C6 and C13 are consequences of C5, C15, C16. -/
+theorem leaf_core_{tag} : ∃ C : (n : ℕ) → SimpleGraph (Fin n) → Prop,
+    Recon.Statements.S_{X['id']} = Recon.ClassReconstructible C ∧
+    ∀ n (G : SimpleGraph (Fin n)), C n G ↔ Core{tag} n G :=
+  ⟨_, rfl, fun n G => ⟨fun h => {fwd}, fun h => {build('')}⟩⟩
+'''
+    probes+='\n'+'\n'.join('#print axioms Recon.Scratch.R73Leaf.'+x for x in ['notN_of_h1c','notP_of_notD','notDWC1_of_h1c','tau_of_walk_eq','cardIsoWalkEq','h1_no_pseudosimilar','card_iso_orbit','leaf_core_D','leaf_core_E'])+'\n'
+else:
+    probes='\n'.join('#print axioms Recon.Scratch.R73Leaf.'+x for x in ['notN_of_h1c','notP_of_notD','notDWC1_of_h1c','cardIsoWalkEq','h1_no_pseudosimilar'])+'\n'
+out=body.replace('@IMPORTS@',imports).replace('@R59@',r59).replace('@PROBES@',probes)
+h1w='(∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)'
+assert h1w in texts[15]
+out=out.replace('@H1W@',h1w)
+for i in (3,5,6,13,15,16):
+    out=out.replace('@C%d@'%i, texts[i])
+name='r73_leaf.lean' if mode=='full' else 'r73_leaf_core.lean'
+open(REPO+'lean/Recon/Scratch/'+R+'/'+name,'w').write(out)
+print('written',name,len(out))

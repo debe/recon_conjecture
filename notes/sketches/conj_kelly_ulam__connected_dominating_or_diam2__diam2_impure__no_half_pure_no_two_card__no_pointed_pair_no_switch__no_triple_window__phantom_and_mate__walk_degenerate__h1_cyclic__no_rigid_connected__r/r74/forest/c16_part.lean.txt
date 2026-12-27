@@ -1,0 +1,19 @@
+/-- The matching graph of τ is a forest ⇒ every subset of its edges is a cut. -/
+theorem mg_cut (n : ℕ) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hac : (SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))).IsAcyclic)
+    (Q : Finset (Sym2 (Fin n)))
+    (hQ : (Q : Set (Sym2 (Fin n))) ⊆ (SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))).edgeSet) :
+    ∃ S : Finset (Fin n), Q = ((SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))) ⊓ SimpleGraph.fromRel (fun i j => i ∈ S ∧ j ∉ S)).edgeSet.toFinite.toFinset :=
+  forest_cut _ hac Q hQ
+
+/-- C24 ⇒ C16: an H1 involution with an acyclic matching graph would make every `Q` a cut,
+which is exactly the class C24 negates. -/
+theorem c16_of_c24 (n : ℕ) (G : SimpleGraph (Fin n)) (h24 : C24 n G) : C16 n G := by
+  intro τ hτ hac
+  apply h24
+  exact ⟨τ, hτ, fun Q hQ _ _ => mg_cut n G τ hac Q hQ⟩
+
+/-- The form requested in the r73 handoff (C15 is not needed). -/
+theorem c16_of_c15_c24 (n : ℕ) (G : SimpleGraph (Fin n)) (_h15 : C15 n G) (h24 : C24 n G) :
+    C16 n G :=
+  c16_of_c24 n G h24

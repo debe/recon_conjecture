@@ -1,0 +1,25 @@
+== K10 n 16 |Aut(G)| 2
+   T+ : (True, '(u,v)=(0,4) |S1|=0 |S2|=2')
+   RigidPair   (degree-separated reps, rigid reps, first): (80, 70, (0, 4))
+   W3 : (True, '(u,v,w)=(0, 1, 12) |T1|=0 |T2|=2')
+   RigidTriple (triple reps, rigid reps, first): (1692, 1016, (0, 4, 1))
+== half6 n 12 |Aut(G)| 2
+   T+ : (False, '')
+   RigidPair   (degree-separated reps, rigid reps, first): (50, 0, None)
+   W3 : (True, '(u,v,w)=(0, 2, 1) |T1|=0 |T2|=4')
+   RigidTriple (triple reps, rigid reps, first): (660, 40, (0, 2, 7))
+== halfz5 n 16 |Aut(G)| 2
+   T+ : (True, '(u,v)=(0,10) |S1|=0 |S2|=2')
+   RigidPair   (degree-separated reps, rigid reps, first): (85, 14, (0, 10))
+   W3 : (True, '(u,v,w)=(0, 2, 1) |T1|=0 |T2|=2')
+   RigidTriple (triple reps, rigid reps, first): (1680, 304, (0, 2, 6))
+== A n 18 |Aut(G)| 2
+   T+ : (True, '(u,v)=(0,6) |S1|=0 |S2|=4')
+   RigidPair   (degree-separated reps, rigid reps, first): (40, 20, (0, 6))
+   W3 : (True, '(u,v,w)=(0, 6, 1) |T1|=0 |T2|=4')
+   RigidTriple (triple reps, rigid reps, first): (2448, 388, (0, 6, 1))
+== W2 n 19 |Aut(G)| 2
+   T+ : (True, '(u,v)=(0,6) |S1|=0 |S2|=2')
+   RigidPair   (degree-separated reps, rigid reps, first): (118, 113, (0, 6))
+   W3 : (True, '(u,v,w)=(0, 1, 16) |T1|=0 |T2|=2')
+   RigidTriple (triple reps, rigid reps, first): (2910, 1961, (0, 6, 1))

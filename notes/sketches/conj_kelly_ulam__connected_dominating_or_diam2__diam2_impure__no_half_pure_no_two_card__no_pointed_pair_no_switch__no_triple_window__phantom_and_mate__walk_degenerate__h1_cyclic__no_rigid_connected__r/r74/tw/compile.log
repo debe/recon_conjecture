@@ -1,0 +1,53 @@
+borg schedule: J1975 queued 2 CPU 8182 MiB
+borg schedule: J1975 running 2 CPU 8227 MiB backend="affinity"
+r74_tw.lean:72:0: warning: automatically included section variable(s) unused in theorem `Recon.Scratch.R74TW.Es_ne`:
+  [Fintype ι]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype ι] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+r74_tw.lean:214:6: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+r74_tw.lean:284:40: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+r74_tw.lean:284:40: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+r74_tw.lean:291:13: warning: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+r74_tw.lean:291:22: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+r74_tw.lean:291:34: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+r74_tw.lean:579:17: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+r74_tw.lean:661:17: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+'Recon.Scratch.R74TW.schur2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R74TW.twoCardSchur' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R74TW.twoCard_common_walkEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R74TW.pp_fst_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R74TW.swap_only_tau' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R74TW.tplus_of_rigidPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R74TW.no_rigidPair_of_C7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R74TW.tt_fst_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R74TW.w3_of_rigidTriple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R74TW.no_rigidTriple_of_C10' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J1975 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1975 finished status=0 wall_ms=4910
+exit 0

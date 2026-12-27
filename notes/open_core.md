@@ -201,3 +201,8 @@ StarConstant ⟺ reconstructibility of real-H1 graphs with one rigid orbit; gene
 D-cyc, Lean-first (`docs/lean-first.md`): build directly against the open sub-cases of
 the checked consumer, reduce by cases where a sub-case is genuinely smaller, then port to
 E-cyc. D-noH1 and E-noH1 stay parked until a new formal reduction is on the table.
+
+- Rounds 72–74 (local compiles, nothing checked): Kocay forms (`oddSplitTarget_iff_kocay`),
+  `card_iso_orbit`, leaf down to 22 conjuncts, `no_det_of_c11` (leaf members have drn ≥ 3).
+  Right-polarity residuals: `∃ u ≠ v, TwoCardDet` (PC+) and `ResidualRigidTriple` (W3). Both
+  need control of 2-card isomorphisms under H1. noH1 leaves: exact forms only, dead end logged.

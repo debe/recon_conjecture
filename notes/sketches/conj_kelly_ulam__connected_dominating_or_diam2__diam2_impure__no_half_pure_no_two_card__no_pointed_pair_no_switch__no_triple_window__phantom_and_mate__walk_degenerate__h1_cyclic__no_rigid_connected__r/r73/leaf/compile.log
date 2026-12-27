@@ -1,0 +1,11 @@
+'Recon.Scratch.R73Leaf.notN_of_h1c' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R73Leaf.notP_of_notD' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R73Leaf.notDWC1_of_h1c' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R73Leaf.tau_of_walk_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R73Leaf.cardIsoWalkEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R73Leaf.h1_no_pseudosimilar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R73Leaf.card_iso_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R73Leaf.leaf_core_D' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R73Leaf.leaf_core_E' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J1946 finished status=0 wall_ms=5914
+real	0m5,943s

@@ -1,0 +1,15 @@
+== hz(4,8) n 20 graph6 S?bFFb~?F`}A{D{F]BW^wBv_NTg]do]ek |Aut| 2
+   C0 (D2 form): (True, 'diam=2 codiam=2')
+   H1: rank U = 11, |Aut| = 2, H1 involutions: 1  cyclic MG: [True]
+   T+ (c_PP): (False, '')
+   W3 (c_TW): (True, '(u,v,w)=(0, 2, 1) |T1|=0 |T2|=2')
+== hz(4,11) n 20 graph6 S?bFFb~?F`}A{F{F}B_^`BtGNPw]ew]{o |Aut| 2
+   C0 (D2 form): (True, 'diam=2 codiam=2')
+   H1: rank U = 11, |Aut| = 2, H1 involutions: 1  cyclic MG: [True]
+   T+ (c_PP): (False, '')
+   W3 (c_TW): (True, '(u,v,w)=(0, 2, 1) |T1|=0 |T2|=2')
+== hz(5,0) n 24 graph6 W?AEFBo}F~_?}B}@~?voH}@nwF?N{?Nh{FtU@|ZGNit_}mw |Aut| 2
+   C0 (D2 form): (True, 'diam=2 codiam=2')
+   H1: rank U = 13, |Aut| = 2, H1 involutions: 1  cyclic MG: [True]
+   T+ (c_PP): (False, '')
+   W3 (c_TW): (True, '(u,v,w)=(0, 2, 1) |T1|=0 |T2|=2')

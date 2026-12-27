@@ -1,0 +1,3 @@
+half(3) n=6  T+: fast False literal False  (0.0s)
+          W3: fast True literal True  (0.0s)
+half(4) n=8  T+: fast False literal False  (1.3s)

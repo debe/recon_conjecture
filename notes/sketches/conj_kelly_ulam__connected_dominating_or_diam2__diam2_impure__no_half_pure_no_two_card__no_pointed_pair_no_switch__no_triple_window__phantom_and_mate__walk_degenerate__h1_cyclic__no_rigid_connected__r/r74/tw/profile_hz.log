@@ -1,0 +1,38 @@
+borg schedule: J1974 queued 2 CPU 1024 MiB
+borg schedule: J1974 running 2 CPU 9083 MiB backend="affinity"
+== hz(4,8) n 20 edges 94 graph6 S?bFFb~?F`}A{D{F]BW^wBv_NTg]do]ek
+   r44 conjunct values (True = leaf conjunct holds): {'C0': True, 'P': False, 'D': False, 'N': True, 'GLUE': False, 'PP': True, 'SW': False, 'AB': True, 'CR1': True, 'WR': False, 'BS4': None, 'TW': False, 'PH': False, 'H1': True, 'CYC': True, 'RC': False, 'g': False, 'q': False, 'p': False}
+   |Aut| 2 verdict {'D-noH1': 'no', 'D-cyc': 'no'} fails ['P', 'GLUE', 'D', 'SW', 'TW', 'PH', 'WR'] undecided ['BS4']
+== hz(4,8) n = 20 edges 94 D2 (diam G, diam Gc <= 2): True
+   |Aut| = 2  nontrivial involutions: 1
+   tau [7, 6, 5, 4, 3, 2, 1, 0, 8, 9, 15, 16, 17, 18, 19, 10, 11, 12, 13, 14] H1 holds
+     u 0 p1 True p2 True p3x True L_u [1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] RigidHub True YCond True
+     u 1 p1 False p2 True p3x True L_u [0, 2, 5, 7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] RigidHub False YCond None
+     u 2 p1 True p2 False p3x True L_u [0, 1, 6, 7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] RigidHub True YCond None
+     u 3 p1 False p2 True p3x True L_u [0, 7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] RigidHub False YCond None
+     u 4 p1 False p2 True p3x True L_u [0, 7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] RigidHub False YCond None
+     u 5 p1 True p2 False p3x True L_u [0, 1, 6, 7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] RigidHub True YCond None
+     u 6 p1 False p2 True p3x True L_u [0, 2, 5, 7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] RigidHub False YCond None
+     u 7 p1 True p2 True p3x True L_u [1, 2, 3, 4, 5, 6, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] RigidHub True YCond True
+     u 10 p1 True p2 True p3x True L_u [0, 1, 2, 3, 4, 5, 6, 7, 11, 13, 14, 16, 18, 19] RigidHub True YCond True
+     u 11 p1 True p2 True p3x True L_u [0, 1, 2, 3, 4, 5, 6, 7, 10, 13, 15, 18] RigidHub True YCond True
+     u 12 p1 True p2 True p3x True L_u [0, 1, 2, 3, 4, 5, 6, 7, 13, 18] RigidHub True YCond True
+     u 13 p1 True p2 True p3x True L_u [0, 1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 15, 16, 17] RigidHub True YCond True
+     u 14 p1 True p2 True p3x True L_u [0, 1, 2, 3, 4, 5, 6, 7, 10, 15] RigidHub True YCond True
+     u 15 p1 True p2 True p3x True L_u [0, 1, 2, 3, 4, 5, 6, 7, 11, 13, 14, 16, 18, 19] RigidHub True YCond True
+     u 16 p1 True p2 True p3x True L_u [0, 1, 2, 3, 4, 5, 6, 7, 10, 13, 15, 18] RigidHub True YCond True
+     u 17 p1 True p2 True p3x True L_u [0, 1, 2, 3, 4, 5, 6, 7, 13, 18] RigidHub True YCond True
+     u 18 p1 True p2 True p3x True L_u [0, 1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 15, 16, 17] RigidHub True YCond True
+     u 19 p1 True p2 True p3x True L_u [0, 1, 2, 3, 4, 5, 6, 7, 10, 15] RigidHub True YCond True
+   RESULT {'PinObsY': True, 'PinX': True, 'RigidHub': True}
+   matching graph: reps 9 edges 29 cycle rank 21
+== hz(4,8): n = 20, edges = 94
+   G, Gc connected: True True ; diam G = 2 ; diam Gc = 2
+   H1 rank 11 of 11 orbits: True
+   reps = 9, |E(M)| = 29, components(M) = 1, cycle rank = 21, non-zero classes = 2097151
+   non-cut classes with the full diagonal tie: 0  => notWD (for this tau): False
+   invariance under cut shifts (tie and separation): True
+   RESULT hz(4,8): tied non-cut classes surviving every card's fractional test = 0  => in WF via this tau: True
+borg schedule: J1974 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J1974 finished status=0 wall_ms=110023
+exit 0

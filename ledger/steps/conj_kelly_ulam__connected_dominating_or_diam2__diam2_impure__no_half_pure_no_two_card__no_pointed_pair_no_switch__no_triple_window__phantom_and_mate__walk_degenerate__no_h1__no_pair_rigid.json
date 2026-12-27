@@ -17,7 +17,14 @@
   "children": [],
   "reductions": [],
   "negated_twin": "conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1__no_pair_rigid_neg",
-  "dead_ends": [],
+  "dead_ends": [
+    {
+      "approach": "r73 Kocay 1.5 + walk profiles without H1",
+      "reason": "missing_lemma: exact forms only (faithfulClass_iff, walk_kocay, gram_iff_ties, local compile); split off ApexHagosDet compiles but remainder not consumed. notes/sketches/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__no_h1/r73_noh1/handoff.md",
+      "by": "debe/r73",
+      "at": "2026-12-27T18:49:56+00:00"
+    }
+  ],
   "sketches": [],
   "checked": null,
   "refuted": null,

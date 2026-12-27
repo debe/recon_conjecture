@@ -1,0 +1,56 @@
+import re, sys
+R = sys.argv[1]; SP = sys.argv[2]
+src = open(f'lean/Recon/Scratch/{R}/r73_leaf.lean').read()
+txt = open(f'notes/sketches/{R}/r73/leaf/conjuncts_D.txt').read()
+parts = re.split(r'^--- (C\d+) \(len \d+\)\n', txt, flags=re.M)
+d = {parts[i]: parts[i+1].strip() for i in range(1, len(parts), 2)}
+lines = src.split('\n')
+# drop #print lines and the final end
+keep = [l for l in lines if not l.startswith('#print') and l != 'end Recon.Scratch.R73Leaf']
+while keep and keep[-1] == '':
+    keep.pop()
+body = '\n'.join(keep)
+body = body.replace('namespace Recon.Scratch.R73Leaf', 'namespace Recon.Scratch.R74Forest')
+body = body.replace('/-! Round 73, line LEAF (thinker draft; nothing here is checked).',
+  '/-! Round 74, line FOREST (builder draft; nothing here is checked). Sections up to `leaf_core_E`\nare copied verbatim from `r73_leaf.lean` (round 73, line LEAF); the forest-cut section is new.\n\nOriginal r73 header:')
+def core(name):
+    m = re.search(r'^def Core' + name + r' \(n : ℕ\) \(G : SimpleGraph \(Fin n\)\) : Prop :=\n((?:    .*\n)+)', src, flags=re.M)
+    cl = [l.strip() for l in m.group(1).rstrip('\n').split('\n')]
+    cl = [l[:-2] if l.endswith(' ∧') else l for l in cl]
+    assert len(cl) == 23
+    assert cl[13] == '(' + d['C16'] + ')' and cl[21] == '(' + d['C24'] + ')'
+    return cl
+new = []
+new.append(open(f'{SP}/forest_part.lean').read())
+new.append('/-- C24: negated `…__r__r__wf` (verbatim). -/')
+new.append('def C24 (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=\n  ' + d['C24'] + '\n')
+new.append(open(f'{SP}/c16_part.lean').read())
+for name in ['D', 'E']:
+    cl = core(name)
+    cl22 = cl[:13] + cl[14:]
+    new.append(f'/-- The {name}-leaf 22-conjunct core: `Core{name}` without C16 (verbatim texts). -/')
+    new.append(f'def Core{name}22 (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=\n' + ' ∧\n'.join('    ' + l for l in cl22) + '\n')
+    hs = [f'c{i}' for i in range(23)]
+    pat = '⟨' + ', '.join(hs) + '⟩'
+    hs22 = hs[:13] + hs[14:]
+    pat22 = '⟨' + ', '.join(hs22) + '⟩'
+    rebuilt = hs[:13] + ['c16_of_c24 n G c21'] + hs[14:]
+    stmt = re.search(r'theorem leaf_core_' + name + r' : ∃ C : \(n : ℕ\) → SimpleGraph \(Fin n\) → Prop,\n    (Recon\.Statements\.\S+) = Recon\.ClassReconstructible C', src).group(1)
+    new.append(f'''theorem core{name}_iff_22 (n : ℕ) (G : SimpleGraph (Fin n)) : Core{name} n G ↔ Core{name}22 n G := by
+  constructor
+  · rintro {pat}
+    exact {pat22}
+  · rintro {pat22}
+    exact ⟨{', '.join(rebuilt)}⟩
+
+/-- The {name} leaf class is the 22-conjunct core: C3, C6, C13 and C16 are redundant. -/
+theorem leaf_core22_{name} : ∃ C : (n : ℕ) → SimpleGraph (Fin n) → Prop,
+    {stmt} = Recon.ClassReconstructible C ∧
+    ∀ n (G : SimpleGraph (Fin n)), C n G ↔ Core{name}22 n G := by
+  obtain ⟨C, hC, hiff⟩ := leaf_core_{name}
+  exact ⟨C, hC, fun n G => (hiff n G).trans (core{name}_iff_22 n G)⟩
+''')
+for t in ['forest_cut_parity', 'forest_cut', 'mg_cut', 'c16_of_c24', 'c16_of_c15_c24', 'coreD_iff_22', 'coreE_iff_22', 'leaf_core22_D', 'leaf_core22_E', 'leaf_core_D', 'leaf_core_E', 'notN_of_h1c', 'notDWC1_of_h1c']:
+    new.append(f'#print axioms Recon.Scratch.R74Forest.{t}')
+new.append('\nend Recon.Scratch.R74Forest\n')
+open(f'lean/Recon/Scratch/{R}/r74_forest.lean', 'w').write(body + '\n\n' + '\n'.join(new))

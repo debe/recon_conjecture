@@ -1,0 +1,65 @@
+theorem forest_cut_parity {V : Type*} [Fintype V] (M : SimpleGraph V) (hM : M.IsAcyclic) :
+    ∀ Q : Finset (Sym2 V), (Q : Set (Sym2 V)) ⊆ M.edgeSet →
+      ∃ S : Finset V, ∀ a b : V, (s(a, b) ∈ Q ↔ M.Adj a b ∧ ¬ (a ∈ S ↔ b ∈ S)) := by
+  classical
+  intro Q
+  induction Q using Finset.induction_on with
+  | empty =>
+    intro _
+    exact ⟨∅, fun a b => by simp⟩
+  | @insert e Q heQ ih =>
+    intro hsub
+    obtain ⟨S, hS⟩ := ih (fun x hx => hsub (Finset.mem_coe.2 (Finset.mem_insert_of_mem hx)))
+    have he : e ∈ M.edgeSet := hsub (Finset.mem_coe.2 (Finset.mem_insert_self e Q))
+    induction e using Sym2.ind with
+    | h a b =>
+    have hab : M.Adj a b := he
+    have hbr : ¬ (M.deleteEdges {s(a, b)}).Reachable a b :=
+      isBridge_iff.1 (isAcyclic_iff_forall_adj_isBridge.1 hM hab)
+    let T : Finset V := Finset.univ.filter (fun x => (M.deleteEdges {s(a, b)}).Reachable a x)
+    have hT : ∀ x y : V, M.Adj x y → (¬ (x ∈ T ↔ y ∈ T) ↔ s(x, y) = s(a, b)) := by
+      intro x y hxy
+      constructor
+      · intro hne
+        by_contra hxe
+        apply hne
+        have hadj : (M.deleteEdges {s(a, b)}).Adj x y := by
+          simp [deleteEdges_adj, hxy, hxe]
+        simp only [T, Finset.mem_filter, Finset.mem_univ, true_and]
+        exact ⟨fun h => h.trans hadj.reachable, fun h => h.trans hadj.symm.reachable⟩
+      · intro hxe
+        have haT : a ∈ T := by simp [T]
+        have hbT : b ∉ T := by simpa [T] using hbr
+        rcases Sym2.eq_iff.1 hxe with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+        · tauto
+        · tauto
+    refine ⟨Finset.univ.filter (fun x => ¬ (x ∈ S ↔ x ∈ T)), fun x y => ?_⟩
+    simp only [Finset.mem_insert, Finset.mem_filter, Finset.mem_univ, true_and]
+    by_cases hxy : M.Adj x y
+    · have h1 := hT x y hxy
+      have h2 := hS x y
+      by_cases hxe : s(x, y) = s(a, b)
+      · have hq : s(x, y) ∉ Q := hxe ▸ heQ
+        tauto
+      · tauto
+    · have : s(x, y) ∉ insert s(a, b) Q := fun h => hxy (hsub (Finset.mem_coe.2 h))
+      simp only [Finset.mem_insert] at this
+      tauto
+
+/-- Edge-set form, as in C24. -/
+theorem forest_cut {V : Type*} [Fintype V] (M : SimpleGraph V) (hM : M.IsAcyclic)
+    (Q : Finset (Sym2 V)) (hQ : (Q : Set (Sym2 V)) ⊆ M.edgeSet) :
+    ∃ S : Finset V, Q = (M ⊓ SimpleGraph.fromRel (fun i j => i ∈ S ∧ j ∉ S)).edgeSet.toFinite.toFinset := by
+  obtain ⟨S, hS⟩ := forest_cut_parity M hM Q hQ
+  refine ⟨S, ?_⟩
+  ext e
+  rw [Set.Finite.mem_toFinset]
+  induction e using Sym2.ind with
+  | h a b =>
+  rw [hS a b, mem_edgeSet, inf_adj, fromRel_adj]
+  constructor
+  · rintro ⟨h1, h2⟩
+    exact ⟨h1, h1.ne, by tauto⟩
+  · rintro ⟨h1, _, h2⟩
+    exact ⟨h1, by tauto⟩
+
