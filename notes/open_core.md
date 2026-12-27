@@ -193,6 +193,8 @@ StarConstant ⟺ reconstructibility of real-H1 graphs with one rigid orbit; gene
 - Rounds 67–69: no new field needed (fodder audit); toral blocks reduce to cost; the fixed-card
   arena removes the n ceiling but its residual is the `__q`/ML wall (`TransportTarget`); a closing
   argument must use a moved card (`notes/rounds/69.md`).
+- Rounds 70–71: moved-card trichotomy; the odd branch is equivalent to the G-only
+  `OddSplitTarget` (Kocay shape); `h1_card_similar` compiled (`notes/rounds/71.md`).
 
 ## Next target
 
