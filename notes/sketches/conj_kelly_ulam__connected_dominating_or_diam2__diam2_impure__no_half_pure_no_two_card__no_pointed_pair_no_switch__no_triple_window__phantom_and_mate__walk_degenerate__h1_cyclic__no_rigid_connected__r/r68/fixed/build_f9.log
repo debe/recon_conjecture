@@ -1,0 +1,13 @@
+seed 1 attempt 1 filter counts {'h1': 2, 'metric': 1, 'cyc': 1, 'aut': 1, 'recog': 1}
+graph6 PlzTrnjtxYbsxCuGycNOd?ro
+edge list: [(0, 1), (0, 3), (0, 4), (0, 5), (0, 6), (0, 8), (0, 9), (0, 12), (0, 13), (0, 14), (0, 15), (1, 2), (1, 4), (1, 5), (1, 7), (1, 8), (1, 9), (1, 12), (1, 13), (1, 14), (1, 15), (2, 3), (2, 4), (2, 6), (2, 7), (2, 8), (2, 10), (2, 12), (2, 15), (3, 5), (3, 6), (3, 7), (3, 9), (3, 11), (3, 13), (3, 14), (4, 6), (4, 8), (4, 10), (4, 11), (4, 13), (4, 15), (5, 7), (5, 9), (5, 10), (5, 11), (5, 12), (5, 14), (6, 7), (6, 8), (6, 9), (6, 11), (6, 16), (7, 8), (7, 9), (7, 10), (7, 16), (8, 9), (8, 11), (8, 13), (8, 14), (9, 10), (9, 12), (9, 15), (10, 16), (11, 16), (12, 13), (12, 15), (12, 16), (13, 14), (13, 16), (14, 15)]
+(1) tau = swap 2i <-> 2i+1 (i < 8), fixes 16: involutive automorphism ok; |Aut G| = 2
+(2) H1 part 3 (exact nullspace, dim 8 ): True ; rank W = 9 = orbits 9 ; degrees [6, 7, 8, 9, 10, 11]
+(3) (conn G, conn Gc, diam G, diam Gc) = (True, True, 2, 2)
+(4) MG edges [(0, 2), (0, 6), (2, 4), (2, 8), (2, 10), (2, 12), (2, 14), (4, 6), (4, 8), (4, 12), (4, 14), (6, 10), (8, 10), (8, 12), (8, 14), (12, 14)] ; cyclic: True ; connected: True
+(5) quotient automorphisms of G - x: 2 => `__q` hypothesis at the only fixed vertex: False ; a non-trivial one moves {(14, 15): (12, 13), (12, 13): (14, 15)}
+(6) walk0: classes on G - x = 8 (orbits of G - x: 8); N(x) union of classes: True; mixed classes: []
+(6) seededCR: classes on G - x = 8 (orbits of G - x: 8); N(x) union of classes: True; mixed classes: []
+(6) plainCR: classes on G - x = 7 (orbits of G - x: 8); N(x) union of classes: False; mixed classes: [[12, 13, 14, 15]]
+    N(x) = [6, 7, 10, 11, 12, 13]
+(7) WD: classes of E(MG) mod cuts = 511; non-cut classes with the full diagonal tie = 0 => WDCond HOLDS for tau

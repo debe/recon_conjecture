@@ -1,0 +1,469 @@
+/-! ## 2. Goal 2: the residual at a fixed vertex as a quotient symmetry; two fixed vertices -/
+
+/-- `f` fixes `x` and is an isomorphism from `X - x` onto `Y - x`. -/
+def IsoOff (X Y : SimpleGraph (Fin n)) (x : Fin n) (f : Equiv.Perm (Fin n)) : Prop :=
+  f x = x ∧ ∀ a b, a ≠ x → b ≠ x → (Y.Adj (f a) (f b) ↔ X.Adj a b)
+
+lemma perm_apply_inv (f : Equiv.Perm (Fin n)) (a : Fin n) : f (f⁻¹ a) = a :=
+  f.apply_symm_apply a
+
+lemma isoOff_ne {X Y : SimpleGraph (Fin n)} {x : Fin n} {f : Equiv.Perm (Fin n)}
+    (h : IsoOff X Y x f) {a : Fin n} (ha : a ≠ x) : f a ≠ x :=
+  fun h' => ha (f.injective (h'.trans h.1.symm))
+
+lemma isoOff_mul {X Y Z : SimpleGraph (Fin n)} {x : Fin n} {f f' : Equiv.Perm (Fin n)}
+    (h₁ : IsoOff X Y x f) (h₂ : IsoOff Y Z x f') : IsoOff X Z x (f' * f) :=
+  ⟨by rw [Equiv.Perm.mul_apply, h₁.1, h₂.1], fun a b ha hb => by
+    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply,
+      h₂.2 _ _ (isoOff_ne h₁ ha) (isoOff_ne h₁ hb)]
+    exact h₁.2 a b ha hb⟩
+
+lemma isoOff_inv {X Y : SimpleGraph (Fin n)} {x : Fin n} {f : Equiv.Perm (Fin n)}
+    (h : IsoOff X Y x f) : IsoOff Y X x f⁻¹ := by
+  have hx : f⁻¹ x = x := by
+    rw [Equiv.Perm.inv_eq_iff_eq]
+    exact h.1.symm
+  refine ⟨hx, fun a b ha hb => ?_⟩
+  have ha' : f⁻¹ a ≠ x := fun h' => ha (by rw [← h.1, ← h', perm_apply_inv])
+  have hb' : f⁻¹ b ≠ x := fun h' => hb (by rw [← h.1, ← h', perm_apply_inv])
+  have h2 := h.2 (f⁻¹ a) (f⁻¹ b) ha' hb'
+  rw [perm_apply_inv, perm_apply_inv] at h2
+  exact h2.symm
+
+lemma isoOff_one (X : SimpleGraph (Fin n)) (x : Fin n) : IsoOff X X x 1 :=
+  ⟨rfl, fun _ _ _ _ => Iff.rfl⟩
+
+lemma isoOff_pow {X : SimpleGraph (Fin n)} {x : Fin n} {f : Equiv.Perm (Fin n)}
+    (h : IsoOff X X x f) : ∀ k : ℕ, IsoOff X X x (f ^ k)
+  | 0 => by
+    rw [pow_zero]
+    exact isoOff_one X x
+  | k + 1 => by
+    rw [pow_succ]
+    exact isoOff_mul h (isoOff_pow h k)
+
+lemma isoOff_extE (G K : SimpleGraph (Fin n)) (x : Fin n)
+    (ψ : Recon.card G x ≃g Recon.card K x) : IsoOff G K x (extE ψ) :=
+  ⟨extE_a ψ, fun a b ha hb => extE_adj ψ a b ha hb⟩
+
+/-- Extension (the permutation form of `fixed_extend`). -/
+theorem isoOff_extend (G K : SimpleGraph (Fin n)) (x : Fin n) (f : Equiv.Perm (Fin n))
+    (h : IsoOff G K x f) (hN : ∀ z, z ≠ x → (K.Adj x (f z) ↔ G.Adj x z)) :
+    Nonempty (G ≃g K) := by
+  refine ⟨{ toEquiv := f, map_rel_iff' := ?_ }⟩
+  intro a b
+  show K.Adj (f a) (f b) ↔ G.Adj a b
+  by_cases ha : a = x
+  · by_cases hb : b = x
+    · rw [ha, hb, h.1]
+      simp
+    · rw [ha, h.1]
+      exact hN b hb
+  · by_cases hb : b = x
+    · rw [hb, h.1, K.adj_comm, G.adj_comm]
+      exact hN a ha
+    · exact h.2 a b ha hb
+
+/-! ### The dihedral dichotomy for two involutions -/
+
+lemma dihedral_conj {Γ : Type*} [Group Γ] (τ τ' : Γ) (hτ : τ * τ = 1) (hτ' : τ' * τ' = 1)
+    (k : ℕ) : τ * (τ * τ') ^ k = ((τ * τ') ^ k)⁻¹ * τ := by
+  have hτi : τ⁻¹ = τ := inv_eq_of_mul_eq_one_right hτ
+  have hτi' : τ'⁻¹ = τ' := inv_eq_of_mul_eq_one_right hτ'
+  have hconj : τ * (τ * τ') * τ⁻¹ = (τ * τ')⁻¹ := by
+    rw [mul_inv_rev, hτi, hτi', ← mul_assoc, hτ, one_mul]
+  have hpow : τ * (τ * τ') ^ k * τ⁻¹ = ((τ * τ') ^ k)⁻¹ := by
+    rw [← conj_pow, hconj, inv_pow]
+  rw [← hpow]
+  group
+
+/-- Odd case: the two involutions are conjugate by a power of their product. -/
+lemma dihedral_odd {Γ : Type*} [Group Γ] (τ τ' : Γ) (hτ : τ * τ = 1) (hτ' : τ' * τ' = 1)
+    (h : Odd (orderOf (τ * τ'))) : ∃ k : ℕ, ((τ * τ') ^ k)⁻¹ * τ * (τ * τ') ^ k = τ' := by
+  obtain ⟨m, hm⟩ := h
+  refine ⟨m + 1, ?_⟩
+  have h2 := dihedral_conj τ τ' hτ hτ' (m + 1)
+  have hexp : m + 1 + (m + 1) = orderOf (τ * τ') + 1 := by omega
+  calc ((τ * τ') ^ (m + 1))⁻¹ * τ * (τ * τ') ^ (m + 1)
+      = τ * (τ * τ') ^ (m + 1) * (τ * τ') ^ (m + 1) := by rw [h2]
+    _ = τ * (τ * τ') ^ (orderOf (τ * τ') + 1) := by rw [mul_assoc, ← pow_add, hexp]
+    _ = τ * (τ * τ') := by rw [pow_succ, pow_orderOf_eq_one, one_mul]
+    _ = τ' := by rw [← mul_assoc, hτ, one_mul]
+
+/-- Even case: a central involution `ζ ≠ 1` of the dihedral group, and `ζ = τ` only if `τ' = 1`. -/
+lemma dihedral_even {Γ : Type*} [Group Γ] (τ τ' : Γ) (hτ : τ * τ = 1) (hτ' : τ' * τ' = 1)
+    (h : Even (orderOf (τ * τ'))) (h0 : 0 < orderOf (τ * τ')) :
+    ∃ m : ℕ, (τ * τ') ^ m * (τ * τ') ^ m = 1 ∧ (τ * τ') ^ m ≠ 1 ∧
+      τ * (τ * τ') ^ m = (τ * τ') ^ m * τ ∧ ((τ * τ') ^ m = τ → τ' = 1) := by
+  obtain ⟨m, hm⟩ := h
+  have hsq : (τ * τ') ^ m * (τ * τ') ^ m = 1 := by rw [← pow_add, ← hm, pow_orderOf_eq_one]
+  have hinv : ((τ * τ') ^ m)⁻¹ = (τ * τ') ^ m := inv_eq_of_mul_eq_one_right hsq
+  have hcomm : τ * (τ * τ') ^ m = (τ * τ') ^ m * τ := by
+    rw [dihedral_conj τ τ' hτ hτ' m, hinv]
+  refine ⟨m, hsq, pow_ne_one_of_lt_orderOf (by omega) (by omega), hcomm, fun hz => ?_⟩
+  have hc : τ * (τ * τ') = (τ * τ') * τ := by
+    have hcm := ((Commute.refl (τ * τ')).pow_left m).eq
+    rw [hz] at hcm
+    exact hcm
+  have h1 := dihedral_conj τ τ' hτ hτ' 1
+  rw [pow_one, hc] at h1
+  have h2 : (τ * τ') = (τ * τ')⁻¹ := mul_right_cancel h1
+  have h3 : (τ * τ') ^ 2 = 1 := by
+    rw [pow_two]
+    nth_rewrite 2 [h2]
+    exact mul_inv_cancel _
+  have h4 : orderOf (τ * τ') ∣ 2 := orderOf_dvd_of_pow_eq_one h3
+  have h5 : orderOf (τ * τ') ≤ 2 := Nat.le_of_dvd (by norm_num) h4
+  have hm1 : m = 1 := by omega
+  rw [hm1, pow_one] at hz
+  have h6 : τ * τ' = τ * 1 := by rw [mul_one]; exact hz
+  exact mul_left_cancel h6
+
+/-! ### The dichotomy for the card map at a fixed vertex -/
+
+/-- The unsigned type bits of every pair agree in `K` and in `G`. -/
+lemma types_tie (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (g : ∀ x, Recon.card G x ≃g Recon.card K x) (u y : Fin n) :
+    ((K.Adj u y ∧ K.Adj u (τ y)) ↔ (G.Adj u y ∧ G.Adj u (τ y))) ∧
+    ((K.Adj u y ∨ K.Adj u (τ y)) ↔ (G.Adj u y ∨ G.Adj u (τ y))) := by
+  classical
+  obtain ⟨hΔ, -, -, -⟩ := aligned_facts hn G K τ h1 g
+  have h := hΔ u y
+  simp only [SimpleGraph.adjMatrix_apply] at h
+  by_cases a : K.Adj u y <;> by_cases b : K.Adj u (τ y) <;> by_cases c : G.Adj u y <;>
+    by_cases d : G.Adj u (τ y) <;> simp [a, b, c, d] at h ⊢
+
+/-- **Dichotomy (dihedral trick).**  Integral H1, `K` identically card-aligned, `τ x = x`.
+Either some isomorphism `G - x → K - x` commutes with `τ`, or the card `G - x` has an involutive
+automorphism `ζ ≠ 1` commuting with `τ`, and `ζ = τ` only if `τ` is the identity. -/
+theorem card_map_dichotomy (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (g : ∀ x, Recon.card G x ≃g Recon.card K x) (x : Fin n) (hx : τ x = x) :
+    (∃ e : Equiv.Perm (Fin n), IsoOff G K x e ∧ ∀ v, e (τ v) = τ (e v)) ∨
+    (∃ ζ : Equiv.Perm (Fin n), IsoOff G G x ζ ∧ (∀ v, ζ (ζ v) = v) ∧ ζ ≠ 1 ∧
+      (∀ v, ζ (τ v) = τ (ζ v)) ∧ (ζ = τ → ∀ v, τ v = v)) := by
+  have hKaut := aligned_aut hn G τ h1 K (fun v => ⟨g v⟩)
+  let T : Equiv.Perm (Fin n) := τ
+  let φ : Equiv.Perm (Fin n) := extE (g x)
+  have hT2 : T * T = 1 := Equiv.ext fun v => h1.1 v
+  have hφ : IsoOff G K x φ := isoOff_extE G K x (g x)
+  have hTG : IsoOff G G x T := ⟨hx, fun a b _ _ => h1.2.1 a b⟩
+  have hTK : IsoOff K K x T := ⟨hx, fun a b _ _ => hKaut a b⟩
+  have hT' : IsoOff G G x (φ⁻¹ * T * φ) := isoOff_mul hφ (isoOff_mul hTK (isoOff_inv hφ))
+  have hT'2 : (φ⁻¹ * T * φ) * (φ⁻¹ * T * φ) = 1 := by
+    have e : (φ⁻¹ * T * φ) * (φ⁻¹ * T * φ) = φ⁻¹ * (T * T) * φ := by group
+    rw [e, hT2]
+    group
+  have hρ : IsoOff G G x (T * (φ⁻¹ * T * φ)) := isoOff_mul hT' hTG
+  rcases Nat.even_or_odd (orderOf (T * (φ⁻¹ * T * φ))) with hev | hodd
+  · right
+    obtain ⟨m, hsq, hne, hcomm, hz⟩ := dihedral_even T (φ⁻¹ * T * φ) hT2 hT'2 hev (orderOf_pos _)
+    refine ⟨(T * (φ⁻¹ * T * φ)) ^ m, isoOff_pow hρ m, fun v => ?_, hne, fun v => ?_, fun h => ?_⟩
+    · exact Equiv.Perm.congr_fun hsq v
+    · exact (Equiv.Perm.congr_fun hcomm v).symm
+    · have h' : φ⁻¹ * T * φ = 1 := hz h
+      have h'' : T = 1 := by
+        have e : T = φ * (φ⁻¹ * T * φ) * φ⁻¹ := by group
+        rw [e, h']
+        group
+      intro v
+      exact Equiv.Perm.congr_fun h'' v
+  · left
+    obtain ⟨k, hk⟩ := dihedral_odd T (φ⁻¹ * T * φ) hT2 hT'2 hodd
+    refine ⟨φ * ((T * (φ⁻¹ * T * φ)) ^ k)⁻¹, isoOff_mul (isoOff_inv (isoOff_pow hρ k)) hφ, ?_⟩
+    have hc : T * (φ * ((T * (φ⁻¹ * T * φ)) ^ k)⁻¹)
+        = (φ * ((T * (φ⁻¹ * T * φ)) ^ k)⁻¹) * T := by
+      generalize (T * (φ⁻¹ * T * φ)) ^ k = δ at hk ⊢
+      have e1 : T * (φ * δ⁻¹) = φ * (φ⁻¹ * T * φ) * δ⁻¹ := by group
+      rw [e1, ← hk]
+      group
+    intro v
+    exact (Equiv.Perm.congr_fun hc v).symm
+
+/-- A `τ`-commuting isomorphism `G - x → K - x` preserves the unsigned type of every pair off `x`:
+it has the shape of a witness of the negated `__q` clause at `x`. -/
+theorem comm_quot (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (g : ∀ x, Recon.card G x ≃g Recon.card K x) (x : Fin n) (hx : τ x = x)
+    (e : Equiv.Perm (Fin n)) (he : IsoOff G K x e) (hc : ∀ v, e (τ v) = τ (e v))
+    (a b : Fin n) (ha : a ≠ x) (hb : b ≠ x) :
+    ((G.Adj (e a) (e b) ∧ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∧ G.Adj a (τ b))) ∧
+    ((G.Adj (e a) (e b) ∨ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∨ G.Adj a (τ b))) := by
+  have ht := types_tie hn G K τ h1 g (e a) (e b)
+  have hτb : τ b ≠ x := fun h => hb ((fix_iff τ x hx b).mp h)
+  have h2 := he.2 a b ha hb
+  have h3 := he.2 a (τ b) ha hτb
+  rw [hc b] at h3
+  rw [← ht.1, ← ht.2, h2, h3]
+  exact ⟨Iff.rfl, Iff.rfl⟩
+
+/-- **Sharper residual at one fixed vertex.**  Integral H1, `K` identically card-aligned and not
+isomorphic to `G`, `τ x = x`.  Then
+(A) some permutation `e` fixing `x` and commuting with `τ` is an isomorphism `G - x → K - x`,
+    preserves the unsigned type of every pair off `x`, moves the neighbourhood of `x`, and is not
+    orbitwise (a witness of the negated `__q` clause at `x` that transports the twist); or
+(B) the card `G - x` has an involutive automorphism `ζ ∉ {1, τ}` commuting with `τ`. -/
+theorem residual_dichotomy (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (g : ∀ x, Recon.card G x ≃g Recon.card K x) (hno : ¬ Nonempty (G ≃g K))
+    (x : Fin n) (hx : τ x = x) :
+    (∃ e : Equiv.Perm (Fin n), IsoOff G K x e ∧ (∀ v, e (τ v) = τ (e v)) ∧
+      (∀ a b, a ≠ x → b ≠ x →
+        ((G.Adj (e a) (e b) ∧ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∧ G.Adj a (τ b))) ∧
+        ((G.Adj (e a) (e b) ∨ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∨ G.Adj a (τ b)))) ∧
+      (∃ z, z ≠ x ∧ ¬ (G.Adj x (e z) ↔ G.Adj x z)) ∧ ¬ (∀ v, e v = v ∨ e v = τ v)) ∨
+    (∃ ζ : Equiv.Perm (Fin n), IsoOff G G x ζ ∧ (∀ v, ζ (ζ v) = v) ∧ ζ ≠ 1 ∧ ζ ≠ τ ∧
+      (∀ v, ζ (τ v) = τ (ζ v))) := by
+  classical
+  rcases card_map_dichotomy hn G K τ h1 g x hx with ⟨e, he, hc⟩ | ⟨ζ, hζ, hinv, hne, hc, hτ⟩
+  · left
+    have hmove : ∃ z, z ≠ x ∧ ¬ (G.Adj x (e z) ↔ G.Adj x z) := by
+      by_contra hnone
+      apply hno
+      refine isoOff_extend G K x e he (fun z hz => ?_)
+      rw [fixed_nbr hn G K τ h1 g x hx]
+      by_contra hadj
+      exact hnone ⟨z, hz, hadj⟩
+    refine ⟨e, he, hc, fun a b ha hb => comm_quot hn G K τ h1 g x hx e he hc a b ha hb, hmove,
+      fun horb => ?_⟩
+    obtain ⟨z, -, hz⟩ := hmove
+    apply hz
+    rcases horb z with h | h
+    · rw [h]
+    · rw [h]
+      have := h1.2.1 x z
+      rw [hx] at this
+      exact this
+  · right
+    refine ⟨ζ, hζ, hinv, hne, fun h => ?_, hc⟩
+    apply hno
+    have hfix := hτ h
+    refine isoOff_extend G K x 1 ⟨rfl, fun a b _ _ => ?_⟩ (fun z _ => ?_)
+    · have ht := (types_tie hn G K τ h1 g a b).1
+      rw [hfix b] at ht
+      simpa using ht
+    · exact fixed_nbr hn G K τ h1 g x hx z
+
+/-- **Statement probe (a candidate Prop, truth unknown; NOT a theorem).**  Case (A) of
+`residual_dichotomy` as an obligation: an identically card-aligned `K` whose card at a `τ`-fixed
+`x` is the transport of `G - x` along a `τ`-commuting permutation is isomorphic to `G`. -/
+def TransportTarget : Prop := ∀ (n : ℕ), 3 ≤ n → ∀ (G K : SimpleGraph (Fin n))
+  (τ : Fin n ≃ Fin n), H1 G τ → ∀ x : Fin n, τ x = x → ∀ e : Equiv.Perm (Fin n),
+  IsoOff G K x e → (∀ v, e (τ v) = τ (e v)) → (∀ z, K.Adj x z ↔ G.Adj x z) →
+  (∀ v, Nonempty (Recon.card G v ≃g Recon.card K v)) → Nonempty (G ≃g K)
+
+/-- Conditional consumer of the probe: given `TransportTarget`, an identically card-aligned `K`
+of an integral-H1 graph with a `τ`-fixed `x` is isomorphic to `G`, or the card `G - x` has an
+involutive automorphism `ζ ∉ {1, τ}` commuting with `τ`. -/
+theorem iso_or_cardInv_of_transportTarget (ht : TransportTarget) (hn : 3 ≤ n)
+    (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (g : ∀ x, Recon.card G x ≃g Recon.card K x) (x : Fin n) (hx : τ x = x) :
+    Nonempty (G ≃g K) ∨
+    (∃ ζ : Equiv.Perm (Fin n), IsoOff G G x ζ ∧ (∀ v, ζ (ζ v) = v) ∧ ζ ≠ 1 ∧ ζ ≠ τ ∧
+      (∀ v, ζ (τ v) = τ (ζ v))) := by
+  classical
+  by_cases hiso : Nonempty (G ≃g K)
+  · exact Or.inl hiso
+  · rcases residual_dichotomy hn G K τ h1 g hiso x hx with ⟨e, he, hc, -, -, -⟩ | hB
+    · exact absurd (ht n hn G K τ h1 x hx e he hc (fixed_nbr hn G K τ h1 g x hx)
+        (fun v => ⟨g v⟩)) hiso
+    · exact Or.inr hB
+
+/-! ### Two fixed vertices -/
+
+/-- **Two fixed vertices, the relation.**  Let `e`, `e'` be `τ`-commuting isomorphisms
+`G - x → K - x` and `G - x' → K - x'` at two distinct `τ`-fixed vertices, with `e' x = x`.  Then
+`e'⁻¹ * e` commutes with `τ`, maps moved vertices to moved vertices, is an automorphism of the
+moved part of `G`, and `e` moves the neighbourhood of `x` at a moved vertex exactly where
+`e'⁻¹ * e` does. -/
+theorem pair_relation (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (g : ∀ x, Recon.card G x ≃g Recon.card K x) (x x' : Fin n) (hxx' : x ≠ x')
+    (hx : τ x = x) (hx' : τ x' = x')
+    (e e' : Equiv.Perm (Fin n)) (he : IsoOff G K x e) (he' : IsoOff G K x' e')
+    (hc : ∀ v, e (τ v) = τ (e v)) (hc' : ∀ v, e' (τ v) = τ (e' v)) (hx'x : e' x = x) :
+    (∀ v, (e'⁻¹ * e) (τ v) = τ ((e'⁻¹ * e) v)) ∧
+    (∀ v, τ v ≠ v → τ ((e'⁻¹ * e) v) ≠ (e'⁻¹ * e) v) ∧
+    (∀ a b, τ a ≠ a → τ b ≠ b → (G.Adj ((e'⁻¹ * e) a) ((e'⁻¹ * e) b) ↔ G.Adj a b)) ∧
+    (∀ v, τ v ≠ v → (G.Adj x ((e'⁻¹ * e) v) ↔ G.Adj x (e v))) := by
+  classical
+  have hcinv : ∀ v, e'⁻¹ (τ v) = τ (e'⁻¹ v) := by
+    intro v
+    rw [Equiv.Perm.inv_eq_iff_eq, hc', perm_apply_inv]
+  have hcomm : ∀ v, (e'⁻¹ * e) (τ v) = τ ((e'⁻¹ * e) v) := by
+    intro v
+    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hc, hcinv]
+  have hmoved : ∀ v, τ v ≠ v → τ ((e'⁻¹ * e) v) ≠ (e'⁻¹ * e) v := by
+    intro v hv h
+    rw [← hcomm] at h
+    exact hv ((e'⁻¹ * e).injective h)
+  have hne : ∀ (y : Fin n), τ y = y → ∀ v, τ v ≠ v → v ≠ y := by
+    rintro y hy v hv rfl
+    exact hv hy
+  have hemoved : ∀ v, τ v ≠ v → τ (e v) ≠ e v := by
+    intro v hv h
+    rw [← hc] at h
+    exact hv (e.injective h)
+  refine ⟨hcomm, hmoved, fun a b ha hb => ?_, fun v hv => ?_⟩
+  · rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply,
+      (isoOff_inv he').2 (e a) (e b) (hne x' hx' _ (hemoved a ha)) (hne x' hx' _ (hemoved b hb))]
+    exact he.2 a b (hne x hx a ha) (hne x hx b hb)
+  · have h2 := he'.2 x ((e'⁻¹ * e) v) hxx' (hne x' hx' _ (hmoved v hv))
+    rw [hx'x, Equiv.Perm.mul_apply, perm_apply_inv,
+      fixed_nbr hn G K τ h1 g x hx] at h2
+    exact h2.symm
+
+/-- **Two fixed vertices, the residual (all alternatives are statements about `G` alone).**
+Integral H1 with exactly two `τ`-fixed vertices `x ≠ x'`, `K` identically card-aligned and not
+isomorphic to `G`.  Then
+(i) some permutation `γ` fixing the fixed vertices, commuting with `τ` and preserving adjacency
+    among the moved vertices moves the neighbourhood of `x` at a moved vertex (so it is not
+    orbitwise: the hypothesis shape of the moved-part rigidity clauses of the leaf fails); or
+(ii) one of the two cards `G - x`, `G - x'` has an involutive automorphism `ζ ∉ {1, τ}` commuting
+    with `τ`. -/
+theorem two_fixed_residual (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (g : ∀ x, Recon.card G x ≃g Recon.card K x) (hno : ¬ Nonempty (G ≃g K))
+    (x x' : Fin n) (hxx' : x ≠ x') (hx : τ x = x) (hx' : τ x' = x')
+    (hF : ∀ v, τ v = v → v = x ∨ v = x') :
+    (∃ γ : Equiv.Perm (Fin n), (∀ v, τ v = v → γ v = v) ∧ (∀ v, γ (τ v) = τ (γ v)) ∧
+      (∀ a b, τ a ≠ a → τ b ≠ b → (G.Adj (γ a) (γ b) ↔ G.Adj a b)) ∧
+      (∃ z, τ z ≠ z ∧ ¬ (G.Adj x (γ z) ↔ G.Adj x z)) ∧ ¬ (∀ v, γ v = v ∨ γ v = τ v)) ∨
+    (∃ y, (y = x ∨ y = x') ∧ ∃ ζ : Equiv.Perm (Fin n), IsoOff G G y ζ ∧ (∀ v, ζ (ζ v) = v) ∧
+      ζ ≠ 1 ∧ ζ ≠ τ ∧ (∀ v, ζ (τ v) = τ (ζ v))) := by
+  rcases residual_dichotomy hn G K τ h1 g hno x hx with ⟨e, he, hc, -, ⟨z, hz, hmv⟩, -⟩ | hB
+  swap
+  · exact Or.inr ⟨x, Or.inl rfl, hB⟩
+  rcases residual_dichotomy hn G K τ h1 g hno x' hx' with ⟨e', he', hc', -, -, -⟩ | hB'
+  swap
+  · exact Or.inr ⟨x', Or.inr rfl, hB'⟩
+  left
+  have hex' : e x' = x' := by
+    have hfix : τ (e x') = e x' := by rw [← hc, hx']
+    rcases hF _ hfix with h | h
+    · exact absurd h (isoOff_ne he hxx'.symm)
+    · exact h
+  have he'x : e' x = x := by
+    have hfix : τ (e' x) = e' x := by rw [← hc', hx]
+    rcases hF _ hfix with h | h
+    · exact h
+    · exact absurd h (isoOff_ne he' hxx')
+  obtain ⟨p1, -, p3, p4⟩ := pair_relation hn G K τ h1 g x x' hxx' hx hx' e e' he he' hc hc' he'x
+  have hzm : τ z ≠ z := by
+    intro hfix
+    rcases hF z hfix with h | h
+    · exact hz h
+    · rw [h, hex'] at hmv
+      exact hmv Iff.rfl
+  have hmv' : ¬ (G.Adj x ((e'⁻¹ * e) z) ↔ G.Adj x z) := by
+    rw [p4 z hzm]
+    exact hmv
+  refine ⟨e'⁻¹ * e, fun v hv => ?_, p1, p3, ⟨z, hzm, hmv'⟩, fun horb => ?_⟩
+  · rcases hF v hv with h | h
+    · rw [h, Equiv.Perm.mul_apply, he.1, Equiv.Perm.inv_eq_iff_eq, he'x]
+    · rw [h, Equiv.Perm.mul_apply, hex', Equiv.Perm.inv_eq_iff_eq, he'.1]
+  · apply hmv'
+    rcases horb z with h | h
+    · rw [h]
+    · rw [h]
+      have := h1.2.1 x z
+      rw [hx] at this
+      exact this
+
+/-! ## 3. The fixed-point-free case: what survives at a `τ`-invariant pair `{u, τ u}` -/
+
+/-- Deleting the `τ`-invariant pair `{u, τ u}` keeps `τ`-invariance. -/
+lemma del2_inv (A : Matrix (Fin n) (Fin n) ℤ) (τ : Fin n ≃ Fin n) (hτ : ∀ v, τ (τ v) = v)
+    (hA : ∀ a b, A (τ a) (τ b) = A a b) (u a b : Fin n) :
+    del (del A u) (τ u) (τ a) (τ b) = del (del A u) (τ u) a b := by
+  have e1 : ∀ c, τ c = τ u ↔ c = u := fun c => τ.apply_eq_iff_eq
+  have e2 : ∀ c, τ c = u ↔ c = τ u := fun c =>
+    ⟨fun h => by rw [← h, hτ], fun h => by rw [h, hτ]⟩
+  simp only [del_apply, hA, e1, e2]
+  by_cases h1 : a = u <;> by_cases h2 : a = τ u <;> by_cases h3 : b = u <;>
+    by_cases h4 : b = τ u <;> simp [h1, h2, h3, h4]
+
+/-- Deleting the pair keeps the `τ`-antisymmetry of the rows of the difference. -/
+lemma del2_rows (AG AK : Matrix (Fin n) (Fin n) ℤ) (τ : Fin n ≃ Fin n) (hτ : ∀ v, τ (τ v) = v)
+    (hΔ : ∀ a y, AK a (τ y) - AG a (τ y) = -(AK a y - AG a y)) (u a y : Fin n) :
+    del (del AK u) (τ u) a (τ y) - del (del AG u) (τ u) a (τ y)
+      = -(del (del AK u) (τ u) a y - del (del AG u) (τ u) a y) := by
+  have e1 : ∀ c, τ c = τ u ↔ c = u := fun c => τ.apply_eq_iff_eq
+  have e2 : ∀ c, τ c = u ↔ c = τ u := fun c =>
+    ⟨fun h => by rw [← h, hτ], fun h => by rw [h, hτ]⟩
+  simp only [del_apply, e1, e2]
+  by_cases h1 : a = u <;> by_cases h2 : a = τ u <;> by_cases h3 : y = u <;>
+    by_cases h4 : y = τ u <;> simp [h1, h2, h3, h4, hΔ]
+
+/-- **The arena principle survives at a `τ`-invariant pair, free tier only.**  Integral H1, `K`
+identically card-aligned, `u` any vertex.  Every isomorphism `φ` from the pair-card
+`G - {u, τ u}` to the pair-card `K - {u, τ u}` (as deleted matrices) preserves the plain colour
+refinement of `G - {u, τ u}` pointwise.  (No such `φ` is supplied by the deck, and the classes
+are `τ`-invariant, so they never separate `z` from `τ z`.) -/
+theorem pair_plain_preserve (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (g : ∀ x, Recon.card G x ≃g Recon.card K x) (u : Fin n) (φ : Fin n ≃ Fin n)
+    (hφ : ∀ a b, del (del (K.adjMatrix ℤ) u) (τ u) (φ a) (φ b)
+      = del (del (G.adjMatrix ℤ) u) (τ u) a b) (m : ℕ) (z : Fin n) :
+    CRp (del (del (G.adjMatrix ℤ) u) (τ u)) m (φ z) z ∧
+    CRp (del (del (G.adjMatrix ℤ) u) (τ u)) m (τ z) z := by
+  obtain ⟨hΔ, hGi, -, -⟩ := aligned_facts hn G K τ h1 g
+  have hG0 := del2_inv (G.adjMatrix ℤ) τ h1.1 hGi u
+  exact ⟨crs_psi true_equiv _ _ τ hG0 (del2_rows _ _ τ h1.1 hΔ u) (fun _ => trivial) φ hφ
+      (fun _ => trivial) m z,
+    crs_orbit true_equiv _ τ hG0 (fun _ => trivial) m z⟩
+
+/-- **Extension at a pair (what the alignment must deliver).**  A permutation fixing `u` and
+`τ u` that is an isomorphism `G - {u, τ u} → K - {u, τ u}` and carries the neighbourhoods of `u`
+and of `τ u` in `G` onto those in `K` is an isomorphism `G → K`. -/
+theorem pair_extend (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (g : ∀ x, Recon.card G x ≃g Recon.card K x) (u : Fin n) (φ : Equiv.Perm (Fin n))
+    (hu : φ u = u) (hu' : φ (τ u) = τ u)
+    (hφ : ∀ a b, a ≠ u → a ≠ τ u → b ≠ u → b ≠ τ u → (K.Adj (φ a) (φ b) ↔ G.Adj a b))
+    (hN : ∀ z, z ≠ u → z ≠ τ u → (K.Adj u (φ z) ↔ G.Adj u z))
+    (hN' : ∀ z, z ≠ u → z ≠ τ u → (K.Adj (τ u) (φ z) ↔ G.Adj (τ u) z)) :
+    Nonempty (G ≃g K) := by
+  have huu : K.Adj u (τ u) ↔ G.Adj u (τ u) := by
+    have ht := (types_tie hn G K τ h1 g u u).2
+    simpa using ht
+  refine ⟨{ toEquiv := φ, map_rel_iff' := ?_ }⟩
+  intro a b
+  show K.Adj (φ a) (φ b) ↔ G.Adj a b
+  by_cases ha : a = u
+  · subst ha
+    by_cases hb : b = a
+    · subst hb
+      simp
+    · by_cases hb' : b = τ a
+      · subst hb'
+        rw [hu, hu']
+        exact huu
+      · rw [hu]
+        exact hN b hb hb'
+  · by_cases ha' : a = τ u
+    · subst ha'
+      by_cases hb : b = u
+      · subst hb
+        rw [hu, hu', K.adj_comm, G.adj_comm]
+        exact huu
+      · by_cases hb' : b = τ u
+        · subst hb'
+          simp
+        · rw [hu']
+          exact hN' b hb hb'
+    · by_cases hb : b = u
+      · subst hb
+        rw [hu, K.adj_comm, G.adj_comm]
+        exact hN a ha ha'
+      · by_cases hb' : b = τ u
+        · subst hb'
+          rw [hu', K.adj_comm, G.adj_comm]
+          exact hN' a ha ha'
+        · exact hφ a b ha ha' hb hb'
+
+/-- **Why no `τ`-preserved seed can do the recognition at a moved pair.**  At a vertex `u` with a
+matching partner `z` (`u ~ z`, `u ≁ τ z`), the neighbourhood of `u` separates `z` from `τ z`, while
+every relation that `τ` preserves pointwise, refined on a `τ`-invariant matrix, does not. -/
+theorem pair_seed_blind {S : Fin n → Fin n → Prop} (hS : Equivalence S)
+    (A : Matrix (Fin n) (Fin n) ℤ) (τ : Fin n ≃ Fin n)
+    (hA : ∀ a b, A (τ a) (τ b) = A a b) (hτS : ∀ v, S (τ v) v)
+    (G : SimpleGraph (Fin n)) (u z : Fin n) (hz : G.Adj u z) (hz' : ¬ G.Adj u (τ z)) :
+    ¬ (∀ a b : Fin n, (∀ m, CRS S A m a b) → (G.Adj u a ↔ G.Adj u b)) := fun h =>
+  hz' ((h (τ z) z (fun m => crs_orbit hS A τ hA hτS m z)).mpr hz)
+
+end Recon.Scratch.R69A

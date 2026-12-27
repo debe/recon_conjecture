@@ -1,0 +1,330 @@
+
+/-! # ROUND 69 ADDITIONS, line ARENA2 (Parts I and II above are verbatim extracts/copies) -/
+
+namespace Recon.Scratch.R69A
+
+open SimpleGraph
+open Recon.Scratch.R67S Recon.Scratch.R68F
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__walk_diag
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degree_corank_one
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+variable {n : ℕ}
+
+/-! ## 1. Goal 1: rooted homomorphisms avoiding a `τ`-fixed vertex are tied (paid pins) -/
+
+/-- Rooted homomorphisms `F → X` with the root sent to `z` and no vertex sent to `x`: the rooted
+homomorphisms into the card `X - x`. -/
+noncomputable def rhAvoid {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (X : SimpleGraph (Fin n))
+    (x z : Fin n) : ℕ := Nat.card {φ : F →g X // φ ρ = z ∧ ∀ v, φ v ≠ x}
+
+/-- Rooted homomorphisms (as maps) that send every vertex of the list `P` to `x` and no vertex of
+the list `U` to `x`. -/
+noncomputable def pa {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (X : SimpleGraph (Fin n))
+    (x z : Fin n) (P U : List (Fin k)) : ℕ :=
+  csP (fun _ _ => False) F.Adj ρ X z (fun φ => (∀ u ∈ P, φ u = x) ∧ ∀ u ∈ U, φ u ≠ x)
+
+lemma rhAvoid_eq_pa {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (X : SimpleGraph (Fin n))
+    (x z : Fin n) : rhAvoid F ρ X x z = pa F ρ X x z [] (List.finRange k) := by
+  unfold rhAvoid pa csP
+  apply Nat.card_congr
+  exact
+    { toFun := fun ψ => ⟨fun a => ψ.1 a, ⟨ψ.2.1, fun _ _ h => h.elim, fun _ _ h => ψ.1.map_adj h⟩,
+        fun _ hu => absurd hu List.not_mem_nil, fun u _ => ψ.2.2 u⟩
+      invFun := fun φ => ⟨⟨φ.1, fun {a b} h => φ.2.1.2.2 a b h⟩, φ.2.1.1,
+        fun v => φ.2.2.2 v (List.mem_finRange v)⟩
+      left_inv := fun ψ => Subtype.ext (DFunLike.ext _ _ fun _ => rfl)
+      right_inv := fun φ => Subtype.ext rfl }
+
+/-- One step of inclusion–exclusion: a vertex `u` either avoids `x` or is pinned at `x`. -/
+lemma pa_split {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (X : SimpleGraph (Fin n))
+    (x z : Fin n) (P U : List (Fin k)) (u : Fin k) :
+    pa F ρ X x z P U = pa F ρ X x z P (u :: U) + pa F ρ X x z (u :: P) U := by
+  classical
+  unfold pa csP
+  simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
+  rw [← Finset.card_union_of_disjoint]
+  · congr 1
+    ext φ
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union,
+      List.forall_mem_cons]
+    constructor
+    · rintro ⟨hb, hP, hU⟩
+      by_cases h : φ u = x
+      · exact Or.inr ⟨hb, ⟨h, hP⟩, hU⟩
+      · exact Or.inl ⟨hb, hP, h, hU⟩
+    · rintro (⟨hb, hP, -, hU⟩ | ⟨hb, ⟨-, hP⟩, hU⟩) <;> exact ⟨hb, hP, hU⟩
+  · rw [Finset.disjoint_filter]
+    intro φ _ h1 h2
+    simp only [List.forall_mem_cons] at h1 h2
+    exact h1.2.2.1 h2.2.1.1
+
+/-- **Pinned tie at a `τ`-fixed vertex.**  Under the spanning bound `s₀`, if the rooted counts of
+all patterns on at most `m` vertices are tied, then the rooted homomorphisms of a pattern on `k`
+vertices, `k + s₀ ≤ m`, that send a prescribed list of vertices to the `τ`-fixed vertex `x` are
+tied.  The pinned vertices are identified first, so the cost is one spanning pattern whatever the
+number of pins (`pins_tie` with one orbit pin; the orbit of `x` is `{x}`). -/
+lemma pinned_tie (K G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (s₀ m : ℕ)
+    (hspan : SpanBound G τ s₀)
+    (htie : ∀ (k' : ℕ) (F : SimpleGraph (Fin k')) (σ : Fin k'), k' ≤ m →
+      ∀ y, rh F σ K y = rh F σ G y)
+    (x : Fin n) (hx : τ x = x) {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (hk : k + s₀ ≤ m)
+    (z : Fin n) (P : List (Fin k)) :
+    pa F ρ K x z P [] = pa F ρ G x z P [] := by
+  cases P with
+  | nil =>
+    have c : ∀ X : SimpleGraph (Fin n),
+        pa F ρ X x z [] [] = cs (fun _ _ => False) F.Adj ρ X z := fun X =>
+      Nat.card_congr (Equiv.subtypeEquivRight fun φ =>
+        ⟨fun h => h.1, fun h => ⟨h, fun _ hu => absurd hu List.not_mem_nil,
+          fun _ hu => absurd hu List.not_mem_nil⟩⟩)
+    rw [c K, c G]
+    exact cs_tie (fun _ _ => False) F.Adj ρ K G z m (by simp; omega)
+      (fun k' F' σ h => htie k' F' σ h z)
+  | cons p P' =>
+    have c : ∀ X : SimpleGraph (Fin n), pa F ρ X x z (p :: P') []
+        = csP (fun a b => a ∈ p :: P' ∧ b ∈ p :: P') F.Adj ρ X z (Pins τ [(p, x)]) := fun X =>
+      Nat.card_congr (Equiv.subtypeEquivRight fun φ => by
+        constructor
+        · rintro ⟨⟨hρ, -, hA⟩, hP, -⟩
+          refine ⟨⟨hρ, fun u v huv => (hP u huv.1).trans (hP v huv.2).symm, hA⟩, ?_⟩
+          intro q hq
+          rw [List.mem_singleton] at hq
+          subst hq
+          exact Or.inl (hP p (List.mem_cons_self))
+        · rintro ⟨⟨hρ, hE, hA⟩, hpin⟩
+          have hp : φ p = x := by
+            rcases hpin (p, x) (List.mem_singleton.mpr rfl) with h | h
+            · exact h
+            · rw [hx] at h
+              exact h
+          exact ⟨⟨hρ, fun _ _ h => h.elim, hA⟩,
+            fun u hu => (hE u p ⟨hu, List.mem_cons_self⟩).trans hp,
+            fun _ hu => absurd hu List.not_mem_nil⟩)
+    rw [c K, c G]
+    exact pins_tie K G τ s₀ m hspan htie z 1 (Fin k) _ F.Adj ρ [(p, x)] rfl (by simp; omega)
+
+/-- Pinned-and-avoiding counts are tied (induction on the avoiding list, `pa_split`). -/
+lemma pa_tie (K G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (s₀ m : ℕ)
+    (hspan : SpanBound G τ s₀)
+    (htie : ∀ (k' : ℕ) (F : SimpleGraph (Fin k')) (σ : Fin k'), k' ≤ m →
+      ∀ y, rh F σ K y = rh F σ G y)
+    (x : Fin n) (hx : τ x = x) {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (hk : k + s₀ ≤ m)
+    (z : Fin n) : ∀ (U P : List (Fin k)), pa F ρ K x z P U = pa F ρ G x z P U := by
+  intro U
+  induction U with
+  | nil => exact fun P => pinned_tie K G τ s₀ m hspan htie x hx F ρ hk z P
+  | cons u U ih =>
+    intro P
+    have a := pa_split F ρ K x z P U u
+    have b := pa_split F ρ G x z P U u
+    have c := ih P
+    have d := ih (u :: P)
+    omega
+
+/-- **Goal 1, core.**  Under the spanning bound `s₀`, if the rooted counts of all patterns on at
+most `m` vertices are tied between `K` and `G`, then at a `τ`-fixed `x` the rooted homomorphism
+counts into the cards `K - x` and `G - x` of every pattern on `k` vertices, `k + s₀ ≤ m`, are tied
+pointwise. -/
+theorem rhAvoid_tie_core (K G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (s₀ m : ℕ)
+    (hspan : SpanBound G τ s₀)
+    (htie : ∀ (k' : ℕ) (F : SimpleGraph (Fin k')) (σ : Fin k'), k' ≤ m →
+      ∀ y, rh F σ K y = rh F σ G y)
+    (x : Fin n) (hx : τ x = x) {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (hk : k + s₀ ≤ m)
+    (z : Fin n) : rhAvoid F ρ K x z = rhAvoid F ρ G x z := by
+  rw [rhAvoid_eq_pa, rhAvoid_eq_pa]
+  exact pa_tie K G τ s₀ m hspan htie x hx F ρ hk z _ _
+
+/-- **Goal 1 (`fixed_pin_tie`).**  Integral H1, `K` identically card-aligned, spanning cost `s₀`,
+tree-spanning cost `t`, `s₀ + t ≤ n`, `τ x = x`.  For every pattern on `k` vertices with
+`k + 2 * s₀ ≤ n` the rooted homomorphism counts into the cards `K - x` and `G - x` agree at every
+vertex. -/
+theorem fixed_pin_tie (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (K : SimpleGraph (Fin n)) (hcards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card K v))
+    (x : Fin n) (hx : τ x = x)
+    (s₀ t : ℕ) (hspan : SpanBound G τ s₀) (htree : TreeSpan G τ t) (hst : s₀ + t ≤ n)
+    {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (hk : k + 2 * s₀ ≤ n) (z : Fin n) :
+    rhAvoid F ρ K x z = rhAvoid F ρ G x z :=
+  rhAvoid_tie_core K G τ s₀ (n - s₀) hspan
+    (fun k' F' σ hk' y =>
+      pm_cheap_two hn G τ h1 K hcards s₀ t hspan htree hst F' σ (by omega) y)
+    x hx F ρ (by omega) z
+
+/-- The matching-twist form (the statement of the round-68 handoff, with the constant fixed by
+the compiler: `k + 2 * s₀ ≤ n`). -/
+theorem fixed_pin_tie_twist (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (Q : Finset (Sym2 (Fin n)))
+    (hcards : ∀ v, Nonempty (Recon.card G v ≃g Recon.card (TW G τ Q) v))
+    (x : Fin n) (hx : τ x = x)
+    (s₀ t : ℕ) (hspan : SpanBound G τ s₀) (htree : TreeSpan G τ t) (hst : s₀ + t ≤ n)
+    {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (hk : k + 2 * s₀ ≤ n) (z : Fin n) :
+    rhAvoid F ρ (TW G τ Q) x z = rhAvoid F ρ G x z :=
+  fixed_pin_tie hn G τ h1 (TW G τ Q) hcards x hx s₀ t hspan htree hst F ρ hk z
+
+/-! ### Naturality of the avoiding counts -/
+
+/-- A bijection fixing `x` that is an isomorphism off `x` transports the avoiding counts. -/
+lemma rhAvoid_map {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (X Y : SimpleGraph (Fin n))
+    (x : Fin n) (f : Fin n ≃ Fin n) (hfx : f x = x)
+    (hf : ∀ a b, a ≠ x → b ≠ x → (Y.Adj (f a) (f b) ↔ X.Adj a b)) (z : Fin n) :
+    rhAvoid F ρ Y x (f z) = rhAvoid F ρ X x z := by
+  unfold rhAvoid
+  apply Nat.card_congr
+  have hs : ∀ y, y ≠ x → f.symm y ≠ x := fun y hy h => hy (by
+    rw [← hfx, ← h, f.apply_symm_apply])
+  exact
+    { toFun := fun φ => ⟨⟨fun a => f.symm (φ.1 a), fun {a b} h => by
+          have h2 := (hf (f.symm (φ.1 a)) (f.symm (φ.1 b)) (hs _ (φ.2.2 a)) (hs _ (φ.2.2 b)))
+          rw [f.apply_symm_apply, f.apply_symm_apply] at h2
+          exact h2.mp (φ.1.map_adj h)⟩, by
+          show f.symm (φ.1 ρ) = z
+          rw [φ.2.1, f.symm_apply_apply], fun v => hs _ (φ.2.2 v)⟩
+      invFun := fun φ => ⟨⟨fun a => f (φ.1 a), fun {a b} h =>
+          (hf _ _ (φ.2.2 a) (φ.2.2 b)).mpr (φ.1.map_adj h)⟩, by
+          show f (φ.1 ρ) = f z
+          rw [φ.2.1], fun v h => φ.2.2 v (f.injective (h.trans hfx.symm))⟩
+      left_inv := fun φ => Subtype.ext (DFunLike.ext _ _ fun a => f.apply_symm_apply (φ.1 a))
+      right_inv := fun φ => Subtype.ext (DFunLike.ext _ _ fun a => f.symm_apply_apply (φ.1 a)) }
+
+/-- The avoiding counts are natural along a card isomorphism at `x` (extended by `x ↦ x`). -/
+lemma rhAvoid_card {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (G K : SimpleGraph (Fin n))
+    (x : Fin n) (ψ : Recon.card G x ≃g Recon.card K x) (z : Fin n) :
+    rhAvoid F ρ K x (extE ψ z) = rhAvoid F ρ G x z :=
+  rhAvoid_map F ρ G K x (extE ψ) (extE_a ψ) (fun a b ha hb => extE_adj ψ a b ha hb) z
+
+/-- The avoiding counts are invariant under an automorphism fixing `x`. -/
+lemma rhAvoid_aut {k : ℕ} (F : SimpleGraph (Fin k)) (ρ : Fin k) (G : SimpleGraph (Fin n))
+    (x : Fin n) (τ : Fin n ≃ Fin n) (hx : τ x = x) (haut : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b)
+    (z : Fin n) : rhAvoid F ρ G x (τ z) = rhAvoid F ρ G x z :=
+  rhAvoid_map F ρ G G x τ hx (fun a b _ _ => haut a b) z
+
+/-! ### The paid seed and its reconstructible class -/
+
+/-- The pattern seed of range `c` at `x`: equal rooted homomorphism counts into the card `G - x`
+for every rooted pattern on at most `c` vertices. -/
+def patSeed (G : SimpleGraph (Fin n)) (x : Fin n) (c : ℕ) : Fin n → Fin n → Prop :=
+  fun z z' => ∀ (k : ℕ) (F : SimpleGraph (Fin k)) (ρ : Fin k), k ≤ c →
+    rhAvoid F ρ G x z = rhAvoid F ρ G x z'
+
+/-- The arena seed: closed-walk counts of the card (free, every length) and rooted pattern counts
+of the card (paid, range `c`). -/
+def arenaSeed (G : SimpleGraph (Fin n)) (x : Fin n) (c : ℕ) : Fin n → Fin n → Prop :=
+  by classical exact (fun z z' => walkSeed (del (G.adjMatrix ℤ) x) z z' ∧ patSeed G x c z z')
+
+lemma arenaSeed_equiv (G : SimpleGraph (Fin n)) (x : Fin n) (c : ℕ) :
+    Equivalence (arenaSeed G x c) := by
+  classical
+  exact ⟨fun _ => ⟨fun _ => rfl, fun _ _ _ _ => rfl⟩,
+    fun h => ⟨fun k => (h.1 k).symm, fun k F ρ hk => (h.2 k F ρ hk).symm⟩,
+    fun h h' => ⟨fun k => (h.1 k).trans (h'.1 k),
+      fun k F ρ hk => (h.2 k F ρ hk).trans (h'.2 k F ρ hk)⟩⟩
+
+/-- **Paid recognition at `x`.**  The neighbourhood of the `τ`-fixed vertex `x` is a union of
+classes of the colour refinement of `G - x` started from the arena seed of range `c`. -/
+def FixedPatRecog (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (x : Fin n) (c : ℕ) : Prop :=
+  by classical exact (τ x = x ∧ ∀ z z' : Fin n, z ≠ x → z' ≠ x →
+    (∀ m : ℕ, CRS (arenaSeed G x c) (del (G.adjMatrix ℤ) x) m z z') → (G.Adj x z ↔ G.Adj x z'))
+
+/-! ### A finer seed gives a finer refinement (closes the item left open in round 68) -/
+
+lemma ind_pos' {p : Prop} (h : p) : ind p = 1 := by simp [ind, h]
+
+lemma ind_neg' {p : Prop} (h : ¬ p) : ind p = 0 := by simp [ind, h]
+
+/-- A row sum into a coarse class is the sum of the row sums into the fine classes it contains
+(one representative `rep q` per fine class). -/
+lemma class_decomp (C C' : Fin n → Fin n → Prop) (hC : Equivalence C) (hC' : Equivalence C')
+    (hsub : ∀ a b, C a b → C' a b) (A : Matrix (Fin n) (Fin n) ℤ) (w : Fin n) :
+    ∃ (ι : Type) (_ : Fintype ι) (rep : ι → Fin n), ∀ z : Fin n,
+      ∑ y, A z y * ind (C' y w) = ∑ q, ind (C' (rep q) w) * ∑ y, A z y * ind (C y (rep q)) := by
+  classical
+  let s : Setoid (Fin n) := ⟨C, hC⟩
+  haveI : Fintype (Quotient s) := Fintype.ofFinite _
+  refine ⟨Quotient s, inferInstance, fun q => q.out, fun z => ?_⟩
+  have key : ∀ y, ind (C' y w) = ∑ q : Quotient s, ind (C y q.out) * ind (C' q.out w) := by
+    intro y
+    have hy : C (Quotient.mk s y).out y := Quotient.mk_out (s := s) y
+    rw [Finset.sum_eq_single (Quotient.mk s y)]
+    · rw [ind_pos' (hC.symm hy), one_mul]
+      exact ind_congr ⟨fun h => hC'.trans (hsub _ _ hy) h,
+        fun h => hC'.trans (hsub _ _ (hC.symm hy)) h⟩
+    · intro q _ hq
+      rw [ind_neg', zero_mul]
+      intro hcq
+      apply hq
+      rw [← Quotient.out_eq q]
+      exact (Quotient.sound (s := s) hcq).symm
+    · intro h
+      exact absurd (Finset.mem_univ _) h
+  calc ∑ y, A z y * ind (C' y w)
+      = ∑ y, ∑ q : Quotient s, A z y * (ind (C y q.out) * ind (C' q.out w)) := by
+        refine Finset.sum_congr rfl fun y _ => ?_
+        rw [key y, Finset.mul_sum]
+    _ = ∑ q : Quotient s, ∑ y, A z y * (ind (C y q.out) * ind (C' q.out w)) := Finset.sum_comm
+    _ = ∑ q : Quotient s, ind (C' q.out w) * ∑ y, A z y * ind (C y q.out) := by
+        refine Finset.sum_congr rfl fun q _ => ?_
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun y _ => ?_
+        ring
+
+/-- **Seed monotonicity.**  A finer seed gives a finer refinement, round by round. -/
+theorem crs_mono {S S' : Fin n → Fin n → Prop} (hS : Equivalence S) (hS' : Equivalence S')
+    (hSS' : ∀ a b, S a b → S' a b) (A : Matrix (Fin n) (Fin n) ℤ) :
+    ∀ (m : ℕ) (z z' : Fin n), CRS S A m z z' → CRS S' A m z z'
+  | 0, z, z', h => hSS' z z' h
+  | m + 1, z, z', h => ⟨crs_mono hS hS' hSS' A m z z' h.1, fun w => by
+      obtain ⟨ι, _, rep, hdec⟩ := class_decomp (CRS S A m) (CRS S' A m)
+        ⟨crs_refl hS A m, fun {a b} h => crs_symm hS A m a b h,
+          fun {a b c} h1 h2 => crs_trans hS A m a b c h1 h2⟩
+        ⟨crs_refl hS' A m, fun {a b} h => crs_symm hS' A m a b h,
+          fun {a b c} h1 h2 => crs_trans hS' A m a b c h1 h2⟩
+        (fun a b hab => crs_mono hS hS' hSS' A m a b hab) A w
+      rw [hdec z, hdec z']
+      exact Finset.sum_congr rfl fun q _ => by rw [h.2 (rep q)]⟩
+
+/-- Free recognition implies paid recognition at every range. -/
+theorem fixedPatRecog_of_cr (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (x : Fin n) (c : ℕ)
+    (h : FixedCRRecog G τ x) : FixedPatRecog G τ x c := by
+  classical
+  obtain ⟨hx, hr⟩ := h
+  exact ⟨hx, fun z z' hz hz' hcr => hr z z' hz hz' (fun m =>
+    crs_mono (arenaSeed_equiv G x c) (walkSeed_equiv _) (fun a b hab => hab.1) _ m z z' (hcr m))⟩
+
+
+/-- **Goal 1 (consumer).**  Integral H1, spanning cost `s₀`, tree-spanning cost `t`,
+`s₀ + t ≤ n`, and paid recognition at a `τ`-fixed `x` with range `n - 2 * s₀`: every identically
+card-aligned graph is isomorphic to `G`. -/
+theorem fixedPatRecog_iso (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (g : ∀ x, Recon.card G x ≃g Recon.card K x)
+    (s₀ t : ℕ) (hspan : SpanBound G τ s₀) (htree : TreeSpan G τ t) (hst : s₀ + t ≤ n)
+    (x : Fin n) (hrec : FixedPatRecog G τ x (n - 2 * s₀)) : Nonempty (G ≃g K) := by
+  classical
+  obtain ⟨hx, hr⟩ := hrec
+  have hGi : ∀ a b, G.adjMatrix ℤ (τ a) (τ b) = G.adjMatrix ℤ a b := fun a b => by
+    simp only [SimpleGraph.adjMatrix_apply, h1.2.1]
+  have hG0 := del_inv _ τ hGi x hx
+  refine fixed_seed_iso hn G K τ h1 g x hx (arenaSeed G x (n - 2 * s₀)) (arenaSeed_equiv G x _)
+    (fun u => ⟨walkSeed_orbit _ τ hG0 u, fun k F ρ _ => rhAvoid_aut F ρ G x τ hx h1.2.1 u⟩)
+    (fun z => ⟨fun k => ?_, fun k F ρ hk => ?_⟩) hr
+  · rw [← fixed_walk_tie hn G K τ h1 g x hx k (extE (g x) z)]
+    exact fixed_card_transport G K x (g x) k z
+  · have hpos := ρ.pos
+    rw [← fixed_pin_tie hn G τ h1 K (fun v => ⟨g v⟩) x hx s₀ t hspan htree hst F ρ (by omega)
+      (extE (g x) z)]
+    exact rhAvoid_card F ρ G K x (g x) z
+
+/-- The class of Goal 1. -/
+def FixedPatClass : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => ∃ (τ : Fin n ≃ Fin n) (s₀ t : ℕ), H1 G τ ∧ SpanBound G τ s₀ ∧ TreeSpan G τ t ∧
+    s₀ + t ≤ n ∧ ∃ x : Fin n, FixedPatRecog G τ x (n - 2 * s₀)
+
+/-- **Goal 1 (class).**  Every graph of `FixedPatClass` is reconstructible. -/
+theorem fixedPatRecog_reconstructible : Recon.ClassReconstructible FixedPatClass := by
+  intro n hn G hG H hhyp
+  obtain ⟨τ, s₀, t, h1, hspan, htree, hst, x, hrec⟩ := hG
+  obtain ⟨σ, hσ⟩ := hhyp
+  have g : ∀ v, Recon.card G v ≃g Recon.card (H.comap σ) v := fun v =>
+    (hσ v).some.trans (cardTransport H σ v).symm
+  obtain ⟨e⟩ := fixedPatRecog_iso hn G (H.comap σ) τ h1 g s₀ t hspan htree hst x hrec
+  exact ⟨e.trans (comapIso H σ)⟩
+

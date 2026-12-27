@@ -1,0 +1,12 @@
+#!/bin/bash
+# usage: build.sh -- assembles r67_toral.lean from r66_room.lean (lines 1-6480 verbatim, namespace renamed, #print block
+# dropped) + additions (a*.lean) + tail.lean, and compiles
+set -e
+REPO=/home/db/repositories/recon_conjecture
+R=$(basename $(ls -d $REPO/notes/sketches/*__no_rigid_connected__r))
+D=$REPO/lean/Recon/Scratch/$R
+SP=/tmp/claude-1000/s/425738153279/scratchpad/r67toral
+head -n 6480 $D/r66_room.lean | sed 's/^namespace Recon.Scratch.R66R$/namespace Recon.Scratch.R67T/' > $D/r67_toral.lean
+cat $SP/a*.lean >> $D/r67_toral.lean
+cat $SP/tail.lean >> $D/r67_toral.lean
+cd $REPO/lean && lake env lean Recon/Scratch/$R/r67_toral.lean

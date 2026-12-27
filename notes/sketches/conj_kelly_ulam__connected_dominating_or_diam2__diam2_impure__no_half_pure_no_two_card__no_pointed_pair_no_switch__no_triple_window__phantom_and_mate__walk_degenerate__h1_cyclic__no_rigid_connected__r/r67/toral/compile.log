@@ -1,0 +1,29 @@
+# cd lean && lake env lean Recon/Scratch/<R>/r67_toral.lean   (2026-12-27)
+exit=0
+sha256 f97ec4659adf239018cd556931395466fad4f289d16cc0697661429f63abbf8b  r67_toral.lean
+lines: 7528; round-67 part starts at line 6482
+errors: 0  sorry-warnings: 0  sorryAx: 0
+messages with line >= 6481 (deprecation warnings for if_pos/if_neg omitted):
+'Recon.Scratch.R67T.walk_blind_of_four_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67T.blind_pow_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67T.blind_pin1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67T.blind_pin2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67T.pin3_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67T.four_even_of_pinTies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67T.four_gon_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67T.fourGen_of_domEdge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67T.pinTiesW_of_wordTies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67T.whub_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67T.twin_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67T.twin_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67T.cut_of_closed_loc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67T.block_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67T.toral_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67T.block_pinCond' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67T.block_le_pin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67T.block_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67T.hub_le_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67T.roomTarget66_of_67' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67T.layered_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67T.whub_of_layered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R67T.twinSep_of_spanBound' depends on axioms: [propext, Classical.choice, Quot.sound]

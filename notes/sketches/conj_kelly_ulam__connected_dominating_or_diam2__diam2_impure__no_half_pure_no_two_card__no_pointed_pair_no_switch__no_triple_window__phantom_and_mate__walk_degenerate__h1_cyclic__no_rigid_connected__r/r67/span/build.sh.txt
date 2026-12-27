@@ -1,0 +1,10 @@
+#!/bin/bash
+# assemble r67_span.lean = r66_room.lean (lines 1..6480, namespace renamed, #print block dropped) + additions
+set -e
+S=<session scratchpad>/r67span
+L=lean/Recon/Scratch/<R>
+head -n 6481 $L/r66_room.lean | sed 's/Recon\.Scratch\.R66R/Recon.Scratch.R67S/g' > $S/base.lean
+cat $S/base.lean $S/${ADD:-add.lean} > $L/r67_span.lean
+echo "" >> $L/r67_span.lean
+echo "end Recon.Scratch.R67S" >> $L/r67_span.lean
+wc -l $L/r67_span.lean

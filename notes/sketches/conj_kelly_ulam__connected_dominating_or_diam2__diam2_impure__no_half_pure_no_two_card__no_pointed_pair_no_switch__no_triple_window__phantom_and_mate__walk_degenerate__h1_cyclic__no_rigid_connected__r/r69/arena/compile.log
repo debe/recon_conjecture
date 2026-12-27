@@ -1,0 +1,41 @@
+$ cd lean && lake env lean Recon/Scratch/<R>/r69_arena.lean
+exit 0
+errors: 0   warnings (linter/deprecation, inherited style): 16
+
+$ lake env lean <r69_arena.lean + #print axioms lines>   (archived as r69_arena_axioms.lean.txt)
+'Recon.Scratch.R69A.rhAvoid_eq_pa' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.pa_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.pinned_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.pa_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.rhAvoid_tie_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.fixed_pin_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.fixed_pin_tie_twist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.rhAvoid_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.rhAvoid_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.rhAvoid_aut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.arenaSeed_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.class_decomp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.crs_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.fixedPatRecog_of_cr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.fixedPatRecog_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.fixedPatRecog_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.isoOff_extend' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R69A.dihedral_conj' depends on axioms: [propext]
+'Recon.Scratch.R69A.dihedral_odd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.dihedral_even' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.types_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.card_map_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.comm_quot' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.residual_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.iso_or_cardInv_of_transportTarget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.pair_relation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.two_fixed_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.del2_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.del2_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.pair_plain_preserve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.pair_extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R69A.pair_seed_blind' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+
+sha256 r69_arena.lean: 21ddd86dadeab0f91287fe10dcfa701ebf2899041882eeb323f1cb91256bd209
+lines: 2579

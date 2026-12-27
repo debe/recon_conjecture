@@ -1,0 +1,57 @@
+n=14 pairs=6 MG edges=[(0, 2), (0, 10), (2, 4), (4, 6), (6, 8), (8, 10)] loops(j~tau j)=[0, 2, 4, 6, 8, 10] trees<= 5 vertices, tests=80
+cycle [2, 0, 10, 8, 6, 4] (length 6): no certificate with test cost <= 7  (range |Z| + cost < n = 14)
+---
+n=20 pairs=8 MG edges=[(0, 2), (0, 4), (0, 10), (0, 12), (0, 14), (2, 4), (4, 6), (4, 10), (4, 14), (6, 8), (6, 14), (8, 14), (10, 12)] loops(j~tau j)=[4] trees<= 5 vertices, tests=102
+cycle [2, 0, 4] (length 3): least test cost 10 <= cap 16: IsoCert in range; allowed sets [[2, 6, 8], [0, 2, 6, 8, 10], [0, 2, 4, 6, 8, 10]]
+cycle [4, 0, 10] (length 3): least test cost 10 <= cap 16: IsoCert in range; allowed sets [[0, 2, 4, 6, 8, 10], [0, 2, 6, 8, 10], [6, 8, 10]]
+cycle [4, 0, 14] (length 3): least test cost 10 <= cap 16: IsoCert in range; allowed sets [[0, 2, 4, 6, 8, 10, 12, 14], [0, 2, 10, 12, 14], [14]]
+cycle [10, 0, 12] (length 3): least test cost 6 <= cap 16: IsoCert in range; allowed sets [[0, 2, 4, 6, 8, 10, 12, 14], [0, 2, 4, 6, 8, 12, 14], [12]]
+cycle [6, 8, 14] (length 3): least test cost 3 <= cap 16: IsoCert in range; allowed sets [[0, 2, 4, 6, 8, 10, 12, 14], [8, 12, 14], [12, 14]]
+cycle [6, 4, 14] (length 3): least test cost 8 <= cap 16: IsoCert in range; allowed sets [[2, 6, 8, 10, 12, 14], [2, 4, 10, 12, 14], [12, 14]]
+---
+n=20 pairs=8 MG edges=[(0, 8), (0, 10), (0, 12), (0, 14), (2, 8), (2, 10), (2, 12), (2, 14), (4, 8), (4, 10), (4, 12), (4, 14), (6, 8), (6, 10), (6, 12), (6, 14)] loops(j~tau j)=[] trees<= 5 vertices, tests=64
+cycle [8, 0, 10, 2] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 0, 10, 4] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 0, 10, 6] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 0, 12, 2] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 0, 12, 4] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 0, 12, 6] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 0, 14, 2] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 0, 14, 4] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 0, 14, 6] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [10, 0, 12, 2] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [10, 0, 12, 4] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [10, 0, 12, 6] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [10, 0, 14, 2] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [10, 0, 14, 4] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [10, 0, 14, 6] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [12, 0, 14, 2] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [12, 0, 14, 4] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [12, 0, 14, 6] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 2, 10, 4] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 2, 10, 6] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 2, 12, 4] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 2, 12, 6] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 2, 14, 4] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 2, 14, 6] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [10, 2, 12, 4] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [10, 2, 12, 6] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [10, 2, 14, 4] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [10, 2, 14, 6] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [12, 2, 14, 4] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [12, 2, 14, 6] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 4, 10, 6] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 4, 12, 6] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 4, 14, 6] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [10, 4, 12, 6] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [10, 4, 14, 6] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [12, 4, 14, 6] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+--- W7 with all connected patterns on <= 4 vertices (s0=4, t=6 per r62: admissible, patterns <= 16 vertices usable)
+all patterns <= 4 vertices; n=20 pairs=8 MG edges=[(0, 8), (0, 10), (0, 12), (0, 14), (2, 8), (2, 10), (2, 12), (2, 14), (4, 8), (4, 10), (4, 12), (4, 14), (6, 8), (6, 10), (6, 12), (6, 14)] loops(j~tau j)=[] trees<= 5 vertices, tests=141
+cycle [8, 0, 10, 2] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 0, 10, 4] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 0, 10, 6] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 0, 12, 2] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 0, 12, 4] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 0, 12, 6] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
+cycle [8, 0, 14, 2] (length 4): no certificate with test cost <= 15  (range |Z| + cost < n = 20)
