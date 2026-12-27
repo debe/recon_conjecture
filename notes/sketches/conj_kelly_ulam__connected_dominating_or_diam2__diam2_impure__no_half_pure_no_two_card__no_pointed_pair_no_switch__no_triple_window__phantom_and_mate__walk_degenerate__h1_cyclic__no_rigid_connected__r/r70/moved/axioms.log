@@ -1,0 +1,164 @@
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r/r70_moved_axioms.lean:188:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r/r70_moved_axioms.lean:198:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r/r70_moved_axioms.lean:199:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r/r70_moved_axioms.lean:366:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r/r70_moved_axioms.lean:367:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r/r70_moved_axioms.lean:368:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r/r70_moved_axioms.lean:555:45: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r/r70_moved_axioms.lean:559:45: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r/r70_moved_axioms.lean:671:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r/r70_moved_axioms.lean:679:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r/r70_moved_axioms.lean:816:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r/r70_moved_axioms.lean:897:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r/r70_moved_axioms.lean:897:23: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r/r70_moved_axioms.lean:900:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r/r70_moved_axioms.lean:900:23: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r/r70_moved_axioms.lean:2022:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r/r70_moved_axioms.lean:3146:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+Recon/Scratch/conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r/r70_moved_axioms.lean:3382:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+'Recon.Scratch.R70M.isoOff_conj' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R70M.moved_square_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.moved_mirror' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.mirror_types' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.mirror_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.isoOff2_ne' depends on axioms: [Quot.sound]
+'Recon.Scratch.R70M.isoOff2_mul' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R70M.isoOff2_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.isoOff2_one' depends on axioms: [Quot.sound]
+'Recon.Scratch.R70M.isoOff2_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.isoOff2_of_pinned' depends on axioms: [Quot.sound]
+'Recon.Scratch.R70M.offPair_u' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.offPair_u'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.offPair_of_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.offPair_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.offPair_isoOff2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.moved_pinned_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.moved_extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.del_pow_col' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.step_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.first_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.hit_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.hit_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.widow_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.widow_core_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.widow_ties' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.isoOff_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.widow_twin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.widow_pin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.eq_of_trivial_off' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.moved_intertwine_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.moved_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.moved_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.moved_named_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.movedPin_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.moved_residual_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.iso_of_movedTransportTarget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.reattach_off' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R70M.reattach_at' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R70M.reattach_iso' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R70M.hypomorphic_of_iso' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R70M.po_normal_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.iso_or_pairInv_of_targets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.oddTwistTarget_of_rc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.mirrorTarget_of_rc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R70M.reattach_pair_cards' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,1045 @@
+
+/-! # ROUND 70 ADDITIONS, line MOVED (everything above is a verbatim copy of `r69_arena.lean`)
+
+Scratch: NOT a checked result.  Setting: integral H1 for `τ`, `K` identically card-aligned with
+`G`, `u` a moved vertex (`τ u ≠ u`), `τ u` its *widow* in the card at `u`. -/
+
+namespace Recon.Scratch.R70M
+
+open SimpleGraph
+open Recon.Scratch.R67S Recon.Scratch.R68F Recon.Scratch.R69A
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__walk_diag
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degree_corank_one
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+variable {n : ℕ}
+
+/-! ## 0. The moved square is free -/
+
+/-- Conjugating a card map at `u` by a common involutive automorphism gives a card map at `τ u`. -/
+lemma isoOff_conj (G K : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n)) (hτ : ∀ v, τ (τ v) = v)
+    (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b) (hK : ∀ a b, K.Adj (τ a) (τ b) ↔ K.Adj a b)
+    (u : Fin n) (f : Equiv.Perm (Fin n)) (h : IsoOff G K u f) : IsoOff G K (τ u) (τ * f * τ) := by
+  refine ⟨by simp only [Equiv.Perm.mul_apply, hτ, h.1], fun a b ha hb => ?_⟩
+  have ha' : τ a ≠ u := fun e => ha (by rw [← e, hτ])
+  have hb' : τ b ≠ u := fun e => hb (by rw [← e, hτ])
+  simp only [Equiv.Perm.mul_apply]
+  rw [hK, h.2 _ _ ha' hb', hG]
+
+/-- **The moved square always commutes for a suitable choice (no information).**  For every
+vertex `u` there are card maps `f` at `u` and `f'` at `τ u` with `f' ∘ τ = τ ∘ f`: take
+`f' = τ f τ`.  So "an intertwining pair exists" is not one half of a dichotomy. -/
+theorem moved_square_free (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (g : ∀ x, Recon.card G x ≃g Recon.card K x) (u : Fin n) :
+    ∃ f f' : Equiv.Perm (Fin n), IsoOff G K u f ∧ IsoOff G K (τ u) f' ∧
+      ∀ v, f' (τ v) = τ (f v) := by
+  have hKaut := aligned_aut hn G τ h1 K (fun v => ⟨g v⟩)
+  let T : Equiv.Perm (Fin n) := τ
+  have hf := isoOff_extE G K u (g u)
+  refine ⟨extE (g u), T * extE (g u) * T, hf,
+    isoOff_conj G K T h1.1 h1.2.1 hKaut u _ hf, fun v => ?_⟩
+  show T (extE (g u) (T (T v))) = T (extE (g u) v)
+  rw [show T (T v) = v from h1.1 v]
+
+/-! ## 1. The mirror structure of a card map at a moved vertex (all cases) -/
+
+/-- **Mirror structure.**  `τ` a common involutive automorphism of `G` and `K`, `τ u ≠ u`, `Φ` a
+card map at `u`.  Put `v := Φ⁻¹ (τ u)` and `τ' := Φ⁻¹ τ Φ`.  Then `τ'` is an involution swapping
+`u` and `v`, it is an automorphism of the 2-card `G - {u, v}`, and `K` is (via `Φ`) the graph
+`G - u` with `u` re-attached as the `τ'`-mirror of `v`. -/
+theorem moved_mirror (G K : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n)) (hτ : ∀ v, τ (τ v) = v)
+    (hK : ∀ a b, K.Adj (τ a) (τ b) ↔ K.Adj a b) (u : Fin n) (hu : τ u ≠ u)
+    (Φ : Equiv.Perm (Fin n)) (hΦ : IsoOff G K u Φ) :
+    Φ⁻¹ (τ u) ≠ u ∧ (Φ⁻¹ * τ * Φ) u = Φ⁻¹ (τ u) ∧ (Φ⁻¹ * τ * Φ) (Φ⁻¹ (τ u)) = u ∧
+    (∀ x, (Φ⁻¹ * τ * Φ) ((Φ⁻¹ * τ * Φ) x) = x) ∧
+    (∀ x y, x ≠ u → x ≠ Φ⁻¹ (τ u) → y ≠ u → y ≠ Φ⁻¹ (τ u) →
+      (G.Adj ((Φ⁻¹ * τ * Φ) x) ((Φ⁻¹ * τ * Φ) y) ↔ G.Adj x y)) ∧
+    (∀ z, z ≠ u → z ≠ Φ⁻¹ (τ u) → (K.Adj u (Φ z) ↔ G.Adj (Φ⁻¹ (τ u)) ((Φ⁻¹ * τ * Φ) z))) ∧
+    (K.Adj u (Φ (Φ⁻¹ (τ u))) ↔ K.Adj u (τ u)) := by
+  have hinv := isoOff_inv hΦ
+  have hv : Φ⁻¹ (τ u) ≠ u := fun e => hu (by rw [← perm_apply_inv Φ (τ u), e, hΦ.1])
+  have hne : ∀ x, x ≠ u → x ≠ Φ⁻¹ (τ u) → τ (Φ x) ≠ u := by
+    intro x _ hx e
+    apply hx
+    rw [Equiv.Perm.eq_inv_iff_eq, ← e, hτ]
+  refine ⟨hv, by simp only [Equiv.Perm.mul_apply, hΦ.1], ?_, fun x => ?_, fun x y hx hx' hy hy' => ?_,
+    fun z hz hz' => ?_, by rw [perm_apply_inv]⟩
+  · simp only [Equiv.Perm.mul_apply, perm_apply_inv, hτ]
+    exact hinv.1
+  · simp only [Equiv.Perm.mul_apply, perm_apply_inv, hτ]
+    exact Φ.symm_apply_apply x
+  · simp only [Equiv.Perm.mul_apply]
+    rw [hinv.2 _ _ (hne x hx hx') (hne y hy hy'), hK, hΦ.2 _ _ hx hy]
+  · simp only [Equiv.Perm.mul_apply]
+    rw [hinv.2 _ _ hu (hne z hz hz'), hK]
+
+/-- **Mirror structure, H1 content.**  `Φ` carries the unsigned `τ'`-types of `G - {u, v}` onto
+the unsigned `τ`-types of `G` (a statement about `G`, `τ`, `Φ` alone). -/
+theorem mirror_types (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (g : ∀ x, Recon.card G x ≃g Recon.card K x) (u : Fin n)
+    (Φ : Equiv.Perm (Fin n)) (hΦ : IsoOff G K u Φ) (x y : Fin n) (hx : x ≠ u) (hy : y ≠ u)
+    (hy' : y ≠ Φ⁻¹ (τ u)) :
+    ((G.Adj (Φ x) (Φ y) ∧ G.Adj (Φ x) (τ (Φ y))) ↔ (G.Adj x y ∧ G.Adj x (Φ⁻¹ (τ (Φ y))))) ∧
+    ((G.Adj (Φ x) (Φ y) ∨ G.Adj (Φ x) (τ (Φ y))) ↔ (G.Adj x y ∨ G.Adj x (Φ⁻¹ (τ (Φ y))))) := by
+  have ht := types_tie hn G K τ h1 g (Φ x) (Φ y)
+  have hne : Φ⁻¹ (τ (Φ y)) ≠ u := by
+    intro e
+    apply hy'
+    rw [Equiv.Perm.inv_eq_iff_eq] at e
+    rw [Equiv.Perm.eq_inv_iff_eq, ← h1.1 (Φ y), e, hΦ.1]
+  have h2 := hΦ.2 x y hx hy
+  have h3 := hΦ.2 x (Φ⁻¹ (τ (Φ y))) hx hne
+  rw [perm_apply_inv] at h3
+  rw [← ht.1, ← ht.2, h2, h3]
+  exact ⟨Iff.rfl, Iff.rfl⟩
+
+/-- **Extension through the mirror.**  If the `τ'`-mirror of `v` is attached like `u`, then
+`G ≅ K`. -/
+theorem mirror_iso (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (g : ∀ x, Recon.card G x ≃g Recon.card K x) (u : Fin n) (hu : τ u ≠ u)
+    (Φ : Equiv.Perm (Fin n)) (hΦ : IsoOff G K u Φ)
+    (hN : ∀ z, z ≠ u → z ≠ Φ⁻¹ (τ u) →
+      (G.Adj (Φ⁻¹ (τ u)) (Φ⁻¹ (τ (Φ z))) ↔ G.Adj u z))
+    (hv : G.Adj u (Φ⁻¹ (τ u)) ↔ G.Adj u (τ u)) : Nonempty (G ≃g K) := by
+  have hKaut := aligned_aut hn G τ h1 K (fun v => ⟨g v⟩)
+  let T : Equiv.Perm (Fin n) := τ
+  obtain ⟨-, -, -, -, -, m6, m7⟩ := moved_mirror G K T h1.1 hKaut u hu Φ hΦ
+  refine isoOff_extend G K u Φ hΦ (fun z hz => ?_)
+  by_cases hz' : z = Φ⁻¹ (τ u)
+  · rw [hz', hv]
+    have ht := (types_tie hn G K τ h1 g u u).2
+    rw [show Φ (Φ⁻¹ (τ u)) = τ u from perm_apply_inv Φ (τ u)]
+    simpa using ht
+  · rw [← hN z hz hz']
+    exact m6 z hz hz'
+
+/-! ## 2. Two-point deletions: `IsoOff2` -/
+
+/-- `f` fixes `a` and `b` and is an isomorphism from `X - {a, b}` onto `Y - {a, b}`. -/
+def IsoOff2 (X Y : SimpleGraph (Fin n)) (a b : Fin n) (f : Equiv.Perm (Fin n)) : Prop :=
+  f a = a ∧ f b = b ∧ ∀ x y, x ≠ a → x ≠ b → y ≠ a → y ≠ b → (Y.Adj (f x) (f y) ↔ X.Adj x y)
+
+lemma isoOff2_ne {X Y : SimpleGraph (Fin n)} {a b : Fin n} {f : Equiv.Perm (Fin n)}
+    (h : IsoOff2 X Y a b f) {x : Fin n} (hx : x ≠ a) (hx' : x ≠ b) : f x ≠ a ∧ f x ≠ b :=
+  ⟨fun h' => hx (f.injective (h'.trans h.1.symm)), fun h' => hx' (f.injective (h'.trans h.2.1.symm))⟩
+
+lemma isoOff2_mul {X Y Z : SimpleGraph (Fin n)} {a b : Fin n} {f f' : Equiv.Perm (Fin n)}
+    (h₁ : IsoOff2 X Y a b f) (h₂ : IsoOff2 Y Z a b f') : IsoOff2 X Z a b (f' * f) :=
+  ⟨by rw [Equiv.Perm.mul_apply, h₁.1, h₂.1], by rw [Equiv.Perm.mul_apply, h₁.2.1, h₂.2.1],
+    fun x y hx hx' hy hy' => by
+      rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply,
+        h₂.2.2 _ _ (isoOff2_ne h₁ hx hx').1 (isoOff2_ne h₁ hx hx').2
+          (isoOff2_ne h₁ hy hy').1 (isoOff2_ne h₁ hy hy').2]
+      exact h₁.2.2 x y hx hx' hy hy'⟩
+
+lemma isoOff2_inv {X Y : SimpleGraph (Fin n)} {a b : Fin n} {f : Equiv.Perm (Fin n)}
+    (h : IsoOff2 X Y a b f) : IsoOff2 Y X a b f⁻¹ := by
+  have ha : f⁻¹ a = a := by
+    rw [Equiv.Perm.inv_eq_iff_eq]
+    exact h.1.symm
+  have hb : f⁻¹ b = b := by
+    rw [Equiv.Perm.inv_eq_iff_eq]
+    exact h.2.1.symm
+  refine ⟨ha, hb, fun x y hx hx' hy hy' => ?_⟩
+  have e1 : ∀ z, z ≠ a → f⁻¹ z ≠ a := fun z hz h' => hz (by rw [← h.1, ← h', perm_apply_inv])
+  have e2 : ∀ z, z ≠ b → f⁻¹ z ≠ b := fun z hz h' => hz (by rw [← h.2.1, ← h', perm_apply_inv])
+  have h2 := h.2.2 (f⁻¹ x) (f⁻¹ y) (e1 x hx) (e2 x hx') (e1 y hy) (e2 y hy')
+  rw [perm_apply_inv, perm_apply_inv] at h2
+  exact h2.symm
+
+lemma isoOff2_one (X : SimpleGraph (Fin n)) (a b : Fin n) : IsoOff2 X X a b 1 :=
+  ⟨rfl, rfl, fun _ _ _ _ _ _ => Iff.rfl⟩
+
+lemma isoOff2_pow {X : SimpleGraph (Fin n)} {a b : Fin n} {f : Equiv.Perm (Fin n)}
+    (h : IsoOff2 X X a b f) : ∀ k : ℕ, IsoOff2 X X a b (f ^ k)
+  | 0 => by
+    rw [pow_zero]
+    exact isoOff2_one X a b
+  | k + 1 => by
+    rw [pow_succ]
+    exact isoOff2_mul h (isoOff2_pow h k)
+
+/-- A pinned card map is an isomorphism of the pair-cards. -/
+lemma isoOff2_of_pinned {X Y : SimpleGraph (Fin n)} {a b : Fin n} {f : Equiv.Perm (Fin n)}
+    (h : IsoOff X Y a f) (hb : f b = b) : IsoOff2 X Y a b f :=
+  ⟨h.1, hb, fun x y hx _ hy _ => h.2 x y hx hy⟩
+
+/-- `τ` off the pair `{u, τ u}`: the involution `τ * swap u (τ u)`, which fixes `u` and `τ u`. -/
+def offPair (τ : Equiv.Perm (Fin n)) (u : Fin n) : Equiv.Perm (Fin n) := τ * Equiv.swap u (τ u)
+
+lemma offPair_u (τ : Equiv.Perm (Fin n)) (hτ : ∀ v, τ (τ v) = v) (u : Fin n) :
+    offPair τ u u = u := by
+  simp [offPair, hτ]
+
+lemma offPair_u' (τ : Equiv.Perm (Fin n)) (u : Fin n) : offPair τ u (τ u) = τ u := by
+  simp [offPair]
+
+lemma offPair_of_ne (τ : Equiv.Perm (Fin n)) (u z : Fin n) (hz : z ≠ u) (hz' : z ≠ τ u) :
+    offPair τ u z = τ z := by
+  simp [offPair, Equiv.swap_apply_of_ne_of_ne hz hz']
+
+lemma offPair_sq (τ : Equiv.Perm (Fin n)) (hτ : ∀ v, τ (τ v) = v) (u : Fin n) :
+    offPair τ u * offPair τ u = 1 := by
+  ext z
+  simp only [Equiv.Perm.mul_apply, Equiv.Perm.one_apply]
+  by_cases hz : z = u
+  · rw [hz, offPair_u τ hτ, offPair_u τ hτ]
+  · by_cases hz' : z = τ u
+    · rw [hz', offPair_u', offPair_u']
+    · have a1 : τ z ≠ u := fun e => hz' (by rw [← e, hτ])
+      have a2 : τ z ≠ τ u := fun e => hz (τ.injective e)
+      rw [offPair_of_ne τ u z hz hz', offPair_of_ne τ u _ a1 a2, hτ]
+
+lemma offPair_isoOff2 (X : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n)) (hτ : ∀ v, τ (τ v) = v)
+    (hX : ∀ a b, X.Adj (τ a) (τ b) ↔ X.Adj a b) (u : Fin n) :
+    IsoOff2 X X u (τ u) (offPair τ u) :=
+  ⟨offPair_u τ hτ u, offPair_u' τ u, fun x y hx hx' hy hy' => by
+    rw [offPair_of_ne τ u x hx hx', offPair_of_ne τ u y hy hy', hX]⟩
+
+/-! ## 3. The pinned case: the dihedral dichotomy at the pair `{u, τ u}` (no rigidity) -/
+
+/-- **Pinned dichotomy at a moved vertex.**  Integral H1, `K` identically card-aligned, `Φ` a
+card map at `u` with `Φ (τ u) = τ u`.  Either
+(odd) there are `e` and `δ`, both fixing `u` and `τ u`: `e` commutes with `τ` and is an
+  isomorphism `G - {u, τ u} → K - {u, τ u}`; `δ` is an automorphism of `G - {u, τ u}` of odd
+  order inverted by `τ` off the pair; and `e` attaches `τ u` (resp. `u`) in `K` where `δ⁻¹`
+  (resp. `δ`) attaches it in `G`; or
+(even) the pair-card `G - {u, τ u}` has an involutive automorphism `ζ ≠ 1` commuting with `τ`
+  off the pair, and `ζ` is `τ` off the pair only if `τ` is trivial off the pair. -/
+theorem moved_pinned_dichotomy (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (g : ∀ x, Recon.card G x ≃g Recon.card K x) (u : Fin n) (hu : τ u ≠ u)
+    (Φ : Equiv.Perm (Fin n)) (hΦ : IsoOff G K u Φ) (hpin : Φ (τ u) = τ u) :
+    (∃ e δ : Equiv.Perm (Fin n), IsoOff2 G K u (τ u) e ∧ (∀ v, e (τ v) = τ (e v)) ∧
+      IsoOff2 G G u (τ u) δ ∧ Odd (orderOf δ) ∧
+      (∀ z, z ≠ u → z ≠ τ u → τ (δ (τ z)) = δ⁻¹ z) ∧
+      (∀ z, z ≠ u → z ≠ τ u → (K.Adj (τ u) (e z) ↔ G.Adj (τ u) (δ⁻¹ z))) ∧
+      (∀ z, z ≠ u → z ≠ τ u → (K.Adj u (e z) ↔ G.Adj u (δ z))) ∧ e = Φ * δ⁻¹) ∨
+    (∃ ζ : Equiv.Perm (Fin n), IsoOff2 G G u (τ u) ζ ∧ (∀ v, ζ (ζ v) = v) ∧ ζ ≠ 1 ∧
+      (∀ z, z ≠ u → z ≠ τ u → ζ (τ z) = τ (ζ z)) ∧
+      ((∀ z, z ≠ u → z ≠ τ u → ζ z = τ z) → ∀ z, z ≠ u → z ≠ τ u → τ z = z)) := by
+  have hKaut := aligned_aut hn G τ h1 K (fun v => ⟨g v⟩)
+  let T0 : Equiv.Perm (Fin n) := τ
+  let T : Equiv.Perm (Fin n) := offPair T0 u
+  have hT2 : T * T = 1 := offPair_sq T0 h1.1 u
+  have hφ : IsoOff2 G K u (τ u) Φ := isoOff2_of_pinned hΦ hpin
+  have hTG : IsoOff2 G G u (τ u) T := offPair_isoOff2 G T0 h1.1 h1.2.1 u
+  have hTK : IsoOff2 K K u (τ u) T := offPair_isoOff2 K T0 h1.1 hKaut u
+  have hT' : IsoOff2 G G u (τ u) (Φ⁻¹ * T * Φ) := isoOff2_mul hφ (isoOff2_mul hTK (isoOff2_inv hφ))
+  have hT'2 : (Φ⁻¹ * T * Φ) * (Φ⁻¹ * T * Φ) = 1 := by
+    have e : (Φ⁻¹ * T * Φ) * (Φ⁻¹ * T * Φ) = Φ⁻¹ * (T * T) * Φ := by group
+    rw [e, hT2]
+    group
+  have hρ : IsoOff2 G G u (τ u) (T * (Φ⁻¹ * T * Φ)) := isoOff2_mul hT' hTG
+  have hTz : ∀ z, z ≠ u → z ≠ τ u → T z = τ z := fun z hz hz' => offPair_of_ne T0 u z hz hz'
+  have hτne : ∀ z, z ≠ u → z ≠ τ u → τ z ≠ u ∧ τ z ≠ τ u := fun z hz hz' =>
+    ⟨fun e => hz' (by rw [← e, h1.1]), fun e => hz (τ.injective e)⟩
+  rcases Nat.even_or_odd (orderOf (T * (Φ⁻¹ * T * Φ))) with hev | hodd
+  · right
+    obtain ⟨m, hsq, hne, hcomm, hz⟩ := dihedral_even T (Φ⁻¹ * T * Φ) hT2 hT'2 hev (orderOf_pos _)
+    have hζ := isoOff2_pow hρ m
+    refine ⟨(T * (Φ⁻¹ * T * Φ)) ^ m, hζ, fun v => Equiv.Perm.congr_fun hsq v, hne,
+      fun z hz1 hz2 => ?_, fun hall z hz1 hz2 => ?_⟩
+    · have c := Equiv.Perm.congr_fun hcomm z
+      simp only [Equiv.Perm.mul_apply] at c
+      rw [hTz z hz1 hz2, hTz _ (isoOff2_ne hζ hz1 hz2).1 (isoOff2_ne hζ hz1 hz2).2] at c
+      exact c.symm
+    · have hζT : (T * (Φ⁻¹ * T * Φ)) ^ m = T := by
+        ext w
+        by_cases hw : w = u
+        · rw [hw, hζ.1, hTG.1]
+        · by_cases hw' : w = τ u
+          · rw [hw', hζ.2.1, hTG.2.1]
+          · rw [hall w hw hw', hTz w hw hw']
+      have h' : Φ⁻¹ * T * Φ = 1 := hz hζT
+      have h'' : T = 1 := by
+        have e : T = Φ * (Φ⁻¹ * T * Φ) * Φ⁻¹ := by group
+        rw [e, h']
+        group
+      rw [← hTz z hz1 hz2, h'']
+      rfl
+  · left
+    obtain ⟨k, hk⟩ := dihedral_odd T (Φ⁻¹ * T * Φ) hT2 hT'2 hodd
+    have hδ := isoOff2_pow hρ k
+    have he : IsoOff2 G K u (τ u) (Φ * ((T * (Φ⁻¹ * T * Φ)) ^ k)⁻¹) :=
+      isoOff2_mul (isoOff2_inv hδ) hφ
+    have hc : T * (Φ * ((T * (Φ⁻¹ * T * Φ)) ^ k)⁻¹)
+        = (Φ * ((T * (Φ⁻¹ * T * Φ)) ^ k)⁻¹) * T := by
+      generalize (T * (Φ⁻¹ * T * Φ)) ^ k = δ at hk ⊢
+      have e1 : T * (Φ * δ⁻¹) = Φ * (Φ⁻¹ * T * Φ) * δ⁻¹ := by group
+      rw [e1, ← hk]
+      group
+    have hinvT : T * (T * (Φ⁻¹ * T * Φ)) ^ k = ((T * (Φ⁻¹ * T * Φ)) ^ k)⁻¹ * T :=
+      dihedral_conj T (Φ⁻¹ * T * Φ) hT2 hT'2 k
+    have hodd' : Odd (orderOf ((T * (Φ⁻¹ * T * Φ)) ^ k)) :=
+      Odd.of_dvd_nat hodd (orderOf_pow_dvd k)
+    generalize (T * (Φ⁻¹ * T * Φ)) ^ k = δ at hδ he hc hinvT hodd' ⊢
+    have hδi := isoOff2_inv hδ
+    -- `e` commutes with `τ` everywhere
+    have hcomm : ∀ v, (Φ * δ⁻¹) (τ v) = τ ((Φ * δ⁻¹) v) := by
+      intro v
+      by_cases hv : v = u
+      · rw [hv, he.1, he.2.1]
+      · by_cases hv' : v = τ u
+        · rw [hv', he.2.1, h1.1, he.1]
+        · have c := Equiv.Perm.congr_fun hc v
+          simp only [Equiv.Perm.mul_apply] at c ⊢
+          rw [hTz v hv hv'] at c
+          have hev := isoOff2_ne he hv hv'
+          simp only [Equiv.Perm.mul_apply] at hev
+          rw [hTz _ hev.1 hev.2] at c
+          exact c.symm
+    -- `δ` is inverted by `τ` off the pair
+    have hinvτ : ∀ z, z ≠ u → z ≠ τ u → τ (δ (τ z)) = δ⁻¹ z := by
+      intro z hz hz'
+      have c := Equiv.Perm.congr_fun hinvT (τ z)
+      simp only [Equiv.Perm.mul_apply] at c
+      have a := hτne z hz hz'
+      rw [hTz _ a.1 a.2, h1.1, hTz _ (isoOff2_ne hδ a.1 a.2).1 (isoOff2_ne hδ a.1 a.2).2] at c
+      exact c
+    have hatt : ∀ z, z ≠ u → z ≠ τ u → (K.Adj (τ u) ((Φ * δ⁻¹) z) ↔ G.Adj (τ u) (δ⁻¹ z)) := by
+      intro z hz hz'
+      have h2 := hΦ.2 (τ u) (δ⁻¹ z) hu (isoOff2_ne hδi hz hz').1
+      rw [hpin] at h2
+      exact h2
+    refine ⟨Φ * δ⁻¹, δ, he, hcomm, hδ, hodd', hinvτ, hatt, fun z hz hz' => ?_, rfl⟩
+    have a := hτne z hz hz'
+    have h3 := hatt (τ z) a.1 a.2
+    rw [hcomm z, ← hinvτ (τ z) a.1 a.2, h1.1, h1.2.1] at h3
+    rw [← hKaut u, ← h3]
+
+/-- **Extension in the pinned odd case (`moved_extend`).**  With `e`, `δ` as in the odd branch of
+`moved_pinned_dichotomy`: if `δ⁻¹` preserves the attachment of the widow `τ u` off the pair, then
+`e` is an isomorphism `G → K`. -/
+theorem moved_extend (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (g : ∀ x, Recon.card G x ≃g Recon.card K x) (u : Fin n)
+    (e δ : Equiv.Perm (Fin n)) (he : IsoOff2 G K u (τ u) e)
+    (hinv : ∀ z, z ≠ u → z ≠ τ u → τ (δ (τ z)) = δ⁻¹ z)
+    (hatt : ∀ z, z ≠ u → z ≠ τ u → (K.Adj (τ u) (e z) ↔ G.Adj (τ u) (δ⁻¹ z)))
+    (hatt' : ∀ z, z ≠ u → z ≠ τ u → (K.Adj u (e z) ↔ G.Adj u (δ z)))
+    (hfix : ∀ z, z ≠ u → z ≠ τ u → (G.Adj (τ u) (δ⁻¹ z) ↔ G.Adj (τ u) z)) :
+    Nonempty (G ≃g K) := by
+  refine pair_extend hn G K τ h1 g u e he.1 he.2.1 he.2.2 (fun z hz hz' => ?_) (fun z hz hz' => ?_)
+  · have a1 : τ z ≠ u := fun e' => hz' (by rw [← e', h1.1])
+    have a2 : τ z ≠ τ u := fun e' => hz (τ.injective e')
+    have h3 := hinv (τ z) a1 a2
+    rw [h1.1] at h3
+    rw [hatt' z hz hz', ← h1.2.1 u (δ z), h3, hfix (τ z) a1 a2, h1.2.1]
+  · rw [hatt z hz hz', hfix z hz hz']
+
+/-! ## 4. Walk ties at the widow: a G-only pin for the card map at a moved vertex -/
+
+lemma del_pow_col (A : Matrix (Fin n) (Fin n) ℤ) (u a : Fin n) (ha : a ≠ u) :
+    ∀ k : ℕ, ((del A u) ^ k) a u = 0
+  | 0 => by rw [pow_zero, Matrix.one_apply_ne ha]
+  | k + 1 => by
+    rw [pow_succ, Matrix.mul_apply]
+    refine Finset.sum_eq_zero fun c _ => ?_
+    rw [del_apply]
+    simp
+
+/-- One more step of a walk that has avoided `u` so far: it avoids `u` again or hits `u`. -/
+lemma step_split (A : Matrix (Fin n) (Fin n) ℤ) (u a : Fin n) (ha : a ≠ u) (k : ℕ) (b : Fin n) :
+    ∑ c, ((del A u) ^ k) a c * A c b
+      = ((del A u) ^ (k + 1)) a b + ((del A u) ^ k * A) a u * (1 : Matrix (Fin n) (Fin n) ℤ) u b := by
+  by_cases hb : b = u
+  · subst hb
+    rw [del_pow_col A b a ha (k + 1), Matrix.one_apply_eq, Matrix.mul_apply]
+    ring
+  · rw [Matrix.one_apply_ne (Ne.symm hb), mul_zero, add_zero, pow_succ, Matrix.mul_apply]
+    refine Finset.sum_congr rfl fun c _ => ?_
+    by_cases hc : c = u
+    · rw [hc, del_pow_col A u a ha k]
+      ring
+    · rw [del_apply]
+      simp [hc, hb]
+
+/-- **First-hit decomposition.**  A walk from `a ≠ u` either avoids `u` or has a first visit to
+`u`. -/
+lemma first_hit (A : Matrix (Fin n) (Fin n) ℤ) (u a : Fin n) (ha : a ≠ u) :
+    ∀ (k : ℕ) (b : Fin n), (A ^ k) a b = ((del A u) ^ k) a b
+      + ∑ j ∈ Finset.range k, ((del A u) ^ j * A) a u * (A ^ (k - 1 - j)) u b
+  | 0, b => by simp
+  | k + 1, b => by
+    rw [pow_succ, Matrix.mul_apply]
+    have ih := first_hit A u a ha k
+    have e1 : ∑ c, (A ^ k) a c * A c b = ∑ c, ((del A u) ^ k) a c * A c b
+        + ∑ j ∈ Finset.range k, ((del A u) ^ j * A) a u * (A ^ (k + 1 - 1 - j)) u b := by
+      have e2 : ∀ c, (A ^ k) a c * A c b = ((del A u) ^ k) a c * A c b
+          + ∑ j ∈ Finset.range k, ((del A u) ^ j * A) a u * ((A ^ (k - 1 - j)) u c * A c b) := by
+        intro c
+        rw [ih c, add_mul, Finset.sum_mul]
+        congr 1
+        refine Finset.sum_congr rfl fun j _ => ?_
+        ring
+      rw [Finset.sum_congr rfl (fun c _ => e2 c), Finset.sum_add_distrib, Finset.sum_comm]
+      congr 1
+      refine Finset.sum_congr rfl fun j hj => ?_
+      have hj' : k + 1 - 1 - j = (k - 1 - j) + 1 := by
+        have := Finset.mem_range.mp hj
+        omega
+      rw [hj', pow_succ]
+      generalize ((del A u) ^ j * A) a u = d
+      rw [Matrix.mul_apply, Finset.mul_sum]
+    rw [e1, step_split A u a ha k b, Finset.sum_range_succ]
+    have hk : k + 1 - 1 - k = 0 := by omega
+    rw [hk, pow_zero]
+    ring
+
+/-- The first-hit numbers are determined by the hit numbers and the return numbers. -/
+lemma hit_unique (d d' h g : ℕ → ℤ) (h0 : h 0 = 1)
+    (e : ∀ k, g k = ∑ j ∈ Finset.range k, d j * h (k - 1 - j))
+    (e' : ∀ k, g k = ∑ j ∈ Finset.range k, d' j * h (k - 1 - j)) : ∀ k, d k = d' k := by
+  intro k
+  induction k using Nat.strong_induction_on with
+  | _ k ih =>
+    have a := e (k + 1)
+    have b := e' (k + 1)
+    rw [Finset.sum_range_succ] at a b
+    have hk : k + 1 - 1 - k = 0 := by omega
+    rw [hk, h0, mul_one] at a b
+    have hs : ∑ j ∈ Finset.range k, d j * h (k + 1 - 1 - j)
+        = ∑ j ∈ Finset.range k, d' j * h (k + 1 - 1 - j) :=
+      Finset.sum_congr rfl fun j hj => by rw [ih j (Finset.mem_range.mp hj)]
+    linarith
+
+/-- First-hit numbers of two matrices agree when the hit and return numbers at `u` agree. -/
+lemma hit_tie (AG AK : Matrix (Fin n) (Fin n) ℤ) (u a : Fin n) (ha : a ≠ u)
+    (huu : ∀ k, (AK ^ k) u u = (AG ^ k) u u) (hau : ∀ k, (AK ^ k) a u = (AG ^ k) a u) :
+    ∀ j, ((del AK u) ^ j * AK) a u = ((del AG u) ^ j * AG) a u := by
+  refine hit_unique _ _ (fun m => (AG ^ m) u u) (fun k => (AG ^ k) a u) (by simp) (fun k => ?_)
+    (fun k => ?_)
+  · have h := first_hit AK u a ha k u
+    rw [del_pow_col AK u a ha k, zero_add, hau k] at h
+    rw [h]
+    exact Finset.sum_congr rfl fun j _ => by rw [huu]
+  · have h := first_hit AG u a ha k u
+    rw [del_pow_col AG u a ha k, zero_add] at h
+    exact h
+
+/-- **Widow tie, matrix core (closed walks).** -/
+theorem widow_core (AG AK : Matrix (Fin n) (Fin n) ℤ) (u a : Fin n) (ha : a ≠ u)
+    (huu : ∀ k, (AK ^ k) u u = (AG ^ k) u u) (hau : ∀ k, (AK ^ k) a u = (AG ^ k) a u)
+    (hua : ∀ k, (AK ^ k) u a = (AG ^ k) u a) (haa : ∀ k, (AK ^ k) a a = (AG ^ k) a a) (k : ℕ) :
+    ((del AK u) ^ k) a a = ((del AG u) ^ k) a a := by
+  have hd := hit_tie AG AK u a ha huu hau
+  have hK := first_hit AK u a ha k a
+  have hG := first_hit AG u a ha k a
+  have hs : ∑ j ∈ Finset.range k, ((del AK u) ^ j * AK) a u * (AK ^ (k - 1 - j)) u a
+      = ∑ j ∈ Finset.range k, ((del AG u) ^ j * AG) a u * (AG ^ (k - 1 - j)) u a :=
+    Finset.sum_congr rfl fun j _ => by rw [hd j, hua]
+  have := haa k
+  linarith
+
+/-- **Widow tie, matrix core (walk numbers).** -/
+theorem widow_core_sum (AG AK : Matrix (Fin n) (Fin n) ℤ) (u a : Fin n) (ha : a ≠ u)
+    (huu : ∀ k, (AK ^ k) u u = (AG ^ k) u u) (hau : ∀ k, (AK ^ k) a u = (AG ^ k) a u)
+    (hrow : ∀ k x, ∑ b, (AK ^ k) x b = ∑ b, (AG ^ k) x b) (k : ℕ) :
+    ∑ b, ((del AK u) ^ k) a b = ∑ b, ((del AG u) ^ k) a b := by
+  have hd := hit_tie AG AK u a ha huu hau
+  have key : ∀ A : Matrix (Fin n) (Fin n) ℤ, ∑ b, (A ^ k) a b = ∑ b, ((del A u) ^ k) a b
+      + ∑ j ∈ Finset.range k, ((del A u) ^ j * A) a u * ∑ b, (A ^ (k - 1 - j)) u b := by
+    intro A
+    rw [Finset.sum_congr rfl (fun b _ => first_hit A u a ha k b), Finset.sum_add_distrib,
+      Finset.sum_comm]
+    congr 1
+    exact Finset.sum_congr rfl fun j _ => by rw [Finset.mul_sum]
+  have hK := key AK
+  have hG := key AG
+  have hs : ∑ j ∈ Finset.range k, ((del AK u) ^ j * AK) a u * ∑ b, (AK ^ (k - 1 - j)) u b
+      = ∑ j ∈ Finset.range k, ((del AG u) ^ j * AG) a u * ∑ b, (AG ^ (k - 1 - j)) u b :=
+    Finset.sum_congr rfl fun j _ => by rw [hd j, hrow]
+  have := hrow k a
+  linarith
+
+/-- `v` is a *walk twin of the widow* in the card `G - u`: it has the closed-walk numbers and
+the walk numbers of `τ u` in `G - u`.  A statement about `G`, `τ`, `u`, `v` alone. -/
+def WidowTwin (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (u v : Fin n) : Prop :=
+  by classical exact
+    (∀ k : ℕ, ((del (G.adjMatrix ℤ) u) ^ k) v v = ((del (G.adjMatrix ℤ) u) ^ k) (τ u) (τ u)) ∧
+    (∀ k : ℕ, ∑ b, ((del (G.adjMatrix ℤ) u) ^ k) v b = ∑ b, ((del (G.adjMatrix ℤ) u) ^ k) (τ u) b)
+
+/-- **Walk ties at the widow.**  Integral H1, `K` identically card-aligned, `τ u ≠ u`.  The
+closed-walk numbers and the walk numbers of the widow `τ u` in the cards `K - u` and `G - u`
+agree (at the identity, no card map involved). -/
+theorem widow_ties (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (g : ∀ x, Recon.card G x ≃g Recon.card K x) (u : Fin n) (hu : τ u ≠ u) (k : ℕ) :
+    ((del (K.adjMatrix ℤ) u) ^ k) (τ u) (τ u) = ((del (G.adjMatrix ℤ) u) ^ k) (τ u) (τ u) ∧
+    ∑ b, ((del (K.adjMatrix ℤ) u) ^ k) (τ u) b = ∑ b, ((del (G.adjMatrix ℤ) u) ^ k) (τ u) b := by
+  obtain ⟨hΔ, hGi, -, -⟩ := aligned_facts hn G K τ h1 g
+  have htie := closed_tie hn G K g
+  have hsym := sym_part (G.adjMatrix ℤ) (K.adjMatrix ℤ) τ h1.1 hGi hΔ
+  have huu : ∀ k, (K.adjMatrix ℤ ^ k) u u = (G.adjMatrix ℤ ^ k) u u := fun k => (htie k u).symm
+  have haa : ∀ k, (K.adjMatrix ℤ ^ k) (τ u) (τ u) = (G.adjMatrix ℤ ^ k) (τ u) (τ u) :=
+    fun k => (htie k (τ u)).symm
+  have hau : ∀ k, (K.adjMatrix ℤ ^ k) (τ u) u = (G.adjMatrix ℤ ^ k) (τ u) u := by
+    intro k
+    have a := hsym k (τ u) (τ u)
+    rw [h1.1] at a
+    have b := haa k
+    linarith
+  have hua : ∀ k, (K.adjMatrix ℤ ^ k) u (τ u) = (G.adjMatrix ℤ ^ k) u (τ u) := by
+    intro k
+    have a := hsym k u u
+    have b := huu k
+    linarith
+  have hrow : ∀ k x, ∑ b, (K.adjMatrix ℤ ^ k) x b = ∑ b, (G.adjMatrix ℤ ^ k) x b := by
+    intro k x
+    have a : ∑ b, ((K.adjMatrix ℤ ^ k) x b + (K.adjMatrix ℤ ^ k) x (τ b))
+        = ∑ b, ((G.adjMatrix ℤ ^ k) x b + (G.adjMatrix ℤ ^ k) x (τ b)) :=
+      Finset.sum_congr rfl fun b _ => hsym k x b
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib,
+      Equiv.sum_comp τ (fun b => (K.adjMatrix ℤ ^ k) x b),
+      Equiv.sum_comp τ (fun b => (G.adjMatrix ℤ ^ k) x b)] at a
+    linarith
+  exact ⟨widow_core _ _ u (τ u) hu huu hau hua haa k,
+    widow_core_sum _ _ u (τ u) hu huu hau hrow k⟩
+
+/-- A card map, as a permutation, is an isomorphism of the deleted matrices. -/
+lemma isoOff_sub (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj] [DecidableRel K.Adj] (u : Fin n)
+    (Φ : Equiv.Perm (Fin n)) (hΦ : IsoOff G K u Φ) :
+    (del (K.adjMatrix ℤ) u).submatrix Φ Φ = del (G.adjMatrix ℤ) u := by
+  ext a b
+  rw [Matrix.submatrix_apply, del_apply, del_apply]
+  by_cases ha : a = u
+  · subst ha
+    simp [hΦ.1]
+  by_cases hb : b = u
+  · subst hb
+    simp [hΦ.1]
+  have h := hΦ.2 a b ha hb
+  simp only [ha, hb, isoOff_ne hΦ ha, isoOff_ne hΦ hb, or_self, ite_false,
+    SimpleGraph.adjMatrix_apply, h]
+
+/-- **The image of the widow is a walk twin.**  For every card map `Φ` at a moved `u`, the
+vertex `Φ⁻¹ (τ u)` is a walk twin of the widow in `G - u`. -/
+theorem widow_twin (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (g : ∀ x, Recon.card G x ≃g Recon.card K x) (u : Fin n) (hu : τ u ≠ u)
+    (Φ : Equiv.Perm (Fin n)) (hΦ : IsoOff G K u Φ) : WidowTwin G τ u (Φ⁻¹ (τ u)) := by
+  classical
+  have hsub := isoOff_sub G K u Φ hΦ
+  have hpow : ∀ k, (del (G.adjMatrix ℤ) u) ^ k = ((del (K.adjMatrix ℤ) u) ^ k).submatrix Φ Φ := by
+    intro k
+    rw [← hsub, submatrix_pow_equiv]
+  refine ⟨fun k => ?_, fun k => ?_⟩
+  · rw [hpow k, Matrix.submatrix_apply, perm_apply_inv, ← hpow k]
+    exact (widow_ties hn G K τ h1 g u hu k).1
+  · have e : ∑ b, ((del (G.adjMatrix ℤ) u) ^ k) (Φ⁻¹ (τ u)) b
+        = ∑ b, ((del (K.adjMatrix ℤ) u) ^ k) (τ u) b := by
+      rw [hpow k, ← Equiv.sum_comp Φ (fun b => ((del (K.adjMatrix ℤ) u) ^ k) (τ u) b)]
+      refine Finset.sum_congr rfl fun b _ => ?_
+      rw [Matrix.submatrix_apply, perm_apply_inv]
+    rw [e]
+    exact (widow_ties hn G K τ h1 g u hu k).2
+
+/-- The widow is *walk-named* in the card `G - u`: no other vertex of the card is a walk twin of
+`τ u`.  A statement about `G`, `τ`, `u` alone (no rigidity, no pair-card). -/
+def WidowNamed (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (u : Fin n) : Prop :=
+  ∀ v, v ≠ u → WidowTwin G τ u v → v = τ u
+
+/-- **G-only pin.**  If the widow is walk-named in `G - u`, every card map at `u` fixes it. -/
+theorem widow_pin (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (g : ∀ x, Recon.card G x ≃g Recon.card K x) (u : Fin n) (hu : τ u ≠ u)
+    (hnamed : WidowNamed G τ u) (Φ : Equiv.Perm (Fin n)) (hΦ : IsoOff G K u Φ) :
+    Φ (τ u) = τ u := by
+  have hv : Φ⁻¹ (τ u) ≠ u := fun e => hu (by rw [← perm_apply_inv Φ (τ u), e, hΦ.1])
+  have h := hnamed _ hv (widow_twin hn G K τ h1 g u hu Φ hΦ)
+  rw [Equiv.Perm.inv_eq_iff_eq] at h
+  exact h.symm
+
+/-! ## 5. The residual at a moved vertex (every alternative is a statement about `G`, `τ` alone) -/
+
+/-- If `τ` is trivial off the pair `{u, τ u}`, an identically card-aligned `K` equals `G`. -/
+lemma eq_of_trivial_off (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (g : ∀ x, Recon.card G x ≃g Recon.card K x) (u : Fin n)
+    (htriv : ∀ z, z ≠ u → z ≠ τ u → τ z = z) : ∀ a b, K.Adj a b ↔ G.Adj a b := by
+  have key : ∀ a b, τ b = b → (K.Adj a b ↔ G.Adj a b) := by
+    intro a b hb
+    have ht := (types_tie hn G K τ h1 g a b).1
+    rw [hb] at ht
+    simpa using ht
+  have huu : K.Adj u (τ u) ↔ G.Adj u (τ u) := by
+    have ht := (types_tie hn G K τ h1 g u u).2
+    simpa using ht
+  have hpair : ∀ b, τ b ≠ b → b = u ∨ b = τ u := by
+    intro b hb
+    by_contra hcon
+    push_neg at hcon
+    exact hb (htriv b hcon.1 hcon.2)
+  intro a b
+  by_cases hb : τ b = b
+  · exact key a b hb
+  by_cases ha : τ a = a
+  · rw [K.adj_comm, G.adj_comm]
+    exact key b a ha
+  rcases hpair a ha with h | h <;> rcases hpair b hb with h' | h'
+  · rw [h, h']
+    simp
+  · rw [h, h']
+    exact huu
+  · rw [h, h', K.adj_comm, G.adj_comm]
+    exact huu
+  · rw [h, h']
+    simp
+
+/-- The card map at `u` and its `τ`-conjugate at `τ u` agree off the pair: some card map at `u`
+fixes the widow `τ u` and commutes with `τ` off `{u, τ u}`. -/
+def Intertwined (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (u : Fin n) : Prop :=
+  ∃ f : Equiv.Perm (Fin n), IsoOff G K u f ∧ f (τ u) = τ u ∧
+    ∀ z, z ≠ u → z ≠ τ u → f (τ z) = τ (f z)
+
+/-- **`moved_intertwine_iso` (Lemma E of `card_maps_beyond_counts.md` §3.1, compiled).**  An
+intertwining card map at a moved vertex is an isomorphism `G → K`: the two hypotheses of
+`pair_extend` follow from the card map at `u` and `τ ∈ Aut K`. -/
+theorem moved_intertwine_iso (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (g : ∀ x, Recon.card G x ≃g Recon.card K x) (u : Fin n) (hu : τ u ≠ u)
+    (h : Intertwined G K τ u) : Nonempty (G ≃g K) := by
+  obtain ⟨f, hf, hpin, hcomm⟩ := h
+  have hKaut := aligned_aut hn G τ h1 K (fun v => ⟨g v⟩)
+  have hN' : ∀ z, z ≠ u → z ≠ τ u → (K.Adj (τ u) (f z) ↔ G.Adj (τ u) z) := by
+    intro z hz _
+    have h2 := hf.2 (τ u) z hu hz
+    rw [hpin] at h2
+    exact h2
+  refine pair_extend hn G K τ h1 g u f hf.1 hpin (fun a b ha _ hb _ => hf.2 a b ha hb)
+    (fun z hz hz' => ?_) hN'
+  have a1 : τ z ≠ u := fun e' => hz' (by rw [← e', h1.1])
+  have a2 : τ z ≠ τ u := fun e' => hz (τ.injective e')
+  rw [← hKaut u (f z), ← hcomm z hz hz', hN' (τ z) a1 a2, h1.2.1]
+
+/-- **`moved_square`: the dichotomy at a moved vertex.**  Integral H1, `K` identically
+card-aligned, `τ u ≠ u`.  Either the card maps at `u` and `τ u` can be chosen intertwined (then
+`G ≅ K`, `moved_intertwine_iso`), or one of:
+(U) *unpinned*: there are `v ∉ {u, τ u}`, a walk twin of the widow in `G - u`, an involution
+    `τ'` swapping `u` and `v` that is an automorphism of the 2-card `G - {u, v}`, and a
+    permutation `Φ` (fixing `u`, with `Φ v = τ u`) conjugating `τ'` to `τ` and carrying unsigned
+    `τ'`-types to unsigned `τ`-types; if `u` is attached as the `τ'`-mirror of `v` then `G ≅ K`;
+(PO) *pinned, odd*: there are `e`, `δ` fixing `u` and `τ u`: `e` commutes with `τ` and preserves
+    unsigned types off the pair; `δ` is an automorphism of `G - {u, τ u}` of odd order inverted
+    by `τ` that moves the attachment of the widow, with the unsigned types at the pair matched
+    through `e`;
+(PE) *pinned, even*: `G - {u, τ u}` has an involutive automorphism `ζ ≠ 1` commuting with `τ`
+    off the pair and different from `τ` off the pair.
+(U) (up to its last clause), (PO) and (PE) mention `G` and `τ` only. -/
+theorem moved_square (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (g : ∀ x, Recon.card G x ≃g Recon.card K x) (u : Fin n) (hu : τ u ≠ u) :
+    Intertwined G K τ u ∨
+    (∃ (v : Fin n) (τ' Φ : Equiv.Perm (Fin n)), v ≠ u ∧ v ≠ τ u ∧ WidowTwin G τ u v ∧
+      τ' u = v ∧ (∀ x, τ' (τ' x) = x) ∧
+      (∀ x y, x ≠ u → x ≠ v → y ≠ u → y ≠ v → (G.Adj (τ' x) (τ' y) ↔ G.Adj x y)) ∧
+      Φ u = u ∧ Φ v = τ u ∧ (∀ x, Φ (τ' x) = τ (Φ x)) ∧
+      (∀ x y, x ≠ u → y ≠ u → y ≠ v →
+        ((G.Adj (Φ x) (Φ y) ∧ G.Adj (Φ x) (τ (Φ y))) ↔ (G.Adj x y ∧ G.Adj x (τ' y))) ∧
+        ((G.Adj (Φ x) (Φ y) ∨ G.Adj (Φ x) (τ (Φ y))) ↔ (G.Adj x y ∨ G.Adj x (τ' y)))) ∧
+      (((∀ z, z ≠ u → z ≠ v → (G.Adj v (τ' z) ↔ G.Adj u z)) ∧
+        (G.Adj u v ↔ G.Adj u (τ u))) → Nonempty (G ≃g K))) ∨
+    (∃ e δ : Equiv.Perm (Fin n), e u = u ∧ e (τ u) = τ u ∧ (∀ v, e (τ v) = τ (e v)) ∧
+      (∀ a b, a ≠ u → a ≠ τ u → b ≠ u → b ≠ τ u →
+        ((G.Adj (e a) (e b) ∧ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∧ G.Adj a (τ b))) ∧
+        ((G.Adj (e a) (e b) ∨ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∨ G.Adj a (τ b)))) ∧
+      IsoOff2 G G u (τ u) δ ∧ Odd (orderOf δ) ∧
+      (∀ z, z ≠ u → z ≠ τ u → τ (δ (τ z)) = δ⁻¹ z) ∧
+      (∀ z, z ≠ u → z ≠ τ u →
+        ((G.Adj (τ u) (δ⁻¹ z) ∧ G.Adj u (δ z)) ↔ (G.Adj (τ u) (e z) ∧ G.Adj u (e z))) ∧
+        ((G.Adj (τ u) (δ⁻¹ z) ∨ G.Adj u (δ z)) ↔ (G.Adj (τ u) (e z) ∨ G.Adj u (e z)))) ∧
+      ∃ z, z ≠ u ∧ z ≠ τ u ∧ ¬ (G.Adj (τ u) (δ⁻¹ z) ↔ G.Adj (τ u) z)) ∨
+    (∃ ζ : Equiv.Perm (Fin n), IsoOff2 G G u (τ u) ζ ∧ (∀ v, ζ (ζ v) = v) ∧ ζ ≠ 1 ∧
+      (∀ z, z ≠ u → z ≠ τ u → ζ (τ z) = τ (ζ z)) ∧ ∃ z, z ≠ u ∧ z ≠ τ u ∧ ζ z ≠ τ z) := by
+  classical
+  by_cases hint : Intertwined G K τ u
+  · exact Or.inl hint
+  right
+  have hKaut := aligned_aut hn G τ h1 K (fun v => ⟨g v⟩)
+  by_cases hpin : ∃ Φ : Equiv.Perm (Fin n), IsoOff G K u Φ ∧ Φ (τ u) = τ u
+  · right
+    obtain ⟨Φ, hΦ, hp⟩ := hpin
+    rcases moved_pinned_dichotomy hn G K τ h1 g u hu Φ hΦ hp with
+      ⟨e, δ, he, hcomm, hδ, hodd, hinv, hatt, hatt', -⟩ | ⟨ζ, hζ, hinvol, hne, hcomm, htr⟩
+    · left
+      have hmove : ∃ z, z ≠ u ∧ z ≠ τ u ∧ ¬ (G.Adj (τ u) (δ⁻¹ z) ↔ G.Adj (τ u) z) := by
+        by_contra hnone
+        apply hint
+        have hfix : ∀ z, z ≠ u → z ≠ τ u → (G.Adj (τ u) (δ⁻¹ z) ↔ G.Adj (τ u) z) := by
+          intro z hz hz'
+          by_contra hadj
+          exact hnone ⟨z, hz, hz', hadj⟩
+        refine ⟨e, ⟨he.1, fun a b ha hb => ?_⟩, he.2.1, fun z _ _ => hcomm z⟩
+        by_cases ha' : a = τ u
+        · by_cases hb' : b = τ u
+          · rw [ha', hb']
+            simp
+          · rw [ha', he.2.1, hatt b hb hb', hfix b hb hb']
+        · by_cases hb' : b = τ u
+          · rw [hb', he.2.1, K.adj_comm, G.adj_comm, hatt a ha ha', hfix a ha ha']
+          · exact he.2.2 a b ha ha' hb hb'
+      refine ⟨e, δ, he.1, he.2.1, hcomm, fun a b ha ha' hb hb' => ?_, hδ, hodd, hinv,
+        fun z hz hz' => ?_, hmove⟩
+      · have ht := types_tie hn G K τ h1 g (e a) (e b)
+        have hb1 : τ b ≠ u := fun e' => hb' (by rw [← e', h1.1])
+        have hb2 : τ b ≠ τ u := fun e' => hb (τ.injective e')
+        have h2 := he.2.2 a b ha ha' hb hb'
+        have h3 := he.2.2 a (τ b) ha ha' hb1 hb2
+        rw [hcomm b] at h3
+        rw [← ht.1, ← ht.2, h2, h3]
+        exact ⟨Iff.rfl, Iff.rfl⟩
+      · have ht := types_tie hn G K τ h1 g (e z) (τ u)
+        rw [h1.1] at ht
+        rw [K.adj_comm (e z) (τ u), K.adj_comm (e z) u, G.adj_comm (e z) (τ u),
+          G.adj_comm (e z) u, hatt z hz hz', hatt' z hz hz'] at ht
+        exact ht
+    · right
+      refine ⟨ζ, hζ, hinvol, hne, hcomm, ?_⟩
+      by_contra hall
+      apply hint
+      have hall' : ∀ z, z ≠ u → z ≠ τ u → ζ z = τ z := by
+        intro z hz hz'
+        by_contra hzz
+        exact hall ⟨z, hz, hz', hzz⟩
+      have heq := eq_of_trivial_off hn G K τ h1 g u (htr hall')
+      exact ⟨1, ⟨rfl, fun a b _ _ => heq a b⟩, rfl, fun z _ _ => rfl⟩
+  · left
+    let T : Equiv.Perm (Fin n) := τ
+    have hΦ := isoOff_extE G K u (g u)
+    obtain ⟨m1, m2, -, m4, m5, -, -⟩ := moved_mirror G K T h1.1 hKaut u hu (extE (g u)) hΦ
+    have hvne : (extE (g u) : Equiv.Perm (Fin n))⁻¹ (τ u) ≠ τ u := by
+      intro e'
+      apply hpin
+      refine ⟨extE (g u), hΦ, ?_⟩
+      rw [Equiv.Perm.inv_eq_iff_eq] at e'
+      exact e'.symm
+    refine ⟨(extE (g u) : Equiv.Perm (Fin n))⁻¹ (τ u),
+      (extE (g u) : Equiv.Perm (Fin n))⁻¹ * T * extE (g u), extE (g u), m1, hvne,
+      widow_twin hn G K τ h1 g u hu _ hΦ, m2, m4, m5, hΦ.1, perm_apply_inv _ _, fun x => ?_,
+      fun x y hx hy hy' => mirror_types hn G K τ h1 g u _ hΦ x y hx hy hy', fun hag => ?_⟩
+    · simp only [Equiv.Perm.mul_apply, perm_apply_inv]
+      rfl
+    · exact mirror_iso hn G K τ h1 g u hu _ hΦ hag.1 hag.2
+
+/-- **The residual at a moved vertex.**  `moved_square` for `K` not isomorphic to `G`: one of
+(U), (PO), (PE) holds, and in (U) the vertex `u` is not attached as the `τ'`-mirror of `v`.
+Every alternative mentions `G` and `τ` only. -/
+theorem moved_residual (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (g : ∀ x, Recon.card G x ≃g Recon.card K x) (hno : ¬ Nonempty (G ≃g K))
+    (u : Fin n) (hu : τ u ≠ u) :
+    (∃ (v : Fin n) (τ' Φ : Equiv.Perm (Fin n)), v ≠ u ∧ v ≠ τ u ∧ WidowTwin G τ u v ∧
+      τ' u = v ∧ (∀ x, τ' (τ' x) = x) ∧
+      (∀ x y, x ≠ u → x ≠ v → y ≠ u → y ≠ v → (G.Adj (τ' x) (τ' y) ↔ G.Adj x y)) ∧
+      Φ u = u ∧ Φ v = τ u ∧ (∀ x, Φ (τ' x) = τ (Φ x)) ∧
+      (∀ x y, x ≠ u → y ≠ u → y ≠ v →
+        ((G.Adj (Φ x) (Φ y) ∧ G.Adj (Φ x) (τ (Φ y))) ↔ (G.Adj x y ∧ G.Adj x (τ' y))) ∧
+        ((G.Adj (Φ x) (Φ y) ∨ G.Adj (Φ x) (τ (Φ y))) ↔ (G.Adj x y ∨ G.Adj x (τ' y)))) ∧
+      ¬ ((∀ z, z ≠ u → z ≠ v → (G.Adj v (τ' z) ↔ G.Adj u z)) ∧
+        (G.Adj u v ↔ G.Adj u (τ u)))) ∨
+    (∃ e δ : Equiv.Perm (Fin n), e u = u ∧ e (τ u) = τ u ∧ (∀ v, e (τ v) = τ (e v)) ∧
+      (∀ a b, a ≠ u → a ≠ τ u → b ≠ u → b ≠ τ u →
+        ((G.Adj (e a) (e b) ∧ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∧ G.Adj a (τ b))) ∧
+        ((G.Adj (e a) (e b) ∨ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∨ G.Adj a (τ b)))) ∧
+      IsoOff2 G G u (τ u) δ ∧ Odd (orderOf δ) ∧
+      (∀ z, z ≠ u → z ≠ τ u → τ (δ (τ z)) = δ⁻¹ z) ∧
+      (∀ z, z ≠ u → z ≠ τ u →
+        ((G.Adj (τ u) (δ⁻¹ z) ∧ G.Adj u (δ z)) ↔ (G.Adj (τ u) (e z) ∧ G.Adj u (e z))) ∧
+        ((G.Adj (τ u) (δ⁻¹ z) ∨ G.Adj u (δ z)) ↔ (G.Adj (τ u) (e z) ∨ G.Adj u (e z)))) ∧
+      ∃ z, z ≠ u ∧ z ≠ τ u ∧ ¬ (G.Adj (τ u) (δ⁻¹ z) ↔ G.Adj (τ u) z)) ∨
+    (∃ ζ : Equiv.Perm (Fin n), IsoOff2 G G u (τ u) ζ ∧ (∀ v, ζ (ζ v) = v) ∧ ζ ≠ 1 ∧
+      (∀ z, z ≠ u → z ≠ τ u → ζ (τ z) = τ (ζ z)) ∧ ∃ z, z ≠ u ∧ z ≠ τ u ∧ ζ z ≠ τ z) := by
+  rcases moved_square hn G K τ h1 g u hu with hint |
+    ⟨v, τ', Φ, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11⟩ | hPO | hPE
+  · exact absurd (moved_intertwine_iso hn G K τ h1 g u hu hint) hno
+  · exact Or.inl ⟨v, τ', Φ, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, fun hag => hno (a11 hag)⟩
+  · exact Or.inr (Or.inl hPO)
+  · exact Or.inr (Or.inr hPE)
+
+/-- No odd-order automorphism of the pair-card inverted by `τ` moves the attachment of the
+widow.  (G-only; the rigidity-free counterpart of the `p3x` conjunct of round 51.) -/
+def NoOddTwist (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (u : Fin n) : Prop :=
+  ∀ δ : Equiv.Perm (Fin n), IsoOff2 G G u (τ u) δ → Odd (orderOf δ) →
+    (∀ z, z ≠ u → z ≠ τ u → τ (δ (τ z)) = δ⁻¹ z) →
+    ∀ z, z ≠ u → z ≠ τ u → (G.Adj (τ u) (δ⁻¹ z) ↔ G.Adj (τ u) z)
+
+/-- The pair-card has no involutive automorphism commuting with `τ` besides `1` and `τ`. -/
+def NoPairInv (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (u : Fin n) : Prop :=
+  ∀ ζ : Equiv.Perm (Fin n), IsoOff2 G G u (τ u) ζ → (∀ v, ζ (ζ v) = v) →
+    (∀ z, z ≠ u → z ≠ τ u → ζ (τ z) = τ (ζ z)) → ζ = 1 ∨ ∀ z, z ≠ u → z ≠ τ u → ζ z = τ z
+
+/-- **Consumer of the trichotomy.**  Integral H1 and one moved `u` whose widow is walk-named,
+with no odd twist and no extra pair-card involution: every identically card-aligned graph is
+isomorphic to `G`.  No quotient rigidity and no pair-card hypothesis on `K` is used. -/
+theorem moved_named_iso (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (g : ∀ x, Recon.card G x ≃g Recon.card K x) (u : Fin n) (hu : τ u ≠ u)
+    (hnamed : WidowNamed G τ u) (hodd : NoOddTwist G τ u) (hinv : NoPairInv G τ u) :
+    Nonempty (G ≃g K) := by
+  by_contra hno
+  rcases moved_residual hn G K τ h1 g hno u hu with
+    ⟨v, -, -, hv, hv', htw, -⟩ | ⟨e, δ, -, -, -, -, hδ, ho, hi, -, z, hz, hz', hmv⟩ |
+    ⟨ζ, hζ, hinvol, hne, hcomm, z, hz, hz', hzz⟩
+  · exact hv' (hnamed v hv htw)
+  · exact hmv (hodd δ hδ ho hi z hz hz')
+  · rcases hinv ζ hζ hinvol hcomm with h | h
+    · exact hne h
+    · exact hzz (h z hz hz')
+
+/-- The class of `moved_named_iso` (a side class; NOT proposed). -/
+def MovedPinClass : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => ∃ τ : Fin n ≃ Fin n, H1 G τ ∧ ∃ u : Fin n, τ u ≠ u ∧ WidowNamed G τ u ∧
+    NoOddTwist G τ u ∧ NoPairInv G τ u
+
+theorem movedPin_reconstructible : Recon.ClassReconstructible MovedPinClass := by
+  intro n hn G hG H hhyp
+  obtain ⟨τ, h1, u, hu, ha, hb, hc⟩ := hG
+  obtain ⟨σ, hσ⟩ := hhyp
+  have g : ∀ v, Recon.card G v ≃g Recon.card (H.comap σ) v := fun v =>
+    (hσ v).some.trans (cardTransport H σ v).symm
+  obtain ⟨e⟩ := moved_named_iso hn G (H.comap σ) τ h1 g u hu ha hb hc
+  exact ⟨e.trans (comapIso H σ)⟩
+
+/-- **The residual over all moved vertices at once (one `K`).**  For a non-isomorphic aligned `K`
+no moved vertex is in the situation of `moved_named_iso`: at every moved `u` the widow has a walk
+twin in `G - u`, or an odd twist exists, or the pair-card has an extra involution. -/
+theorem moved_residual_all (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (g : ∀ x, Recon.card G x ≃g Recon.card K x) (hno : ¬ Nonempty (G ≃g K)) :
+    ∀ u, τ u ≠ u → ¬ WidowNamed G τ u ∨ ¬ NoOddTwist G τ u ∨ ¬ NoPairInv G τ u := by
+  intro u hu
+  by_contra hcon
+  push_neg at hcon
+  exact hno (moved_named_iso hn G K τ h1 g u hu hcon.1 hcon.2.1 hcon.2.2)
+
+/-- **Statement probe (a candidate Prop, truth unknown; NOT a theorem).**  Case (PO) as an
+obligation: an identically card-aligned `K` whose pair-card at a moved `u` is the transport of
+`G - {u, τ u}` along a `τ`-commuting `e`, with the widow attached through an odd-order `δ`
+inverted by `τ`, is isomorphic to `G`. -/
+def MovedTransportTarget : Prop := ∀ (n : ℕ), 3 ≤ n → ∀ (G K : SimpleGraph (Fin n))
+  (τ : Fin n ≃ Fin n), H1 G τ → ∀ u : Fin n, τ u ≠ u → ∀ e δ : Equiv.Perm (Fin n),
+  IsoOff2 G K u (τ u) e → (∀ v, e (τ v) = τ (e v)) → IsoOff2 G G u (τ u) δ → Odd (orderOf δ) →
+  (∀ z, z ≠ u → z ≠ τ u → τ (δ (τ z)) = δ⁻¹ z) →
+  (∀ z, z ≠ u → z ≠ τ u → (K.Adj (τ u) (e z) ↔ G.Adj (τ u) (δ⁻¹ z))) →
+  (∀ v, Nonempty (Recon.card G v ≃g Recon.card K v)) → Nonempty (G ≃g K)
+
+/-- Conditional consumer of the probe: given `MovedTransportTarget`, at a moved `u` whose widow
+is walk-named and whose pair-card has no extra involution, an aligned `K` is isomorphic to `G`. -/
+theorem iso_of_movedTransportTarget (ht : MovedTransportTarget) (hn : 3 ≤ n)
+    (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (g : ∀ x, Recon.card G x ≃g Recon.card K x) (u : Fin n) (hu : τ u ≠ u)
+    (hnamed : WidowNamed G τ u) (hinv : NoPairInv G τ u) : Nonempty (G ≃g K) := by
+  have hΦ := isoOff_extE G K u (g u)
+  have hp := widow_pin hn G K τ h1 g u hu hnamed _ hΦ
+  rcases moved_pinned_dichotomy hn G K τ h1 g u hu _ hΦ hp with
+    ⟨e, δ, he, hcomm, hδ, hodd, hi, hatt, -⟩ | ⟨ζ, hζ, hinvol, hne, hcomm, htr⟩
+  · exact ht n hn G K τ h1 u hu e δ he hcomm hδ hodd hi hatt (fun v => ⟨g v⟩)
+  · rcases hinv ζ hζ hinvol hcomm with h | h
+    · exact absurd h hne
+    · have heq := eq_of_trivial_off hn G K τ h1 g u (htr h)
+      exact isoOff_extend G K u 1 ⟨rfl, fun a b _ _ => heq a b⟩ (fun z _ => heq u z)
+
+/-! ## 6. Kocay form: `K` as a one-vertex re-attachment of `G` along a partial symmetry -/
+
+/-- `G` with the vertex `u` re-attached to the set `N` (off `u` the graph is `G`). -/
+def reattach (G : SimpleGraph (Fin n)) (u : Fin n) (N : Fin n → Prop) : SimpleGraph (Fin n) :=
+  SimpleGraph.fromRel (fun a b => (a ≠ u ∧ b ≠ u ∧ G.Adj a b) ∨ (a = u ∧ N b))
+
+lemma reattach_off (G : SimpleGraph (Fin n)) (u : Fin n) (N : Fin n → Prop) (a b : Fin n)
+    (ha : a ≠ u) (hb : b ≠ u) : (reattach G u N).Adj a b ↔ G.Adj a b := by
+  unfold reattach
+  rw [SimpleGraph.fromRel_adj]
+  constructor
+  · rintro ⟨-, (⟨-, -, h⟩ | ⟨h, -⟩) | (⟨-, -, h⟩ | ⟨h, -⟩)⟩
+    · exact h
+    · exact absurd h ha
+    · exact h.symm
+    · exact absurd h hb
+  · intro h
+    exact ⟨G.ne_of_adj h, Or.inl (Or.inl ⟨ha, hb, h⟩)⟩
+
+lemma reattach_at (G : SimpleGraph (Fin n)) (u : Fin n) (N : Fin n → Prop) (b : Fin n)
+    (hb : b ≠ u) : (reattach G u N).Adj u b ↔ N b := by
+  unfold reattach
+  rw [SimpleGraph.fromRel_adj]
+  constructor
+  · rintro ⟨-, (⟨h, -, -⟩ | ⟨-, h⟩) | (⟨-, h, -⟩ | ⟨h, -⟩)⟩
+    · exact absurd rfl h
+    · exact h
+    · exact absurd rfl h
+    · exact absurd h hb
+  · intro h
+    exact ⟨Ne.symm hb, Or.inl (Or.inr ⟨rfl, h⟩)⟩
+
+/-- A card map at `u` is an isomorphism onto `K` from `G` with `u` re-attached to the pull-back of
+its `K`-neighbourhood. -/
+theorem reattach_iso (G K : SimpleGraph (Fin n)) (u : Fin n) (Φ : Equiv.Perm (Fin n))
+    (hΦ : IsoOff G K u Φ) (N : Fin n → Prop) (hN : ∀ z, z ≠ u → (K.Adj u (Φ z) ↔ N z)) :
+    Nonempty (reattach G u N ≃g K) := by
+  refine ⟨{ toEquiv := Φ, map_rel_iff' := ?_ }⟩
+  intro a b
+  show K.Adj (Φ a) (Φ b) ↔ (reattach G u N).Adj a b
+  by_cases ha : a = u
+  · by_cases hb : b = u
+    · rw [ha, hb]
+      simp
+    · rw [ha, hΦ.1, reattach_at G u N b hb]
+      exact hN b hb
+  · by_cases hb : b = u
+    · rw [hb, hΦ.1, K.adj_comm, (reattach G u N).adj_comm, reattach_at G u N a ha]
+      exact hN a ha
+    · rw [reattach_off G u N a b ha hb]
+      exact hΦ.2 a b ha hb
+
+/-- A graph isomorphic to an identically card-aligned `K` is hypomorphic to `G`. -/
+lemma hypomorphic_of_iso (G K R : SimpleGraph (Fin n))
+    (g : ∀ x, Recon.card G x ≃g Recon.card K x) (f : R ≃g K) : Recon.Hypomorphic G R := by
+  have hK : K = R.comap (f.symm.toEquiv : Equiv.Perm (Fin n)) := by
+    ext a b
+    exact (f.symm.map_rel_iff (a := a) (b := b)).symm
+  refine ⟨f.symm.toEquiv, fun x => ?_⟩
+  have g' : Recon.card G x ≃g Recon.card (R.comap (f.symm.toEquiv : Equiv.Perm (Fin n))) x :=
+    hK ▸ g x
+  exact ⟨g'.trans (cardTransport R (f.symm.toEquiv : Equiv.Perm (Fin n)) x)⟩
+
+/-- **Pinned odd case, Kocay form.**  In the odd branch of `moved_pinned_dichotomy`, `K` is
+isomorphic to `G` with `u` re-attached through `ρ = δ²`: `u ~ z` iff `G.Adj u (ρ z)`.  The two
+graphs share the card at `u` literally. -/
+theorem po_normal_form (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (g : ∀ x, Recon.card G x ≃g Recon.card K x) (u : Fin n)
+    (Φ : Equiv.Perm (Fin n)) (hΦ : IsoOff G K u Φ) (hpin : Φ (τ u) = τ u)
+    (e δ : Equiv.Perm (Fin n)) (hδ : IsoOff2 G G u (τ u) δ)
+    (hatt' : ∀ z, z ≠ u → z ≠ τ u → (K.Adj u (e z) ↔ G.Adj u (δ z))) (heq : e = Φ * δ⁻¹) :
+    Nonempty (reattach G u (fun z => G.Adj u ((δ * δ) z)) ≃g K) := by
+  refine reattach_iso G K u Φ hΦ _ (fun z hz => ?_)
+  show K.Adj u (Φ z) ↔ G.Adj u ((δ * δ) z)
+  rw [Equiv.Perm.mul_apply]
+  by_cases hz' : z = τ u
+  · rw [hz', hpin, hδ.2.1, hδ.2.1]
+    have ht := (types_tie hn G K τ h1 g u u).2
+    simpa using ht
+  · have hd := isoOff2_ne hδ hz hz'
+    have h := hatt' (δ z) hd.1 hd.2
+    have e1 : δ⁻¹ (δ z) = z := δ.symm_apply_apply z
+    rw [heq, Equiv.Perm.mul_apply, e1] at h
+    exact h
+
+/-- **Statement probe (candidate Prop, truth unknown; NOT a theorem).  G-only form of case (PO).**
+`G` integral-H1, `u` moved, `ρ` an automorphism of the pair-card `G - {u, τ u}` of odd order
+inverted by `τ`.  If `G` with `u` re-attached through `ρ` is hypomorphic to `G`, it is isomorphic
+to `G`.  (Two graphs sharing the card at `u`: the setting of Kocay's partial automorphisms.) -/
+def OddTwistTarget : Prop := ∀ (n : ℕ), 3 ≤ n → ∀ (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n),
+  H1 G τ → ∀ u : Fin n, τ u ≠ u → ∀ ρ : Equiv.Perm (Fin n), IsoOff2 G G u (τ u) ρ →
+  Odd (orderOf ρ) → (∀ z, z ≠ u → z ≠ τ u → τ (ρ (τ z)) = ρ⁻¹ z) →
+  Recon.Hypomorphic G (reattach G u (fun z => G.Adj u (ρ z))) →
+  Nonempty (G ≃g reattach G u (fun z => G.Adj u (ρ z)))
+
+/-- **Statement probe (candidate Prop, truth unknown; NOT a theorem).  G-only form of case (U).**
+`G` integral-H1, `u` moved, `v ∉ {u, τ u}` a walk twin of the widow in `G - u`, `τ'` an involution
+swapping `u` and `v` that is an automorphism of the 2-card `G - {u, v}`.  If `G` with `u`
+re-attached as the `τ'`-mirror of `v` is hypomorphic to `G`, it is isomorphic to `G`. -/
+def MirrorTarget : Prop := ∀ (n : ℕ), 3 ≤ n → ∀ (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n),
+  H1 G τ → ∀ u : Fin n, τ u ≠ u → ∀ (v : Fin n) (τ' : Equiv.Perm (Fin n)), v ≠ u → v ≠ τ u →
+  WidowTwin G τ u v → τ' u = v → (∀ x, τ' (τ' x) = x) →
+  (∀ x y, x ≠ u → x ≠ v → y ≠ u → y ≠ v → (G.Adj (τ' x) (τ' y) ↔ G.Adj x y)) →
+  Recon.Hypomorphic G
+    (reattach G u (fun z => (z = v ∧ G.Adj u (τ u)) ∨ (z ≠ v ∧ G.Adj v (τ' z)))) →
+  Nonempty (G ≃g reattach G u (fun z => (z = v ∧ G.Adj u (τ u)) ∨ (z ≠ v ∧ G.Adj v (τ' z))))
+
+/-- **Conditional consumer (the moved-card reduction to Kocay form).**  Given the two G-only
+probes, an identically card-aligned `K` of an integral-H1 graph is isomorphic to `G`, or at every
+moved `u` the pair-card `G - {u, τ u}` has an involutive automorphism `ζ ≠ 1` commuting with `τ`
+off the pair and different from `τ` off the pair. -/
+theorem iso_or_pairInv_of_targets (ho : OddTwistTarget) (hm : MirrorTarget) (hn : 3 ≤ n)
+    (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (g : ∀ x, Recon.card G x ≃g Recon.card K x) (u : Fin n) (hu : τ u ≠ u) :
+    Nonempty (G ≃g K) ∨
+    (∃ ζ : Equiv.Perm (Fin n), IsoOff2 G G u (τ u) ζ ∧ (∀ v, ζ (ζ v) = v) ∧ ζ ≠ 1 ∧
+      (∀ z, z ≠ u → z ≠ τ u → ζ (τ z) = τ (ζ z)) ∧ ∃ z, z ≠ u ∧ z ≠ τ u ∧ ζ z ≠ τ z) := by
+  classical
+  have hKaut := aligned_aut hn G τ h1 K (fun v => ⟨g v⟩)
+  by_cases hpin : ∃ Φ : Equiv.Perm (Fin n), IsoOff G K u Φ ∧ Φ (τ u) = τ u
+  · obtain ⟨Φ, hΦ, hp⟩ := hpin
+    rcases moved_pinned_dichotomy hn G K τ h1 g u hu Φ hΦ hp with
+      ⟨e, δ, -, -, hδ, hodd, hinv, -, hatt', heq⟩ | ⟨ζ, hζ, hinvol, hne, hcomm, htr⟩
+    · left
+      obtain ⟨f⟩ := po_normal_form hn G K τ h1 g u Φ hΦ hp e δ hδ hatt' heq
+      have hodd2 : Odd (orderOf (δ * δ)) := by
+        rw [← pow_two]
+        exact Odd.of_dvd_nat hodd (orderOf_pow_dvd 2)
+      have hinv2 : ∀ z, z ≠ u → z ≠ τ u → τ ((δ * δ) (τ z)) = (δ * δ)⁻¹ z := by
+        intro z hz hz'
+        have h3 := hinv z hz hz'
+        have h4 : δ (τ z) = τ (δ⁻¹ z) := by rw [← h3, h1.1]
+        have hd := isoOff2_ne (isoOff2_inv hδ) hz hz'
+        have h5 := hinv (δ⁻¹ z) hd.1 hd.2
+        rw [mul_inv_rev]
+        simp only [Equiv.Perm.mul_apply]
+        rw [h4, h5]
+      obtain ⟨i⟩ := ho n hn G τ h1 u hu (δ * δ) (isoOff2_mul hδ hδ) hodd2 hinv2
+        (hypomorphic_of_iso G K _ g f)
+      exact ⟨i.trans f⟩
+    · by_cases hall : ∀ z, z ≠ u → z ≠ τ u → ζ z = τ z
+      · left
+        have heq := eq_of_trivial_off hn G K τ h1 g u (htr hall)
+        exact isoOff_extend G K u 1 ⟨rfl, fun a b _ _ => heq a b⟩ (fun z _ => heq u z)
+      · right
+        refine ⟨ζ, hζ, hinvol, hne, hcomm, ?_⟩
+        by_contra hnone
+        apply hall
+        intro z hz hz'
+        by_contra hzz
+        exact hnone ⟨z, hz, hz', hzz⟩
+  · left
+    let T : Equiv.Perm (Fin n) := τ
+    have hΦ := isoOff_extE G K u (g u)
+    obtain ⟨m1, m2, -, m4, m5, m6, -⟩ := moved_mirror G K T h1.1 hKaut u hu (extE (g u)) hΦ
+    have hvne : (extE (g u) : Equiv.Perm (Fin n))⁻¹ (τ u) ≠ τ u := by
+      intro e'
+      apply hpin
+      refine ⟨extE (g u), hΦ, ?_⟩
+      rw [Equiv.Perm.inv_eq_iff_eq] at e'
+      exact e'.symm
+    obtain ⟨f⟩ := reattach_iso G K u (extE (g u)) hΦ
+      (fun z => (z = (extE (g u) : Equiv.Perm (Fin n))⁻¹ (τ u) ∧ G.Adj u (τ u)) ∨
+        (z ≠ (extE (g u) : Equiv.Perm (Fin n))⁻¹ (τ u) ∧
+          G.Adj ((extE (g u) : Equiv.Perm (Fin n))⁻¹ (τ u))
+            (((extE (g u) : Equiv.Perm (Fin n))⁻¹ * T * extE (g u)) z)))
+      (fun z hz => by
+        by_cases hz' : z = (extE (g u) : Equiv.Perm (Fin n))⁻¹ (τ u)
+        · have ht := (types_tie hn G K τ h1 g u u).2
+          have ht' : K.Adj u (τ u) ↔ G.Adj u (τ u) := by simpa using ht
+          rw [hz', perm_apply_inv, ht']
+          simp
+        · rw [m6 z hz hz']
+          constructor
+          · intro h
+            exact Or.inr ⟨hz', h⟩
+          · rintro (⟨h, -⟩ | ⟨-, h⟩)
+            · exact absurd h hz'
+            · exact h)
+    obtain ⟨i⟩ := hm n hn G τ h1 u hu _ _ m1 hvne (widow_twin hn G K τ h1 g u hu _ hΦ) m2 m4 m5
+      (hypomorphic_of_iso G K _ g f)
+    exact ⟨i.trans f⟩
+
+/-- Sanity: both probes are instances of the reconstruction conjecture (so neither can be refuted
+below a counterexample to it; they are not smaller than ML in logical strength). -/
+theorem oddTwistTarget_of_rc (rc : Recon.ReconstructionConjecture) : OddTwistTarget :=
+  fun n hn G _ _ _ _ _ _ _ _ hyp => rc n hn G _ hyp
+
+theorem mirrorTarget_of_rc (rc : Recon.ReconstructionConjecture) : MirrorTarget :=
+  fun n hn G _ _ _ _ _ _ _ _ _ _ _ _ hyp => rc n hn G _ hyp
+
+/-- **The two cards at the pair never decide (tightness of (PO)).**  For EVERY automorphism `ρ` of
+the pair-card `G - {u, τ u}` (no oddness, no H1), the re-attachment of `u` through `ρ` has the
+card of `G` at `u` (literally) and at `τ u` (through `ρ⁻¹`).  So the hypomorphy hypothesis of
+`OddTwistTarget` constrains `ρ` only through the cards at vertices off the pair. -/
+theorem reattach_pair_cards (G : SimpleGraph (Fin n)) (u w : Fin n)
+    (ρ : Equiv.Perm (Fin n)) (hρ : IsoOff2 G G u w ρ) :
+    IsoOff G (reattach G u (fun z => G.Adj u (ρ z))) u 1 ∧
+    IsoOff G (reattach G u (fun z => G.Adj u (ρ z))) w ρ⁻¹ := by
+  have hi := isoOff2_inv hρ
+  refine ⟨⟨rfl, fun a b ha hb => reattach_off G u _ a b ha hb⟩, hi.2.1, fun a b ha hb => ?_⟩
+  by_cases ha' : a = u
+  · by_cases hb' : b = u
+    · rw [ha', hb']
+      simp
+    · rw [ha', hi.1, reattach_at G u _ _ (isoOff2_ne hi hb' hb).1, perm_apply_inv]
+  · by_cases hb' : b = u
+    · rw [hb', hi.1, SimpleGraph.adj_comm, reattach_at G u _ _ (isoOff2_ne hi ha' ha).1,
+        perm_apply_inv, G.adj_comm]
+    · rw [reattach_off G u _ _ _ (isoOff2_ne hi ha' ha).1 (isoOff2_ne hi hb' hb).1]
+      exact hi.2.2 a b ha' ha hb' hb
+
+end Recon.Scratch.R70M

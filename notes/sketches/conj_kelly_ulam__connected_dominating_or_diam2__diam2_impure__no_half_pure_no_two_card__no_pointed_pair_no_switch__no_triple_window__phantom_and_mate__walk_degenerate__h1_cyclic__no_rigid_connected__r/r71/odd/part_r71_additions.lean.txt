@@ -1,0 +1,813 @@
+
+/-! # ROUND 71 ADDITIONS, line ODD (everything above is a verbatim copy of `r70_moved.lean`)
+
+Scratch: NOT a checked result.  Setting of `R70M.OddTwistTarget`: integral H1 for `τ`, `u` moved,
+`P = {u, τ u}`, `ρ` an automorphism of the pair-card `G - P`, and
+`K = reattach G u (fun z => G.Adj u (ρ z))`. -/
+
+namespace Recon.Scratch.R71O
+
+open SimpleGraph
+open Recon.Scratch.R67S Recon.Scratch.R68F Recon.Scratch.R69A Recon.Scratch.R70M
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__walk_diag
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degree_corank_one
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+variable {n : ℕ}
+
+/-! ## 1. Step 1: the exact pair-preserving criterion (no H1, no oddness) -/
+
+/-- **Split condition.**  `ρ = (ρ β) β⁻¹` with `β` an automorphism of the pair-card `G - {u, w}`
+preserving `N(w)` and `ρ β` preserving `N(u)`: `ρ ∈ Stab(N(u)) · Stab(N(w))` inside
+`Aut(G - {u, w})`. -/
+def Split (G : SimpleGraph (Fin n)) (u w : Fin n) (ρ : Equiv.Perm (Fin n)) : Prop :=
+  ∃ β : Equiv.Perm (Fin n), IsoOff2 G G u w β ∧
+    (∀ z, z ≠ u → z ≠ w → (G.Adj w (β z) ↔ G.Adj w z)) ∧
+    (∀ z, z ≠ u → z ≠ w → (G.Adj u (ρ (β z)) ↔ G.Adj u z))
+
+/-- **`odd_iso_of_cond`.**  The split condition gives an isomorphism from `G` onto the
+re-attachment through `ρ` (the map is `β`, which fixes `u` and `w`). -/
+theorem odd_iso_of_cond (G : SimpleGraph (Fin n)) (u w : Fin n) (ρ : Equiv.Perm (Fin n))
+    (hρ : IsoOff2 G G u w ρ) (h : Split G u w ρ) :
+    Nonempty (G ≃g reattach G u (fun z => G.Adj u (ρ z))) := by
+  obtain ⟨β, hβ, hA, hB⟩ := h
+  have hne : ∀ a, a ≠ u → β a ≠ u := fun a ha e => ha (β.injective (e.trans hβ.1.symm))
+  refine isoOff_extend G _ u β ⟨hβ.1, fun a b ha hb => ?_⟩ (fun z hz => ?_)
+  · rw [reattach_off G u _ _ _ (hne a ha) (hne b hb)]
+    by_cases haw : a = w
+    · by_cases hbw : b = w
+      · rw [haw, hbw]
+        simp
+      · rw [haw, hβ.2.1]
+        exact hA b hb hbw
+    · by_cases hbw : b = w
+      · rw [hbw, hβ.2.1, G.adj_comm, G.adj_comm a w]
+        exact hA a ha haw
+      · exact hβ.2.2 a b ha haw hb hbw
+  · rw [reattach_at G u _ _ (hne z hz)]
+    by_cases hzw : z = w
+    · rw [hzw, hβ.2.1, hρ.2.1]
+    · exact hB z hz hzw
+
+/-- Converse: an isomorphism onto the re-attachment that fixes `u` and `w` is a split of `ρ`. -/
+theorem split_of_pairIso (G : SimpleGraph (Fin n)) (u w : Fin n) (hw : w ≠ u)
+    (ρ : Equiv.Perm (Fin n)) (f : G ≃g reattach G u (fun z => G.Adj u (ρ z)))
+    (hfu : f u = u) (hfw : f w = w) : Split G u w ρ := by
+  have hne : ∀ a, a ≠ u → f a ≠ u := fun a ha e => ha (f.injective (e.trans hfu.symm))
+  have hfa : ∀ a b, (reattach G u (fun z => G.Adj u (ρ z))).Adj (f a) (f b) ↔ G.Adj a b :=
+    fun a b => f.map_rel_iff
+  refine ⟨f.toEquiv, ⟨hfu, hfw, fun x y hx _ hy _ => ?_⟩, fun z hz _ => ?_, fun z hz _ => ?_⟩
+  · show G.Adj (f x) (f y) ↔ G.Adj x y
+    rw [← reattach_off G u _ (f x) (f y) (hne x hx) (hne y hy)]
+    exact hfa x y
+  · show G.Adj w (f z) ↔ G.Adj w z
+    rw [← reattach_off G u (fun z => G.Adj u (ρ z)) w (f z) hw (hne z hz)]
+    have h := hfa w z
+    rw [hfw] at h
+    exact h
+  · show G.Adj u (ρ (f z)) ↔ G.Adj u z
+    have h := hfa u z
+    rw [hfu, reattach_at G u _ _ (hne z hz)] at h
+    exact h
+
+/-! ## 2. Matrix lemmas: one shared deletion, equal traces and totals -/
+
+lemma del_pow_row (A : Matrix (Fin n) (Fin n) ℤ) (u c : Fin n) (hc : c ≠ u) :
+    ∀ k : ℕ, ((del A u) ^ k) u c = 0
+  | 0 => by rw [pow_zero, Matrix.one_apply_ne (Ne.symm hc)]
+  | k + 1 => by
+    rw [pow_succ', Matrix.mul_apply]
+    refine Finset.sum_eq_zero fun e _ => ?_
+    rw [del_apply]
+    simp
+
+lemma hitM_uu (A : Matrix (Fin n) (Fin n) ℤ) (u : Fin n) (h0 : A u u = 0) (j : ℕ) :
+    ((del A u) ^ j * A) u u = 0 := by
+  rw [Matrix.mul_apply]
+  refine Finset.sum_eq_zero fun c _ => ?_
+  by_cases hc : c = u
+  · rw [hc, h0, mul_zero]
+  · rw [del_pow_row A u c hc j, zero_mul]
+
+lemma pow_symm (A : Matrix (Fin n) (Fin n) ℤ) (hA : A.transpose = A) (k : ℕ) (a b : Fin n) :
+    (A ^ k) a b = (A ^ k) b a := by
+  have h : (A ^ k).transpose = A ^ k := by rw [Matrix.transpose_pow, hA]
+  have h2 := congrFun (congrFun h a) b
+  rw [Matrix.transpose_apply] at h2
+  exact h2.symm
+
+lemma del_symm (A : Matrix (Fin n) (Fin n) ℤ) (hA : A.transpose = A) (u : Fin n) :
+    (del A u).transpose = del A u := by
+  ext a b
+  rw [Matrix.transpose_apply, del_apply, del_apply]
+  have h := congrFun (congrFun hA a) b
+  rw [Matrix.transpose_apply] at h
+  by_cases ha : a = u <;> by_cases hb : b = u <;> simp [ha, hb, h]
+
+/-- Column `u` of a power, by the first visit to `u`. -/
+lemma col_hit (A : Matrix (Fin n) (Fin n) ℤ) (u a : Fin n) (ha : a ≠ u) (k : ℕ) :
+    (A ^ k) a u = ∑ j ∈ Finset.range k, ((del A u) ^ j * A) a u * (A ^ (k - 1 - j)) u u := by
+  have h := first_hit A u a ha k u
+  rw [del_pow_col A u a ha k, zero_add] at h
+  exact h
+
+lemma hit_dot (A : Matrix (Fin n) (Fin n) ℤ) (hA : A.transpose = A) (u : Fin n) (l j : ℕ) :
+    ∑ c, ((del A u) ^ l * A) c u * ((del A u) ^ j * A) c u
+      = (A * (del A u) ^ (l + j) * A) u u := by
+  have ht : ((del A u) ^ l * A).transpose = A * (del A u) ^ l := by
+    rw [Matrix.transpose_mul, Matrix.transpose_pow, del_symm A hA u, hA]
+  have e : ∀ c, ((del A u) ^ l * A) c u = (A * (del A u) ^ l) u c := fun c => by
+    rw [← ht, Matrix.transpose_apply]
+  have e2 : A * (del A u) ^ (l + j) * A = (A * (del A u) ^ l) * ((del A u) ^ j * A) := by
+    rw [pow_add]
+    simp only [Matrix.mul_assoc]
+  rw [e2, Matrix.mul_apply]
+  exact Finset.sum_congr rfl fun c _ => by rw [e c]
+
+/-- Return numbers at `u`. -/
+def rv (A : Matrix (Fin n) (Fin n) ℤ) (u : Fin n) : ℕ → ℤ := fun k => (A ^ k) u u
+
+/-- Excursion numbers at `u` (closed walks at `u` whose interior avoids `u`). -/
+def qv (A : Matrix (Fin n) (Fin n) ℤ) (u : Fin n) : ℕ → ℤ :=
+  fun s => (A * (del A u) ^ s * A) u u
+
+/-- `Tq r q i j = Σ_{l < i} r (i - 1 - l) q (l + j)`. -/
+def Tq (r q : ℕ → ℤ) (i j : ℕ) : ℤ := ∑ l ∈ Finset.range i, r (i - 1 - l) * q (l + j)
+
+lemma T_formula (A : Matrix (Fin n) (Fin n) ℤ) (hA : A.transpose = A) (u : Fin n)
+    (h0 : A u u = 0) (i j : ℕ) :
+    (A ^ i * ((del A u) ^ j * A)) u u = Tq (rv A u) (qv A u) i j := by
+  rw [Matrix.mul_apply]
+  have e : ∀ c, (A ^ i) u c * ((del A u) ^ j * A) c u
+      = ∑ l ∈ Finset.range i, (A ^ (i - 1 - l)) u u
+          * (((del A u) ^ l * A) c u * ((del A u) ^ j * A) c u) := by
+    intro c
+    by_cases hc : c = u
+    · rw [hc, hitM_uu A u h0 j]
+      simp
+    · rw [pow_symm A hA i u c, col_hit A u c hc i, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun l _ => ?_
+      ring
+  rw [Finset.sum_congr rfl (fun c _ => e c), Finset.sum_comm]
+  unfold Tq
+  refine Finset.sum_congr rfl fun l _ => ?_
+  rw [← Finset.mul_sum, hit_dot A hA u l j]
+  rfl
+
+lemma ret_rec (A : Matrix (Fin n) (Fin n) ℤ) (hA : A.transpose = A) (u : Fin n)
+    (h0 : A u u = 0) (k : ℕ) : rv A u (k + 1) = Tq (rv A u) (qv A u) k 0 := by
+  have h := T_formula A hA u h0 k 0
+  rw [pow_zero, Matrix.one_mul] at h
+  show (A ^ (k + 1)) u u = _
+  rw [pow_succ]
+  exact h
+
+/-- **Trace formula.**  `tr A^k - tr D^k`, `D = del A u`, in terms of the return and excursion
+numbers at `u`. -/
+lemma trace_formula (A : Matrix (Fin n) (Fin n) ℤ) (hA : A.transpose = A) (u : Fin n)
+    (h0 : A u u = 0) (k : ℕ) :
+    ∑ a, (A ^ k) a a = (∑ a, ((del A u) ^ k) a a - ((del A u) ^ k) u u) + rv A u k
+      + ∑ j ∈ Finset.range k, Tq (rv A u) (qv A u) (k - 1 - j) j := by
+  have e : ∀ a, (A ^ k) a a = ((del A u) ^ k) a a
+      + ∑ j ∈ Finset.range k, (A ^ (k - 1 - j)) u a * ((del A u) ^ j * A) a u
+      + (if a = u then (A ^ k) u u - ((del A u) ^ k) u u else 0) := by
+    intro a
+    by_cases ha : a = u
+    · subst ha
+      simp [hitM_uu A a h0]
+    · rw [if_neg ha, add_zero, first_hit A u a ha k a]
+      congr 1
+      refine Finset.sum_congr rfl fun j _ => ?_
+      ring
+  have hsum : ∑ a, ∑ j ∈ Finset.range k, (A ^ (k - 1 - j)) u a * ((del A u) ^ j * A) a u
+      = ∑ j ∈ Finset.range k, Tq (rv A u) (qv A u) (k - 1 - j) j := by
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [← T_formula A hA u h0, Matrix.mul_apply]
+  have hite : ∑ a, (if a = u then (A ^ k) u u - ((del A u) ^ k) u u else 0)
+      = (A ^ k) u u - ((del A u) ^ k) u u := by
+    simp
+  rw [Finset.sum_congr rfl (fun a _ => e a), Finset.sum_add_distrib, Finset.sum_add_distrib,
+    hsum, hite]
+  show _ = (∑ a, ((del A u) ^ k) a a - ((del A u) ^ k) u u) + (A ^ k) u u + _
+  ring
+
+lemma Tq_diff (r r' q q' : ℕ → ℤ) (m : ℕ) (h0 : r 0 = 1) (h0' : r' 0 = 1)
+    (hq : ∀ s, s < m → q s = q' s) (hr : ∀ i, i ≤ m + 1 → r i = r' i) (i j : ℕ)
+    (hij : i + j = m + 1) :
+    Tq r q i j - Tq r' q' i j = (if i = 0 then 0 else 1) * (q m - q' m) := by
+  unfold Tq
+  cases i with
+  | zero => simp
+  | succ i =>
+    rw [Finset.sum_range_succ, Finset.sum_range_succ]
+    have hm : i + j = m := by omega
+    have e1 : ∑ l ∈ Finset.range i, r (i + 1 - 1 - l) * q (l + j)
+        = ∑ l ∈ Finset.range i, r' (i + 1 - 1 - l) * q' (l + j) := by
+      refine Finset.sum_congr rfl fun l hl => ?_
+      have hl' := Finset.mem_range.mp hl
+      rw [hq (l + j) (by omega), hr (i + 1 - 1 - l) (by omega)]
+    have e2 : i + 1 - 1 - i = 0 := by omega
+    rw [e1, e2, h0, h0', hm, if_neg (Nat.succ_ne_zero i)]
+    ring
+
+lemma ret_agree (r r' q q' : ℕ → ℤ) (h0 : r 0 = 1) (h0' : r' 0 = 1)
+    (hr : ∀ k, r (k + 1) = Tq r q k 0) (hr' : ∀ k, r' (k + 1) = Tq r' q' k 0) (m : ℕ)
+    (hq : ∀ s, s < m → q s = q' s) : ∀ i, i ≤ m + 1 → r i = r' i := by
+  intro i
+  induction i using Nat.strong_induction_on with
+  | _ i ih =>
+    intro hi
+    cases i with
+    | zero => rw [h0, h0']
+    | succ i =>
+      rw [hr, hr']
+      unfold Tq
+      refine Finset.sum_congr rfl fun l hl => ?_
+      have hl' := Finset.mem_range.mp hl
+      rw [ih (i - 1 - l) (by omega) (by omega), hq (l + 0) (by omega)]
+
+/-- The trace differences determine the return numbers. -/
+lemma ret_unique (r r' q q' : ℕ → ℤ) (h0 : r 0 = 1) (h0' : r' 0 = 1)
+    (hr : ∀ k, r (k + 1) = Tq r q k 0) (hr' : ∀ k, r' (k + 1) = Tq r' q' k 0)
+    (hS : ∀ k, r k + ∑ j ∈ Finset.range k, Tq r q (k - 1 - j) j
+      = r' k + ∑ j ∈ Finset.range k, Tq r' q' (k - 1 - j) j) :
+    (∀ k, r k = r' k) ∧ (∀ m, q m = q' m) := by
+  have hq : ∀ m, q m = q' m := by
+    intro m
+    induction m using Nat.strong_induction_on with
+    | _ m ih =>
+      have hra := ret_agree r r' q q' h0 h0' hr hr' m ih
+      have hd := fun i j hij => Tq_diff r r' q q' m h0 h0' ih hra i j hij
+      have hS2 := hS (m + 2)
+      have hr2 : r (m + 2) = Tq r q (m + 1) 0 := hr (m + 1)
+      have hr2' : r' (m + 2) = Tq r' q' (m + 1) 0 := hr' (m + 1)
+      have e1 : r (m + 2) - r' (m + 2) = q m - q' m := by
+        rw [hr2, hr2', hd (m + 1) 0 (by omega), if_neg (Nat.succ_ne_zero m), one_mul]
+      have e2 : ∑ j ∈ Finset.range (m + 2), Tq r q (m + 2 - 1 - j) j
+          - ∑ j ∈ Finset.range (m + 2), Tq r' q' (m + 2 - 1 - j) j
+          = (∑ j ∈ Finset.range (m + 2), (if m + 2 - 1 - j = 0 then (0 : ℤ) else 1))
+            * (q m - q' m) := by
+        rw [← Finset.sum_sub_distrib, Finset.sum_mul]
+        refine Finset.sum_congr rfl fun j hj => ?_
+        have hj' := Finset.mem_range.mp hj
+        exact hd (m + 2 - 1 - j) j (by omega)
+      have e3 : (0 : ℤ) ≤ ∑ j ∈ Finset.range (m + 2), (if m + 2 - 1 - j = 0 then (0 : ℤ) else 1) :=
+        Finset.sum_nonneg fun j _ => by split_ifs <;> norm_num
+      have e4 : (1 + ∑ j ∈ Finset.range (m + 2), (if m + 2 - 1 - j = 0 then (0 : ℤ) else 1))
+          * (q m - q' m) = 0 := by
+        rw [add_mul, one_mul]
+        linarith
+      rcases mul_eq_zero.mp e4 with h | h
+      · linarith
+      · linarith
+  refine ⟨fun k => ?_, hq⟩
+  exact ret_agree r r' q q' h0 h0' hr hr' k (fun s _ => hq s) k (by omega)
+
+/-- The totals determine the walk numbers at `u` once the return numbers are known. -/
+lemma walk_unique (r ω ω' h h' : ℕ → ℤ) (h0 : r 0 = 1)
+    (e1 : ∀ k, ω k = r k + ∑ j ∈ Finset.range k, h j * r (k - 1 - j))
+    (e1' : ∀ k, ω' k = r k + ∑ j ∈ Finset.range k, h' j * r (k - 1 - j))
+    (e2 : ∀ k, ω k + ∑ j ∈ Finset.range k, h j * ω (k - 1 - j)
+      = ω' k + ∑ j ∈ Finset.range k, h' j * ω' (k - 1 - j)) :
+    (∀ k, ω k = ω' k) ∧ (∀ m, h m = h' m) := by
+  have agree : ∀ m, (∀ j, j < m → h j = h' j) → ∀ i, i ≤ m → ω i = ω' i := by
+    intro m hm i hi
+    rw [e1, e1']
+    congr 1
+    refine Finset.sum_congr rfl fun j hj => ?_
+    have hj' := Finset.mem_range.mp hj
+    rw [hm j (by omega)]
+  have hh : ∀ m, h m = h' m := by
+    intro m
+    induction m using Nat.strong_induction_on with
+    | _ m ih =>
+      have hω := agree m ih
+      have a := e1 (m + 1)
+      have a' := e1' (m + 1)
+      have b := e2 (m + 1)
+      have hk : m + 1 - 1 - m = 0 := by omega
+      have w0 : ω 0 = 1 := by
+        rw [e1 0]
+        simp [h0]
+      have w0' : ω' 0 = 1 := by
+        rw [e1' 0]
+        simp [h0]
+      rw [Finset.sum_range_succ, hk, h0] at a a'
+      rw [Finset.sum_range_succ, Finset.sum_range_succ, hk, w0, w0'] at b
+      have s1 : ∑ j ∈ Finset.range m, h j * r (m + 1 - 1 - j)
+          = ∑ j ∈ Finset.range m, h' j * r (m + 1 - 1 - j) :=
+        Finset.sum_congr rfl fun j hj => by rw [ih j (Finset.mem_range.mp hj)]
+      have s2 : ∑ j ∈ Finset.range m, h j * ω (m + 1 - 1 - j)
+          = ∑ j ∈ Finset.range m, h' j * ω' (m + 1 - 1 - j) :=
+        Finset.sum_congr rfl fun j hj => by
+          have hj' := Finset.mem_range.mp hj
+          rw [ih j hj', hω (m + 1 - 1 - j) (by omega)]
+      linarith
+  exact ⟨fun k => agree k (fun j _ => hh j) k le_rfl, hh⟩
+
+lemma walk_formula (A : Matrix (Fin n) (Fin n) ℤ) (hA : A.transpose = A) (u : Fin n)
+    (h0 : A u u = 0) (k : ℕ) :
+    ∑ b, (A ^ k) u b = (A ^ k) u u
+      + ∑ j ∈ Finset.range k, (∑ a, ((del A u) ^ j * A) a u) * (A ^ (k - 1 - j)) u u := by
+  have e : ∀ b, (A ^ k) u b = (if b = u then (A ^ k) u u else 0)
+      + ∑ j ∈ Finset.range k, ((del A u) ^ j * A) b u * (A ^ (k - 1 - j)) u u := by
+    intro b
+    by_cases hb : b = u
+    · subst hb
+      simp [hitM_uu A b h0]
+    · rw [if_neg hb, zero_add, pow_symm A hA k u b, col_hit A u b hb k]
+  have hite : ∑ b, (if b = u then (A ^ k) u u else 0) = (A ^ k) u u := by
+    simp
+  rw [Finset.sum_congr rfl (fun b _ => e b), Finset.sum_add_distrib, hite, Finset.sum_comm]
+  congr 1
+  exact Finset.sum_congr rfl fun j _ => by rw [Finset.sum_mul]
+
+lemma total_formula (A : Matrix (Fin n) (Fin n) ℤ) (u : Fin n) (h0 : A u u = 0) (k : ℕ) :
+    ∑ a, ∑ b, (A ^ k) a b
+      = (∑ a, ∑ b, ((del A u) ^ k) a b - ∑ b, ((del A u) ^ k) u b) + ∑ b, (A ^ k) u b
+      + ∑ j ∈ Finset.range k, (∑ a, ((del A u) ^ j * A) a u) * ∑ b, (A ^ (k - 1 - j)) u b := by
+  have e : ∀ a, ∑ b, (A ^ k) a b = ∑ b, ((del A u) ^ k) a b
+      + ∑ j ∈ Finset.range k, ((del A u) ^ j * A) a u * ∑ b, (A ^ (k - 1 - j)) u b
+      + (if a = u then ∑ b, (A ^ k) u b - ∑ b, ((del A u) ^ k) u b else 0) := by
+    intro a
+    by_cases ha : a = u
+    · subst ha
+      simp [hitM_uu A a h0]
+    · rw [if_neg ha, add_zero, Finset.sum_congr rfl (fun b _ => first_hit A u a ha k b),
+        Finset.sum_add_distrib, Finset.sum_comm]
+      congr 1
+      exact Finset.sum_congr rfl fun j _ => by rw [Finset.mul_sum]
+  have hmid : ∑ a, ∑ j ∈ Finset.range k, ((del A u) ^ j * A) a u * ∑ b, (A ^ (k - 1 - j)) u b
+      = ∑ j ∈ Finset.range k, (∑ a, ((del A u) ^ j * A) a u) * ∑ b, (A ^ (k - 1 - j)) u b := by
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun j _ => by rw [Finset.sum_mul]
+  have hite : ∑ a, (if a = u then ∑ b, (A ^ k) u b - ∑ b, ((del A u) ^ k) u b else 0)
+      = ∑ b, (A ^ k) u b - ∑ b, ((del A u) ^ k) u b := by
+    simp
+  rw [Finset.sum_congr rfl (fun a _ => e a), Finset.sum_add_distrib, Finset.sum_add_distrib,
+    hmid, hite]
+  ring
+
+/-- **Two symmetric matrices with one shared deletion.**  If `M` and `M'` agree off the index
+`u`, have zero diagonal entry at `u`, and have the same traces and the same totals of all powers,
+then they have the same return numbers and the same walk numbers at `u`. -/
+theorem share_del_ties (M M' : Matrix (Fin n) (Fin n) ℤ) (u : Fin n) (hM : M.transpose = M)
+    (hM' : M'.transpose = M') (h0 : M u u = 0) (h0' : M' u u = 0) (hD : del M u = del M' u)
+    (htr : ∀ k, ∑ a, (M ^ k) a a = ∑ a, (M' ^ k) a a)
+    (htot : ∀ k, ∑ a, ∑ b, (M ^ k) a b = ∑ a, ∑ b, (M' ^ k) a b) :
+    (∀ k, (M ^ k) u u = (M' ^ k) u u) ∧ (∀ k, ∑ b, (M ^ k) u b = ∑ b, (M' ^ k) u b) ∧
+    (∀ s, (M * (del M u) ^ s * M) u u = (M' * (del M' u) ^ s * M') u u) ∧
+    (∀ j, ∑ a, ((del M u) ^ j * M) a u = ∑ a, ((del M' u) ^ j * M') a u) := by
+  have hrq : (∀ k, (M ^ k) u u = (M' ^ k) u u) ∧
+      (∀ s, (M * (del M u) ^ s * M) u u = (M' * (del M' u) ^ s * M') u u) := by
+    refine ret_unique (rv M u) (rv M' u) (qv M u) (qv M' u) (by simp [rv]) (by simp [rv])
+      (fun k => ret_rec M hM u h0 k) (fun k => ret_rec M' hM' u h0' k) (fun k => ?_)
+    have a := trace_formula M hM u h0 k
+    have b := trace_formula M' hM' u h0' k
+    have hDk : ∑ a, ((del M u) ^ k) a a - ((del M u) ^ k) u u
+        = ∑ a, ((del M' u) ^ k) a a - ((del M' u) ^ k) u u := by rw [hD]
+    have c := htr k
+    linarith
+  have hr := hrq.1
+  suffices hw : (∀ k, ∑ b, (M ^ k) u b = ∑ b, (M' ^ k) u b) ∧
+      (∀ j, ∑ a, ((del M u) ^ j * M) a u = ∑ a, ((del M' u) ^ j * M') a u) from
+    ⟨hr, hw.1, hrq.2, hw.2⟩
+  refine walk_unique (fun k => (M ^ k) u u) (fun k => ∑ b, (M ^ k) u b)
+    (fun k => ∑ b, (M' ^ k) u b) (fun j => ∑ a, ((del M u) ^ j * M) a u)
+    (fun j => ∑ a, ((del M' u) ^ j * M') a u) (by simp)
+    (fun k => walk_formula M hM u h0 k) (fun k => ?_) (fun k => ?_)
+  · show ∑ b, (M' ^ k) u b = (M ^ k) u u
+      + ∑ j ∈ Finset.range k, (∑ a, ((del M' u) ^ j * M') a u) * (M ^ (k - 1 - j)) u u
+    rw [walk_formula M' hM' u h0' k, hr k]
+    congr 1
+    exact Finset.sum_congr rfl fun j _ => by rw [hr]
+  · show ∑ b, (M ^ k) u b
+        + ∑ j ∈ Finset.range k, (∑ a, ((del M u) ^ j * M) a u) * ∑ b, (M ^ (k - 1 - j)) u b
+      = ∑ b, (M' ^ k) u b
+        + ∑ j ∈ Finset.range k, (∑ a, ((del M' u) ^ j * M') a u) * ∑ b, (M' ^ (k - 1 - j)) u b
+    have a := total_formula M u h0 k
+    have b := total_formula M' u h0' k
+    have hDk : ∑ a, ∑ b, ((del M u) ^ k) a b - ∑ b, ((del M u) ^ k) u b
+        = ∑ a, ∑ b, ((del M' u) ^ k) a b - ∑ b, ((del M' u) ^ k) u b := by rw [hD]
+    have c := htot k
+    linarith
+
+/-! ## 3. Pseudo-similar vertices have equal walk numbers; under H1 they are `τ`-twins -/
+
+/-- **Card-similar vertices of one graph have the same closed-walk and walk numbers.**  If
+`Φ x = u` and `Φ` is an isomorphism `G - x → G - u`, then the diagonal entries and the row sums
+of all powers of the adjacency matrix agree at `x` and `u`. -/
+theorem pseudo_walks (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (Φ : Equiv.Perm (Fin n))
+    (x u : Fin n) (hx : Φ x = u)
+    (hΦ : ∀ a b, a ≠ x → b ≠ x → (G.Adj (Φ a) (Φ b) ↔ G.Adj a b)) :
+    (∀ k, (G.adjMatrix ℤ ^ k) x x = (G.adjMatrix ℤ ^ k) u u) ∧
+    (∀ k, ∑ b, (G.adjMatrix ℤ ^ k) x b = ∑ b, (G.adjMatrix ℤ ^ k) u b) := by
+  have hsym : (G.adjMatrix ℤ).transpose = G.adjMatrix ℤ := G.transpose_adjMatrix
+  have hpow : ∀ k, ((G.adjMatrix ℤ).submatrix Φ Φ) ^ k = (G.adjMatrix ℤ ^ k).submatrix Φ Φ :=
+    fun k => submatrix_pow_equiv (G.adjMatrix ℤ) Φ k
+  have hD : del (G.adjMatrix ℤ) x = del ((G.adjMatrix ℤ).submatrix Φ Φ) x := by
+    ext a b
+    rw [del_apply, del_apply]
+    by_cases ha : a = x
+    · simp [ha]
+    by_cases hb : b = x
+    · simp [hb]
+    simp only [ha, hb, or_self, if_false, Matrix.submatrix_apply, SimpleGraph.adjMatrix_apply,
+      hΦ a b ha hb]
+  have h := share_del_ties (G.adjMatrix ℤ) ((G.adjMatrix ℤ).submatrix Φ Φ) x hsym
+    (by rw [Matrix.transpose_submatrix, hsym]) (by simp) (by simp) hD
+    (fun k => by
+      rw [hpow k]
+      simp only [Matrix.submatrix_apply]
+      exact (Equiv.sum_comp Φ (fun a => (G.adjMatrix ℤ ^ k) a a)).symm)
+    (fun k => by
+      rw [hpow k]
+      simp only [Matrix.submatrix_apply]
+      rw [← Equiv.sum_comp Φ (fun a => ∑ b, (G.adjMatrix ℤ ^ k) a b)]
+      exact Finset.sum_congr rfl fun a _ =>
+        (Equiv.sum_comp Φ (fun b => (G.adjMatrix ℤ ^ k) (Φ a) b)).symm)
+  refine ⟨fun k => ?_, fun k => ?_⟩
+  · rw [h.1 k, hpow k, Matrix.submatrix_apply, hx]
+  · rw [h.2.1 k, hpow k]
+    simp only [Matrix.submatrix_apply, hx]
+    exact Equiv.sum_comp Φ (fun b => (G.adjMatrix ℤ ^ k) u b)
+
+/-- The walk vectors of integral H1 are the row sums of the powers of the adjacency matrix. -/
+lemma wv_eq_pow (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
+    ∀ (k : ℕ) (x : Fin n), wv G k x = ∑ b, (G.adjMatrix ℤ ^ k) x b
+  | 0, x => by
+    rw [pow_zero]
+    show (1 : ℤ) = _
+    simp [Matrix.one_apply]
+  | k + 1, x => by
+    rw [wv_succ_adj, pow_succ']
+    simp only [Matrix.mul_apply]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun y _ => ?_
+    rw [wv_eq_pow G k y, Finset.mul_sum]
+
+/-- **Integral H1: the walk profile names a vertex up to its `τ`-twin.**  Two vertices with the
+same walk numbers of every length lie in one `τ`-orbit. -/
+theorem h1_walk_pair (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ) (x y : Fin n)
+    (hw : ∀ k, wv G k x = wv G k y) : y = x ∨ y = τ x := by
+  classical
+  by_contra hne0
+  have hne : y ≠ x ∧ y ≠ τ x := not_or.mp hne0
+  obtain ⟨-, -, hP⟩ := h1
+  have hd : (G.neighborSet x).ncard = (G.neighborSet y).ncard := by
+    have a := hw 1
+    rw [wv_one, wv_one] at a
+    exact_mod_cast a
+  let f : Fin n → ℤ := fun z => (if z = x then 1 else 0) - (if z = y then 1 else 0)
+  have hsum : ∀ F : Fin n → ℤ, ∑ z, f z * F z = F x - F y := by
+    intro F
+    simp only [f, sub_mul, ite_mul, one_mul, zero_mul, Finset.sum_sub_distrib,
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+  have hwalk : ∀ k : ℕ, ∑ z, f z * wv G k z = 0 := fun k => by rw [hsum, hw k, sub_self]
+  have hdeg : ∀ j : ℕ, ∑ z, Set.indicator {z : Fin n | (G.neighborSet z).ncard = j} f z = 0 := by
+    intro j
+    have hi : ∀ z, Set.indicator {z : Fin n | (G.neighborSet z).ncard = j} f z
+        = f z * (if (G.neighborSet z).ncard = j then (1 : ℤ) else 0) := by
+      intro z
+      by_cases h : (G.neighborSet z).ncard = j
+      · have h' : z ∈ {z : Fin n | (G.neighborSet z).ncard = j} := h
+        rw [Set.indicator_of_mem h']
+        simp only [h, ite_true, mul_one]
+      · have h' : z ∉ {z : Fin n | (G.neighborSet z).ncard = j} := h
+        rw [Set.indicator_of_notMem h']
+        simp only [h, ite_false, mul_zero]
+    simp only [hi]
+    rw [hsum, hd, sub_self]
+  have key := hP (wv G) (fun _ => rfl) (fun _ _ => rfl) f hwalk hdeg x
+  have h2 : τ x ≠ y := fun e => hne.2 e.symm
+  have h3 : x ≠ y := fun e => hne.1 e.symm
+  simp only [f] at key
+  by_cases h : τ x = x <;> simp [h, h2, h3] at key
+
+/-- **Integral H1 graphs have no pseudo-similar vertices outside the `τ`-pairs.**  If the cards
+`G - x` and `G - u` are isomorphic (by `Φ`, extended by `Φ x = u`), then `x = u` or `x = τ u`. -/
+theorem h1_card_similar (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (Φ : Equiv.Perm (Fin n)) (x u : Fin n) (hx : Φ x = u)
+    (hΦ : ∀ a b, a ≠ x → b ≠ x → (G.Adj (Φ a) (Φ b) ↔ G.Adj a b)) : x = u ∨ x = τ u := by
+  classical
+  refine h1_walk_pair G τ h1 u x (fun k => ?_)
+  rw [wv_eq_pow, wv_eq_pow]
+  exact ((pseudo_walks G Φ x u hx hΦ).2 k).symm
+
+/-! ## 4. Every isomorphism onto the re-attachment preserves the pair; the exact criterion -/
+
+/-- **Pair preservation.**  Integral H1, `u` moved, `ρ` an automorphism of the pair-card.  Every
+isomorphism from `G` onto the re-attachment of `u` through `ρ` fixes or swaps `u` and `τ u`. -/
+theorem reattach_iso_pair (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (u : Fin n) (hu : τ u ≠ u) (ρ : Equiv.Perm (Fin n)) (hρ : IsoOff2 G G u (τ u) ρ)
+    (f : G ≃g reattach G u (fun z => G.Adj u (ρ z))) :
+    (f u = u ∧ f (τ u) = τ u) ∨ (f u = τ u ∧ f (τ u) = u) := by
+  have hfa : ∀ a b, (reattach G u (fun z => G.Adj u (ρ z))).Adj (f a) (f b) ↔ G.Adj a b :=
+    fun a b => f.map_rel_iff
+  have s1 : f.symm u = u ∨ f.symm u = τ u := by
+    refine h1_card_similar G τ h1 f.toEquiv (f.symm u) u (f.apply_symm_apply u)
+      (fun a b ha hb => ?_)
+    have ha' : f a ≠ u := fun e => ha ((f.symm_apply_apply a).symm.trans (congrArg f.symm e))
+    have hb' : f b ≠ u := fun e => hb ((f.symm_apply_apply b).symm.trans (congrArg f.symm e))
+    show G.Adj (f a) (f b) ↔ G.Adj a b
+    rw [← reattach_off G u (fun z => G.Adj u (ρ z)) (f a) (f b) ha' hb']
+    exact hfa a b
+  have s2 : f.symm (τ u) = τ u ∨ f.symm (τ u) = τ (τ u) := by
+    have hc := (reattach_pair_cards G u (τ u) ρ hρ).2
+    refine h1_card_similar G τ h1 (ρ * (f.toEquiv : Equiv.Perm (Fin n))) (f.symm (τ u)) (τ u) ?_
+      (fun a b ha hb => ?_)
+    · show ρ (f (f.symm (τ u))) = τ u
+      rw [f.apply_symm_apply, hρ.2.1]
+    · have ha' : f a ≠ τ u := fun e => ha ((f.symm_apply_apply a).symm.trans (congrArg f.symm e))
+      have hb' : f b ≠ τ u := fun e => hb ((f.symm_apply_apply b).symm.trans (congrArg f.symm e))
+      have ha'' : ρ (f a) ≠ τ u := fun e => ha' (ρ.injective (e.trans hρ.2.1.symm))
+      have hb'' : ρ (f b) ≠ τ u := fun e => hb' (ρ.injective (e.trans hρ.2.1.symm))
+      show G.Adj (ρ (f a)) (ρ (f b)) ↔ G.Adj a b
+      have h := hc.2 (ρ (f a)) (ρ (f b)) ha'' hb''
+      rw [show ρ⁻¹ (ρ (f a)) = f a from ρ.symm_apply_apply _,
+        show ρ⁻¹ (ρ (f b)) = f b from ρ.symm_apply_apply _] at h
+      rw [← h]
+      exact hfa a b
+  rw [h1.1] at s2
+  have e1 : ∀ v w, f.symm v = w → f w = v := fun v w e => by rw [← e, f.apply_symm_apply]
+  rcases s1 with a | a
+  · rcases s2 with b | b
+    · exact Or.inl ⟨e1 _ _ a, e1 _ _ b⟩
+    · exact absurd (f.symm.injective (b.trans a.symm)) hu
+  · rcases s2 with b | b
+    · exact absurd (f.symm.injective (b.trans a.symm)) hu
+    · exact Or.inr ⟨e1 _ _ b, e1 _ _ a⟩
+
+/-- **`odd_iso_iff`: the exact criterion.**  Integral H1, `u` moved, `ρ` any automorphism of the
+pair-card (no oddness, no inversion, no deck).  The re-attachment of `u` through `ρ` is isomorphic
+to `G` iff `ρ` splits as (stabiliser of `N(u)`) · (stabiliser of `N(τ u)`) in `Aut(G - P)`. -/
+theorem odd_iso_iff (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (u : Fin n) (hu : τ u ≠ u) (ρ : Equiv.Perm (Fin n)) (hρ : IsoOff2 G G u (τ u) ρ) :
+    Nonempty (G ≃g reattach G u (fun z => G.Adj u (ρ z))) ↔ Split G u (τ u) ρ := by
+  constructor
+  · rintro ⟨f⟩
+    rcases reattach_iso_pair G τ h1 u hu ρ hρ f with ⟨a, b⟩ | ⟨a, b⟩
+    · exact split_of_pairIso G u (τ u) hu ρ f a b
+    · let t : G ≃g G := { toEquiv := τ, map_rel_iff' := fun {a b} => h1.2.1 a b }
+      refine split_of_pairIso G u (τ u) hu ρ (t.trans f) ?_ ?_
+      · show f (τ u) = u
+        exact b
+      · show f (τ (τ u)) = τ u
+        rw [h1.1]
+        exact a
+  · exact odd_iso_of_cond G u (τ u) ρ hρ
+
+/-- **Statement probe (candidate Prop, truth unknown; NOT a theorem).**  `OddTwistTarget` with its
+conclusion replaced by the split condition. -/
+def OddSplitTarget : Prop := ∀ (n : ℕ), 3 ≤ n → ∀ (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n),
+  H1 G τ → ∀ u : Fin n, τ u ≠ u → ∀ ρ : Equiv.Perm (Fin n), IsoOff2 G G u (τ u) ρ →
+  Odd (orderOf ρ) → (∀ z, z ≠ u → z ≠ τ u → τ (ρ (τ z)) = ρ⁻¹ z) →
+  Recon.Hypomorphic G (reattach G u (fun z => G.Adj u (ρ z))) → Split G u (τ u) ρ
+
+/-- The two probes are equivalent (the conclusion of `OddTwistTarget` is a statement about the
+group `Aut(G - P)` and the two neighbourhoods). -/
+theorem oddTwistTarget_iff_split : OddTwistTarget ↔ OddSplitTarget := by
+  constructor
+  · intro h n hn G τ h1 u hu ρ hρ hodd hinv hyp
+    exact (odd_iso_iff G τ h1 u hu ρ hρ).mp (h n hn G τ h1 u hu ρ hρ hodd hinv hyp)
+  · intro h n hn G τ h1 u hu ρ hρ hodd hinv hyp
+    exact (odd_iso_iff G τ h1 u hu ρ hρ).mpr (h n hn G τ h1 u hu ρ hρ hodd hinv hyp)
+
+/-! ## 5. Any re-attachment: an H1 graph and a graph sharing its card at `u` -/
+
+/-- An isomorphism onto ANY re-attachment of `u` sends `u` or `τ u` to `u` (integral H1). -/
+theorem reattach_iso_at (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (u : Fin n) (N : Fin n → Prop) (f : G ≃g reattach G u N) : f u = u ∨ f (τ u) = u := by
+  have hfa : ∀ a b, (reattach G u N).Adj (f a) (f b) ↔ G.Adj a b := fun a b => f.map_rel_iff
+  have s1 : f.symm u = u ∨ f.symm u = τ u := by
+    refine h1_card_similar G τ h1 f.toEquiv (f.symm u) u (f.apply_symm_apply u)
+      (fun a b ha hb => ?_)
+    have ha' : f a ≠ u := fun e => ha ((f.symm_apply_apply a).symm.trans (congrArg f.symm e))
+    have hb' : f b ≠ u := fun e => hb ((f.symm_apply_apply b).symm.trans (congrArg f.symm e))
+    show G.Adj (f a) (f b) ↔ G.Adj a b
+    rw [← reattach_off G u N (f a) (f b) ha' hb']
+    exact hfa a b
+  rcases s1 with a | a
+  · exact Or.inl ((congrArg f a).symm.trans (f.apply_symm_apply u))
+  · exact Or.inr ((congrArg f a).symm.trans (f.apply_symm_apply u))
+
+/-- **`h1_reattach_iff`: an H1 graph against any graph sharing its card at `u`.**  Integral H1.
+`G` with `u` re-attached to an arbitrary set `N` is isomorphic to `G` iff `N` is the image of
+`N(u)` under an automorphism of the card `G - u`.  (No deck hypothesis.) -/
+theorem h1_reattach_iff (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (u : Fin n) (N : Fin n → Prop) :
+    Nonempty (G ≃g reattach G u N) ↔
+      ∃ α : Equiv.Perm (Fin n), IsoOff G G u α ∧ ∀ z, z ≠ u → (N (α z) ↔ G.Adj u z) := by
+  have key : ∀ f : G ≃g reattach G u N, f u = u →
+      ∃ α : Equiv.Perm (Fin n), IsoOff G G u α ∧ ∀ z, z ≠ u → (N (α z) ↔ G.Adj u z) := by
+    intro f hfu
+    have hne : ∀ a, a ≠ u → f a ≠ u := fun a ha e => ha (f.injective (e.trans hfu.symm))
+    have hfa : ∀ a b, (reattach G u N).Adj (f a) (f b) ↔ G.Adj a b := fun a b => f.map_rel_iff
+    refine ⟨f.toEquiv, ⟨hfu, fun a b ha hb => ?_⟩, fun z hz => ?_⟩
+    · show G.Adj (f a) (f b) ↔ G.Adj a b
+      rw [← reattach_off G u N (f a) (f b) (hne a ha) (hne b hb)]
+      exact hfa a b
+    · show N (f z) ↔ G.Adj u z
+      have h := hfa u z
+      rw [hfu, reattach_at G u N _ (hne z hz)] at h
+      exact h
+  constructor
+  · rintro ⟨f⟩
+    rcases reattach_iso_at G τ h1 u N f with a | a
+    · exact key f a
+    · let t : G ≃g G := { toEquiv := τ, map_rel_iff' := fun {a b} => h1.2.1 a b }
+      exact key (t.trans f) a
+  · rintro ⟨α, hα, hN⟩
+    refine isoOff_extend G _ u α ⟨hα.1, fun a b ha hb => ?_⟩ (fun z hz => ?_)
+    · rw [reattach_off G u N _ _ (isoOff_ne hα ha) (isoOff_ne hα hb)]
+      exact hα.2 a b ha hb
+    · rw [reattach_at G u N _ (isoOff_ne hα hz)]
+      exact hN z hz
+
+/-- **Single-card extension criterion at every vertex.**  `G` integral-H1, `K` any graph, `Φ` any
+card map at `u` (an isomorphism `G - u → K - u` fixing `u`).  Then `G ≅ K` iff `Φ`, corrected by
+an automorphism of the card `G - u`, carries `N_G(u)` onto `N_K(u)`. -/
+theorem h1_cardmap_iff (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (u : Fin n) (Φ : Equiv.Perm (Fin n)) (hΦ : IsoOff G K u Φ) :
+    Nonempty (G ≃g K) ↔
+      ∃ α : Equiv.Perm (Fin n), IsoOff G G u α ∧ ∀ z, z ≠ u → (K.Adj u (Φ (α z)) ↔ G.Adj u z) := by
+  obtain ⟨e⟩ := reattach_iso G K u Φ hΦ (fun z => K.Adj u (Φ z)) (fun _ _ => Iff.rfl)
+  rw [← h1_reattach_iff G τ h1 u (fun z => K.Adj u (Φ z))]
+  exact ⟨fun ⟨f⟩ => ⟨f.trans e.symm⟩, fun ⟨f⟩ => ⟨f.trans e⟩⟩
+
+/-! ## 6. Step 1, dihedral part: the half-turn condition -/
+
+/-- Powers of a `τ`-inverted pair-card automorphism are `τ`-inverted. -/
+lemma inv_pow_off (τ : Fin n ≃ Fin n) (hτ : ∀ v, τ (τ v) = v) (u : Fin n)
+    (ρ : Equiv.Perm (Fin n)) (X : SimpleGraph (Fin n)) (hρ : IsoOff2 X X u (τ u) ρ)
+    (hinv : ∀ z, z ≠ u → z ≠ τ u → τ (ρ (τ z)) = ρ⁻¹ z) :
+    ∀ (k : ℕ) (z : Fin n), z ≠ u → z ≠ τ u → τ ((ρ ^ k) (τ z)) = (ρ ^ k)⁻¹ z
+  | 0, z, _, _ => by simp [hτ]
+  | k + 1, z, hz, hz' => by
+    have hd := isoOff2_ne (isoOff2_inv hρ) hz hz'
+    have h3 : ρ (τ z) = τ (ρ⁻¹ z) := by rw [← hinv z hz hz', hτ]
+    have ih := inv_pow_off τ hτ u ρ X hρ hinv k (ρ⁻¹ z) hd.1 hd.2
+    have e : (ρ ^ (k + 1))⁻¹ z = (ρ ^ k)⁻¹ (ρ⁻¹ z) := by
+      rw [pow_succ', mul_inv_rev, Equiv.Perm.mul_apply]
+    rw [e, pow_succ, Equiv.Perm.mul_apply, h3, ih]
+
+/-- **Half-turn condition.**  `σ` an automorphism of the pair-card inverted by `τ`.  If
+`N(u) = σ N(τ u)` off the pair, then `σ * σ` splits (with `β = τ σ` off the pair). -/
+theorem split_of_half (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ) (u : Fin n)
+    (σ : Equiv.Perm (Fin n)) (hσ : IsoOff2 G G u (τ u) σ)
+    (hinv : ∀ z, z ≠ u → z ≠ τ u → τ (σ (τ z)) = σ⁻¹ z)
+    (hhalf : ∀ z, z ≠ u → z ≠ τ u → (G.Adj u (σ z) ↔ G.Adj (τ u) z)) :
+    Split G u (τ u) (σ * σ) := by
+  have hτ := h1.1
+  let T : Equiv.Perm (Fin n) := τ
+  have hc : ∀ w, w ≠ u → w ≠ τ u → σ (τ w) = τ (σ⁻¹ w) := fun w hw hw' => by
+    rw [← hinv w hw hw', hτ]
+  refine ⟨offPair T u * σ, isoOff2_mul hσ (offPair_isoOff2 G T hτ h1.2.1 u),
+    fun z hz hz' => ?_, fun z hz hz' => ?_⟩
+  · have hd := isoOff2_ne hσ hz hz'
+    rw [Equiv.Perm.mul_apply, offPair_of_ne T u _ hd.1 hd.2]
+    show G.Adj (τ u) (τ (σ z)) ↔ G.Adj (τ u) z
+    rw [h1.2.1]
+    exact hhalf z hz hz'
+  · have hd := isoOff2_ne hσ hz hz'
+    have hi := isoOff2_ne (isoOff2_inv hσ) hz hz'
+    show G.Adj u (σ (σ (offPair T u (σ z)))) ↔ G.Adj u z
+    rw [offPair_of_ne T u _ hd.1 hd.2]
+    show G.Adj u (σ (σ (τ (σ z)))) ↔ G.Adj u z
+    rw [hc (σ z) hd.1 hd.2, show σ⁻¹ (σ z) = z from σ.symm_apply_apply z, hc z hz hz']
+    have h := hhalf (σ⁻¹ z) hi.1 hi.2
+    rw [perm_apply_inv] at h
+    rw [h, ← h1.2.1 (τ u) (σ⁻¹ z), hτ]
+
+/-- **Step 1 for odd order.**  `ρ` of order `2t + 1`, inverted by `τ`.  If the half-turn
+`σ = ρ^(t+1)` (so `σ² = ρ`) carries `N(τ u)` onto `N(u)` off the pair, the re-attachment through
+`ρ` is isomorphic to `G`. -/
+theorem odd_iso_of_half (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ) (u : Fin n)
+    (ρ : Equiv.Perm (Fin n)) (hρ : IsoOff2 G G u (τ u) ρ)
+    (hinv : ∀ z, z ≠ u → z ≠ τ u → τ (ρ (τ z)) = ρ⁻¹ z) (t : ℕ) (ht : orderOf ρ = 2 * t + 1)
+    (hhalf : ∀ z, z ≠ u → z ≠ τ u → (G.Adj u ((ρ ^ (t + 1)) z) ↔ G.Adj (τ u) z)) :
+    Nonempty (G ≃g reattach G u (fun z => G.Adj u (ρ z))) := by
+  have hsq : ρ ^ (t + 1) * ρ ^ (t + 1) = ρ := by
+    rw [← pow_add, show t + 1 + (t + 1) = orderOf ρ + 1 by omega, pow_succ, pow_orderOf_eq_one,
+      one_mul]
+  have hs := split_of_half G τ h1 u (ρ ^ (t + 1)) (isoOff2_pow hρ (t + 1))
+    (inv_pow_off τ h1.1 u ρ G hρ hinv (t + 1)) hhalf
+  rw [hsq] at hs
+  exact odd_iso_of_cond G u (τ u) ρ hρ hs
+
+/-! ## 7. Step 2: what the deck forces at the pair -/
+
+/-- A card of `G` matched (by a hypomorphism `σ₀`) with the card of `K` at `w`, where `K - w` is
+isomorphic to `G - w` by a map fixing `w`: the card of `G` is the one at `w` or at `τ w`. -/
+lemma card_similar_of_hypo (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (w : Fin n) (Ψ : Equiv.Perm (Fin n)) (hΨ : IsoOff K G w Ψ) (σ₀ : Equiv.Perm (Fin n))
+    (x : Fin n) (hx : σ₀ x = w) (g : Recon.card G x ≃g Recon.card K (σ₀ x)) :
+    x = w ∨ x = τ w := by
+  let g' : Recon.card G x ≃g Recon.card (K.comap σ₀) x := g.trans (cardTransport K σ₀ x).symm
+  have hΦ := isoOff_extE G (K.comap σ₀) x g'
+  refine h1_card_similar G τ h1 (Ψ * σ₀ * extE g') x w ?_ (fun a b ha hb => ?_)
+  · show Ψ (σ₀ (extE g' x)) = w
+    rw [hΦ.1, hx, hΨ.1]
+  · show G.Adj (Ψ (σ₀ (extE g' a))) (Ψ (σ₀ (extE g' b))) ↔ G.Adj a b
+    have ha' := isoOff_ne hΦ ha
+    have hb' := isoOff_ne hΦ hb
+    have ha'' : σ₀ (extE g' a) ≠ w := fun e => ha' (σ₀.injective (e.trans hx.symm))
+    have hb'' : σ₀ (extE g' b) ≠ w := fun e => hb' (σ₀.injective (e.trans hx.symm))
+    rw [hΨ.2 _ _ ha'' hb'']
+    exact hΦ.2 a b ha hb
+
+/-- **The deck aligns the pair.**  In the setting of `OddTwistTarget` (any pair-card automorphism
+`ρ`), every hypomorphism from `G` to the re-attachment fixes or swaps `u` and `τ u`.  So the
+hypothesis of the target is a bijection of `V ∖ {u, τ u}` matching the cards off the pair. -/
+theorem hypo_pair (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (u : Fin n) (hu : τ u ≠ u) (ρ : Equiv.Perm (Fin n)) (hρ : IsoOff2 G G u (τ u) ρ)
+    (σ₀ : Equiv.Perm (Fin n))
+    (hσ : ∀ x, Nonempty (Recon.card G x ≃g
+      Recon.card (reattach G u (fun z => G.Adj u (ρ z))) (σ₀ x))) :
+    (σ₀ u = u ∧ σ₀ (τ u) = τ u) ∨ (σ₀ u = τ u ∧ σ₀ (τ u) = u) := by
+  obtain ⟨c1, c2⟩ := reattach_pair_cards G u (τ u) ρ hρ
+  have d1 := isoOff_inv c1
+  have d2 := isoOff_inv c2
+  have s1 : σ₀⁻¹ u = u ∨ σ₀⁻¹ u = τ u :=
+    card_similar_of_hypo G _ τ h1 u _ d1 σ₀ (σ₀⁻¹ u) (perm_apply_inv σ₀ u) (hσ _).some
+  have s2 : σ₀⁻¹ (τ u) = τ u ∨ σ₀⁻¹ (τ u) = τ (τ u) :=
+    card_similar_of_hypo G _ τ h1 (τ u) _ d2 σ₀ (σ₀⁻¹ (τ u)) (perm_apply_inv σ₀ (τ u)) (hσ _).some
+  rw [h1.1] at s2
+  have e1 : ∀ v w, σ₀⁻¹ v = w → σ₀ w = v := fun v w e => by rw [← e, perm_apply_inv]
+  rcases s1 with a | a
+  · rcases s2 with b | b
+    · exact Or.inl ⟨e1 _ _ a, e1 _ _ b⟩
+    · exact absurd (σ₀⁻¹.injective (b.trans a.symm)) hu
+  · rcases s2 with b | b
+    · exact absurd (σ₀⁻¹.injective (b.trans a.symm)) hu
+    · exact Or.inr ⟨e1 _ _ b, e1 _ _ a⟩
+
+/-! ## 8. Step 2: the deck-forced walk ties of the new neighbourhood (any re-attachment) -/
+
+/-- Hypomorphic graphs, one of them integral-H1, have the same traces and the same totals of all
+powers of the adjacency matrix (through the checked closed-walk tie and `pm_rows`). -/
+lemma hypo_traces (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (τ : Fin n ≃ Fin n) (h1 : H1 G τ) (hyp : Recon.Hypomorphic G K) :
+    (∀ k, ∑ a, (G.adjMatrix ℤ ^ k) a a = ∑ a, (K.adjMatrix ℤ ^ k) a a) ∧
+    (∀ k, ∑ a, ∑ b, (G.adjMatrix ℤ ^ k) a b = ∑ a, ∑ b, (K.adjMatrix ℤ ^ k) a b) := by
+  classical
+  obtain ⟨σ₀, hσ⟩ := hyp
+  have g : ∀ v, Recon.card G v ≃g Recon.card (K.comap σ₀) v := fun v =>
+    (hσ v).some.trans (cardTransport K σ₀ v).symm
+  have hsub : (K.comap σ₀).adjMatrix ℤ = (K.adjMatrix ℤ).submatrix σ₀ σ₀ := by
+    ext a b
+    by_cases h : K.Adj (σ₀ a) (σ₀ b) <;> simp [h]
+  have hpow : ∀ k, ((K.comap σ₀).adjMatrix ℤ) ^ k = (K.adjMatrix ℤ ^ k).submatrix σ₀ σ₀ :=
+    fun k => by rw [hsub, submatrix_pow_equiv]
+  have htie := closed_tie hn G (K.comap σ₀) g
+  obtain ⟨hΔ, hGi, -, -⟩ := aligned_facts hn G (K.comap σ₀) τ h1 g
+  have hsym := sym_part (G.adjMatrix ℤ) ((K.comap σ₀).adjMatrix ℤ) τ h1.1 hGi hΔ
+  have hrow : ∀ k x, ∑ b, ((K.comap σ₀).adjMatrix ℤ ^ k) x b = ∑ b, (G.adjMatrix ℤ ^ k) x b := by
+    intro k x
+    have a : ∑ b, (((K.comap σ₀).adjMatrix ℤ ^ k) x b + ((K.comap σ₀).adjMatrix ℤ ^ k) x (τ b))
+        = ∑ b, ((G.adjMatrix ℤ ^ k) x b + (G.adjMatrix ℤ ^ k) x (τ b)) :=
+      Finset.sum_congr rfl fun b _ => hsym k x b
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib,
+      Equiv.sum_comp τ (fun b => ((K.comap σ₀).adjMatrix ℤ ^ k) x b),
+      Equiv.sum_comp τ (fun b => (G.adjMatrix ℤ ^ k) x b)] at a
+    linarith
+  refine ⟨fun k => ?_, fun k => ?_⟩
+  · rw [Finset.sum_congr rfl (fun a _ => htie k a)]
+    simp only [hpow k, Matrix.submatrix_apply]
+    exact Equiv.sum_comp σ₀ (fun a => (K.adjMatrix ℤ ^ k) a a)
+  · rw [← Finset.sum_congr rfl (fun a _ => hrow k a)]
+    simp only [hpow k, Matrix.submatrix_apply]
+    rw [← Equiv.sum_comp σ₀ (fun a => ∑ b, (K.adjMatrix ℤ ^ k) a b)]
+    exact Finset.sum_congr rfl fun a _ =>
+      Equiv.sum_comp σ₀ (fun b => (K.adjMatrix ℤ ^ k) (σ₀ a) b)
+
+/-- **The new neighbourhood is a walk twin of the old one.**  `G` integral-H1, `K` equal to `G`
+off the vertex `u` (any re-attachment of `u`) and hypomorphic to `G`.  Then at `u`: the
+closed-walk numbers and the walk numbers of `K` and `G` agree, and inside the shared card
+`G - u` the neighbourhood `N_K(u)` has the same numbers of walks to itself, and of walks from
+anywhere, as `N_G(u)`, for every length. -/
+theorem reattach_walk_twin (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    [DecidableRel K.Adj] (τ : Fin n ≃ Fin n) (h1 : H1 G τ) (u : Fin n)
+    (hK : ∀ a b, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) (hyp : Recon.Hypomorphic G K) :
+    (∀ k, (K.adjMatrix ℤ ^ k) u u = (G.adjMatrix ℤ ^ k) u u) ∧
+    (∀ k, ∑ b, (K.adjMatrix ℤ ^ k) u b = ∑ b, (G.adjMatrix ℤ ^ k) u b) ∧
+    (∀ s, (K.adjMatrix ℤ * (del (G.adjMatrix ℤ) u) ^ s * K.adjMatrix ℤ) u u
+      = (G.adjMatrix ℤ * (del (G.adjMatrix ℤ) u) ^ s * G.adjMatrix ℤ) u u) ∧
+    (∀ j, ∑ a, ((del (G.adjMatrix ℤ) u) ^ j * K.adjMatrix ℤ) a u
+      = ∑ a, ((del (G.adjMatrix ℤ) u) ^ j * G.adjMatrix ℤ) a u) := by
+  have hD : del (K.adjMatrix ℤ) u = del (G.adjMatrix ℤ) u := by
+    ext a b
+    rw [del_apply, del_apply]
+    by_cases ha : a = u
+    · simp [ha]
+    by_cases hb : b = u
+    · simp [hb]
+    simp only [ha, hb, or_self, ite_false, SimpleGraph.adjMatrix_apply, hK a b ha hb]
+  obtain ⟨htr, htot⟩ := hypo_traces hn G K τ h1 hyp
+  have h := share_del_ties (K.adjMatrix ℤ) (G.adjMatrix ℤ) u K.transpose_adjMatrix
+    G.transpose_adjMatrix (by simp) (by simp) hD (fun k => (htr k).symm) (fun k => (htot k).symm)
+  rw [hD] at h
+  exact h
+
+end Recon.Scratch.R71O
