@@ -211,3 +211,8 @@ E-cyc. D-noH1 and E-noH1 stay parked until a new formal reduction is on the tabl
   positive conjuncts (CE12, `ce12_posD`; ¬W3 is script evidence). The DET residual with Core
   as hypothesis is a restatement of emptiness (r75 review F1). Only PC+ contains every
   positive-conjunct graph on record; informative residual untyped.
+
+- Rounds 77–78 (local compiles, nothing checked): `ResidualPC` typed, open, no proof route.
+  Whole-deck composition and the whole-map walk system are both restatements
+  (`iso_iff_comp_one`, `tame_iff_apexHagosDet`); walk data at one card cannot tell a hypomorph map
+  from a card automorphism.

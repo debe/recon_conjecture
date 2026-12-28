@@ -1,0 +1,16 @@
+t=0 deg=5 WR-defects=2 profile-matches(nu!=N)=0 of which iso=0
+t=1 deg=5 WR-defects=2 profile-matches(nu!=N)=0 of which iso=0
+t=2 deg=5 WR-defects=2 profile-matches(nu!=N)=0 of which iso=0
+t=3 deg=5 WR-defects=2 profile-matches(nu!=N)=0 of which iso=0
+t=4 deg=5 WR-defects=2 profile-matches(nu!=N)=0 of which iso=0
+t=5 deg=5 WR-defects=2 profile-matches(nu!=N)=0 of which iso=0
+t=6 deg=5 WR-defects=2 profile-matches(nu!=N)=0 of which iso=0
+t=7 deg=5 WR-defects=2 profile-matches(nu!=N)=0 of which iso=0
+t=8 deg=4 WR-defects=14 profile-matches(nu!=N)=0 of which iso=0
+t=9 deg=4 WR-defects=14 profile-matches(nu!=N)=0 of which iso=0
+t=10 deg=4 WR-defects=14 profile-matches(nu!=N)=0 of which iso=0
+t=11 deg=4 WR-defects=14 profile-matches(nu!=N)=0 of which iso=0
+n = 12
+WR vertices: []
+WholeMoveFree vertices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+WholeMoveTame (ApexHagosDet) vertices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]

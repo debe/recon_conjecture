@@ -97,7 +97,7 @@ reducer, not progress by itself.
 **O4. One-card spectral / closed-walk test (Hong 1982; t3 S5′/U2s; Tutte-free truncation).**
 1. F2: a one-card test (does some card admit only automorphic re-attachments?) using only
    φ(G − v) and φ′(G).
-2. Hong, JCTB 32 (1982) 245–256 [sec, via Wang–Wen–Guo]. Wang–Wen–Guo arXiv:2408.02488 Thm 3
+2. Hong, JCTB 32 (1982) 353–354 [sec, via Wang–Wen–Guo]. Wang–Wen–Guo arXiv:2408.02488 Thm 3
    [read in t3]. He arXiv:math/0607142 [read]. Godsil–Smith, *Strongly cospectral vertices*,
    arXiv:1709.07975, Australas. J. Combin. 88 (2024): φ(X∖v)/φ(X) = Σ_r (E_r)_vv/(t − θ_r) and the
    walk generating function at v [read, HTML extract]. The truncation is my derivation.

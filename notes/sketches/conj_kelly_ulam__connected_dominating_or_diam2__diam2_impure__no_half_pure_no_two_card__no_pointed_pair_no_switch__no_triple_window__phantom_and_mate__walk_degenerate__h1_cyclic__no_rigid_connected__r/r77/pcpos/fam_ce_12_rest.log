@@ -1,0 +1,12 @@
+CE(12,(3, 5, 6),s=4) g6=KCqefPsmayDs |Aut|=2 pairs=132 Det=58 OrbP=126 PCat=132 notPC=0
+CE(12,(1, 2, 3, 4, 5, 6),s=1) g6=K^~~~~~~~~~~ TIME LIMIT 40s in stage positive: NOT EVALUATED
+CE(12,(1, 2, 3, 4, 5, 6),s=2) g6=Kn~~~~~~~~~~ TIME LIMIT 40s in stage positive: NOT EVALUATED
+CE(12,(1, 2, 3, 4, 5, 6),s=3) g6=Kz~~~~~~~~~~ TIME LIMIT 40s in stage positive: NOT EVALUATED
+CE(12,(1, 2, 3, 4, 5, 6),s=4) g6=K~^~~~~~~~~~ TIME LIMIT 40s in stage positive: NOT EVALUATED
+CE(12,(1, 2, 3, 4, 5, 6),s=5) g6=K~|~~~~~~~~~ TIME LIMIT 40s in stage positive: NOT EVALUATED
+CE(12,(1, 2, 3, 4, 5, 6),s=6) g6=K~~z~~~~~~~~ TIME LIMIT 40s in stage positive: NOT EVALUATED
+# N=12: evaluated 137 members after the skip point, 1 with the positive conjuncts, 6 over the time limit
+
+real	4m11,622s
+user	4m11,478s
+sys	0m0,388s

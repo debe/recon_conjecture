@@ -1,0 +1,34 @@
+CE12 positive conjuncts: {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True} H1 involutions: [(1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2)]
+== CE12: n=12 m=31 g6=KqIUVHqMSxHq
+   vertices without a trade: [4, 9]
+   ordered pairs=132  TwoCardDet=56  TwoCardDetP(=OrbP under H1)=128  PCat=132
+   profile phantom at (0,1): raw=10 prof=2 full=0
+       N=[2, 3, 5, 6, 7, 10] via (p,q) in [(3, 4), (3, 10)]; mult FAIL; 2count 8 vs 6
+       N=[2, 5, 6, 7, 9, 10] via (p,q) in [(9, 4), (9, 10)]; mult FAIL; 2count 8 vs 6
+   profile phantom at (1,0): raw=10 prof=2 full=0
+       N=[3, 4, 6, 7, 8, 11] via (p,q) in [(4, 3), (4, 9)]; mult FAIL; 2count 8 vs 6
+       N=[3, 6, 7, 8, 10, 11] via (p,q) in [(10, 3), (10, 9)]; mult FAIL; 2count 8 vs 6
+   profile phantom at (6,7): raw=15 prof=1 full=0
+       N=[1, 4, 7, 8, 11] via (p,q) in [(0, 1)]; mult ok; 2count 4 vs 2
+   profile phantom at (7,6): raw=15 prof=1 full=0
+       N=[0, 2, 5, 6, 9] via (p,q) in [(1, 0)]; mult ok; 2count 4 vs 2
+CE14 positive conjuncts: {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True} H1 involutions: [(1, 0, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2)]
+== CE14: n=14 m=43 g6=MuxpowM@sFWMwM[F?
+   vertices without a trade: [6, 7, 8, 9]
+   ordered pairs=182  TwoCardDet=96  TwoCardDetP(=OrbP under H1)=178  PCat=182
+   profile phantom at (0,1): raw=12 prof=3 full=0
+       N=[2, 3, 4, 6, 10, 11, 12] via (p,q) in [(6, 7), (6, 9)]; mult FAIL; 2count 8 vs 6
+       N=[2, 3, 4, 7, 10, 11, 12] via (p,q) in [(7, 8)]; mult FAIL; 2count 8 vs 6
+       N=[2, 3, 4, 8, 10, 11, 12] via (p,q) in [(8, 7), (8, 9)]; mult FAIL; 2count 8 vs 6
+   profile phantom at (1,0): raw=12 prof=3 full=0
+       N=[3, 4, 5, 7, 11, 12, 13] via (p,q) in [(7, 6), (7, 8)]; mult FAIL; 2count 8 vs 6
+       N=[3, 4, 5, 8, 11, 12, 13] via (p,q) in [(8, 7)]; mult FAIL; 2count 8 vs 6
+       N=[3, 4, 5, 9, 11, 12, 13] via (p,q) in [(9, 6), (9, 8)]; mult FAIL; 2count 8 vs 6
+   profile phantom at (4,11): raw=15 prof=1 full=0
+       N=[1, 2, 3, 6, 7, 8] via (p,q) in [(0, 1)]; mult ok; 2count 4 vs 2
+   profile phantom at (11,4): raw=15 prof=1 full=0
+       N=[0, 7, 8, 9, 12, 13] via (p,q) in [(1, 0)]; mult ok; 2count 4 vs 2
+
+real	0m2,490s
+user	0m2,479s
+sys	0m0,065s

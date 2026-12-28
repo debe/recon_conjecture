@@ -1,0 +1,291 @@
+
+/-! ### ROUND 77, part 2: exactness of hypotheses (2) + (3), and the T0 reduction
+
+`two_mem_ptd`: under the pointed-count hypothesis (2) and the 2-card-count hypothesis (3) of PC+,
+EVERY ordered pair of `K` whose 2-card is isomorphic to `G - {u, v}` realises a pointed card
+`(G - r, s)` of the 2-card class of `{u, v}` (counting argument; no H1).
+`pcat_of_t0`: if the 2-card class of `{u, v}` consists of pointed copies of `(v, u)` or `(u, v)`
+(`ClassPtd`), then PC+ at `(u, v)` only depends on the automorphisms of the ONE 2-card
+`G - {u, v}` (`T0Orb`); no H1, no quantified graph. -/
+
+section R77b
+
+variable {n : ℕ}
+
+lemma ptd_ne {H G : SimpleGraph (Fin n)} {p : Fin n × Fin n} {r s : Fin n}
+    (h : p ∈ ptdSet H G r s) : r ≠ s := by
+  obtain ⟨hp, e, he⟩ := h
+  have hp2 : p.2 ∈ ({p.1}ᶜ : Set (Fin n)) := Set.mem_compl_singleton_iff.2 (Ne.symm hp)
+  have h1 : (e ⟨p.2, hp2⟩).1 = s := he ⟨p.2, hp2⟩ rfl
+  have h2 : (e ⟨p.2, hp2⟩).1 ≠ r := Set.mem_compl_singleton_iff.1 (e ⟨p.2, hp2⟩).2
+  rw [h1] at h2
+  exact Ne.symm h2
+
+lemma ptd_trans' {H G : SimpleGraph (Fin n)} {p : Fin n × Fin n} {r s r' s' : Fin n}
+    (h1 : p ∈ ptdSet H G r s) (h2 : ((r, s) : Fin n × Fin n) ∈ ptdSet G G r' s') :
+    p ∈ ptdSet H G r' s' := by
+  obtain ⟨hp, e, he⟩ := h1
+  obtain ⟨_, e', he'⟩ := h2
+  exact ⟨hp, e.trans e', fun z hz => he' (e z) (he z hz)⟩
+
+lemma ptd_join' {H G : SimpleGraph (Fin n)} {p : Fin n × Fin n} {r s r' s' : Fin n}
+    (h1 : p ∈ ptdSet H G r s) (h2 : p ∈ ptdSet H G r' s') :
+    ((r, s) : Fin n × Fin n) ∈ ptdSet G G r' s' := by
+  have hrs := ptd_ne h1
+  obtain ⟨hp, e, he⟩ := h1
+  obtain ⟨_, e', he'⟩ := h2
+  have hp2 : p.2 ∈ ({p.1}ᶜ : Set (Fin n)) := Set.mem_compl_singleton_iff.2 (Ne.symm hp)
+  have hs : (e ⟨p.2, hp2⟩).1 = s := he ⟨p.2, hp2⟩ rfl
+  refine ⟨hrs, e.symm.trans e', fun z hz => ?_⟩
+  have hz' : z = e ⟨p.2, hp2⟩ := Subtype.ext (hz.trans hs.symm)
+  rw [hz']
+  have hback : e.symm (e ⟨p.2, hp2⟩) = ⟨p.2, hp2⟩ := e.symm_apply_apply _
+  show (e' (e.symm (e ⟨p.2, hp2⟩))).1 = s'
+  rw [hback]
+  exact he' ⟨p.2, hp2⟩ rfl
+
+lemma ptd_refl' (G : SimpleGraph (Fin n)) {r s : Fin n} (hrs : r ≠ s) :
+    ((r, s) : Fin n × Fin n) ∈ ptdSet G G r s :=
+  ⟨hrs, SimpleGraph.Iso.refl, fun z hz => hz⟩
+
+/-- A pointed isomorphism of cards restricts to an isomorphism of 2-cards. -/
+lemma two_of_ptd {H G : SimpleGraph (Fin n)} {p : Fin n × Fin n} {r s : Fin n}
+    (h : p ∈ ptdSet H G r s) :
+    Nonempty (H.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({r, s}ᶜ : Set (Fin n))) := by
+  classical
+  obtain ⟨hp, e, he⟩ := h
+  have hp2 : p.2 ∈ ({p.1}ᶜ : Set (Fin n)) := Set.mem_compl_singleton_iff.2 (Ne.symm hp)
+  have h1 : extE e p.1 = r := extE_a e
+  have h2 : extE e p.2 = s := by
+    rw [extE_ne e (Ne.symm hp)]
+    exact he ⟨p.2, hp2⟩ rfl
+  refine ⟨isoOn (G := H) (H := G) (extE e) _ _ (fun x => ?_) (fun x y hx hy => ?_)⟩
+  · simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
+    constructor
+    · rintro ⟨a, b⟩
+      exact ⟨fun h => a ((extE e).injective (h.trans h1.symm)),
+        fun h => b ((extE e).injective (h.trans h2.symm))⟩
+    · rintro ⟨a, b⟩
+      exact ⟨fun h => a (h ▸ h1), fun h => b (h ▸ h2)⟩
+  · simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hx hy
+    exact extE_adj e x y hx.1 hy.1
+
+lemma ncard_eq_card_filter {α : Type*} [Fintype α] (S : Set α) [DecidablePred (· ∈ S)] :
+    S.ncard = (Finset.univ.filter (fun x => x ∈ S)).card := by
+  rw [← Set.ncard_coe_finset]
+  congr 1
+  ext x
+  simp
+
+/-- **Exactness of (2) + (3).**  Every 2-card copy of `G - {u, v}` in `K` sits in a pointed card
+of the class. -/
+theorem two_mem_ptd (G K : SimpleGraph (Fin n)) (u v : Fin n) (hpt : PCpointed G K u v)
+    (htwo : (twoSet K G u v).ncard = (twoSet G G u v).ncard) :
+    ∀ p ∈ twoSet K G u v, ∃ r s : Fin n, r ≠ s ∧
+      Nonempty (G.induce ({r, s}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) ∧
+      p ∈ ptdSet K G r s := by
+  classical
+  set T : Finset (Fin n × Fin n) := Finset.univ.filter (fun t => t ∈ twoSet G G u v) with hT
+  have hTmem : ∀ t : Fin n × Fin n, t ∈ T ↔ t.1 ≠ t.2 ∧
+      Nonempty (G.induce ({t.1, t.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) := by
+    intro t; simp [hT]
+  -- the class of a point of `H`
+  let cl : SimpleGraph (Fin n) → Fin n × Fin n → Finset (Fin n × Fin n) :=
+    fun H p => T.filter (fun t => p ∈ ptdSet H G t.1 t.2)
+  have hcl : ∀ (H : SimpleGraph (Fin n)) (p t : Fin n × Fin n),
+      t ∈ cl H p ↔ t ∈ T ∧ p ∈ ptdSet H G t.1 t.2 := by
+    intro H p t; simp [cl]
+  -- closure of T under pointed isomorphism
+  have hTcl : ∀ t₀ ∈ T, ∀ t : Fin n × Fin n, t ∈ ptdSet G G t₀.1 t₀.2 → t ∈ T := by
+    intro t₀ ht₀ t ht
+    obtain ⟨_, ⟨f⟩⟩ := (hTmem t₀).1 ht₀
+    obtain ⟨g⟩ := two_of_ptd ht
+    exact (hTmem t).2 ⟨ht.1, ⟨g.trans f⟩⟩
+  -- F2: a point of the pointed type `t₀` has class `cl G t₀`
+  have hF2 : ∀ (H : SimpleGraph (Fin n)) (p t₀ : Fin n × Fin n), t₀ ∈ T →
+      p ∈ ptdSet H G t₀.1 t₀.2 → cl H p = cl G t₀ := by
+    intro H p t₀ ht₀ hp
+    ext t
+    rw [hcl, hcl]
+    constructor
+    · rintro ⟨ht, hpt'⟩
+      exact ⟨ht, ptd_join' hp hpt'⟩
+    · rintro ⟨ht, h⟩
+      exact ⟨ht, ptd_trans' hp h⟩
+  have hself : ∀ t₀ ∈ T, t₀ ∈ cl G t₀ := fun t₀ ht₀ =>
+    (hcl G t₀ t₀).2 ⟨ht₀, ptd_refl' G ((hTmem t₀).1 ht₀).1⟩
+  let UK : Finset (Fin n × Fin n) :=
+    Finset.univ.filter (fun p => ∃ t ∈ T, p ∈ ptdSet K G t.1 t.2)
+  have hUK : ∀ p : Fin n × Fin n, p ∈ UK ↔ ∃ t ∈ T, p ∈ ptdSet K G t.1 t.2 := by
+    intro p; simp [UK]
+  let C : Finset (Finset (Fin n × Fin n)) := T.image (cl G)
+  have hmapK : ∀ p ∈ UK, cl K p ∈ C := by
+    intro p hp
+    obtain ⟨t₀, ht₀, hp0⟩ := (hUK p).1 hp
+    exact Finset.mem_image.2 ⟨t₀, ht₀, (hF2 K p t₀ ht₀ hp0).symm⟩
+  have hmapG : ∀ t ∈ T, cl G t ∈ C := fun t ht => Finset.mem_image.2 ⟨t, ht, rfl⟩
+  have hfib : ∀ c ∈ C, (UK.filter (fun p => cl K p = c)).card = (T.filter (fun t => cl G t = c)).card := by
+    intro c hc
+    obtain ⟨t₀, ht₀, rfl⟩ := Finset.mem_image.1 hc
+    have e1 : UK.filter (fun p => cl K p = cl G t₀) =
+        Finset.univ.filter (fun p => p ∈ ptdSet K G t₀.1 t₀.2) := by
+      ext p
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      constructor
+      · rintro ⟨_, h⟩
+        have := hself t₀ ht₀
+        rw [← h, hcl] at this
+        exact this.2
+      · intro h
+        exact ⟨(hUK p).2 ⟨t₀, ht₀, h⟩, hF2 K p t₀ ht₀ h⟩
+    have e2 : T.filter (fun t => cl G t = cl G t₀) =
+        Finset.univ.filter (fun p => p ∈ ptdSet G G t₀.1 t₀.2) := by
+      ext t
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      constructor
+      · rintro ⟨_, h⟩
+        have := hself t₀ ht₀
+        rw [← h, hcl] at this
+        exact this.2
+      · intro h
+        exact ⟨hTcl t₀ ht₀ t h, hF2 G t t₀ ht₀ h⟩
+    rw [e1, e2, ← ncard_eq_card_filter, ← ncard_eq_card_filter]
+    obtain ⟨h1, h2⟩ := (hTmem t₀).1 ht₀
+    exact hpt t₀.1 t₀.2 h1 h2
+  have hcard : UK.card = T.card := by
+    rw [Finset.card_eq_sum_card_fiberwise hmapK, Finset.card_eq_sum_card_fiberwise hmapG]
+    exact Finset.sum_congr rfl hfib
+  -- UK ⊆ twoSet K G u v
+  let TK : Finset (Fin n × Fin n) := Finset.univ.filter (fun t => t ∈ twoSet K G u v)
+  have hsub : UK ⊆ TK := by
+    intro p hp
+    obtain ⟨t₀, ht₀, hp0⟩ := (hUK p).1 hp
+    obtain ⟨_, ⟨f⟩⟩ := (hTmem t₀).1 ht₀
+    obtain ⟨g⟩ := two_of_ptd hp0
+    simp only [TK, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact ⟨hp0.1, ⟨g.trans f⟩⟩
+  have hTK : TK.card = T.card := by
+    rw [← ncard_eq_card_filter, ← ncard_eq_card_filter]
+    exact htwo
+  have heq : UK = TK := Finset.eq_of_subset_of_card_le hsub (by rw [hTK, hcard])
+  intro p hp
+  have hpU : p ∈ UK := by
+    rw [heq]
+    simp only [TK, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact hp
+  obtain ⟨t₀, ht₀, hp0⟩ := (hUK p).1 hpU
+  exact ⟨t₀.1, t₀.2, ((hTmem t₀).1 ht₀).1, ((hTmem t₀).1 ht₀).2, hp0⟩
+
+/-- The 2-card class of `{u, v}` consists of pointed copies of `(v, u)` or of `(u, v)`
+(G-only; holds for the pair itself and its mate under any automorphism). -/
+def ClassPtd (G : SimpleGraph (Fin n)) (u v : Fin n) : Prop :=
+  ∀ r s : Fin n, r ≠ s →
+    Nonempty (G.induce ({r, s}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) →
+    ((r, s) : Fin n × Fin n) ∈ ptdSet G G v u ∨ ((r, s) : Fin n × Fin n) ∈ ptdSet G G u v
+
+/-- The T0 clause (G-only, ONE 2-card): every automorphism `ρ` of `G - {u, v}` whose pulled-back
+trace of `N(u)` (or of `N(v)`) completes to a profile-compatible `N` is harmless. -/
+def T0Orb (G : SimpleGraph (Fin n)) (u v : Fin n) : Prop :=
+  ∀ ρ : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)),
+  ∀ N : Set (Fin n), u ∉ N → PCprofile G (reext G u N) →
+    ((∀ x : ({u, v}ᶜ : Set (Fin n)), G.Adj u (ρ x).1 ↔ x.1 ∈ N) ∨
+     (∀ x : ({u, v}ᶜ : Set (Fin n)), G.Adj v (ρ x).1 ↔ x.1 ∈ N)) →
+    ∃ φ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)),
+      ∀ x : ({u}ᶜ : Set (Fin n)), G.Adj u (φ x).1 ↔ x.1 ∈ N
+
+/-- **T0 reduction** (every graph, no H1): on a pair with a pointed 2-card class, PC+ follows from
+the T0 clause. -/
+theorem pcat_of_t0 (G : SimpleGraph (Fin n)) (u v : Fin n) (huv : u ≠ v)
+    (hc : ClassPtd G u v) (ht : T0Orb G u v) : PCat G u v := by
+  classical
+  intro K hprof hpt htwo
+  have h1 := hpt u v huv ⟨SimpleGraph.Iso.refl⟩
+  have hpos : 0 < (ptdSet G G u v).ncard :=
+    (Set.ncard_pos).2 ⟨(u, v), huv, SimpleGraph.Iso.refl, fun z hz => hz⟩
+  have hne : (ptdSet K G u v).Nonempty := by
+    rw [← Set.ncard_pos]
+    omega
+  obtain ⟨⟨p1, p2⟩, _, e, _⟩ := hne
+  obtain ⟨K', ⟨θ⟩, hagree⟩ := relabel e
+  have hσ := iso_cards θ
+  have hprof' := profile_iso θ hprof
+  have hpt' : PCpointed G K' u v := fun r s hrs hiso => by
+    rw [census_A (M := G) θ.toEquiv hσ r s]
+    exact hpt r s hrs hiso
+  have htwo' : (twoSet K' G u v).ncard = (twoSet G G u v).ncard := by
+    rw [census_F (M := G) θ.toEquiv hσ u v]
+    exact htwo
+  have mem2 : ∀ x : Fin n, x ∈ ({u, v}ᶜ : Set (Fin n)) ↔ x ≠ u ∧ x ≠ v := by intro x; simp
+  have hmem : ((v, u) : Fin n × Fin n) ∈ twoSet K' G u v := by
+    refine ⟨Ne.symm huv, ⟨isoOn (G := K') (H := G) (Equiv.refl (Fin n)) _ _ (fun x => ?_)
+      (fun x y hx hy => ?_)⟩⟩
+    · simp [or_comm]
+    · simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hx hy
+      exact (hagree x y hx.2 hy.2).symm
+  obtain ⟨r, s, hrs, hiso, hp⟩ := two_mem_ptd G K' u v hpt' htwo' _ hmem
+  have hN : K' = reext G u (K'.neighborSet u) := eq_reext G K' u hagree
+  have huN : u ∉ K'.neighborSet u := fun h => K'.loopless.irrefl u h
+  have hu1 : u ∈ ({v}ᶜ : Set (Fin n)) := Set.mem_compl_singleton_iff.2 huv
+  have key : ∀ (c : Fin n) (e3 : K'.induce ({v}ᶜ : Set (Fin n)) ≃g G.induce ({c}ᶜ : Set (Fin n)))
+      (d : Fin n), ({c, d} : Set (Fin n)) = {u, v} → (e3 ⟨u, hu1⟩).1 = d →
+      ∃ ρ : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)),
+        ∀ x : ({u, v}ᶜ : Set (Fin n)), G.Adj d (ρ x).1 ↔ x.1 ∈ K'.neighborSet u := by
+    intro c e3 d hcd he3
+    have hv : extE e3 v = c := extE_a e3
+    have hu : extE e3 u = d := by rw [extE_ne e3 huv]; exact he3
+    have himg : ∀ x : Fin n, extE e3 x ∈ ({c, d} : Set (Fin n)) ↔ x ∈ ({u, v} : Set (Fin n)) := by
+      intro x
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+      constructor
+      · rintro (h | h)
+        · exact Or.inr ((extE e3).injective (h.trans hv.symm))
+        · exact Or.inl ((extE e3).injective (h.trans hu.symm))
+      · rintro (h | h)
+        · exact Or.inr (by rw [h]; exact hu)
+        · exact Or.inl (by rw [h]; exact hv)
+    have hCD : ∀ x : Fin n, x ∈ ({u, v}ᶜ : Set (Fin n)) ↔ extE e3 x ∈ ({u, v}ᶜ : Set (Fin n)) := by
+      intro x
+      rw [Set.mem_compl_iff, Set.mem_compl_iff, ← himg x, hcd]
+    have hadj : ∀ x y : Fin n, x ∈ ({u, v}ᶜ : Set (Fin n)) → y ∈ ({u, v}ᶜ : Set (Fin n)) →
+        (G.Adj (extE e3 x) (extE e3 y) ↔ G.Adj x y) := by
+      intro x y hx hy
+      rw [mem2] at hx hy
+      rw [extE_adj e3 x y hx.2 hy.2]
+      exact hagree x y hx.1 hy.1
+    refine ⟨isoOn (G := G) (H := G) (extE e3) _ _ hCD hadj, fun x => ?_⟩
+    have hx := (mem2 x.1).1 x.2
+    show G.Adj d (extE e3 x.1) ↔ K'.Adj u x.1
+    rw [← hu]
+    exact extE_adj e3 u x.1 huv hx.2
+  have fin : ∀ ρ : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)),
+      ((∀ x : ({u, v}ᶜ : Set (Fin n)), G.Adj u (ρ x).1 ↔ x.1 ∈ K'.neighborSet u) ∨
+       (∀ x : ({u, v}ᶜ : Set (Fin n)), G.Adj v (ρ x).1 ↔ x.1 ∈ K'.neighborSet u)) →
+      Nonempty (G ≃g K) := by
+    intro ρ hρ
+    obtain ⟨φ, hφ⟩ := ht ρ (K'.neighborSet u) huN (hN ▸ hprof') hρ
+    obtain ⟨f⟩ := iso_of_orbit G K' u hagree φ hφ
+    exact ⟨f.trans θ.symm⟩
+  rcases hc r s hrs hiso with h | h
+  · obtain ⟨_, e3, he3⟩ := ptd_trans' hp h
+    obtain ⟨ρ, hρ⟩ := key v e3 u (Set.pair_comm v u) (he3 ⟨u, hu1⟩ rfl)
+    exact fin ρ (Or.inl hρ)
+  · obtain ⟨_, e3, he3⟩ := ptd_trans' hp h
+    obtain ⟨ρ, hρ⟩ := key u e3 v rfl (he3 ⟨u, hu1⟩ rfl)
+    exact fin ρ (Or.inr hρ)
+
+/-- Candidate Prop: the positive D conjuncts force a pair with a pointed 2-card class and the T0
+clause.  It implies `ResidualPC` (`residualPC_of_t0`) and quantifies over the automorphisms of one
+2-card only. -/
+def ResidualT0 : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)), PosD n G →
+    ∃ u v : Fin n, u ≠ v ∧ ClassPtd G u v ∧ T0Orb G u v
+
+theorem residualPC_of_t0 (h : ResidualT0) : ResidualPC := fun n G hp => by
+  obtain ⟨u, v, huv, hc, ht⟩ := h n G hp
+  exact ⟨u, v, huv, pcat_of_t0 G u v huv hc ht⟩
+
+theorem leafD_of_residualT0 (h : ResidualT0) :
+    Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__r__r__r :=
+  leafD_of_residualPC (residualPC_of_t0 h)
+
+end R77b

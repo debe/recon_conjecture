@@ -1,0 +1,12 @@
+CE12: n=12 pair (2,0) deg u=5  evaluator 1: no profile phantom;  literal detP_fail: []  => TwoCardDetP holds
+CE14: n=14 pair (2,0) deg u=6  evaluator 1: no profile phantom;  literal detP_fail: []  => TwoCardDetP holds
+K10: n=16 pair (4,0) deg u=5  evaluator 1: no profile phantom;  literal detP_fail: []  => TwoCardDetP holds
+TW4: n=17 pair (2,0) deg u=7  evaluator 1: no profile phantom;  literal detP_fail: []  => TwoCardDetP holds
+A: n=18 pair (0,1) deg u=9  evaluator 1: no profile phantom;  literal detP_fail: []  => TwoCardDetP holds
+hz48: n=20 pair (3,0) deg u=7  evaluator 1: no profile phantom;  literal detP_fail: []  => TwoCardDetP holds
+half6: n=12 pair (5,0) deg u=1  evaluator 1: no profile phantom;  literal detP_fail: []  => TwoCardDetP holds
+NrhP_FrNXbFzNo~C^`?: n=15 pair (0,1) deg u=6  evaluator 1: no profile phantom;  literal detP_fail: []  => TwoCardDetP holds
+
+real	0m42,990s
+user	0m42,888s
+sys	0m0,070s

@@ -1,0 +1,171 @@
+
+/-! ## ROUND 77 ADDITIONS (line PCPOS; thinker draft, nothing here is checked)
+
+The informative PC+ residual of review r75 F1, typed on the POSITIVE conjuncts only (C11 is not a
+hypothesis): `ResidualPC` (positive D conjuncts imply a PC+ pair) and the stronger
+`ResidualPCOrb` (positive D conjuncts imply a `TwoCardOrbP` pair), with their consumers down to
+the frozen D leaf statement.  These are candidate Props; `leafD_of_residualPC` is conditional and
+is not a closure. -/
+
+section R77
+
+variable {n : ℕ}
+
+/-- The five positive conjuncts of the D leaf (verbatim copy of `PosD` in `r76_tame.lean`). -/
+def PosD (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  G.Connected ∧ Gᶜ.Connected ∧
+    (∀ u v : Fin n, G.edist u v ≤ 2 ∧ Gᶜ.edist u v ≤ 2) ∧
+    (∃ τ : Fin n ≃ Fin n, (∀ x : Fin n, τ (τ x) = x) ∧
+      (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ H1w G τ) ∧
+    (∀ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧
+      (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ H1w G τ) →
+      ¬ (SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧
+        ¬ (G.Adj i j ↔ G.Adj i (τ j)))).IsAcyclic)
+
+/-- The positive conjuncts are conjuncts C0, C1, C2, C15, C16 of the D core (kernel projection). -/
+theorem posD_of_coreD (n : ℕ) (G : SimpleGraph (Fin n)) (h : CoreD n G) : PosD n G :=
+  ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩
+
+/-- Candidate Prop (weak form): the positive D conjuncts force a PC+ pair. -/
+def ResidualPC : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)), PosD n G → ∃ u v : Fin n, u ≠ v ∧ PCat G u v
+
+/-- Candidate Prop (strong form): the positive D conjuncts force a `TwoCardOrbP` pair. -/
+def ResidualPCOrb : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)), PosD n G → ∃ u v : Fin n, u ≠ v ∧ TwoCardOrbP G u v
+
+/-- Candidate Prop (strong form, `K`-version): a `TwoCardDetP` pair. -/
+def ResidualPCDetP : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)), PosD n G → ∃ u v : Fin n, u ≠ v ∧ TwoCardDetP G u v
+
+/-- Candidate Prop (exact form of `ResidualPC` under H1): a `Pin` pair for every H1 involution. -/
+def ResidualPin : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)), PosD n G → ∀ τ : Fin n ≃ Fin n,
+    (∀ x : Fin n, τ (τ x) = x) → (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) → H1w G τ →
+    ∃ u v : Fin n, u ≠ v ∧ Pin G τ u v
+
+theorem residualPC_of_orb (h : ResidualPCOrb) : ResidualPC := fun n G hp => by
+  obtain ⟨u, v, huv, ho⟩ := h n G hp
+  exact ⟨u, v, huv, pcat_of_detP G u v huv (detP_of_orbP G u v ho)⟩
+
+/-- The two strong forms are the same Prop (H1 is among the positive conjuncts). -/
+theorem residualPCOrb_iff_detP : ResidualPCOrb ↔ ResidualPCDetP := by
+  constructor
+  · intro h n G hp
+    obtain ⟨u, v, huv, ho⟩ := h n G hp
+    exact ⟨u, v, huv, detP_of_orbP G u v ho⟩
+  · intro h n G hp
+    obtain ⟨u, v, huv, hd⟩ := h n G hp
+    obtain ⟨τ, _, haut, hH1⟩ := hp.2.2.2.1
+    exact ⟨u, v, huv, orbP_of_detP G τ haut hH1 u v hd⟩
+
+/-- The weak form is exactly the `Pin` form. -/
+theorem residualPC_iff_pin : ResidualPC ↔ ResidualPin := by
+  constructor
+  · intro h n G hp τ hinv haut hH1
+    obtain ⟨u, v, huv, hpc⟩ := h n G hp
+    exact ⟨u, v, huv, (pcat_iff_pin G τ hinv haut hH1 u v huv).1 hpc⟩
+  · intro h n G hp
+    obtain ⟨τ, hinv, haut, hH1⟩ := hp.2.2.2.1
+    obtain ⟨u, v, huv, hpin⟩ := h n G hp τ hinv haut hH1
+    exact ⟨u, v, huv, (pcat_iff_pin G τ hinv haut hH1 u v huv).2 hpin⟩
+
+/-- Consumer: `ResidualPC` empties the D core (uses C0, C1, C2, C15, C16 and C11 of `CoreD`). -/
+theorem coreD_empty_of_residualPC (h : ResidualPC) :
+    ∀ (n : ℕ) (G : SimpleGraph (Fin n)), CoreD n G → False := fun n G hc =>
+  c11_of_coreD n G hc (h n G (posD_of_coreD n G hc))
+
+/-- Consumer down to the frozen D leaf statement.  **Conditional; not a closure.** -/
+theorem leafD_of_residualPC (h : ResidualPC) :
+    Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__r__r__r := by
+  obtain ⟨C, hS, hC⟩ := leaf_core_D
+  rw [hS]
+  intro n _ G hG
+  exact (coreD_empty_of_residualPC h n G ((hC n G).1 hG)).elim
+
+theorem leafD_of_residualPCOrb (h : ResidualPCOrb) :
+    Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__r__r__r :=
+  leafD_of_residualPC (residualPC_of_orb h)
+
+/-- One positive-conjunct graph outside PC+ contradicts the weak form. -/
+theorem not_residualPC_of_witness (n : ℕ) (G : SimpleGraph (Fin n)) (hp : PosD n G)
+    (h : ∀ u v : Fin n, u ≠ v → ¬ PCat G u v) : ¬ ResidualPC := fun hr => by
+  obtain ⟨u, v, huv, hpc⟩ := hr n G hp
+  exact h u v huv hpc
+
+/-- One positive-conjunct graph without a `TwoCardOrbP` pair contradicts the strong form. -/
+theorem not_residualPCOrb_of_witness (n : ℕ) (G : SimpleGraph (Fin n)) (hp : PosD n G)
+    (h : ∀ u v : Fin n, u ≠ v → ¬ TwoCardOrbP G u v) : ¬ ResidualPCOrb := fun hr => by
+  obtain ⟨u, v, huv, ho⟩ := hr n G hp
+  exact h u v huv ho
+
+/-! ### The trade: a necessary condition for a phantom at `u` -/
+
+/-- `u` has a degree trade: a neighbour `y` and a non-neighbour `y'` with `deg y = deg y' + 1`. -/
+def Trade (G : SimpleGraph (Fin n)) (u : Fin n) : Prop :=
+  ∃ y y' : Fin n, G.Adj u y ∧ ¬ G.Adj u y' ∧ y' ≠ u ∧
+    (G.neighborSet y).ncard = (G.neighborSet y').ncard + 1
+
+/-- A vertex without a trade is `TwoCardOrbP` against every `v` (no H1): the profile forces the
+re-extension to be `G` itself. -/
+theorem orbP_of_no_trade (G : SimpleGraph (Fin n)) (u v : Fin n) (h : ¬ Trade G u) :
+    TwoCardOrbP G u v := by
+  intro p q _ _ ψ N huN hprof _
+  by_cases hEq : reext G u N = G
+  · refine ⟨SimpleGraph.Iso.refl, fun x => ?_⟩
+    show G.Adj u x.1 ↔ x.1 ∈ N
+    rw [← reext_u G u N x.1 x.2, hEq]
+  · obtain ⟨y, y', h1, _, h3, h4, h5⟩ :=
+      phantom_deg_swap G (reext G u N) u (reext_off G u N) hprof hEq
+    have hy'u : y' ≠ u := fun e => (reext G u N).loopless.irrefl u (e ▸ h4)
+    exact (h ⟨y, y', h1, h3, hy'u, h5⟩).elim
+
+/-- Design constraint: a graph outside PC+ has a trade at every vertex (for `n ≥ 2`). -/
+theorem trade_of_no_pc (G : SimpleGraph (Fin n))
+    (h : ∀ u v : Fin n, u ≠ v → ¬ PCat G u v) (u v : Fin n) (huv : u ≠ v) : Trade G u := by
+  by_contra hno
+  exact h u v huv (pcat_of_detP G u v huv (detP_of_orbP G u v (orbP_of_no_trade G u v hno)))
+
+/-- PC+ is symmetric in the pair (the three hypotheses only see the unordered pair). -/
+theorem pcat_symm (G : SimpleGraph (Fin n)) (u v : Fin n) (h : PCat G u v) : PCat G v u := by
+  have hset : ({v, u}ᶜ : Set (Fin n)) = {u, v}ᶜ := by rw [Set.pair_comm]
+  intro K hprof hpt htwo
+  refine h K hprof ?_ ?_
+  · intro r s hrs hiso
+    exact hpt r s hrs (hset ▸ hiso)
+  · have e1 : twoSet K G u v = twoSet K G v u := by
+      unfold twoSet; rw [Set.pair_comm u v]
+    have e2 : twoSet G G u v = twoSet G G v u := by
+      unfold twoSet; rw [Set.pair_comm u v]
+    rw [e1, e2]; exact htwo
+
+/-! ### E twin (review r75 F3): the same residual on the dominating-edge line -/
+
+/-- The five positive conjuncts of the E leaf (C2 replaced by the dominating edge, verbatim). -/
+def PosE (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  G.Connected ∧ Gᶜ.Connected ∧
+    (∃ u v : Fin n, G.Adj u v ∧ ∀ x : Fin n, x = u ∨ x = v ∨ G.Adj x u ∨ G.Adj x v) ∧
+    (∃ τ : Fin n ≃ Fin n, (∀ x : Fin n, τ (τ x) = x) ∧
+      (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ H1w G τ) ∧
+    (∀ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧
+      (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ H1w G τ) →
+      ¬ (SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧
+        ¬ (G.Adj i j ↔ G.Adj i (τ j)))).IsAcyclic)
+
+theorem posE_of_coreE (n : ℕ) (G : SimpleGraph (Fin n)) (h : CoreE n G) : PosE n G :=
+  ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩
+
+/-- Candidate Prop (E line): the positive E conjuncts force a PC+ pair. -/
+def ResidualPCE : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)), PosE n G → ∃ u v : Fin n, u ≠ v ∧ PCat G u v
+
+/-- Consumer down to the frozen E leaf statement.  **Conditional; not a closure.** -/
+theorem leafE_of_residualPCE (h : ResidualPCE) :
+    Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rgd_conn__r__x__rest__r__r__r__r := by
+  obtain ⟨C, hS, hC⟩ := leaf_core_E
+  rw [hS]
+  intro n _ G hG
+  have hc := (hC n G).1 hG
+  exact (c11_of_coreE n G hc (h n G (posE_of_coreE n G hc))).elim
+
+end R77

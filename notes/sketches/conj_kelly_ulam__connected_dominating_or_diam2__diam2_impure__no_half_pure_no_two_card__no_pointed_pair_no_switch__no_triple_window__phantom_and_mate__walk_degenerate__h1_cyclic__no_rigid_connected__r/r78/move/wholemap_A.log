@@ -1,0 +1,26 @@
+borg schedule: J2068 queued 2 CPU 1024 MiB
+borg schedule: J2068 running 2 CPU 8152 MiB backend="affinity"
+t=0 deg=9 WR-defects=1 profile-matches(nu!=N)=1 of which iso=1
+t=1 deg=9 WR-defects=3 profile-matches(nu!=N)=1 of which iso=1
+t=2 deg=9 WR-defects=7 profile-matches(nu!=N)=1 of which iso=1
+t=3 deg=9 WR-defects=15 profile-matches(nu!=N)=1 of which iso=1
+t=4 deg=9 WR-defects=31 profile-matches(nu!=N)=1 of which iso=1
+t=5 deg=10 WR-defects=31 profile-matches(nu!=N)=1 of which iso=1
+t=6 deg=10 WR-defects=63 profile-matches(nu!=N)=1 of which iso=1
+t=7 deg=10 WR-defects=127 profile-matches(nu!=N)=3 of which iso=3
+t=8 deg=10 WR-defects=127 profile-matches(nu!=N)=1 of which iso=1
+t=9 deg=10 WR-defects=127 profile-matches(nu!=N)=1 of which iso=1
+t=10 deg=10 WR-defects=127 profile-matches(nu!=N)=3 of which iso=3
+t=11 deg=10 WR-defects=63 profile-matches(nu!=N)=1 of which iso=1
+t=12 deg=10 WR-defects=31 profile-matches(nu!=N)=1 of which iso=1
+t=13 deg=9 WR-defects=31 profile-matches(nu!=N)=1 of which iso=1
+t=14 deg=9 WR-defects=15 profile-matches(nu!=N)=1 of which iso=1
+t=15 deg=9 WR-defects=7 profile-matches(nu!=N)=1 of which iso=1
+t=16 deg=9 WR-defects=3 profile-matches(nu!=N)=1 of which iso=1
+t=17 deg=9 WR-defects=1 profile-matches(nu!=N)=1 of which iso=1
+n = 18
+WR vertices: []
+WholeMoveFree vertices: []
+WholeMoveTame (ApexHagosDet) vertices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+borg schedule: J2068 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J2068 finished status=0 wall_ms=10626
