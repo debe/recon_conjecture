@@ -1,0 +1,14 @@
+== CE12: n=12  ordered pairs=132  ClassPtd=98  T0Orb=126  both=96  first pairs with both: [(0, 6), (0, 11), (1, 2), (1, 7)]
+== CE14: n=14  ordered pairs=182  ClassPtd=140  T0Orb=174  both=138  first pairs with both: [(0, 13), (1, 2), (2, 1), (2, 3)]
+== K10: n=16  ordered pairs=240  ClassPtd=236  T0Orb=240  both=236  first pairs with both: [(0, 1), (0, 2), (0, 3), (0, 4)]
+== A: n=18  ordered pairs=306  ClassPtd=36  T0Orb=306  both=36  first pairs with both: [(0, 1), (0, 9), (1, 0), (1, 3)]
+== DT93: n=15  ordered pairs=210  ClassPtd=210  T0Orb=208  both=208  first pairs with both: [(0, 1), (0, 2), (0, 3), (0, 4)]
+== half6: n=12  ordered pairs=132  ClassPtd=76  T0Orb=132  both=76  first pairs with both: [(0, 1), (1, 0), (1, 2), (1, 3)]
+== TW4: n=17  ordered pairs=272  ClassPtd=272  T0Orb=272  both=272  first pairs with both: [(0, 1), (0, 2), (0, 3), (0, 4)]
+== hz48: n=20  ordered pairs=380  ClassPtd=366  T0Orb=380  both=366  first pairs with both: [(0, 1), (0, 2), (0, 3), (0, 5)]
+== DS8: n=22  ordered pairs=462  ClassPtd=462  T0Orb=462  both=462  first pairs with both: [(0, 1), (0, 2), (0, 3), (0, 4)]
+
+real	0m10,663s
+user	0m10,572s
+sys	0m0,029s
+== DTS148: n=15  ordered pairs=210  ClassPtd=210  T0Orb=208  both=208  first pairs with both: [(0, 2), (0, 3), (0, 4), (0, 5)]

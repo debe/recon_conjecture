@@ -1,0 +1,5 @@
+DS8: n=22 pair (18,0) deg u=6  evaluator 1: no profile phantom;  literal detP_fail: []  => TwoCardDetP holds
+
+real	0m18,982s
+user	0m18,879s
+sys	0m0,047s

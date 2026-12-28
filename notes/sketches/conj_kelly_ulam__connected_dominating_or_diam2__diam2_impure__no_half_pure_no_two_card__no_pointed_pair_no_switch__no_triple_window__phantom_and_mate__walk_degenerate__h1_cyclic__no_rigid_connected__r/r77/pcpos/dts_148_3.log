@@ -1,0 +1,15 @@
+DTS(seed=148, extra=3) n=15 m=56 g6=NqK{QHylVw^`rLrp`wo degree-sum condition: True; positive: True
+   positive conjuncts: {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True} H1 involutions: [(1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 10, 11, 12, 13, 14)]
+   swap pair (u,tau u)=(0,1); a,a',b,b' = 13,14,2,3; phantom N(u) = [1, 3, 6, 9, 10, 11, 12, 14]; K g6=NeK{QHylVw^`rLRppwo
+   literal (0,1): (1) profile True; (2) pointed True on class [(0, 1), (1, 0)] counts [(2, 2), (2, 2)]; (3) twoSet 2 vs 2 True; (4) not iso True  =>  not PCat: True
+== DTS(148,3): n=15 m=56 g6=NqK{QHylVw^`rLrp`wo
+   vertices without a trade: []
+   ordered pairs=210  TwoCardDet=200  TwoCardDetP(=OrbP under H1)=208  PCat=208
+   profile phantom at (0,1): raw=10 prof=1 full=1
+       N=[1, 3, 6, 9, 10, 11, 12, 14] via (p,q) in [(1, 0)]; mult ok; 2count 2 vs 2
+   profile phantom at (1,0): raw=10 prof=1 full=1
+       N=[0, 2, 7, 8, 10, 11, 12, 14] via (p,q) in [(0, 1)]; mult ok; 2count 2 vs 2
+
+real	0m1,561s
+user	0m2,996s
+sys	0m0,066s

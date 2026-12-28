@@ -1,0 +1,32 @@
+TW4 positive conjuncts: {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 32, 'dimker': 8, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True} H1 involutions: [(1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 11, 10, 13, 12, 15, 14, 16)]
+== TW4: n=17 m=77 g6=PQYWOKB?~~~~roro}]^feKK{
+   vertices without a trade: [14, 15]
+   ordered pairs=272  TwoCardDet=256  TwoCardDetP(=OrbP under H1)=272  PCat=272
+K10 positive conjuncts: {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True} H1 involutions: [(1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 11, 10, 12, 13, 14, 15)]
+== K10: n=16 m=54 g6=OQ`@Wys]FByUBK?rWFp`~
+   vertices without a trade: [12]
+   ordered pairs=240  TwoCardDet=222  TwoCardDetP(=OrbP under H1)=238  PCat=240
+   profile phantom at (13,14): raw=1 prof=1 full=0
+       N=[6, 7, 10, 11, 14] via (p,q) in [(15, 12)]; mult ok; 2count 4 vs 2
+   profile phantom at (14,13): raw=1 prof=1 full=0
+       N=[0, 1, 8, 9, 10, 11, 13, 15] via (p,q) in [(12, 15)]; mult ok; 2count 4 vs 2
+A positive conjuncts: {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 9, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True} H1 involutions: [(17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)]
+== A: n=18 m=85 g6=Q~~zx{^BwN_^?^?NoB}?^w@~oBw
+   vertices without a trade: []
+   ordered pairs=306  TwoCardDet=224  TwoCardDetP(=OrbP under H1)=306  PCat=306
+hz48 positive conjuncts: {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 9, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True} H1 involutions: [(7, 6, 5, 4, 3, 2, 1, 0, 8, 9, 15, 16, 17, 18, 19, 10, 11, 12, 13, 14)]
+== hz48: n=20 m=94 g6=S?bFFb~?F`}A{D{F]BW^wBv_NTg]do]ek
+   vertices without a trade: [8]
+   ordered pairs=380  TwoCardDet=330  TwoCardDetP(=OrbP under H1)=380  PCat=380
+DS8 positive conjuncts: {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 3, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True} H1 involutions: [(1, 0, 3, 2, 5, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21)]
+== DS8: n=22 m=122 g6=Urh^xfKNMB}NoU{v`}ny|o\BMa}?`pyBGANxoFJ?
+   vertices without a trade: []
+   ordered pairs=462  TwoCardDet=456  TwoCardDetP(=OrbP under H1)=462  PCat=462
+half6 positive conjuncts: {'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True} H1 involutions: [(11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)]
+== half6: n=12 m=21 g6=K??CEB_{Fo^_
+   vertices without a trade: []
+   ordered pairs=132  TwoCardDet=56  TwoCardDetP(=OrbP under H1)=132  PCat=132
+
+real	0m20,806s
+user	0m20,804s
+sys	0m0,047s

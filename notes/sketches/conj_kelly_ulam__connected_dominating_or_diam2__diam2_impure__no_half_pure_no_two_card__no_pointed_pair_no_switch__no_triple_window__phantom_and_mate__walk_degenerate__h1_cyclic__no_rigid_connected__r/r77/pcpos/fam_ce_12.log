@@ -1,0 +1,20 @@
+CE(12,(1, 2, 4),s=1) g6=KZlXWmJP\DyJ |Aut|=2 pairs=132 Det=64 OrbP=118 PCat=132 notPC=0
+CE(12,(1, 2, 4),s=4) g6=KzLXWmJP\DyJ |Aut|=2 pairs=132 Det=58 OrbP=126 PCat=132 notPC=0
+CE(12,(1, 2, 6),s=1) g6=KZK[YKbC[Pwb |Aut|=2 pairs=132 Det=56 OrbP=128 PCat=132 notPC=0
+CE(12,(1, 2, 6),s=5) g6=KzM[YKbC[Pwb |Aut|=2 pairs=132 Det=56 OrbP=128 PCat=132 notPC=0
+CE(12,(1, 3, 4),s=1) g6=KLthguLpjEuL |Aut|=2 pairs=132 Det=56 OrbP=128 PCat=132 notPC=0
+CE(12,(1, 3, 4),s=5) g6=KlvhguLpjEuL |Aut|=2 pairs=132 Det=56 OrbP=128 PCat=132 notPC=0
+CE(12,(1, 3, 6),s=4) g6=KlskiSdciQsd |Aut|=2 pairs=132 Det=58 OrbP=126 PCat=132 notPC=0
+CE(12,(1, 3, 6),s=5) g6=KlUkiSdciQsd |Aut|=2 pairs=132 Det=64 OrbP=118 PCat=132 notPC=0
+CE(12,(2, 4, 5),s=4) g6=KQJRTjYZTlJY |Aut|=2 pairs=132 Det=58 OrbP=126 PCat=132 notPC=0
+CE(12,(2, 4, 5),s=5) g6=KQhRTjYZTlJY |Aut|=2 pairs=132 Det=64 OrbP=118 PCat=132 notPC=0
+CE(12,(2, 5, 6),s=1) g6=KqIUVHqMSxHq |Aut|=2 pairs=132 Det=56 OrbP=128 PCat=132 notPC=0
+CE(12,(2, 5, 6),s=5) g6=KQGUVHqMSxHq |Aut|=2 pairs=132 Det=56 OrbP=128 PCat=132 notPC=0
+CE(12,(3, 4, 5),s=1) g6=Kcrbdr[zbmF[ |Aut|=2 pairs=132 Det=56 OrbP=128 PCat=132 notPC=0
+CE(12,(3, 4, 5),s=5) g6=KCpbdr[zbmF[ |Aut|=2 pairs=132 Det=56 OrbP=128 PCat=132 notPC=0
+CE(12,(3, 5, 6),s=1) g6=KcQefPsmayDs |Aut|=2 pairs=132 Det=64 OrbP=118 PCat=132 notPC=0
+CE(12,(3, 5, 6),s=4) g6=KCqefPsmayDs |Aut|=2 pairs=132 Det=58 OrbP=126 PCat=132 notPC=0
+
+real	22m27,841s
+user	22m26,900s
+sys	0m1,812s

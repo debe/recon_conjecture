@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""r77 PCPOS: assemble lean/Recon/Scratch/<R>/r77_pcpos.lean =
+r75_det.lean verbatim up to `end R75` + r77_add.lean.txt + r77_add2.lean.txt (with the two section
+opens) + the `#print axioms` block.  Run from the repository root."""
+import glob, os
+SD = glob.glob('lean/Recon/Scratch/*__no_rigid_connected__r')[0]
+RD = glob.glob('notes/sketches/*__no_rigid_connected__r')[0]
+H = os.path.join(RD, 'r77', 'pcpos')
+base = open(os.path.join(SD, 'r75_det.lean')).read().split('\n')
+cut = max(i for i, l in enumerate(base) if l.strip() == 'end R75')
+head = '\n'.join(base[:cut + 1]) + '\n'
+PPS = 'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric'
+SLD = 'Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__slice_determined'
+a1 = open(os.path.join(H, 'r77_add.lean.txt')).read()
+a2 = open(os.path.join(H, 'r77_add2.lean.txt')).read()
+a2 = a2.replace('section R77b\n', 'section R77b\n\nopen ' + PPS + '\nopen ' + SLD + '\n', 1)
+names = ['posD_of_coreD', 'residualPC_of_orb', 'residualPCOrb_iff_detP', 'residualPC_iff_pin',
+         'coreD_empty_of_residualPC', 'leafD_of_residualPC', 'leafD_of_residualPCOrb',
+         'not_residualPC_of_witness', 'not_residualPCOrb_of_witness', 'orbP_of_no_trade',
+         'trade_of_no_pc', 'pcat_symm', 'ptd_ne', 'ptd_trans\'', 'ptd_join\'', 'two_of_ptd',
+         'two_mem_ptd', 'pcat_of_t0', 'residualPC_of_t0', 'leafD_of_residualT0', 'posE_of_coreE', 'leafE_of_residualPCE']
+tail = '\n' + '\n'.join('#print axioms Recon.Scratch.R73Leaf.' + x for x in names) + '\n\nend Recon.Scratch.R73Leaf\n'
+out = head + a1 + a2 + tail
+open(os.path.join(SD, 'r77_pcpos.lean'), 'w').write(out)
+open(os.path.join(H, 'r77_pcpos.lean.txt'), 'w').write(out)
+print('written', len(out.split('\n')), 'lines')

@@ -86,7 +86,7 @@ statement only through another paper's quotation, so the primary source is UNVER
 - S5 is Godsil–McKay plus Liu–Siemons.
 - S6 is Zhu–Yue's Thm 1.1 restricted to hypomorphic pairs. It is a 2026 preprint: cite it, and
   treat it as unrefereed.
-- S5′ is Hong, JCTB 32 (1982) 245–256 (WWG Thm 4, read in WWG). WWG Thm 5 extends it to
+- S5′ is Hong, JCTB 32 (1982) 353–354 (WWG Thm 4, read in WWG). WWG Thm 5 extends it to
   almost controllable cards.
 - Lean:
   - S5core: easy to medium (pure matrix rank, `Matrix.rank`; t3 §8).

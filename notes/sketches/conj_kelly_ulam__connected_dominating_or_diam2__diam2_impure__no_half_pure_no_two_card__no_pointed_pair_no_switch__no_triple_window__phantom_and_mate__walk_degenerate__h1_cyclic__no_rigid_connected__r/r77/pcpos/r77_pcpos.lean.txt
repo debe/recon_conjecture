@@ -1,0 +1,2454 @@
+import Mathlib
+import Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degree_corank_one
+import Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__r__r__r
+import Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rgd_conn__r__x__rest__r__r__r__r
+import Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__slice_determined
+
+/-! Round 73, line LEAF (thinker draft; nothing here is checked).
+
+Clause-level implications among the 26 conjuncts of the open D leaf
+`…__no_rigid_connected__r__x__rest__r__r__r__r` (and its E twin).  The conjunct texts
+`C3, C5, C6, C13, C15, C16` are cut verbatim from the `desk.py status` statement text by
+`gen.py`; the wrappers at the end are typechecked against the real statement modules.
+
+* `notN_of_h1c`   : C15 (an integral-H1 involution exists) and C16 (every such involution has a
+                    cyclic matching graph) imply C6 (the negated `two_card_narrow` clause).
+* `tau_of_walk_eq`, `h1_no_pseudosimilar_of_PS`: under integral H1, equal walk vectors and degree
+                    force an orbit; conditional on the unproved Prop `CardIsoWalkEq` (PS), cards
+                    are isomorphic only inside orbits.
+* `notP_of_notD`  : C5 (negated `level_half_pure`) implies C3 (negated `pure_degree_class`).
+* `notDWC1_of_h1c`: C15 and C16 imply C13 (round 59, copied from `audit_dwc1.lean`).
+* `leaf_core_{D,E}`: the leaf class equals the conjunction of the other 23 conjuncts. -/
+
+open SimpleGraph
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degree_corank_one
+
+namespace Recon.Scratch.R73Leaf
+
+variable {n : ℕ}
+
+/-- C3: negated `pure_degree_class` (verbatim). -/
+def C3 (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  ¬ (∃ u : Fin n, ∀ x y x' y' : Fin n, (G.neighborSet x).ncard = (G.neighborSet u).ncard → (G.neighborSet x').ncard = (G.neighborSet u).ncard → x ≠ y → x' ≠ y' → Nonempty (G.induce ({x, y}ᶜ : Set (Fin n)) ≃g G.induce ({x', y'}ᶜ : Set (Fin n))) → (G.Adj x y ↔ G.Adj x' y'))
+
+/-- C5: negated `level_half_pure` (verbatim). -/
+def C5 (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  ¬ (∃ u : Fin n, ∀ j : ℕ, (∀ y : Fin n, G.Adj u y → (G.neighborSet y).ncard = j + 1 → ∀ x' y' : Fin n, (G.neighborSet x').ncard = (G.neighborSet u).ncard → x' ≠ y' → Nonempty (G.induce ({u, y}ᶜ : Set (Fin n)) ≃g G.induce ({x', y'}ᶜ : Set (Fin n))) → G.Adj x' y') ∨ (∀ y : Fin n, y ≠ u → ¬ G.Adj u y → (G.neighborSet y).ncard = j → ∀ x' y' : Fin n, (G.neighborSet x').ncard = (G.neighborSet u).ncard → x' ≠ y' → Nonempty (G.induce ({u, y}ᶜ : Set (Fin n)) ≃g G.induce ({x', y'}ᶜ : Set (Fin n))) → ¬ G.Adj x' y'))
+
+/-- C6: negated `two_card_narrow` (verbatim). -/
+def C6 (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  ¬ ((∃ d : ℕ, ∀ x : Fin n, (G.neighborSet x).ncard = d ∨ (G.neighborSet x).ncard = d + 1) ∧ (∀ x y : Fin n, (G.neighborSet x).ncard = (G.neighborSet y).ncard → Nonempty (G.induce ({x}ᶜ : Set (Fin n)) ≃g G.induce ({y}ᶜ : Set (Fin n)))) ∧ ∃ u u' : Fin n, ∃ α : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u'}ᶜ : Set (Fin n)), ∃ x : ({u}ᶜ : Set (Fin n)), G.Adj u x.1 ∧ ¬ G.Adj u' (α x).1)
+
+/-- C13: negated `walk_degree_corank_one` (verbatim). -/
+def C13 (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  ¬ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ k : ℕ, ∀ x : Fin n, w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f g : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {x : Fin n | (G.neighborSet x).ncard = j} f x = 0) → (∀ k : ℕ, ∑ x : Fin n, g x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {x : Fin n | (G.neighborSet x).ncard = j} g x = 0) → ∃ a b : ℤ, (a ≠ 0 ∨ b ≠ 0) ∧ ∀ x : Fin n, a * f x + b * g x = 0)
+
+/-- C15: an integral-H1 involution exists (verbatim). -/
+def C15 (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  ∃ τ : Fin n ≃ Fin n, (∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)
+
+/-- C16: every integral-H1 involution has a cyclic matching graph (verbatim). -/
+def C16 (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  ∀ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) → ¬ (SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))).IsAcyclic
+
+/-- Degree of a vertex inside a one-vertex-deleted card. -/
+lemma ncard_induce_nbr (G : SimpleGraph (Fin n)) (x : Fin n) (z : ({x}ᶜ : Set (Fin n))) :
+    ((G.induce ({x}ᶜ : Set (Fin n))).neighborSet z).ncard = (G.neighborSet z.1 \ {x}).ncard := by
+  rw [← Set.ncard_image_of_injective _ Subtype.val_injective]
+  congr 1
+  ext w
+  constructor
+  · rintro ⟨w', hw', rfl⟩
+    exact ⟨hw', w'.2⟩
+  · rintro ⟨hw, hwx⟩
+    exact ⟨⟨w, hwx⟩, hw, rfl⟩
+
+/-- With degrees in `{d, d+1}`: the degree-`d` neighbours of `x` are the vertices of the card at
+`x` whose card degree is `d - 1`. -/
+lemma lowcount (G : SimpleGraph (Fin n)) (d : ℕ)
+    (hd : ∀ x : Fin n, (G.neighborSet x).ncard = d ∨ (G.neighborSet x).ncard = d + 1) (x : Fin n) :
+    {z : Fin n | G.Adj x z ∧ (G.neighborSet z).ncard = d}.ncard =
+      {z : ({x}ᶜ : Set (Fin n)) |
+        ((G.induce ({x}ᶜ : Set (Fin n))).neighborSet z).ncard + 1 = d}.ncard := by
+  rw [← Set.ncard_image_of_injective _ Subtype.val_injective]
+  congr 1
+  ext z
+  constructor
+  · rintro ⟨hxz, hz⟩
+    have hzx : z ≠ x := (G.ne_of_adj hxz).symm
+    refine ⟨⟨z, hzx⟩, ?_, rfl⟩
+    show ((G.induce ({x}ᶜ : Set (Fin n))).neighborSet ⟨z, hzx⟩).ncard + 1 = d
+    rw [ncard_induce_nbr]
+    have hmem : x ∈ G.neighborSet z := hxz.symm
+    rw [Set.ncard_diff_singleton_add_one hmem (Set.toFinite _)]
+    exact hz
+  · rintro ⟨z', hz', rfl⟩
+    have hz'' : ((G.induce ({x}ᶜ : Set (Fin n))).neighborSet z').ncard + 1 = d := hz'
+    rw [ncard_induce_nbr] at hz''
+    by_cases hadj : G.Adj x z'.1
+    · refine ⟨hadj, ?_⟩
+      have hmem : x ∈ G.neighborSet z'.1 := hadj.symm
+      rw [Set.ncard_diff_singleton_add_one hmem (Set.toFinite _)] at hz''
+      exact hz''
+    · exfalso
+      have hmem : x ∉ G.neighborSet z'.1 := fun h => hadj (SimpleGraph.Adj.symm h)
+      rw [Set.diff_singleton_eq_self hmem] at hz''
+      rcases hd z'.1 with h | h <;> omega
+
+/-- A card isomorphism preserves the number of card vertices of a given card degree. -/
+lemma count_iso (G : SimpleGraph (Fin n)) (x y : Fin n)
+    (e : G.induce ({x}ᶜ : Set (Fin n)) ≃g G.induce ({y}ᶜ : Set (Fin n))) (d : ℕ) :
+    {z : ({x}ᶜ : Set (Fin n)) |
+        ((G.induce ({x}ᶜ : Set (Fin n))).neighborSet z).ncard + 1 = d}.ncard =
+      {z : ({y}ᶜ : Set (Fin n)) |
+        ((G.induce ({y}ᶜ : Set (Fin n))).neighborSet z).ncard + 1 = d}.ncard := by
+  have hdeg : ∀ z, ((G.induce ({y}ᶜ : Set (Fin n))).neighborSet (e z)).ncard =
+      ((G.induce ({x}ᶜ : Set (Fin n))).neighborSet z).ncard := by
+    intro z
+    rw [← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq]
+    exact (Nat.card_congr (e.mapNeighborSet z)).symm
+  have himg := Set.ncard_image_of_injective {z : ({x}ᶜ : Set (Fin n)) |
+        ((G.induce ({x}ᶜ : Set (Fin n))).neighborSet z).ncard + 1 = d} e.injective
+  rw [← himg]
+  congr 1
+  ext w
+  constructor
+  · rintro ⟨z, hz, rfl⟩
+    show ((G.induce ({y}ᶜ : Set (Fin n))).neighborSet (e z)).ncard + 1 = d
+    rw [hdeg]
+    exact hz
+  · intro hw
+    refine ⟨e.symm w, ?_, by simp⟩
+    show ((G.induce ({x}ᶜ : Set (Fin n))).neighborSet (e.symm w)).ncard + 1 = d
+    rw [← hdeg (e.symm w)]
+    simpa using hw
+
+/-- The canonical integer walk vectors: `wk G k x` = number of walks of length `k` from `x`. -/
+noncomputable def wk (G : SimpleGraph (Fin n)) : ℕ → Fin n → ℤ := fun k => Nat.rec (fun _ => (1 : ℤ))
+  (fun _ wk x => ∑ y : Fin n, Set.indicator (G.neighborSet x) wk y) k
+
+lemma wk_zero (G : SimpleGraph (Fin n)) : ∀ x : Fin n, wk G 0 x = 1 := fun _ => rfl
+
+lemma wk_succ (G : SimpleGraph (Fin n)) : ∀ (k : ℕ) (x : Fin n), wk G (k + 1) x =
+    ∑ y : Fin n, Set.indicator (G.neighborSet x) (wk G k) y := fun _ _ => rfl
+
+/-- The integral-H1 condition on `τ` (third component of the C15 body, verbatim). -/
+abbrev H1w (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) : Prop :=
+  (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)
+
+/-- Under integral H1, two distinct vertices with equal walk vectors and equal degree form an
+orbit of the involution. -/
+lemma tau_of_walk_eq (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (hH1 : H1w G τ)
+    (x y : Fin n) (hxy : x ≠ y) (hw : ∀ k : ℕ, wk G k x = wk G k y)
+    (hdeg : (G.neighborSet x).ncard = (G.neighborSet y).ncard) : τ x = y := by
+  classical
+  have orthw : ∀ k : ℕ, ∑ z : Fin n,
+      ((if z = x then (1 : ℤ) else 0) - (if z = y then 1 else 0)) * wk G k z = 0 := by
+    intro k
+    simp only [sub_mul, ite_mul, one_mul, zero_mul, Finset.sum_sub_distrib,
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true, hw k, sub_self]
+  have orthd : ∀ j : ℕ, ∑ z : Fin n, Set.indicator
+      {y : Fin n | (G.neighborSet y).ncard = j}
+      (fun z => (if z = x then (1 : ℤ) else 0) - (if z = y then 1 else 0)) z = 0 := by
+    intro j
+    have key : ∀ z, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j}
+        (fun z => (if z = x then (1 : ℤ) else 0) - (if z = y then 1 else 0)) z =
+        (if (G.neighborSet z).ncard = j then (1 : ℤ) else 0) *
+          ((if z = x then (1 : ℤ) else 0) - (if z = y then 1 else 0)) := by
+      intro z
+      by_cases hz : (G.neighborSet z).ncard = j <;>
+        simp only [Set.indicator_apply, Set.mem_setOf_eq, hz, ite_true, ite_false, one_mul,
+          zero_mul]
+    rw [Finset.sum_congr rfl (fun z _ => key z)]
+    simp only [mul_sub, mul_ite, mul_one, mul_zero, Finset.sum_sub_distrib,
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true, hdeg, sub_self]
+  have h := hH1 (wk G) (wk_zero G) (wk_succ G) _ orthw orthd x
+  by_contra hne
+  simp only [if_true, if_neg hxy, if_neg hne] at h
+  by_cases hfix : τ x = x
+  · simp [hfix] at h
+  · simp [hfix] at h
+
+/-- **PS** as a Prop: card-isomorphic vertices of one graph have equal walk vectors. -/
+def CardIsoWalkEq : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (x y : Fin n),
+    Nonempty (G.induce ({x}ᶜ : Set (Fin n)) ≃g G.induce ({y}ᶜ : Set (Fin n))) →
+    ∀ k : ℕ, wk G k x = wk G k y
+
+/-- Matrix form of PS, from the checked per-vertex Hagos recurrences `good` (closed walks at `v`
+are determined by the traces of `A` and of `del A v`; walks from `v` by the total walk counts of
+`A` and of `del A v` and the closed walks at `v`). -/
+lemma cc_ww_of_card {ι : Type*} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℤ) (hA : A.IsSymm)
+    (x y : ι) (ht : ∀ k, tr (del A x) k = tr (del A y) k)
+    (hW : ∀ k, WW (del A x) k = WW (del A y) k) :
+    ∀ k, cc A k x = cc A k y ∧ ww A k x = ww A k y := by
+  obtain ⟨c0, w0, hc, hw, -, -, -⟩ := good A hA
+  have hcc : ∀ k, cc A k x = cc A k y := by
+    intro k
+    induction k using Nat.strong_induction_on with
+    | _ k ih =>
+      rcases k with _ | k
+      · rw [c0, c0]
+      · have h1 := hc k x
+        have h2 := hc k y
+        beta_reduce at h1 h2
+        have e : ∑ i ∈ Finset.range k, cc A (i + 1) x * (tr A (k - i) - tr (del A x) (k - i)) =
+            ∑ i ∈ Finset.range k, cc A (i + 1) y * (tr A (k - i) - tr (del A y) (k - i)) := by
+          refine Finset.sum_congr rfl fun i hi => ?_
+          have hi' := Finset.mem_range.mp hi
+          rw [ih (i + 1) (by omega), ht]
+        rw [e, ht (k + 1), ← h2] at h1
+        have hk : ((k : ℤ) + 1) ≠ 0 := by positivity
+        exact mul_left_cancel₀ hk h1
+  intro k
+  refine ⟨hcc k, ?_⟩
+  induction k using Nat.strong_induction_on with
+  | _ k ih =>
+    rcases k with _ | k
+    · rw [w0, w0]
+    · have h1 := hw k x
+      have h2 := hw k y
+      beta_reduce at h1 h2
+      have e1 : ∑ i ∈ Finset.range k, ww A (i + 1) x * ww A (k - i) x =
+          ∑ i ∈ Finset.range k, ww A (i + 1) y * ww A (k - i) y := by
+        refine Finset.sum_congr rfl fun i hi => ?_
+        have hi' := Finset.mem_range.mp hi
+        rw [ih (i + 1) (by omega), ih (k - i) (by omega)]
+      have e2 : ∑ i ∈ Finset.range k, cc A (i + 1) x * (WW A (k - i) - WW (del A x) (k - i)) =
+          ∑ i ∈ Finset.range k, cc A (i + 1) y * (WW A (k - i) - WW (del A y) (k - i)) := by
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [hcc, hW]
+      rw [e1, e2, hW (k + 1), hcc (k + 1)] at h1
+      linarith
+
+lemma wk_eq_ww (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
+    ∀ (k : ℕ) (z : Fin n), wk G k z = ww (G.adjMatrix ℤ) k z := by
+  intro k
+  induction k with
+  | zero => intro z; rw [wk_zero]; simp [ww, Matrix.one_apply]
+  | succ k ih =>
+    intro z
+    rw [wk_succ, ww_succ]
+    refine Finset.sum_congr rfl fun t _ => ?_
+    rw [Set.indicator_apply, SimpleGraph.adjMatrix_apply, ih]
+    by_cases h : G.Adj z t <;> simp [h]
+
+/-- **PS (proved).**  Card-isomorphic vertices of one graph have equal walk vectors. -/
+theorem cardIsoWalkEq : CardIsoWalkEq := by
+  classical
+  rintro n G x y ⟨e⟩ k
+  set A := G.adjMatrix ℤ with hA
+  set φ : Fin n ≃ Fin n := Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE e with hφ
+  have hφx : φ x = y := Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE_a e
+  have hφne : ∀ z, z ≠ x → φ z ≠ y := by
+    intro z hz h
+    apply hz
+    apply φ.injective
+    rw [h, hφx]
+  have hsub : (del A y).submatrix φ φ = del A x := by
+    ext a b
+    rw [Matrix.submatrix_apply, del_apply, del_apply]
+    by_cases ha : a = x
+    · subst ha; simp [hφx]
+    by_cases hb : b = x
+    · subst hb; simp [hφx]
+    have h := Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric.extE_adj e a b ha hb
+    rw [← hφ] at h
+    simp only [ha, hb, hφne a ha, hφne b hb, or_self, ite_false, hA, SimpleGraph.adjMatrix_apply, h]
+  have hp : ∀ j : ℕ, (del A x) ^ j = ((del A y) ^ j).submatrix φ φ := by
+    intro j
+    rw [← hsub, submatrix_pow_equiv]
+  have ht : ∀ j, tr (del A x) j = tr (del A y) j := by
+    intro j
+    simp only [tr, hp, Matrix.submatrix_apply]
+    exact Equiv.sum_comp φ (fun a => ((del A y) ^ j) a a)
+  have hW : ∀ j, WW (del A x) j = WW (del A y) j := by
+    intro j
+    simp only [WW, hp, Matrix.submatrix_apply]
+    rw [← Equiv.sum_comp φ (fun a => ∑ b, ((del A y) ^ j) a b)]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    exact Equiv.sum_comp φ (fun b => ((del A y) ^ j) (φ a) b)
+  rw [wk_eq_ww, wk_eq_ww]
+  exact (cc_ww_of_card A (G.isSymm_adjMatrix) x y ht hW k).2
+
+lemma wk_one (G : SimpleGraph (Fin n)) (z : Fin n) :
+    wk G 1 z = ((G.neighborSet z).ncard : ℤ) := by
+  classical
+  rw [wk_succ, Set.ncard_eq_toFinset_card']
+  simp [Set.indicator_apply, wk_zero]
+
+/-- Conditional consumer of PS (a theorem ABOUT the candidate Prop, not a proof of it): under
+integral H1 the graph has no pseudo-similar vertices; cards are isomorphic only inside an orbit
+of the involution. -/
+theorem h1_no_pseudosimilar_of_PS (hPS : CardIsoWalkEq) (n : ℕ) (G : SimpleGraph (Fin n))
+    (τ : Fin n ≃ Fin n) (hH1 : H1w G τ) (x y : Fin n) (hxy : x ≠ y)
+    (e : Nonempty (G.induce ({x}ᶜ : Set (Fin n)) ≃g G.induce ({y}ᶜ : Set (Fin n)))) :
+    τ x = y := by
+  have hw := hPS n G x y e
+  have hdeg : (G.neighborSet x).ncard = (G.neighborSet y).ncard := by
+    have h1 := hw 1
+    rw [wk_one, wk_one] at h1
+    exact_mod_cast h1
+  exact tau_of_walk_eq G τ hH1 x y hxy hw hdeg
+
+/-- **No pseudo-similar vertices under integral H1.**  Cards of an integral-H1 graph are
+isomorphic only inside an orbit of the involution. -/
+theorem h1_no_pseudosimilar (n : ℕ) (G : SimpleGraph (Fin n))
+    (τ : Fin n ≃ Fin n) (hH1 : H1w G τ) (x y : Fin n) (hxy : x ≠ y)
+    (e : Nonempty (G.induce ({x}ᶜ : Set (Fin n)) ≃g G.induce ({y}ᶜ : Set (Fin n)))) :
+    τ x = y :=
+  h1_no_pseudosimilar_of_PS cardIsoWalkEq n G τ hH1 x y hxy e
+
+/-- Orbit form: under integral H1 a card isomorphism `G - x ≅ G - y` forces `y ∈ {x, τ x}`.
+Consumers (not built here): in the pointed-pair clauses C7, C8, C10 and in the pointed-count
+hypothesis of C11, every pair `p` of the pointed type of `(r, s)` has `p.1 ∈ {r, τ r}`, and the
+swap isomorphism of C8 exists only at `v = τ u`. -/
+theorem card_iso_orbit (n : ℕ) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (hH1 : H1w G τ)
+    (x y : Fin n)
+    (e : Nonempty (G.induce ({x}ᶜ : Set (Fin n)) ≃g G.induce ({y}ᶜ : Set (Fin n)))) :
+    y = x ∨ y = τ x := by
+  by_cases hxy : x = y
+  · exact Or.inl hxy.symm
+  · exact Or.inr (h1_no_pseudosimilar n G τ hH1 x y hxy e).symm
+
+/-- **C15 ∧ C16 ⇒ C6.**  On the H1-cyclic line the negated `two_card_narrow` clause carries
+nothing: if all degrees lie in `{d, d+1}` and equal-degree vertices have isomorphic cards, the
+degree partition is equitable, so walk vectors are constant on degree classes; integral H1 then
+forces every degree class into one orbit of the involution, and a cycle of the matching graph
+supplies three orbit representatives, two of which share a degree. -/
+theorem notN_of_h1c (n : ℕ) (G : SimpleGraph (Fin n)) (h15 : C15 n G) (h16 : C16 n G) :
+    C6 n G := by
+  classical
+  obtain ⟨τ, hinv, haut, hH1⟩ := h15
+  have hc := h16 τ ⟨hinv, haut, hH1⟩
+  rintro ⟨⟨d, hd⟩, hcard, -⟩
+  have hlow : ∀ x y : Fin n, (G.neighborSet x).ncard = (G.neighborSet y).ncard →
+      {z : Fin n | G.Adj x z ∧ (G.neighborSet z).ncard = d}.ncard =
+        {z : Fin n | G.Adj y z ∧ (G.neighborSet z).ncard = d}.ncard := by
+    intro x y hxy
+    obtain ⟨e⟩ := hcard x y hxy
+    rw [lowcount G d hd x, lowcount G d hd y]
+    exact count_iso G x y e d
+  let w : ℕ → Fin n → ℤ := wk G
+  have hws : ∀ (k : ℕ) (x : Fin n), w (k + 1) x =
+      ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y := wk_succ G
+  have hcnt : ∀ x : Fin n, {z : Fin n | G.Adj x z ∧ (G.neighborSet z).ncard = d}.ncard =
+      (Finset.univ.filter (fun z : Fin n => G.Adj x z ∧ (G.neighborSet z).ncard = d)).card := by
+    intro x
+    rw [Set.ncard_eq_toFinset_card']
+    congr 1
+    ext z
+    simp
+  have hdegc : ∀ x : Fin n, (G.neighborSet x).ncard =
+      (Finset.univ.filter (fun z : Fin n => G.Adj x z)).card := by
+    intro x
+    rw [Set.ncard_eq_toFinset_card']
+    congr 1
+    ext z
+    simp
+  have wdeg : ∀ (k : ℕ) (x y : Fin n), (G.neighborSet x).ncard = (G.neighborSet y).ncard →
+      w k x = w k y := by
+    intro k
+    induction k with
+    | zero => intro x y _; rfl
+    | succ k ih =>
+      let α : ℤ := if h : ∃ z : Fin n, (G.neighborSet z).ncard = d then w k (Classical.choose h) else 0
+      let β : ℤ := if h : ∃ z : Fin n, (G.neighborSet z).ncard = d + 1 then
+        w k (Classical.choose h) else 0
+      have hval : ∀ z : Fin n, w k z = if (G.neighborSet z).ncard = d then α else β := by
+        intro z
+        rcases hd z with hz | hz
+        · have hex : ∃ z : Fin n, (G.neighborSet z).ncard = d := ⟨z, hz⟩
+          rw [if_pos hz]
+          show w k z = if h : ∃ z : Fin n, (G.neighborSet z).ncard = d then
+            w k (Classical.choose h) else 0
+          rw [dif_pos hex]
+          exact ih z _ (hz.trans (Classical.choose_spec hex).symm)
+        · have hex : ∃ z : Fin n, (G.neighborSet z).ncard = d + 1 := ⟨z, hz⟩
+          rw [if_neg (by omega)]
+          show w k z = if h : ∃ z : Fin n, (G.neighborSet z).ncard = d + 1 then
+            w k (Classical.choose h) else 0
+          rw [dif_pos hex]
+          exact ih z _ (hz.trans (Classical.choose_spec hex).symm)
+      have hsum : ∀ x : Fin n, w (k + 1) x =
+          ({z : Fin n | G.Adj x z ∧ (G.neighborSet z).ncard = d}.ncard : ℤ) * (α - β) +
+            ((G.neighborSet x).ncard : ℤ) * β := by
+        intro x
+        rw [hws, hcnt, hdegc, Finset.card_filter, Finset.card_filter]
+        push_cast
+        rw [Finset.sum_mul, Finset.sum_mul, ← Finset.sum_add_distrib]
+        apply Finset.sum_congr rfl
+        intro y _
+        have hv := hval y
+        rw [Set.indicator_apply]
+        by_cases hxy : G.Adj x y <;> by_cases hy : (G.neighborSet y).ncard = d
+        · rw [if_pos (show y ∈ G.neighborSet x from hxy), hv, if_pos hy,
+            if_pos (show G.Adj x y ∧ (G.neighborSet y).ncard = d from ⟨hxy, hy⟩), if_pos hxy]
+          ring
+        · rw [if_pos (show y ∈ G.neighborSet x from hxy), hv, if_neg hy,
+            if_neg (show ¬ (G.Adj x y ∧ (G.neighborSet y).ncard = d) from fun h => hy h.2),
+            if_pos hxy]
+          ring
+        · rw [if_neg (show ¬ y ∈ G.neighborSet x from hxy),
+            if_neg (show ¬ (G.Adj x y ∧ (G.neighborSet y).ncard = d) from fun h => hxy h.1),
+            if_neg hxy]
+          ring
+        · rw [if_neg (show ¬ y ∈ G.neighborSet x from hxy),
+            if_neg (show ¬ (G.Adj x y ∧ (G.neighborSet y).ncard = d) from fun h => hxy h.1),
+            if_neg hxy]
+          ring
+      intro x y hxy
+      rw [hsum x, hsum y, hlow x y hxy, hxy]
+  have hτ : ∀ x y : Fin n, x ≠ y → (G.neighborSet x).ncard = (G.neighborSet y).ncard →
+      τ x = y := fun x y hxy hdeg =>
+    tau_of_walk_eq G τ hH1 x y hxy (fun k => wdeg k x y hdeg) hdeg
+  have clash : ∀ a b : Fin n, a ≠ b → a < τ a → b < τ b →
+      (G.neighborSet a).ncard ≠ (G.neighborSet b).ncard := by
+    intro a b hab ha hb hdeg
+    have h := hτ a b hab hdeg
+    have h' : τ b = a := by rw [← h, hinv]
+    rw [h] at ha
+    rw [h'] at hb
+    exact lt_asymm ha hb
+  have hcyc : ∃ a b c : Fin n, a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ a < τ a ∧ b < τ b ∧ c < τ c := by
+    unfold SimpleGraph.IsAcyclic at hc
+    push_neg at hc
+    obtain ⟨v, p, hp⟩ := hc
+    have h3 := hp.three_le_length
+    have hinj := hp.getVert_injOn'
+    have hne : ∀ i j : ℕ, i ≤ 2 → j ≤ 2 → i ≠ j → p.getVert i ≠ p.getVert j := by
+      intro i j hi hj hij h
+      exact hij (hinj (by simp only [Set.mem_setOf_eq]; omega)
+        (by simp only [Set.mem_setOf_eq]; omega) h)
+    have rep : ∀ i : ℕ, i < p.length → p.getVert i < τ (p.getVert i) := by
+      intro i hi
+      have hadj := p.adj_getVert_succ hi
+      rw [SimpleGraph.fromRel_adj] at hadj
+      rcases hadj.2 with h | h
+      · exact h.1
+      · exact h.2.1
+    exact ⟨p.getVert 0, p.getVert 1, p.getVert 2, hne 0 1 (by omega) (by omega) (by omega),
+      hne 0 2 (by omega) (by omega) (by omega), hne 1 2 (by omega) (by omega) (by omega),
+      rep 0 (by omega), rep 1 (by omega), rep 2 (by omega)⟩
+  obtain ⟨a, b, c, hab, hac, hbc, ha, hb, hc'⟩ := hcyc
+  have h1 := clash a b hab ha hb
+  have h2 := clash a c hac ha hc'
+  have h3 := clash b c hbc hb hc'
+  rcases hd a with ea | ea <;> rcases hd b with eb | eb <;> rcases hd c with ec | ec <;> omega
+
+/-- **C5 ⇒ C3.**  `pure_degree_class` is contained in `level_half_pure` (first disjunct at every
+level), so the negated pure clause follows from the negated half-pure clause. -/
+theorem notP_of_notD (n : ℕ) (G : SimpleGraph (Fin n)) (h5 : C5 n G) : C3 n G := by
+  rintro ⟨u, hP⟩
+  exact h5 ⟨u, fun j => Or.inl (fun y huy _ x' y' hx' hne hiso =>
+    (hP u y x' y' rfl hx' (G.ne_of_adj huy) hne hiso).mp huy)⟩
+
+/-- **C15 ∧ C16 ⇒ C13** (round 59, `audit_dwc1.lean`, copied; only the header is adapted). -/
+theorem notDWC1_of_h1c (n : ℕ) (G : SimpleGraph (Fin n)) (h15 : C15 n G) (h16 : C16 n G) :
+    C13 n G := by
+  classical
+  obtain ⟨τ, hinv, haut, hH1⟩ := h15
+  have hcyc := h16
+  have hc := hcyc τ ⟨hinv, haut, hH1⟩
+  have hedge : ∃ a b : Fin n, a < τ a ∧ b < τ b ∧ a ≠ b := by
+    by_contra hne
+    push_neg at hne
+    apply hc
+    have hbot : (SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧
+        ¬ (G.Adj i j ↔ G.Adj i (τ j)))) = ⊥ := by
+      ext a b
+      simp only [SimpleGraph.fromRel_adj, SimpleGraph.bot_adj, iff_false]
+      rintro ⟨hab, h1 | h1⟩
+      · exact hab (hne a b h1.1 h1.2.1)
+      · exact hab (hne b a h1.1 h1.2.1).symm
+    rw [hbot]
+    exact SimpleGraph.isAcyclic_bot
+  obtain ⟨a, b, ha, hb, hab⟩ := hedge
+  have hta : a ≠ τ a := ne_of_lt ha
+  have htb : b ≠ τ b := ne_of_lt hb
+  have hbta : b ≠ τ a := by
+    intro e
+    have e2 : τ b = a := by rw [e, hinv]
+    rw [e2] at hb
+    rw [← e] at ha
+    exact lt_asymm ha hb
+  have hatb : a ≠ τ b := by
+    intro e
+    apply hbta
+    rw [e, hinv]
+  intro hD
+  let w : ℕ → Fin n → ℤ := fun k => Nat.rec (fun _ => (1 : ℤ))
+    (fun _ wk x => ∑ y : Fin n, Set.indicator (G.neighborSet x) wk y) k
+  have hw0 : ∀ x : Fin n, w 0 x = 1 := fun _ => rfl
+  have hws : ∀ k : ℕ, ∀ x : Fin n, w (k + 1) x =
+      ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y := fun _ _ => rfl
+  have winv : ∀ k x, w k (τ x) = w k x := by
+    intro k
+    induction k with
+    | zero => intro x; rfl
+    | succ k ih =>
+      intro x
+      rw [hws, hws, ← Equiv.sum_comp τ (fun y => Set.indicator (G.neighborSet (τ x)) (w k) y)]
+      apply Finset.sum_congr rfl
+      intro y _
+      simp only [Set.indicator_apply, SimpleGraph.mem_neighborSet, haut, ih]
+  have degeq : ∀ x, (G.neighborSet (τ x)).ncard = (G.neighborSet x).ncard := by
+    intro x
+    have e : G.neighborSet (τ x) = τ '' G.neighborSet x := by
+      ext y
+      simp only [Set.mem_image, SimpleGraph.mem_neighborSet]
+      constructor
+      · intro hy
+        refine ⟨τ.symm y, ?_, by simp⟩
+        rw [← haut]
+        simpa using hy
+      · rintro ⟨z, hz, rfl⟩
+        exact (haut x z).2 hz
+    rw [e, Set.ncard_image_of_injective _ τ.injective]
+  have orthw : ∀ c : Fin n, ∀ k : ℕ, ∑ x : Fin n,
+      ((if x = c then (1 : ℤ) else 0) - (if x = τ c then 1 else 0)) * w k x = 0 := by
+    intro c k
+    simp only [sub_mul, ite_mul, one_mul, zero_mul, Finset.sum_sub_distrib,
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true, winv, sub_self]
+  have orthd : ∀ c : Fin n, ∀ j : ℕ, ∑ x : Fin n, Set.indicator
+      {x : Fin n | (G.neighborSet x).ncard = j}
+      (fun x => (if x = c then (1 : ℤ) else 0) - (if x = τ c then 1 else 0)) x = 0 := by
+    intro c j
+    have key : ∀ x, Set.indicator {x : Fin n | (G.neighborSet x).ncard = j}
+        (fun x => (if x = c then (1 : ℤ) else 0) - (if x = τ c then 1 else 0)) x =
+        (if (G.neighborSet x).ncard = j then (1 : ℤ) else 0) *
+          ((if x = c then (1 : ℤ) else 0) - (if x = τ c then 1 else 0)) := by
+      intro x
+      by_cases hx : (G.neighborSet x).ncard = j <;>
+        simp only [Set.indicator_apply, Set.mem_setOf_eq, hx, ite_true, ite_false, one_mul, zero_mul]
+    rw [Finset.sum_congr rfl (fun x _ => key x)]
+    simp only [mul_sub, mul_ite, mul_one, mul_zero, Finset.sum_sub_distrib,
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true, degeq, sub_self]
+  obtain ⟨p, q, hpq, hlin⟩ := hD w hw0 hws _ _ (orthw a) (orthd a) (orthw b) (orthd b)
+  have h1 := hlin a
+  have h2 := hlin b
+  simp only [ite_true, hta, hab, hatb, ite_false, hab.symm, hbta, htb] at h1 h2
+  simp at h1 h2
+  rcases hpq with h | h
+  · exact h h1
+  · exact h h2
+
+/-- The D-leaf core: the 23 conjuncts other than C3, C6 and C13 (verbatim texts). -/
+def CoreD (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+    (G.Connected) ∧
+    (Gᶜ.Connected) ∧
+    (∀ u v : Fin n, G.edist u v ≤ 2 ∧ Gᶜ.edist u v ≤ 2) ∧
+    (¬ (∃ u v : Fin n, u ≠ v ∧ (∀ T : Finset (Fin n), Nonempty (G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce (T : Set (Fin n))) → (T : Set (Fin n)) = {u, v}ᶜ) ∧ ∀ g : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), ∃ h : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), (∀ x : ({u, v}ᶜ : Set (Fin n)), G.Adj v (h x).1 ↔ G.Adj v x.1) ∧ (∀ x : ({u, v}ᶜ : Set (Fin n)), G.Adj u (g (h x)).1 ↔ G.Adj u x.1))) ∧
+    (¬ (∃ u : Fin n, ∀ j : ℕ, (∀ y : Fin n, G.Adj u y → (G.neighborSet y).ncard = j + 1 → ∀ x' y' : Fin n, (G.neighborSet x').ncard = (G.neighborSet u).ncard → x' ≠ y' → Nonempty (G.induce ({u, y}ᶜ : Set (Fin n)) ≃g G.induce ({x', y'}ᶜ : Set (Fin n))) → G.Adj x' y') ∨ (∀ y : Fin n, y ≠ u → ¬ G.Adj u y → (G.neighborSet y).ncard = j → ∀ x' y' : Fin n, (G.neighborSet x').ncard = (G.neighborSet u).ncard → x' ≠ y' → Nonempty (G.induce ({u, y}ᶜ : Set (Fin n)) ≃g G.induce ({x', y'}ᶜ : Set (Fin n))) → ¬ G.Adj x' y'))) ∧
+    (¬ (∃ u v : Fin n, u ≠ v ∧ (G.Adj u v → (G.neighborSet u).ncard + 1 ≠ (G.neighborSet v).ncard ∧ (G.neighborSet u).ncard ≠ (G.neighborSet v).ncard) ∧ (¬ G.Adj u v → (G.neighborSet u).ncard ≠ (G.neighborSet v).ncard ∧ (G.neighborSet u).ncard ≠ (G.neighborSet v).ncard + 1) ∧ {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (G.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) ∧ ¬ (p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v) ∧ ¬ (p.1 ≠ p.2 ∧ ∃ x' y' : Fin n, (x' ≠ y' ∧ ∃ e : G.induce ({x'}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({x'}ᶜ : Set (Fin n)), z.1 = y' → (e z).1 = v) ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({y'}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = x')}.ncard < {p : Fin n × Fin n | (p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v)}.ncard ∧ ∀ x y : Fin n, (x ≠ y ∧ ∃ e : G.induce ({x}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({x}ᶜ : Set (Fin n)), z.1 = y → (e z).1 = v) → ∀ g : G.induce ({x, y}ᶜ : Set (Fin n)) ≃g G.induce ({x, y}ᶜ : Set (Fin n)), ∀ z : ({x, y}ᶜ : Set (Fin n)), (G.neighborSet (g z).1).ncard = (G.neighborSet z.1).ncard)) ∧
+    (¬ (∃ u v : Fin n, u ≠ v ∧ (∃ κ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)), ∀ z : ({u}ᶜ : Set (Fin n)), z.1 = v → (κ z).1 = u) ∧ {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (G.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) ∧ ¬ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v}.ncard < {p : Fin n × Fin n | p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v}.ncard ∧ ∀ g : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), ∀ x : ({u, v}ᶜ : Set (Fin n)), (G.neighborSet (g x).1).ncard = (G.neighborSet x.1).ncard)) ∧
+    (¬ (∃ a b : ℤ, (∀ x : Fin n, ∑ y : Fin n, Set.indicator (G.neighborSet x) (fun y => ((G.neighborSet y).ncard : ℤ)) y = a * ((G.neighborSet x).ncard : ℤ) + b) ∧ ∃ u' : Fin n, (∀ f : Fin n → ℤ, (∀ x : Fin n, ∑ y : Fin n, Set.indicator (G.neighborSet x) f y = (a - ((G.neighborSet u').ncard : ℤ)) * f x) → f = 0) ∧ ∃ u : Fin n, ∃ α : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u'}ᶜ : Set (Fin n)), ∃ x : ({u}ᶜ : Set (Fin n)), G.Adj u x.1 ∧ ¬ G.Adj u' (α x).1)) ∧
+    (¬ (∃ u v w : Fin n, u ≠ v ∧ u ≠ w ∧ v ≠ w ∧ {p : Fin n × Fin n × Fin n | p.1 ≠ p.2.1 ∧ p.1 ≠ p.2.2 ∧ p.2.1 ≠ p.2.2 ∧ (∃ e : G.induce ({p.1, p.2.1}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), ∀ t : ({p.1, p.2.1}ᶜ : Set (Fin n)), t.1 = p.2.2 → (e t).1 = w) ∧ (G.Adj u v → ((G.neighborSet p.1).ncard + 1 = (G.neighborSet v).ncard ∨ (G.neighborSet p.1).ncard = (G.neighborSet v).ncard)) ∧ (¬ G.Adj u v → ((G.neighborSet p.1).ncard = (G.neighborSet v).ncard ∨ (G.neighborSet p.1).ncard = (G.neighborSet v).ncard + 1)) ∧ ¬ ∃ x' y' z' : Fin n, (x' ≠ y' ∧ x' ≠ z' ∧ y' ≠ z' ∧ ∃ e : G.induce ({x'}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ t : ({x'}ᶜ : Set (Fin n)), (t.1 = y' → (e t).1 = v) ∧ (t.1 = z' → (e t).1 = w)) ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({y'}ᶜ : Set (Fin n)), ∀ t : ({p.1}ᶜ : Set (Fin n)), (t.1 = p.2.1 → (e t).1 = x') ∧ (t.1 = p.2.2 → (e t).1 = z')}.ncard < {p : Fin n × Fin n × Fin n | p.1 ≠ p.2.1 ∧ p.1 ≠ p.2.2 ∧ p.2.1 ≠ p.2.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ t : ({p.1}ᶜ : Set (Fin n)), (t.1 = p.2.1 → (e t).1 = v) ∧ (t.1 = p.2.2 → (e t).1 = w)}.ncard ∧ ∀ x y z : Fin n, (x ≠ y ∧ x ≠ z ∧ y ≠ z ∧ ∃ e : G.induce ({x}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ t : ({x}ᶜ : Set (Fin n)), (t.1 = y → (e t).1 = v) ∧ (t.1 = z → (e t).1 = w)) → ∀ g : G.induce ({x, y}ᶜ : Set (Fin n)) ≃g G.induce ({x, y}ᶜ : Set (Fin n)), (∀ t : ({x, y}ᶜ : Set (Fin n)), t.1 = z → (g t).1 = z) → (∀ t : ({x, y}ᶜ : Set (Fin n)), G.Adj x (g t).1 ↔ G.Adj x t.1) ∨ (∀ t : ({x, y}ᶜ : Set (Fin n)), (G.neighborSet (g t).1).ncard = (G.neighborSet t.1).ncard))) ∧
+    (¬ (∃ u v : Fin n, u ≠ v ∧ ∀ K : SimpleGraph (Fin n), (∃ τ : Fin n ≃ Fin n, ∀ x : Fin n, (G.neighborSet x).ncard = (K.neighborSet (τ x)).ncard ∧ ∑ y : Fin n, Set.indicator (G.neighborSet x) (fun y => ((G.neighborSet y).ncard : ℤ)) y = ∑ y : Fin n, Set.indicator (K.neighborSet (τ x)) (fun y => ((K.neighborSet y).ncard : ℤ)) y) → (∀ r s : Fin n, r ≠ s → Nonempty (G.induce ({r, s}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) → {p : Fin n × Fin n | p.1 ≠ p.2 ∧ ∃ e : K.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = s}.ncard = {p : Fin n × Fin n | p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = s}.ncard) → {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (K.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)))}.ncard = {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (G.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)))}.ncard → Nonempty (G ≃g K))) ∧
+    (¬ (∀ D : SimpleGraph (Fin n), (∀ w y : Fin n, D.Adj w y → (∃ y₁ w₁ : Fin n, y₁ ≠ w ∧ y₁ ≠ y ∧ w₁ ≠ w ∧ w₁ ≠ y ∧ (G.Adj w y → (G.Adj w y₁ → (G.neighborSet y₁).ncard = (G.neighborSet y).ncard + 1) ∧ (¬ G.Adj w y₁ → (G.neighborSet y₁).ncard = (G.neighborSet y).ncard) ∧ (G.Adj y w₁ → (G.neighborSet w₁).ncard = (G.neighborSet w).ncard + 1) ∧ (¬ G.Adj y w₁ → (G.neighborSet w₁).ncard = (G.neighborSet w).ncard)) ∧ (¬ G.Adj w y → (G.Adj w y₁ → (G.neighborSet y₁).ncard = (G.neighborSet y).ncard) ∧ (¬ G.Adj w y₁ → (G.neighborSet y₁).ncard + 1 = (G.neighborSet y).ncard) ∧ (G.Adj y w₁ → (G.neighborSet w₁).ncard = (G.neighborSet w).ncard) ∧ (¬ G.Adj y w₁ → (G.neighborSet w₁).ncard + 1 = (G.neighborSet w).ncard)) ∧ Nonempty (G.induce ({w, y₁}ᶜ : Set (Fin n)) ≃g G.induce ({y, w₁}ᶜ : Set (Fin n))))) → (∀ v : Fin n, ∀ k : ℕ, {y : Fin n | D.Adj v y ∧ G.Adj v y ∧ (G.neighborSet y).ncard = k}.ncard = {y : Fin n | D.Adj v y ∧ ¬ G.Adj v y ∧ (G.neighborSet y).ncard = k}.ncard) → (∀ k : ℕ, k ≤ 4 → k < n → ∀ F : SimpleGraph (Fin k), {S : Finset (Fin n) | Nonempty ((symmDiff G D).induce (S : Set (Fin n)) ≃g F)}.ncard = {S : Finset (Fin n) | Nonempty (G.induce (S : Set (Fin n)) ≃g F)}.ncard) → Nonempty (G ≃g symmDiff G D))) ∧
+    (¬ (∃ x : Fin n, ∀ w : ℕ → Fin n → ℤ, (∀ y : Fin n, w 0 y = 1) → (∀ k : ℕ, ∀ y : Fin n, w (k + 1) y = ∑ z : Fin n, Set.indicator {z : Fin n | G.Adj y z ∧ y ≠ x ∧ z ≠ x} (w k) z) → ∀ δ : Fin n → ℤ, δ x = 0 → (∀ y : Fin n, G.Adj x y → δ y = 0 ∨ δ y = -1) → (∀ y : Fin n, ¬ G.Adj x y → δ y = 0 ∨ δ y = 1) → (∀ j : ℕ, ∑ y : Fin n, Set.indicator {y : Fin n | {z : Fin n | G.Adj y z ∧ z ≠ x}.ncard = j} δ y = 0) → (∀ k : ℕ, ∑ y : Fin n, δ y * w k y = 0) → δ = 0)) ∧
+    (∃ τ : Fin n ≃ Fin n, (∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧
+    (∀ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) → ¬ (SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))).IsAcyclic) ∧
+    (¬ (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (∀ g : Equiv.Perm (Fin n), (∀ v, τ v = v → g v = v) → (∀ v, g (τ v) = τ (g v)) → (∀ a b, τ a ≠ a → τ b ≠ b → (G.Adj (g a) (g b) ↔ G.Adj a b)) → ∀ v, g v = v ∨ g v = τ v) ∧ (∀ S : Set (Fin n), (∀ a ∈ S, τ a ≠ a) → (∀ a ∈ S, τ a ∈ S) → S.Nonempty → (∃ b, τ b ≠ b ∧ b ∉ S) → ∃ a ∈ S, ∃ b, τ b ≠ b ∧ b ∉ S ∧ ¬ (G.Adj a b ↔ G.Adj a (τ b))) ∧ {v : Fin n | τ v = v}.ncard ≤ {v : Fin n | τ v ≠ v}.ncard ∧ (∃ x y, x ≠ y ∧ τ x = x ∧ τ y = y))) ∧
+    (¬ (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (∀ g : Equiv.Perm (Fin n), (∀ v, τ v = v → g v = v) → (∀ v, g (τ v) = τ (g v)) → (∀ a b, τ a ≠ a → τ b ≠ b → (G.Adj (g a) (g b) ↔ G.Adj a b)) → ∀ v, g v = v ∨ g v = τ v) ∧ (∃ x y, x ≠ y ∧ τ x = x ∧ τ y = y) ∧ ¬ (∃ x : Fin n, τ x = x ∧ ∃ π : Fin n ≃ Fin n, (∀ v, π (π v) = v) ∧ (∀ v, τ v ≠ v → π v = v) ∧ π x = x ∧ (∃ f, π f ≠ f) ∧ (∀ a b, a ≠ x → b ≠ x → (G.Adj (π a) (π b) ↔ G.Adj a b)) ∧ ∃ S : Set (Fin n), (∀ a ∈ S, τ a ≠ a) ∧ (∀ a ∈ S, τ a ∈ S) ∧ (∀ a ∈ S, ∀ b, τ b ≠ b → b ∉ S → (G.Adj a b ↔ G.Adj a (τ b))) ∧ {b : Fin n | τ b ≠ b ∧ b ∉ S}.ncard = {f : Fin n | π f ≠ f}.ncard))) ∧
+    (¬ (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ ∃ x : Fin n, τ x = x ∧ (∀ e : Equiv.Perm (Fin n), e x = x → (∀ v, e (τ v) = τ (e v)) → (∀ a b, a ≠ x → b ≠ x → ((G.Adj (e a) (e b) ∧ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∧ G.Adj a (τ b))) ∧ ((G.Adj (e a) (e b) ∨ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∨ G.Adj a (τ b)))) → ∀ v, e v = v ∨ e v = τ v))) ∧
+    (¬ (by classical exact (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (let orb := fun x : Fin n => ({x, τ x} : Finset (Fin n)); let Ω := ↥(Set.range orb); let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω); let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y; ∃ (u : Fin n) (hu : τ u ≠ u), let i := atO u; let U := (i.valᶜ : Finset (Fin n)); let X := G.induce (U : Set _); (∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) → (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p) ∧ (let a := (⟨τ u, hu⟩ : ({u}ᶜ : Set (Fin n))); ∀ b : ({u}ᶜ : Set (Fin n)), Nonempty (Recon.card (Recon.card G u) b ≃g Recon.card (Recon.card G u) a) → b = a) ∧ (∀ κ : X ≃g X, Odd (orderOf κ) → (∀ x y : ↥(U : Set _), τ (κ x).val = y.val → (κ y).val = τ x.val) → ∀ x : ↥(U : Set _), G.degree (κ x).val % 2 = G.degree x.val % 2))))) ∧
+    (¬ (by classical exact (∃ t : Fin n ≃ Fin n, ((∀ x : Fin n, t (t x) = x) ∧ (∀ x y : Fin n, G.Adj (t x) (t y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (t x) = -f x)) ∧ (let orb := fun x : Fin n => ({x, t x} : Finset (Fin n)); let Ω := ↥(Set.range orb); let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω); let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y; let matching := fun x y : Fin n => atO x ≠ atO y ∧ t x ≠ x ∧ t y ≠ y ∧ ¬ (G.Adj x y ↔ G.Adj x (t y)); let rigidAt := fun i : Ω => ∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) → (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p; ∃ u : Fin n, t u ≠ u ∧ rigidAt (atO u) ∧ ∀ x y : Fin n, matching u x → matching u y → Relation.TransGen (fun a b : Fin n => matching u a ∧ matching u b ∧ (atO a = atO b ∨ ∃ u' : Fin n, t u' ≠ u' ∧ atO u ≠ atO u' ∧ atO a ≠ atO u' ∧ atO b ≠ atO u' ∧ rigidAt (atO u') ∧ (SimpleGraph.fromRel (fun c e : Fin n => c = t e ∨ (matching c e ∧ atO c ≠ atO u ∧ atO c ≠ atO u' ∧ atO e ≠ atO u ∧ atO e ≠ atO u'))).Reachable a b)) x y)))) ∧
+    (¬ (by classical exact (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (let orb := fun x : Fin n => ({x, τ x} : Finset (Fin n)); let Ω := ↥(Set.range orb); let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω); let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y; ∃ (u : Fin n) (hu : τ u ≠ u), let i := atO u; let U := (i.valᶜ : Finset (Fin n)); let X := G.induce (U : Set _); (∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) → (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p) ∧ (let a := (⟨τ u, hu⟩ : ({u}ᶜ : Set (Fin n))); ∀ b : ({u}ᶜ : Set (Fin n)), Nonempty (Recon.card (Recon.card G u) b ≃g Recon.card (Recon.card G u) a) → b = a) ∧ (∀ κ : X ≃g X, Odd (orderOf κ) → (∀ x y : ↥(U : Set _), τ (κ x).val = y.val → (κ y).val = τ x.val) → ∀ J : ↥(U : Set (Fin n)) → Prop, (∀ x y : ↥(U : Set (Fin n)), τ x.val = y.val → (J x ↔ J y)) → (∀ x : ↥(U : Set (Fin n)), J x → ¬ (G.Adj u x.val ↔ G.Adj (τ u) x.val)) → (∀ x : ↥(U : Set (Fin n)), G.Adj (τ u) (κ.symm x).val ↔ ¬ (G.Adj (τ u) x.val ↔ J x)) → ∀ x : ↥(U : Set (Fin n)), ¬ J x))))) ∧
+    (¬ (by classical exact (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (let orb := fun x : Fin n => ({x, τ x} : Finset (Fin n)); let Ω := ↥(Set.range orb); let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω); let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y; let matching := fun x y : Fin n => atO x ≠ atO y ∧ τ x ≠ x ∧ τ y ≠ y ∧ ¬ (G.Adj x y ↔ G.Adj x (τ y)); let rigidAt := fun i : Ω => ∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) → (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p; let W := fun v : Fin n => (((atO v).valᶜ : Finset (Fin n)) : Set (Fin n)); let inL := fun (v : Fin n) (J : ↥(W v) → Prop) => (∀ x y : ↥(W v), τ x.val = y.val → (J x ↔ J y)) ∧ (∀ x : ↥(W v), J x → ¬ (G.Adj v x.val ↔ G.Adj (τ v) x.val)); let obs := fun (v : Fin n) (κ : G.induce (W v) ≃g G.induce (W v)) (J : ↥(W v) → Prop) => Odd (orderOf κ) ∧ (∀ x y : ↥(W v), τ (κ x).val = y.val → (κ y).val = τ x.val) ∧ (∀ x : ↥(W v), G.Adj (τ v) (κ.symm x).val ↔ ¬ (G.Adj (τ v) x.val ↔ J x)); let const := fun (v : Fin n) (J : ↥(W v) → Prop) => ∀ x x' : ↥(W v), matching v x.val → matching v x'.val → (J x ↔ J x'); ∃ (u : Fin n) (hu : τ u ≠ u), rigidAt (atO u) ∧ (∀ b : ({u}ᶜ : Set (Fin n)), Nonempty (Recon.card (Recon.card G u) b ≃g Recon.card (Recon.card G u) (⟨τ u, hu⟩ : ({u}ᶜ : Set (Fin n)))) → b = ⟨τ u, hu⟩) ∧ ∀ (κ₁ : G.induce (W u) ≃g G.induce (W u)) (J₁ : ↥(W u) → Prop), inL u J₁ → obs u κ₁ J₁ → const u J₁ ∨ ∃ (y : Fin n) (hy : τ y ≠ y), atO u ≠ atO y ∧ rigidAt (atO y) ∧ ∀ J₂ : ↥(W y) → Prop, inL y J₂ → ((∀ b : ({y}ᶜ : Set (Fin n)), Nonempty (Recon.card (Recon.card G y) b ≃g Recon.card (Recon.card G y) (⟨τ y, hy⟩ : ({y}ᶜ : Set (Fin n)))) → b = ⟨τ y, hy⟩) → ∃ κ₂ : G.induce (W y) ≃g G.induce (W y), obs y κ₂ J₂) → (∃ (D : Fin n → Prop) (α β : Prop), (∀ a : Fin n, D (τ a) ↔ D a) ∧ (∀ a b : Fin n, matching a b → atO a ≠ atO u → atO a ≠ atO y → atO b ≠ atO u → atO b ≠ atO y → (D a ↔ D b)) ∧ (∀ x : ↥(W u), matching u x.val → atO x.val ≠ atO y → (J₁ x ↔ (α ↔ D x.val))) ∧ (∀ x : ↥(W y), matching y x.val → atO x.val ≠ atO u → (J₂ x ↔ (β ↔ D x.val))) ∧ (∀ (a : ↥(W u)) (b : ↥(W y)), a.val = y → b.val = u → matching u y → ((J₁ a ↔ J₂ b) ↔ (α ↔ β)))) → const y J₂)))) ∧
+    (¬ (by classical exact (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (∀ Q : Finset (Sym2 (Fin n)), (Q : Set (Sym2 (Fin n))) ⊆ (SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))).edgeSet → (∀ (k : ℕ) (i : Fin n), ((Matrix.of (fun a b : Fin n => (if s(a, b) ∈ Q then (-1 : ℤ) else 1) * (if a < τ a ∧ b < τ b then (if G.Adj a b then (1 : ℤ) else 0) - (if G.Adj a (τ b) then (1 : ℤ) else 0) else 0))) ^ k) i i = ((Matrix.of (fun a b : Fin n => if a < τ a ∧ b < τ b then (if G.Adj a b then (1 : ℤ) else 0) - (if G.Adj a (τ b) then (1 : ℤ) else 0) else 0)) ^ k) i i) → (∀ v : Fin n, (∃ X : Matrix (Fin n) (Fin n) ℚ, (∀ a b : Fin n, 0 ≤ X a b) ∧ (∀ a : Fin n, a ≠ v → ∑ b : Fin n, X a b = 1) ∧ (∀ b : Fin n, b ≠ v → ∑ a : Fin n, X a b = 1) ∧ (∀ a : Fin n, X a v = 0 ∧ X v a = 0) ∧ (Matrix.of (fun a b : Fin n => if a = v ∨ b = v then (0 : ℚ) else if G.Adj a b then 1 else 0)) * X = X * (Matrix.of (fun a b : Fin n => if a = v ∨ b = v then (0 : ℚ) else if ((G \ ((SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).comap (fun x : Fin n => min x (τ x)))) ⊔ (((SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).comap (fun x : Fin n => min x (τ x))) \ G)).Adj a b then 1 else 0)))) → ∃ S : Finset (Fin n), Q = ((SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))) ⊓ SimpleGraph.fromRel (fun i j : Fin n => i ∈ S ∧ j ∉ S)).edgeSet.toFinite.toFinset)))) ∧
+    (¬ ((∃ s z : Fin n, s ≠ z ∧ ∀ r v : Fin n, r ≠ z → v ≠ s → (G.Adj z r → (G.neighborSet r).ncard = (G.neighborSet s).ncard ∨ (G.neighborSet r).ncard = (G.neighborSet s).ncard + 1) → (¬ G.Adj z r → (G.neighborSet r).ncard = (G.neighborSet s).ncard ∨ (G.neighborSet r).ncard + 1 = (G.neighborSet s).ncard) → ∀ f : G.induce ({z, r}ᶜ : Set (Fin n)) ≃g G.induce ({v, s}ᶜ : Set (Fin n)), (∀ w : ({z, r}ᶜ : Set (Fin n)), (∀ u : Fin n, (G.neighborSet u).ncard ≠ (G.neighborSet w.1).ncard + 1 ∧ (G.neighborSet u).ncard + 1 ≠ (G.neighborSet w.1).ncard) → (G.neighborSet (f w).1).ncard = (G.neighborSet w.1).ncard) → ∀ w : ({z, r}ᶜ : Set (Fin n)), ¬ (∀ u : Fin n, (G.neighborSet u).ncard ≠ (G.neighborSet w.1).ncard + 1 ∧ (G.neighborSet u).ncard + 1 ≠ (G.neighborSet w.1).ncard) → (G.Adj v (f w).1 ↔ G.Adj z w.1)) ∨ (∃ r z : Fin n, r ≠ z ∧ ∀ s v : Fin n, s ≠ z → v ≠ s → (G.Adj z r → (G.neighborSet r).ncard = (G.neighborSet s).ncard ∨ (G.neighborSet r).ncard = (G.neighborSet s).ncard + 1) → (¬ G.Adj z r → (G.neighborSet r).ncard = (G.neighborSet s).ncard ∨ (G.neighborSet r).ncard + 1 = (G.neighborSet s).ncard) → ∀ f : G.induce ({z, r}ᶜ : Set (Fin n)) ≃g G.induce ({v, s}ᶜ : Set (Fin n)), (∀ w : ({z, r}ᶜ : Set (Fin n)), (∀ u : Fin n, (G.neighborSet u).ncard ≠ (G.neighborSet w.1).ncard + 1 ∧ (G.neighborSet u).ncard + 1 ≠ (G.neighborSet w.1).ncard) → (G.neighborSet (f w).1).ncard = (G.neighborSet w.1).ncard) → ∀ w : ({z, r}ᶜ : Set (Fin n)), ¬ (∀ u : Fin n, (G.neighborSet u).ncard ≠ (G.neighborSet w.1).ncard + 1 ∧ (G.neighborSet u).ncard + 1 ≠ (G.neighborSet w.1).ncard) → (G.Adj v (f w).1 ↔ G.Adj z w.1))))
+
+/-- The D leaf class is the 23-conjunct core: C3, C6 and C13 are consequences of C5, C15, C16. -/
+theorem leaf_core_D : ∃ C : (n : ℕ) → SimpleGraph (Fin n) → Prop,
+    Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__r__r__r = Recon.ClassReconstructible C ∧
+    ∀ n (G : SimpleGraph (Fin n)), C n G ↔ CoreD n G :=
+  ⟨_, rfl, fun n G => ⟨fun h => ⟨h.1.1.1.1.1.1.1.1.1.1.1.1.1, h.1.1.1.1.1.1.1.1.1.1.1.1.2.1, h.1.1.1.1.1.1.1.1.1.1.1.1.2.2.1, h.1.1.1.1.1.1.1.1.1.1.1.1.2.2.2.2.1, h.1.1.1.1.1.1.1.1.1.1.1.1.2.2.2.2.2.1, h.1.1.1.1.1.1.1.1.1.1.1.2.1, h.1.1.1.1.1.1.1.1.1.1.1.2.2.1, h.1.1.1.1.1.1.1.1.1.1.1.2.2.2, h.1.1.1.1.1.1.1.1.1.1.2, h.1.1.1.1.1.1.1.1.1.2.1, h.1.1.1.1.1.1.1.1.1.2.2, h.1.1.1.1.1.1.1.1.2.2, h.1.1.1.1.1.1.1.2.1, h.1.1.1.1.1.1.1.2.2, h.1.1.1.1.1.1.2, h.1.1.1.1.1.2.1, h.1.1.1.1.1.2.2.1, h.1.1.1.1.1.2.2.2, h.1.1.1.1.2, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩, fun h => ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h.1, ⟨h.2.1, ⟨h.2.2.1, ⟨(notP_of_notD n G h.2.2.2.2.1), ⟨h.2.2.2.1, ⟨h.2.2.2.2.1, (notN_of_h1c n G h.2.2.2.2.2.2.2.2.2.2.2.2.1 h.2.2.2.2.2.2.2.2.2.2.2.2.2.1)⟩⟩⟩⟩⟩⟩, ⟨h.2.2.2.2.2.1, ⟨h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.1⟩⟩⟩, h.2.2.2.2.2.2.2.2.1⟩, ⟨h.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.1⟩⟩, ⟨(notDWC1_of_h1c n G h.2.2.2.2.2.2.2.2.2.2.2.2.1 h.2.2.2.2.2.2.2.2.2.2.2.2.2.1), h.2.2.2.2.2.2.2.2.2.2.2.1⟩⟩, ⟨h.2.2.2.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩⟩, h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩, ⟨h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, ⟨h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩⟩⟩, h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩, h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩, h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩, h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩, h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2⟩⟩⟩
+
+/-- The E-leaf core: the 23 conjuncts other than C3, C6 and C13 (verbatim texts). -/
+def CoreE (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+    (G.Connected) ∧
+    (Gᶜ.Connected) ∧
+    (∃ u v : Fin n, G.Adj u v ∧ ∀ x : Fin n, x = u ∨ x = v ∨ G.Adj x u ∨ G.Adj x v) ∧
+    (¬ (∃ u v : Fin n, u ≠ v ∧ (∀ T : Finset (Fin n), Nonempty (G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce (T : Set (Fin n))) → (T : Set (Fin n)) = {u, v}ᶜ) ∧ ∀ g : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), ∃ h : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), (∀ x : ({u, v}ᶜ : Set (Fin n)), G.Adj v (h x).1 ↔ G.Adj v x.1) ∧ (∀ x : ({u, v}ᶜ : Set (Fin n)), G.Adj u (g (h x)).1 ↔ G.Adj u x.1))) ∧
+    (¬ (∃ u : Fin n, ∀ j : ℕ, (∀ y : Fin n, G.Adj u y → (G.neighborSet y).ncard = j + 1 → ∀ x' y' : Fin n, (G.neighborSet x').ncard = (G.neighborSet u).ncard → x' ≠ y' → Nonempty (G.induce ({u, y}ᶜ : Set (Fin n)) ≃g G.induce ({x', y'}ᶜ : Set (Fin n))) → G.Adj x' y') ∨ (∀ y : Fin n, y ≠ u → ¬ G.Adj u y → (G.neighborSet y).ncard = j → ∀ x' y' : Fin n, (G.neighborSet x').ncard = (G.neighborSet u).ncard → x' ≠ y' → Nonempty (G.induce ({u, y}ᶜ : Set (Fin n)) ≃g G.induce ({x', y'}ᶜ : Set (Fin n))) → ¬ G.Adj x' y'))) ∧
+    (¬ (∃ u v : Fin n, u ≠ v ∧ (G.Adj u v → (G.neighborSet u).ncard + 1 ≠ (G.neighborSet v).ncard ∧ (G.neighborSet u).ncard ≠ (G.neighborSet v).ncard) ∧ (¬ G.Adj u v → (G.neighborSet u).ncard ≠ (G.neighborSet v).ncard ∧ (G.neighborSet u).ncard ≠ (G.neighborSet v).ncard + 1) ∧ {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (G.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) ∧ ¬ (p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v) ∧ ¬ (p.1 ≠ p.2 ∧ ∃ x' y' : Fin n, (x' ≠ y' ∧ ∃ e : G.induce ({x'}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({x'}ᶜ : Set (Fin n)), z.1 = y' → (e z).1 = v) ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({y'}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = x')}.ncard < {p : Fin n × Fin n | (p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v)}.ncard ∧ ∀ x y : Fin n, (x ≠ y ∧ ∃ e : G.induce ({x}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({x}ᶜ : Set (Fin n)), z.1 = y → (e z).1 = v) → ∀ g : G.induce ({x, y}ᶜ : Set (Fin n)) ≃g G.induce ({x, y}ᶜ : Set (Fin n)), ∀ z : ({x, y}ᶜ : Set (Fin n)), (G.neighborSet (g z).1).ncard = (G.neighborSet z.1).ncard)) ∧
+    (¬ (∃ u v : Fin n, u ≠ v ∧ (∃ κ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)), ∀ z : ({u}ᶜ : Set (Fin n)), z.1 = v → (κ z).1 = u) ∧ {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (G.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) ∧ ¬ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v}.ncard < {p : Fin n × Fin n | p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = v}.ncard ∧ ∀ g : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), ∀ x : ({u, v}ᶜ : Set (Fin n)), (G.neighborSet (g x).1).ncard = (G.neighborSet x.1).ncard)) ∧
+    (¬ (∃ a b : ℤ, (∀ x : Fin n, ∑ y : Fin n, Set.indicator (G.neighborSet x) (fun y => ((G.neighborSet y).ncard : ℤ)) y = a * ((G.neighborSet x).ncard : ℤ) + b) ∧ ∃ u' : Fin n, (∀ f : Fin n → ℤ, (∀ x : Fin n, ∑ y : Fin n, Set.indicator (G.neighborSet x) f y = (a - ((G.neighborSet u').ncard : ℤ)) * f x) → f = 0) ∧ ∃ u : Fin n, ∃ α : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u'}ᶜ : Set (Fin n)), ∃ x : ({u}ᶜ : Set (Fin n)), G.Adj u x.1 ∧ ¬ G.Adj u' (α x).1)) ∧
+    (¬ (∃ u v w : Fin n, u ≠ v ∧ u ≠ w ∧ v ≠ w ∧ {p : Fin n × Fin n × Fin n | p.1 ≠ p.2.1 ∧ p.1 ≠ p.2.2 ∧ p.2.1 ≠ p.2.2 ∧ (∃ e : G.induce ({p.1, p.2.1}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)), ∀ t : ({p.1, p.2.1}ᶜ : Set (Fin n)), t.1 = p.2.2 → (e t).1 = w) ∧ (G.Adj u v → ((G.neighborSet p.1).ncard + 1 = (G.neighborSet v).ncard ∨ (G.neighborSet p.1).ncard = (G.neighborSet v).ncard)) ∧ (¬ G.Adj u v → ((G.neighborSet p.1).ncard = (G.neighborSet v).ncard ∨ (G.neighborSet p.1).ncard = (G.neighborSet v).ncard + 1)) ∧ ¬ ∃ x' y' z' : Fin n, (x' ≠ y' ∧ x' ≠ z' ∧ y' ≠ z' ∧ ∃ e : G.induce ({x'}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ t : ({x'}ᶜ : Set (Fin n)), (t.1 = y' → (e t).1 = v) ∧ (t.1 = z' → (e t).1 = w)) ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({y'}ᶜ : Set (Fin n)), ∀ t : ({p.1}ᶜ : Set (Fin n)), (t.1 = p.2.1 → (e t).1 = x') ∧ (t.1 = p.2.2 → (e t).1 = z')}.ncard < {p : Fin n × Fin n × Fin n | p.1 ≠ p.2.1 ∧ p.1 ≠ p.2.2 ∧ p.2.1 ≠ p.2.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ t : ({p.1}ᶜ : Set (Fin n)), (t.1 = p.2.1 → (e t).1 = v) ∧ (t.1 = p.2.2 → (e t).1 = w)}.ncard ∧ ∀ x y z : Fin n, (x ≠ y ∧ x ≠ z ∧ y ≠ z ∧ ∃ e : G.induce ({x}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)), ∀ t : ({x}ᶜ : Set (Fin n)), (t.1 = y → (e t).1 = v) ∧ (t.1 = z → (e t).1 = w)) → ∀ g : G.induce ({x, y}ᶜ : Set (Fin n)) ≃g G.induce ({x, y}ᶜ : Set (Fin n)), (∀ t : ({x, y}ᶜ : Set (Fin n)), t.1 = z → (g t).1 = z) → (∀ t : ({x, y}ᶜ : Set (Fin n)), G.Adj x (g t).1 ↔ G.Adj x t.1) ∨ (∀ t : ({x, y}ᶜ : Set (Fin n)), (G.neighborSet (g t).1).ncard = (G.neighborSet t.1).ncard))) ∧
+    (¬ (∃ u v : Fin n, u ≠ v ∧ ∀ K : SimpleGraph (Fin n), (∃ τ : Fin n ≃ Fin n, ∀ x : Fin n, (G.neighborSet x).ncard = (K.neighborSet (τ x)).ncard ∧ ∑ y : Fin n, Set.indicator (G.neighborSet x) (fun y => ((G.neighborSet y).ncard : ℤ)) y = ∑ y : Fin n, Set.indicator (K.neighborSet (τ x)) (fun y => ((K.neighborSet y).ncard : ℤ)) y) → (∀ r s : Fin n, r ≠ s → Nonempty (G.induce ({r, s}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) → {p : Fin n × Fin n | p.1 ≠ p.2 ∧ ∃ e : K.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = s}.ncard = {p : Fin n × Fin n | p.1 ≠ p.2 ∧ ∃ e : G.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = s}.ncard) → {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (K.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)))}.ncard = {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (G.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)))}.ncard → Nonempty (G ≃g K))) ∧
+    (¬ (∀ D : SimpleGraph (Fin n), (∀ w y : Fin n, D.Adj w y → (∃ y₁ w₁ : Fin n, y₁ ≠ w ∧ y₁ ≠ y ∧ w₁ ≠ w ∧ w₁ ≠ y ∧ (G.Adj w y → (G.Adj w y₁ → (G.neighborSet y₁).ncard = (G.neighborSet y).ncard + 1) ∧ (¬ G.Adj w y₁ → (G.neighborSet y₁).ncard = (G.neighborSet y).ncard) ∧ (G.Adj y w₁ → (G.neighborSet w₁).ncard = (G.neighborSet w).ncard + 1) ∧ (¬ G.Adj y w₁ → (G.neighborSet w₁).ncard = (G.neighborSet w).ncard)) ∧ (¬ G.Adj w y → (G.Adj w y₁ → (G.neighborSet y₁).ncard = (G.neighborSet y).ncard) ∧ (¬ G.Adj w y₁ → (G.neighborSet y₁).ncard + 1 = (G.neighborSet y).ncard) ∧ (G.Adj y w₁ → (G.neighborSet w₁).ncard = (G.neighborSet w).ncard) ∧ (¬ G.Adj y w₁ → (G.neighborSet w₁).ncard + 1 = (G.neighborSet w).ncard)) ∧ Nonempty (G.induce ({w, y₁}ᶜ : Set (Fin n)) ≃g G.induce ({y, w₁}ᶜ : Set (Fin n))))) → (∀ v : Fin n, ∀ k : ℕ, {y : Fin n | D.Adj v y ∧ G.Adj v y ∧ (G.neighborSet y).ncard = k}.ncard = {y : Fin n | D.Adj v y ∧ ¬ G.Adj v y ∧ (G.neighborSet y).ncard = k}.ncard) → (∀ k : ℕ, k ≤ 4 → k < n → ∀ F : SimpleGraph (Fin k), {S : Finset (Fin n) | Nonempty ((symmDiff G D).induce (S : Set (Fin n)) ≃g F)}.ncard = {S : Finset (Fin n) | Nonempty (G.induce (S : Set (Fin n)) ≃g F)}.ncard) → Nonempty (G ≃g symmDiff G D))) ∧
+    (¬ (∃ x : Fin n, ∀ w : ℕ → Fin n → ℤ, (∀ y : Fin n, w 0 y = 1) → (∀ k : ℕ, ∀ y : Fin n, w (k + 1) y = ∑ z : Fin n, Set.indicator {z : Fin n | G.Adj y z ∧ y ≠ x ∧ z ≠ x} (w k) z) → ∀ δ : Fin n → ℤ, δ x = 0 → (∀ y : Fin n, G.Adj x y → δ y = 0 ∨ δ y = -1) → (∀ y : Fin n, ¬ G.Adj x y → δ y = 0 ∨ δ y = 1) → (∀ j : ℕ, ∑ y : Fin n, Set.indicator {y : Fin n | {z : Fin n | G.Adj y z ∧ z ≠ x}.ncard = j} δ y = 0) → (∀ k : ℕ, ∑ y : Fin n, δ y * w k y = 0) → δ = 0)) ∧
+    (∃ τ : Fin n ≃ Fin n, (∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧
+    (∀ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) → ¬ (SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))).IsAcyclic) ∧
+    (¬ (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (∀ g : Equiv.Perm (Fin n), (∀ v, τ v = v → g v = v) → (∀ v, g (τ v) = τ (g v)) → (∀ a b, τ a ≠ a → τ b ≠ b → (G.Adj (g a) (g b) ↔ G.Adj a b)) → ∀ v, g v = v ∨ g v = τ v) ∧ (∀ S : Set (Fin n), (∀ a ∈ S, τ a ≠ a) → (∀ a ∈ S, τ a ∈ S) → S.Nonempty → (∃ b, τ b ≠ b ∧ b ∉ S) → ∃ a ∈ S, ∃ b, τ b ≠ b ∧ b ∉ S ∧ ¬ (G.Adj a b ↔ G.Adj a (τ b))) ∧ {v : Fin n | τ v = v}.ncard ≤ {v : Fin n | τ v ≠ v}.ncard ∧ (∃ x y, x ≠ y ∧ τ x = x ∧ τ y = y))) ∧
+    (¬ (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (∀ g : Equiv.Perm (Fin n), (∀ v, τ v = v → g v = v) → (∀ v, g (τ v) = τ (g v)) → (∀ a b, τ a ≠ a → τ b ≠ b → (G.Adj (g a) (g b) ↔ G.Adj a b)) → ∀ v, g v = v ∨ g v = τ v) ∧ (∃ x y, x ≠ y ∧ τ x = x ∧ τ y = y) ∧ ¬ (∃ x : Fin n, τ x = x ∧ ∃ π : Fin n ≃ Fin n, (∀ v, π (π v) = v) ∧ (∀ v, τ v ≠ v → π v = v) ∧ π x = x ∧ (∃ f, π f ≠ f) ∧ (∀ a b, a ≠ x → b ≠ x → (G.Adj (π a) (π b) ↔ G.Adj a b)) ∧ ∃ S : Set (Fin n), (∀ a ∈ S, τ a ≠ a) ∧ (∀ a ∈ S, τ a ∈ S) ∧ (∀ a ∈ S, ∀ b, τ b ≠ b → b ∉ S → (G.Adj a b ↔ G.Adj a (τ b))) ∧ {b : Fin n | τ b ≠ b ∧ b ∉ S}.ncard = {f : Fin n | π f ≠ f}.ncard))) ∧
+    (¬ (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ ∃ x : Fin n, τ x = x ∧ (∀ e : Equiv.Perm (Fin n), e x = x → (∀ v, e (τ v) = τ (e v)) → (∀ a b, a ≠ x → b ≠ x → ((G.Adj (e a) (e b) ∧ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∧ G.Adj a (τ b))) ∧ ((G.Adj (e a) (e b) ∨ G.Adj (e a) (τ (e b))) ↔ (G.Adj a b ∨ G.Adj a (τ b)))) → ∀ v, e v = v ∨ e v = τ v))) ∧
+    (¬ (by classical exact (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (let orb := fun x : Fin n => ({x, τ x} : Finset (Fin n)); let Ω := ↥(Set.range orb); let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω); let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y; ∃ (u : Fin n) (hu : τ u ≠ u), let i := atO u; let U := (i.valᶜ : Finset (Fin n)); let X := G.induce (U : Set _); (∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) → (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p) ∧ (let a := (⟨τ u, hu⟩ : ({u}ᶜ : Set (Fin n))); ∀ b : ({u}ᶜ : Set (Fin n)), Nonempty (Recon.card (Recon.card G u) b ≃g Recon.card (Recon.card G u) a) → b = a) ∧ (∀ κ : X ≃g X, Odd (orderOf κ) → (∀ x y : ↥(U : Set _), τ (κ x).val = y.val → (κ y).val = τ x.val) → ∀ x : ↥(U : Set _), G.degree (κ x).val % 2 = G.degree x.val % 2))))) ∧
+    (¬ (by classical exact (∃ t : Fin n ≃ Fin n, ((∀ x : Fin n, t (t x) = x) ∧ (∀ x y : Fin n, G.Adj (t x) (t y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (t x) = -f x)) ∧ (let orb := fun x : Fin n => ({x, t x} : Finset (Fin n)); let Ω := ↥(Set.range orb); let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω); let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y; let matching := fun x y : Fin n => atO x ≠ atO y ∧ t x ≠ x ∧ t y ≠ y ∧ ¬ (G.Adj x y ↔ G.Adj x (t y)); let rigidAt := fun i : Ω => ∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) → (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p; ∃ u : Fin n, t u ≠ u ∧ rigidAt (atO u) ∧ ∀ x y : Fin n, matching u x → matching u y → Relation.TransGen (fun a b : Fin n => matching u a ∧ matching u b ∧ (atO a = atO b ∨ ∃ u' : Fin n, t u' ≠ u' ∧ atO u ≠ atO u' ∧ atO a ≠ atO u' ∧ atO b ≠ atO u' ∧ rigidAt (atO u') ∧ (SimpleGraph.fromRel (fun c e : Fin n => c = t e ∨ (matching c e ∧ atO c ≠ atO u ∧ atO c ≠ atO u' ∧ atO e ≠ atO u ∧ atO e ≠ atO u'))).Reachable a b)) x y)))) ∧
+    (¬ (by classical exact (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (let orb := fun x : Fin n => ({x, τ x} : Finset (Fin n)); let Ω := ↥(Set.range orb); let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω); let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y; ∃ (u : Fin n) (hu : τ u ≠ u), let i := atO u; let U := (i.valᶜ : Finset (Fin n)); let X := G.induce (U : Set _); (∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) → (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p) ∧ (let a := (⟨τ u, hu⟩ : ({u}ᶜ : Set (Fin n))); ∀ b : ({u}ᶜ : Set (Fin n)), Nonempty (Recon.card (Recon.card G u) b ≃g Recon.card (Recon.card G u) a) → b = a) ∧ (∀ κ : X ≃g X, Odd (orderOf κ) → (∀ x y : ↥(U : Set _), τ (κ x).val = y.val → (κ y).val = τ x.val) → ∀ J : ↥(U : Set (Fin n)) → Prop, (∀ x y : ↥(U : Set (Fin n)), τ x.val = y.val → (J x ↔ J y)) → (∀ x : ↥(U : Set (Fin n)), J x → ¬ (G.Adj u x.val ↔ G.Adj (τ u) x.val)) → (∀ x : ↥(U : Set (Fin n)), G.Adj (τ u) (κ.symm x).val ↔ ¬ (G.Adj (τ u) x.val ↔ J x)) → ∀ x : ↥(U : Set (Fin n)), ¬ J x))))) ∧
+    (¬ (by classical exact (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (let orb := fun x : Fin n => ({x, τ x} : Finset (Fin n)); let Ω := ↥(Set.range orb); let atO := fun x : Fin n => (⟨orb x, x, rfl⟩ : Ω); let block := fun P R : Ω => ∑ x ∈ P.val, ∑ y ∈ R.val, (G.adjMatrix ℕ) x y; let matching := fun x y : Fin n => atO x ≠ atO y ∧ τ x ≠ x ∧ τ y ≠ y ∧ ¬ (G.Adj x y ↔ G.Adj x (τ y)); let rigidAt := fun i : Ω => ∀ e : Equiv.Perm {p : Ω // p ≠ i}, (∀ p, p.val.val.card = (e p).val.val.card) → (∀ p q, block p.val q.val = block (e p).val (e q).val) → ∀ p, e p = p; let W := fun v : Fin n => (((atO v).valᶜ : Finset (Fin n)) : Set (Fin n)); let inL := fun (v : Fin n) (J : ↥(W v) → Prop) => (∀ x y : ↥(W v), τ x.val = y.val → (J x ↔ J y)) ∧ (∀ x : ↥(W v), J x → ¬ (G.Adj v x.val ↔ G.Adj (τ v) x.val)); let obs := fun (v : Fin n) (κ : G.induce (W v) ≃g G.induce (W v)) (J : ↥(W v) → Prop) => Odd (orderOf κ) ∧ (∀ x y : ↥(W v), τ (κ x).val = y.val → (κ y).val = τ x.val) ∧ (∀ x : ↥(W v), G.Adj (τ v) (κ.symm x).val ↔ ¬ (G.Adj (τ v) x.val ↔ J x)); let const := fun (v : Fin n) (J : ↥(W v) → Prop) => ∀ x x' : ↥(W v), matching v x.val → matching v x'.val → (J x ↔ J x'); ∃ (u : Fin n) (hu : τ u ≠ u), rigidAt (atO u) ∧ (∀ b : ({u}ᶜ : Set (Fin n)), Nonempty (Recon.card (Recon.card G u) b ≃g Recon.card (Recon.card G u) (⟨τ u, hu⟩ : ({u}ᶜ : Set (Fin n)))) → b = ⟨τ u, hu⟩) ∧ ∀ (κ₁ : G.induce (W u) ≃g G.induce (W u)) (J₁ : ↥(W u) → Prop), inL u J₁ → obs u κ₁ J₁ → const u J₁ ∨ ∃ (y : Fin n) (hy : τ y ≠ y), atO u ≠ atO y ∧ rigidAt (atO y) ∧ ∀ J₂ : ↥(W y) → Prop, inL y J₂ → ((∀ b : ({y}ᶜ : Set (Fin n)), Nonempty (Recon.card (Recon.card G y) b ≃g Recon.card (Recon.card G y) (⟨τ y, hy⟩ : ({y}ᶜ : Set (Fin n)))) → b = ⟨τ y, hy⟩) → ∃ κ₂ : G.induce (W y) ≃g G.induce (W y), obs y κ₂ J₂) → (∃ (D : Fin n → Prop) (α β : Prop), (∀ a : Fin n, D (τ a) ↔ D a) ∧ (∀ a b : Fin n, matching a b → atO a ≠ atO u → atO a ≠ atO y → atO b ≠ atO u → atO b ≠ atO y → (D a ↔ D b)) ∧ (∀ x : ↥(W u), matching u x.val → atO x.val ≠ atO y → (J₁ x ↔ (α ↔ D x.val))) ∧ (∀ x : ↥(W y), matching y x.val → atO x.val ≠ atO u → (J₂ x ↔ (β ↔ D x.val))) ∧ (∀ (a : ↥(W u)) (b : ↥(W y)), a.val = y → b.val = u → matching u y → ((J₁ a ↔ J₂ b) ↔ (α ↔ β)))) → const y J₂)))) ∧
+    (¬ (by classical exact (∃ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧ (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin n, f (τ x) = -f x)) ∧ (∀ Q : Finset (Sym2 (Fin n)), (Q : Set (Sym2 (Fin n))) ⊆ (SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))).edgeSet → (∀ (k : ℕ) (i : Fin n), ((Matrix.of (fun a b : Fin n => (if s(a, b) ∈ Q then (-1 : ℤ) else 1) * (if a < τ a ∧ b < τ b then (if G.Adj a b then (1 : ℤ) else 0) - (if G.Adj a (τ b) then (1 : ℤ) else 0) else 0))) ^ k) i i = ((Matrix.of (fun a b : Fin n => if a < τ a ∧ b < τ b then (if G.Adj a b then (1 : ℤ) else 0) - (if G.Adj a (τ b) then (1 : ℤ) else 0) else 0)) ^ k) i i) → (∀ v : Fin n, (∃ X : Matrix (Fin n) (Fin n) ℚ, (∀ a b : Fin n, 0 ≤ X a b) ∧ (∀ a : Fin n, a ≠ v → ∑ b : Fin n, X a b = 1) ∧ (∀ b : Fin n, b ≠ v → ∑ a : Fin n, X a b = 1) ∧ (∀ a : Fin n, X a v = 0 ∧ X v a = 0) ∧ (Matrix.of (fun a b : Fin n => if a = v ∨ b = v then (0 : ℚ) else if G.Adj a b then 1 else 0)) * X = X * (Matrix.of (fun a b : Fin n => if a = v ∨ b = v then (0 : ℚ) else if ((G \ ((SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).comap (fun x : Fin n => min x (τ x)))) ⊔ (((SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).comap (fun x : Fin n => min x (τ x))) \ G)).Adj a b then 1 else 0)))) → ∃ S : Finset (Fin n), Q = ((SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))) ⊓ SimpleGraph.fromRel (fun i j : Fin n => i ∈ S ∧ j ∉ S)).edgeSet.toFinite.toFinset)))) ∧
+    (¬ ((∃ s z : Fin n, s ≠ z ∧ ∀ r v : Fin n, r ≠ z → v ≠ s → (G.Adj z r → (G.neighborSet r).ncard = (G.neighborSet s).ncard ∨ (G.neighborSet r).ncard = (G.neighborSet s).ncard + 1) → (¬ G.Adj z r → (G.neighborSet r).ncard = (G.neighborSet s).ncard ∨ (G.neighborSet r).ncard + 1 = (G.neighborSet s).ncard) → ∀ f : G.induce ({z, r}ᶜ : Set (Fin n)) ≃g G.induce ({v, s}ᶜ : Set (Fin n)), (∀ w : ({z, r}ᶜ : Set (Fin n)), (∀ u : Fin n, (G.neighborSet u).ncard ≠ (G.neighborSet w.1).ncard + 1 ∧ (G.neighborSet u).ncard + 1 ≠ (G.neighborSet w.1).ncard) → (G.neighborSet (f w).1).ncard = (G.neighborSet w.1).ncard) → ∀ w : ({z, r}ᶜ : Set (Fin n)), ¬ (∀ u : Fin n, (G.neighborSet u).ncard ≠ (G.neighborSet w.1).ncard + 1 ∧ (G.neighborSet u).ncard + 1 ≠ (G.neighborSet w.1).ncard) → (G.Adj v (f w).1 ↔ G.Adj z w.1)) ∨ (∃ r z : Fin n, r ≠ z ∧ ∀ s v : Fin n, s ≠ z → v ≠ s → (G.Adj z r → (G.neighborSet r).ncard = (G.neighborSet s).ncard ∨ (G.neighborSet r).ncard = (G.neighborSet s).ncard + 1) → (¬ G.Adj z r → (G.neighborSet r).ncard = (G.neighborSet s).ncard ∨ (G.neighborSet r).ncard + 1 = (G.neighborSet s).ncard) → ∀ f : G.induce ({z, r}ᶜ : Set (Fin n)) ≃g G.induce ({v, s}ᶜ : Set (Fin n)), (∀ w : ({z, r}ᶜ : Set (Fin n)), (∀ u : Fin n, (G.neighborSet u).ncard ≠ (G.neighborSet w.1).ncard + 1 ∧ (G.neighborSet u).ncard + 1 ≠ (G.neighborSet w.1).ncard) → (G.neighborSet (f w).1).ncard = (G.neighborSet w.1).ncard) → ∀ w : ({z, r}ᶜ : Set (Fin n)), ¬ (∀ u : Fin n, (G.neighborSet u).ncard ≠ (G.neighborSet w.1).ncard + 1 ∧ (G.neighborSet u).ncard + 1 ≠ (G.neighborSet w.1).ncard) → (G.Adj v (f w).1 ↔ G.Adj z w.1))))
+
+/-- The E leaf class is the 23-conjunct core: C3, C6 and C13 are consequences of C5, C15, C16. -/
+theorem leaf_core_E : ∃ C : (n : ℕ) → SimpleGraph (Fin n) → Prop,
+    Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rgd_conn__r__x__rest__r__r__r__r = Recon.ClassReconstructible C ∧
+    ∀ n (G : SimpleGraph (Fin n)), C n G ↔ CoreE n G :=
+  ⟨_, rfl, fun n G => ⟨fun h => ⟨h.1.1.1.1.1.1.1.1.1.1.1.1.1, h.1.1.1.1.1.1.1.1.1.1.1.1.2.1, h.1.1.1.1.1.1.1.1.1.1.1.1.2.2.1, h.1.1.1.1.1.1.1.1.1.1.1.1.2.2.2.2.1, h.1.1.1.1.1.1.1.1.1.1.1.1.2.2.2.2.2.1, h.1.1.1.1.1.1.1.1.1.1.1.2.1, h.1.1.1.1.1.1.1.1.1.1.1.2.2.1, h.1.1.1.1.1.1.1.1.1.1.1.2.2.2, h.1.1.1.1.1.1.1.1.1.1.2, h.1.1.1.1.1.1.1.1.1.2.1, h.1.1.1.1.1.1.1.1.1.2.2, h.1.1.1.1.1.1.1.1.2.2, h.1.1.1.1.1.1.1.2.1, h.1.1.1.1.1.1.1.2.2, h.1.1.1.1.1.1.2, h.1.1.1.1.1.2.1, h.1.1.1.1.1.2.2.1, h.1.1.1.1.1.2.2.2, h.1.1.1.1.2, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩, fun h => ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h.1, ⟨h.2.1, ⟨h.2.2.1, ⟨(notP_of_notD n G h.2.2.2.2.1), ⟨h.2.2.2.1, ⟨h.2.2.2.2.1, (notN_of_h1c n G h.2.2.2.2.2.2.2.2.2.2.2.2.1 h.2.2.2.2.2.2.2.2.2.2.2.2.2.1)⟩⟩⟩⟩⟩⟩, ⟨h.2.2.2.2.2.1, ⟨h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.1⟩⟩⟩, h.2.2.2.2.2.2.2.2.1⟩, ⟨h.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.1⟩⟩, ⟨(notDWC1_of_h1c n G h.2.2.2.2.2.2.2.2.2.2.2.2.1 h.2.2.2.2.2.2.2.2.2.2.2.2.2.1), h.2.2.2.2.2.2.2.2.2.2.2.1⟩⟩, ⟨h.2.2.2.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩⟩, h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩, ⟨h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, ⟨h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩⟩⟩, h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩, h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩, h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩, h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩, h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2⟩⟩⟩
+
+/-! ## ROUND 74 ADDITIONS (line PCPLUS; thinker draft, nothing here is checked)
+
+`PCat G u v` is the body of the PC+ clause (`slice_determined`) at a pair, cut verbatim from C11.
+Under integral H1 it is EQUIVALENT to `Pin G τ u v` (`pcat_iff_pin`): the same statement restricted
+to one-vertex extensions `K` of `G - u` (`K` agrees with `G` off `u`), with the pointed-count
+hypothesis replaced by exact card multiplicities `|{p | K - p ≅ G - r}| = |{r, τ r}|`.
+`phantom_two_card`: such a `K` with a card `K - p ≅ G - v`, `p ≠ u`, IS a 2-card isomorphism
+`ψ : G - {u,p} ≅ G - {v,q}` with `N_K(u) \ {p} = ψ⁻¹ (N_G(q))`.
+`TwoCardDet G u v`: the two degree-associated cards at `u`, `v` determine `G` (a `drn`-pair).
+`det_of_tame`, `pcat_of_det` (no H1): `TwoCardTame → TwoCardDet → PCat`; hence `no_det_of_c11`:
+C11 forces degree-associated reconstruction number at least 3.
+`leaf_empty_of_pin` / `leaf_empty_of_det` / `S_leaf_D_of_pin`: the consumers (conditional). -/
+
+section R74
+
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+/-- Hypothesis (1) of PC+ (verbatim): one bijection carries degree and neighbour-degree sum. -/
+def PCprofile (G K : SimpleGraph (Fin n)) : Prop :=
+  ∃ τ : Fin n ≃ Fin n, ∀ x : Fin n, (G.neighborSet x).ncard = (K.neighborSet (τ x)).ncard ∧ ∑ y : Fin n, Set.indicator (G.neighborSet x) (fun y => ((G.neighborSet y).ncard : ℤ)) y = ∑ y : Fin n, Set.indicator (K.neighborSet (τ x)) (fun y => ((K.neighborSet y).ncard : ℤ)) y
+
+/-- The pointed-pair set of PC+ (verbatim): ordered pairs of `H` of the pointed type `(G - r, s)`. -/
+abbrev ptdSet (H G : SimpleGraph (Fin n)) (r s : Fin n) : Set (Fin n × Fin n) :=
+  {p : Fin n × Fin n | p.1 ≠ p.2 ∧ ∃ e : H.induce ({p.1}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)), ∀ z : ({p.1}ᶜ : Set (Fin n)), z.1 = p.2 → (e z).1 = s}
+
+/-- Hypothesis (2) of PC+ (verbatim). -/
+def PCpointed (G K : SimpleGraph (Fin n)) (u v : Fin n) : Prop :=
+  ∀ r s : Fin n, r ≠ s → Nonempty (G.induce ({r, s}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) → (ptdSet K G r s).ncard = (ptdSet G G r s).ncard
+
+/-- The 2-card set of PC+ (verbatim). -/
+abbrev twoSet (H G : SimpleGraph (Fin n)) (u v : Fin n) : Set (Fin n × Fin n) :=
+  {p : Fin n × Fin n | p.1 ≠ p.2 ∧ Nonempty (H.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)))}
+
+/-- The PC+ body at the pair `(u, v)` (verbatim from C11, with the three hypotheses named). -/
+def PCat (G : SimpleGraph (Fin n)) (u v : Fin n) : Prop :=
+  ∀ K : SimpleGraph (Fin n), PCprofile G K → PCpointed G K u v →
+    (twoSet K G u v).ncard = (twoSet G G u v).ncard → Nonempty (G ≃g K)
+
+/-- C11: the negated `slice_determined` clause. -/
+def C11 (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  ¬ (∃ u v : Fin n, u ≠ v ∧ PCat G u v)
+
+/-- `C11` is literally the tenth conjunct of `CoreD` (kernel-checked path). -/
+theorem c11_of_coreD (n : ℕ) (G : SimpleGraph (Fin n)) (h : CoreD n G) : C11 n G :=
+  h.2.2.2.2.2.2.2.2.2.1
+
+/-- An isomorphism restricts to isomorphisms of cards. -/
+lemma iso_cards {K K' : SimpleGraph (Fin n)} (θ : K ≃g K') (x : Fin n) :
+    Nonempty (Recon.card K x ≃g Recon.card K' (θ x)) :=
+  ⟨isoOn θ.toEquiv _ _ (by intro y; simp) (fun a b _ _ => θ.map_rel_iff)⟩
+
+lemma deg_iso {K K' : SimpleGraph (Fin n)} (θ : K ≃g K') (y : Fin n) :
+    (K'.neighborSet (θ y)).ncard = (K.neighborSet y).ncard := by
+  rw [← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq]
+  exact (Nat.card_congr (θ.mapNeighborSet y)).symm
+
+/-- Hypothesis (1) is invariant under isomorphisms of `K`. -/
+lemma profile_iso {G K K' : SimpleGraph (Fin n)} (θ : K ≃g K') (h : PCprofile G K) :
+    PCprofile G K' := by
+  obtain ⟨σ, hσ⟩ := h
+  refine ⟨σ.trans θ.toEquiv, fun x => ⟨?_, ?_⟩⟩
+  · rw [(hσ x).1]
+    exact (deg_iso θ (σ x)).symm
+  · rw [(hσ x).2]
+    show _ = ∑ y : Fin n, Set.indicator (K'.neighborSet (θ (σ x))) (fun y => ((K'.neighborSet y).ncard : ℤ)) y
+    rw [← Equiv.sum_comp θ.toEquiv (fun y => Set.indicator (K'.neighborSet (θ (σ x))) (fun y => ((K'.neighborSet y).ncard : ℤ)) y)]
+    refine Finset.sum_congr rfl fun y _ => ?_
+    show _ = Set.indicator (K'.neighborSet (θ (σ x))) (fun y => ((K'.neighborSet y).ncard : ℤ)) (θ y)
+    by_cases hy : K.Adj (σ x) y
+    · rw [Set.indicator_of_mem (show y ∈ K.neighborSet (σ x) from hy),
+        Set.indicator_of_mem (show θ y ∈ K'.neighborSet (θ (σ x)) from θ.map_rel_iff.2 hy),
+        deg_iso θ y]
+    · rw [Set.indicator_of_notMem (show y ∉ K.neighborSet (σ x) from hy),
+        Set.indicator_of_notMem (show θ y ∉ K'.neighborSet (θ (σ x)) from
+          fun h => hy (θ.map_rel_iff.1 h))]
+
+/-- Normal form: a graph with a card isomorphic to `G - u` is isomorphic to a one-vertex
+extension of `G - u` on the same vertex set. -/
+lemma relabel {G K : SimpleGraph (Fin n)} {p u : Fin n}
+    (e : K.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n))) :
+    ∃ K' : SimpleGraph (Fin n), Nonempty (K ≃g K') ∧
+      ∀ a b : Fin n, a ≠ u → b ≠ u → (K'.Adj a b ↔ G.Adj a b) := by
+  classical
+  have hπp : extE e p = u := extE_a e
+  have hne : ∀ a : Fin n, a ≠ u → (extE e).symm a ≠ p := by
+    intro a ha h
+    have h3 : extE e ((extE e).symm a) = extE e p := congrArg _ h
+    rw [Equiv.apply_symm_apply, hπp] at h3
+    exact ha h3
+  refine ⟨K.comap (extE e).symm, ⟨(SimpleGraph.Iso.comap (extE e).symm K).symm⟩, fun a b ha hb => ?_⟩
+  have h := extE_adj e ((extE e).symm a) ((extE e).symm b) (hne a ha) (hne b hb)
+  simp only [Equiv.apply_symm_apply] at h
+  exact h.symm
+
+/-- **Product formula** for the pointed count: (number of cards of `H` isomorphic to `G - r`) times
+(size of the `Aut (G - r)`-orbit of `s`). -/
+lemma ptd_prod (H G : SimpleGraph (Fin n)) (r s : Fin n) :
+    (ptdSet H G r s).ncard =
+      {p : Fin n | Nonempty (H.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)))}.ncard *
+      {y : Fin n | y ≠ r ∧ ∃ α : G.induce ({r}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)), ∀ z : ({r}ᶜ : Set (Fin n)), z.1 = y → (α z).1 = s}.ncard := by
+  classical
+  let E : Fin n → Fin n ≃ Fin n := fun p =>
+    if h : Nonempty (H.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n))) then extE h.some
+    else Equiv.refl _
+  let Φ := pairEquiv (Equiv.refl (Fin n)) E
+  rw [← Set.ncard_prod, ← Set.ncard_preimage_of_injective_subset_range
+    (s := {p : Fin n | Nonempty (H.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)))} ×ˢ
+      {y : Fin n | y ≠ r ∧ ∃ α : G.induce ({r}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)), ∀ z : ({r}ᶜ : Set (Fin n)), z.1 = y → (α z).1 = s})
+    Φ.injective (by simp)]
+  congr 1
+  ext ⟨x, y⟩
+  simp only [Set.mem_preimage, Set.mem_ofPred_eq, Set.mem_prod, Φ, pairEquiv, Equiv.coe_fn_mk,
+    Equiv.refl_apply]
+  by_cases hx : Nonempty (H.induce ({x}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)))
+  · have hE : E x = extE hx.some := dif_pos hx
+    rw [hE]
+    by_cases hxy : x = y
+    · subst hxy
+      simp [extE_a]
+    · have h1 := ne_iff hx.some y
+      have h2 := ptd_iff (M := G) (r := r) (s := s) hx.some y (Ne.symm hxy)
+      constructor
+      · rintro ⟨_, he⟩
+        exact ⟨hx, fun h => (h1.2 hxy) h.symm, h2.2 he⟩
+      · rintro ⟨_, _, hα⟩
+        exact ⟨hxy, h2.1 hα⟩
+  · constructor
+    · rintro ⟨_, e, _⟩
+      exact (hx ⟨e⟩).elim
+    · rintro ⟨h, _⟩
+      exact (hx h).elim
+
+/-- The pointed-count hypothesis at `(r, s)` is the equality of card multiplicities of type
+`G - r` (the orbit factor is positive). -/
+lemma ptd_iff_mult (H G : SimpleGraph (Fin n)) (r s : Fin n) (hrs : r ≠ s) :
+    (ptdSet H G r s).ncard = (ptdSet G G r s).ncard ↔
+      {p : Fin n | Nonempty (H.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)))}.ncard =
+      {p : Fin n | Nonempty (G.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)))}.ncard := by
+  rw [ptd_prod, ptd_prod]
+  have hpos : 0 < {y : Fin n | y ≠ r ∧ ∃ α : G.induce ({r}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)), ∀ z : ({r}ᶜ : Set (Fin n)), z.1 = y → (α z).1 = s}.ncard :=
+    (Set.ncard_pos).2 ⟨s, hrs.symm, SimpleGraph.Iso.refl, fun z hz => hz⟩
+  constructor
+  · intro h
+    exact Nat.eq_of_mul_eq_mul_right hpos h
+  · intro h
+    rw [h]
+
+/-- Under integral H1 the cards isomorphic to `G - r` are exactly those at `r` and `τ r`. -/
+lemma h1_card_class (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (hinv : ∀ x : Fin n, τ (τ x) = x)
+    (haut : ∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) (hH1 : H1w G τ) (r : Fin n) :
+    {p : Fin n | Nonempty (G.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)))} =
+      {r, τ r} := by
+  ext p
+  simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+  constructor
+  · intro hp
+    rcases card_iso_orbit n G τ hH1 p r hp with h | h
+    · exact Or.inl h.symm
+    · right
+      rw [h, hinv]
+  · rintro (rfl | rfl)
+    · exact ⟨SimpleGraph.Iso.refl⟩
+    · refine ⟨isoOn τ _ _ ?_ (fun x y _ _ => haut x y)⟩
+      intro x
+      simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+      constructor
+      · intro h1 h2
+        apply h1
+        rw [← h2, hinv]
+      · intro h1 h2
+        apply h1
+        rw [h2, hinv]
+
+/-- **The residual.**  PC+ at `(u, v)` restricted to one-vertex extensions of `G - u`, with exact
+card multiplicities.  `K` ranges over the graphs `(G - u) + (u joined to N)`. -/
+def Pin (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (u v : Fin n) : Prop :=
+  ∀ K : SimpleGraph (Fin n),
+    (∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) →
+    PCprofile G K →
+    (∀ r s : Fin n, r ≠ s → Nonempty (G.induce ({r, s}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) →
+      {p : Fin n | Nonempty (K.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)))}.ncard = ({r, τ r} : Set (Fin n)).ncard) →
+    (twoSet K G u v).ncard = (twoSet G G u v).ncard →
+    Nonempty (G ≃g K)
+
+/-- **Exact reduction.**  Under integral H1, PC+ at a pair is equivalent to `Pin` at that pair. -/
+theorem pcat_iff_pin (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (hinv : ∀ x : Fin n, τ (τ x) = x)
+    (haut : ∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) (hH1 : H1w G τ) (u v : Fin n)
+    (huv : u ≠ v) : PCat G u v ↔ Pin G τ u v := by
+  constructor
+  · intro hPC K _ hprof hmult htwo
+    refine hPC K hprof ?_ htwo
+    intro r s hrs hcls
+    rw [ptd_iff_mult K G r s hrs, hmult r s hrs hcls, h1_card_class G τ hinv haut hH1 r]
+  · intro hPin K hprof hpt htwo
+    have h1 := hpt u v huv ⟨SimpleGraph.Iso.refl⟩
+    have hpos : 0 < (ptdSet G G u v).ncard :=
+      (Set.ncard_pos).2 ⟨(u, v), huv, SimpleGraph.Iso.refl, fun z hz => hz⟩
+    have hne : (ptdSet K G u v).Nonempty := by
+      rw [← Set.ncard_pos]
+      omega
+    obtain ⟨⟨p1, p2⟩, _, e, _⟩ := hne
+    obtain ⟨K', ⟨θ⟩, hagree⟩ := relabel e
+    have hσ := iso_cards θ
+    have hm : ∀ r s : Fin n, r ≠ s → Nonempty (G.induce ({r, s}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) →
+        {p : Fin n | Nonempty (K'.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)))}.ncard = ({r, τ r} : Set (Fin n)).ncard := by
+      intro r s hrs hcls
+      have h2 := hpt r s hrs hcls
+      rw [← census_A (M := G) θ.toEquiv hσ r s] at h2
+      rw [(ptd_iff_mult K' G r s hrs).1 h2, h1_card_class G τ hinv haut hH1 r]
+    have h2' : (twoSet K' G u v).ncard = (twoSet G G u v).ncard := by
+      rw [← htwo]
+      exact Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__slice_determined.census_F (M := G) θ.toEquiv hσ u v
+    obtain ⟨f⟩ := hPin K' hagree (profile_iso θ hprof) hm h2'
+    exact ⟨f.trans θ.symm⟩
+
+/-- **Phantoms are 2-card isomorphisms.**  If `K` agrees with `G` off `u` and has a card
+`K - p ≅ G - v` at `p ≠ u`, then there are `q ≠ v` and `ψ : G - {u,p} ≅ G - {v,q}` with
+`K.Adj u x ↔ G.Adj q (ψ x)` for every `x ∉ {u, p}`. -/
+theorem phantom_two_card (G K : SimpleGraph (Fin n)) (u v p : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) (hpu : p ≠ u)
+    (e : K.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n))) :
+    ∃ q : Fin n, q ≠ v ∧ ∃ ψ : G.induce ({u, p}ᶜ : Set (Fin n)) ≃g G.induce ({v, q}ᶜ : Set (Fin n)),
+      ∀ x : ({u, p}ᶜ : Set (Fin n)), G.Adj q (ψ x).1 ↔ K.Adj u x.1 := by
+  classical
+  have hπp : extE e p = v := extE_a e
+  have hq : extE e u ≠ v := by
+    intro h
+    exact hpu ((extE e).injective (hπp.trans h.symm))
+  have mem : ∀ x : Fin n, x ∈ ({u, p}ᶜ : Set (Fin n)) ↔ x ≠ u ∧ x ≠ p := by intro x; simp
+  have mem' : ∀ x : Fin n, x ∈ ({v, extE e u}ᶜ : Set (Fin n)) ↔ x ≠ v ∧ x ≠ extE e u := by
+    intro x; simp
+  have hCD : ∀ x : Fin n, x ∈ ({u, p}ᶜ : Set (Fin n)) ↔ extE e x ∈ ({v, extE e u}ᶜ : Set (Fin n)) := by
+    intro x
+    rw [mem, mem']
+    constructor
+    · rintro ⟨h1, h2⟩
+      exact ⟨fun h => h2 ((extE e).injective (h.trans hπp.symm)), fun h => h1 ((extE e).injective h)⟩
+    · rintro ⟨h1, h2⟩
+      exact ⟨fun h => h2 (by rw [h]), fun h => h1 (by rw [h, hπp])⟩
+  have hadj : ∀ x y : Fin n, x ∈ ({u, p}ᶜ : Set (Fin n)) → y ∈ ({u, p}ᶜ : Set (Fin n)) →
+      (G.Adj (extE e x) (extE e y) ↔ G.Adj x y) := by
+    intro x y hx hy
+    rw [mem] at hx hy
+    rw [extE_adj e x y hx.2 hy.2]
+    exact hagree x y hx.1 hy.1
+  refine ⟨extE e u, hq, isoOn (G := G) (H := G) (extE e) _ _ hCD hadj, fun x => ?_⟩
+  have hx := (mem x.1).1 x.2
+  exact extE_adj e u x.1 (Ne.symm hpu) hx.2
+
+/-- A one-vertex extension of `G - u` with the degree multiset of `G` has `deg_K u = deg_G u`. -/
+lemma deg_u_of_profile (G K : SimpleGraph (Fin n)) (u : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) (hprof : PCprofile G K) :
+    (K.neighborSet u).ncard = (G.neighborSet u).ncard := by
+  classical
+  obtain ⟨σ, hσ⟩ := hprof
+  let f : Recon.card K u ≃g Recon.card G u :=
+    isoOn (G := K) (H := G) (Equiv.refl (Fin n)) _ _ (fun x => Iff.rfl)
+      (fun x y hx hy => (hagree x y (by simpa using hx) (by simpa using hy)).symm)
+  have hfx : ∀ x : Fin n, x ≠ u → extE f x = x := by
+    intro x hx
+    rw [extE_ne f hx]
+    rfl
+  have hrow : ∀ x : Fin n, x ≠ u →
+      ((G.neighborSet x).ncard : ℤ) + (if K.Adj u x then 1 else 0) =
+        ((K.neighborSet x).ncard : ℤ) + (if G.Adj u x then 1 else 0) := by
+    intro x hx
+    have h := deg_extE f x hx
+    rw [hfx x hx] at h
+    exact h
+  have hsum : ∑ x : Fin n, (((G.neighborSet x).ncard : ℤ) + (if K.Adj u x then 1 else 0) -
+      ((K.neighborSet x).ncard : ℤ) - (if G.Adj u x then 1 else 0)) =
+      ((G.neighborSet u).ncard : ℤ) - ((K.neighborSet u).ncard : ℤ) := by
+    rw [Finset.sum_eq_single u]
+    · simp
+    · intro x _ hx
+      linarith [hrow x hx]
+    · simp
+  have htot : ∑ x : Fin n, ((G.neighborSet x).ncard : ℤ) = ∑ x : Fin n, ((K.neighborSet x).ncard : ℤ) := by
+    rw [← Equiv.sum_comp σ (fun x => ((K.neighborSet x).ncard : ℤ))]
+    refine Finset.sum_congr rfl fun x _ => ?_
+    rw [(hσ x).1]
+  simp only [Finset.sum_sub_distrib, Finset.sum_add_distrib] at hsum
+  rw [← ncard_sum K u, ← ncard_sum G u, htot] at hsum
+  have : ((K.neighborSet u).ncard : ℤ) = ((G.neighborSet u).ncard : ℤ) := by linarith
+  exact_mod_cast this
+
+/-- A G-only sufficient condition: every 2-card isomorphism `G - {u,p} ≅ G - {v,q}` (`p ≠ u`,
+`q ≠ v`) carries the trace of `N(u)` onto the trace of `N(q)`.  The identity (`p = v`, `q = u`)
+and the mate `τ` (`p = τ v`, `q = τ u`) always do. -/
+def TwoCardTame (G : SimpleGraph (Fin n)) (u v : Fin n) : Prop :=
+  ∀ p q : Fin n, p ≠ u → q ≠ v →
+    ∀ ψ : G.induce ({u, p}ᶜ : Set (Fin n)) ≃g G.induce ({v, q}ᶜ : Set (Fin n)),
+      ∀ x : ({u, p}ᶜ : Set (Fin n)), G.Adj q (ψ x).1 ↔ G.Adj u x.1
+
+/-- **Two degree-associated cards determine `G`** (`drn`-pair): every one-vertex extension `K` of
+`G - u` with `deg_K u = deg_G u` that has a card `K - p ≅ G - v` at some `p ≠ u` is isomorphic to
+`G`.  Up to relabelling, `K` ranges over all graphs that share the two degree-associated cards
+`(G - u, deg u)`, `(G - v, deg v)` at distinct vertices; `∃ u ≠ v, TwoCardDet G u v` says that the
+degree-associated reconstruction number of `G` is at most 2. -/
+def TwoCardDet (G : SimpleGraph (Fin n)) (u v : Fin n) : Prop :=
+  ∀ K : SimpleGraph (Fin n),
+    (∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) →
+    (K.neighborSet u).ncard = (G.neighborSet u).ncard →
+    (∃ p : Fin n, p ≠ u ∧ Nonempty (K.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)))) →
+    Nonempty (G ≃g K)
+
+/-- `TwoCardTame` forces `K = G`: it implies `TwoCardDet` (no H1 needed). -/
+theorem det_of_tame (G : SimpleGraph (Fin n)) (u v : Fin n) (ht : TwoCardTame G u v) :
+    TwoCardDet G u v := by
+  classical
+  intro K hagree hdeg hp
+  obtain ⟨p, hpu, ⟨e⟩⟩ := hp
+  obtain ⟨q, hq, ψ, hψ⟩ := phantom_two_card G K u v p hagree hpu e
+  have hoff : ∀ x : Fin n, x ≠ u → x ≠ p → (K.Adj u x ↔ G.Adj u x) := by
+    intro x hxu hxp
+    have hx : x ∈ ({u, p}ᶜ : Set (Fin n)) := by simp [hxu, hxp]
+    rw [← hψ ⟨x, hx⟩]
+    exact ht p q hpu hq ψ ⟨x, hx⟩
+  have hat : K.Adj u p ↔ G.Adj u p := by
+    by_cases hG : G.Adj u p <;> by_cases hK : K.Adj u p
+    · exact ⟨fun _ => hG, fun _ => hK⟩
+    · exfalso
+      have hsub : K.neighborSet u ⊆ G.neighborSet u := by
+        intro x hx
+        have hx' : K.Adj u x := hx
+        by_cases hxp : x = p
+        · exact (hK (hxp ▸ hx')).elim
+        · exact (hoff x (K.ne_of_adj hx').symm hxp).1 hx'
+      have hEq := Set.eq_of_subset_of_ncard_le hsub (le_of_eq hdeg.symm)
+      have hp' : p ∈ K.neighborSet u := by rw [hEq]; exact hG
+      exact hK hp'
+    · exfalso
+      have hsub : G.neighborSet u ⊆ K.neighborSet u := by
+        intro x hx
+        have hx' : G.Adj u x := hx
+        by_cases hxp : x = p
+        · exact (hG (hxp ▸ hx')).elim
+        · exact (hoff x (G.ne_of_adj hx').symm hxp).2 hx'
+      have hEq := Set.eq_of_subset_of_ncard_le hsub (le_of_eq hdeg)
+      have hp' : p ∈ G.neighborSet u := by rw [hEq]; exact hK
+      exact hG hp'
+    · exact ⟨fun h => (hK h).elim, fun h => (hG h).elim⟩
+  have hu : ∀ x : Fin n, K.Adj u x ↔ G.Adj u x := by
+    intro x
+    by_cases hxu : x = u
+    · subst hxu
+      simp
+    by_cases hxp : x = p
+    · subst hxp
+      exact hat
+    exact hoff x hxu hxp
+  have hKG : K = G := by
+    ext a b
+    by_cases ha : a = u
+    · subst ha
+      exact hu b
+    by_cases hb : b = u
+    · subst hb
+      rw [K.adj_comm, G.adj_comm]
+      exact hu a
+    exact hagree a b ha hb
+  rw [hKG]
+  exact ⟨SimpleGraph.Iso.refl⟩
+
+/-- The consumer: a pinned pair in every member empties the D leaf class. -/
+theorem leaf_empty_of_pin
+    (hP : ∀ (n : ℕ) (G : SimpleGraph (Fin n)), CoreD n G → ∀ τ : Fin n ≃ Fin n,
+      (∀ x : Fin n, τ (τ x) = x) → (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) → H1w G τ →
+      ∃ u v : Fin n, u ≠ v ∧ Pin G τ u v) :
+    ∀ (n : ℕ) (G : SimpleGraph (Fin n)), CoreD n G → False := by
+  intro n G h
+  obtain ⟨τ, hinv, haut, hH1⟩ := h.2.2.2.2.2.2.2.2.2.2.2.2.1
+  obtain ⟨u, v, huv, hpin⟩ := hP n G h τ hinv haut hH1
+  exact c11_of_coreD n G h ⟨u, v, huv, (pcat_iff_pin G τ hinv haut hH1 u v huv).2 hpin⟩
+
+/-- **A `drn`-pair gives PC+** (every graph, no H1): if the two degree-associated cards at `u`, `v`
+determine `G`, then PC+ holds at `(u, v)`. -/
+theorem pcat_of_det (G : SimpleGraph (Fin n)) (u v : Fin n) (huv : u ≠ v)
+    (hDet : TwoCardDet G u v) : PCat G u v := by
+  classical
+  intro K hprof hpt _
+  have h1 := hpt u v huv ⟨SimpleGraph.Iso.refl⟩
+  have hpos : 0 < (ptdSet G G u v).ncard :=
+    (Set.ncard_pos).2 ⟨(u, v), huv, SimpleGraph.Iso.refl, fun z hz => hz⟩
+  have hne : (ptdSet K G u v).Nonempty := by
+    rw [← Set.ncard_pos]
+    omega
+  obtain ⟨⟨p1, p2⟩, _, e, _⟩ := hne
+  obtain ⟨K', ⟨θ⟩, hagree⟩ := relabel e
+  have hσ := iso_cards θ
+  have hprof' := profile_iso θ hprof
+  have h2 := hpt v u (Ne.symm huv) ⟨by rw [Set.pair_comm]⟩
+  rw [← census_A (M := G) θ.toEquiv hσ v u] at h2
+  have hm := (ptd_iff_mult K' G v u (Ne.symm huv)).1 h2
+  have hp : ∃ p : Fin n, p ≠ u ∧
+      Nonempty (K'.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n))) := by
+    by_cases hu : Nonempty (K'.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)))
+    · obtain ⟨g⟩ := hu
+      let f : G.induce ({u}ᶜ : Set (Fin n)) ≃g K'.induce ({u}ᶜ : Set (Fin n)) :=
+        isoOn (G := G) (H := K') (Equiv.refl (Fin n)) _ _ (fun x => Iff.rfl)
+          (fun x y hx hy => hagree x y (by simpa using hx) (by simpa using hy))
+      have h2G : 1 < {p : Fin n | Nonempty (G.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)))}.ncard :=
+        (Set.one_lt_ncard_iff).2 ⟨u, v, ⟨f.trans g⟩, ⟨SimpleGraph.Iso.refl⟩, huv⟩
+      rw [← hm] at h2G
+      obtain ⟨p, hp, hpu⟩ := Set.exists_ne_of_one_lt_ncard h2G u
+      exact ⟨p, hpu, hp⟩
+    · have hpos : 0 < {p : Fin n | Nonempty (K'.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)))}.ncard := by
+        rw [hm]
+        exact (Set.ncard_pos).2 ⟨v, ⟨SimpleGraph.Iso.refl⟩⟩
+      obtain ⟨p, hp⟩ := (Set.ncard_pos).1 hpos
+      exact ⟨p, fun h => hu (h ▸ hp), hp⟩
+  obtain ⟨f⟩ := hDet K' hagree (deg_u_of_profile G K' u hagree hprof') hp
+  exact ⟨f.trans θ.symm⟩
+
+/-- **C11 forces degree-associated reconstruction number at least 3**: on the leaf no pair of
+degree-associated cards determines `G`. -/
+theorem no_det_of_c11 (n : ℕ) (G : SimpleGraph (Fin n)) (h : C11 n G) :
+    ∀ u v : Fin n, u ≠ v → ¬ TwoCardDet G u v :=
+  fun u v huv hDet => h ⟨u, v, huv, pcat_of_det G u v huv hDet⟩
+
+/-- The consumer in `drn` form: a `drn`-pair in every member empties the D leaf class. -/
+theorem leaf_empty_of_det
+    (hT : ∀ (n : ℕ) (G : SimpleGraph (Fin n)), CoreD n G → ∃ u v : Fin n, u ≠ v ∧ TwoCardDet G u v) :
+    ∀ (n : ℕ) (G : SimpleGraph (Fin n)), CoreD n G → False := by
+  intro n G h
+  obtain ⟨u, v, huv, hd⟩ := hT n G h
+  exact no_det_of_c11 n G (c11_of_coreD n G h) u v huv hd
+
+/-- The same with the G-only 2-card condition. -/
+theorem leaf_empty_of_tame
+    (hT : ∀ (n : ℕ) (G : SimpleGraph (Fin n)), CoreD n G → ∃ u v : Fin n, u ≠ v ∧ TwoCardTame G u v) :
+    ∀ (n : ℕ) (G : SimpleGraph (Fin n)), CoreD n G → False :=
+  leaf_empty_of_det fun n G h => by
+    obtain ⟨u, v, huv, ht⟩ := hT n G h
+    exact ⟨u, v, huv, det_of_tame G u v ht⟩
+
+/-- Conditional closure of the frozen D leaf statement (NOT a closure: the hypothesis is open). -/
+theorem S_leaf_D_of_pin
+    (hP : ∀ (n : ℕ) (G : SimpleGraph (Fin n)), CoreD n G → ∀ τ : Fin n ≃ Fin n,
+      (∀ x : Fin n, τ (τ x) = x) → (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) → H1w G τ →
+      ∃ u v : Fin n, u ≠ v ∧ Pin G τ u v) :
+    Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__r__r__r := by
+  obtain ⟨C, hS, hC⟩ := leaf_core_D
+  rw [hS]
+  intro n _ G hG
+  exact (leaf_empty_of_pin hP n G ((hC n G).1 hG)).elim
+
+/-- E twin: `C11` is the tenth conjunct of `CoreE` as well. -/
+theorem c11_of_coreE (n : ℕ) (G : SimpleGraph (Fin n)) (h : CoreE n G) : C11 n G :=
+  h.2.2.2.2.2.2.2.2.2.1
+
+/-- E twin of `leaf_empty_of_pin`. -/
+theorem leaf_empty_of_pin_E
+    (hP : ∀ (n : ℕ) (G : SimpleGraph (Fin n)), CoreE n G → ∀ τ : Fin n ≃ Fin n,
+      (∀ x : Fin n, τ (τ x) = x) → (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) → H1w G τ →
+      ∃ u v : Fin n, u ≠ v ∧ Pin G τ u v) :
+    ∀ (n : ℕ) (G : SimpleGraph (Fin n)), CoreE n G → False := by
+  intro n G h
+  obtain ⟨τ, hinv, haut, hH1⟩ := h.2.2.2.2.2.2.2.2.2.2.2.2.1
+  obtain ⟨u, v, huv, hpin⟩ := hP n G h τ hinv haut hH1
+  exact c11_of_coreE n G h ⟨u, v, huv, (pcat_iff_pin G τ hinv haut hH1 u v huv).2 hpin⟩
+
+/-- E twin of `leaf_empty_of_det`. -/
+theorem leaf_empty_of_det_E
+    (hT : ∀ (n : ℕ) (G : SimpleGraph (Fin n)), CoreE n G → ∃ u v : Fin n, u ≠ v ∧ TwoCardDet G u v) :
+    ∀ (n : ℕ) (G : SimpleGraph (Fin n)), CoreE n G → False := by
+  intro n G h
+  obtain ⟨u, v, huv, hd⟩ := hT n G h
+  exact no_det_of_c11 n G (c11_of_coreE n G h) u v huv hd
+
+/-- **Exotic 2-card isomorphisms everywhere.**  On the leaf (C11), every ordered pair `(u, v)` has a
+2-card isomorphism `ψ : G - {u,p} ≅ G - {v,q}` (`p ≠ u`, `q ≠ v`) that does not carry the trace of
+`N(u)` onto the trace of `N(q)`. -/
+theorem exotic_of_c11 (n : ℕ) (G : SimpleGraph (Fin n)) (h : C11 n G) (u v : Fin n) (huv : u ≠ v) :
+    ∃ p q : Fin n, p ≠ u ∧ q ≠ v ∧
+      ∃ ψ : G.induce ({u, p}ᶜ : Set (Fin n)) ≃g G.induce ({v, q}ᶜ : Set (Fin n)),
+        ∃ x : ({u, p}ᶜ : Set (Fin n)), ¬ (G.Adj q (ψ x).1 ↔ G.Adj u x.1) := by
+  by_contra hno
+  apply no_det_of_c11 n G h u v huv
+  apply det_of_tame
+  intro p q hp hq ψ x
+  by_contra hx
+  exact hno ⟨p, q, hp, hq, ψ, x, hx⟩
+
+/-- **The surviving phantom, typed.**  Under integral H1, C11 gives at EVERY pair `(u, v)` a
+one-vertex extension `K` of `G - u`, not isomorphic to `G`, with `G`'s degree and
+neighbour-degree-sum profile, `deg_K u = deg_G u`, the card multiplicities and the 2-card count of
+PC+, realised by a 2-card isomorphism `ψ : G - {u,p} ≅ G - {v,q}` with `N_K(u) \ {p} = ψ⁻¹ (N_G(q))`. -/
+theorem phantom_of_c11 (n : ℕ) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hinv : ∀ x : Fin n, τ (τ x) = x) (haut : ∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (hH1 : H1w G τ) (h : C11 n G) (u v : Fin n) (huv : u ≠ v) :
+    ∃ K : SimpleGraph (Fin n),
+      (∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) ∧
+      PCprofile G K ∧
+      (K.neighborSet u).ncard = (G.neighborSet u).ncard ∧
+      (∀ r s : Fin n, r ≠ s → Nonempty (G.induce ({r, s}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) →
+        {p : Fin n | Nonempty (K.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({r}ᶜ : Set (Fin n)))}.ncard = ({r, τ r} : Set (Fin n)).ncard) ∧
+      (twoSet K G u v).ncard = (twoSet G G u v).ncard ∧
+      ¬ Nonempty (G ≃g K) ∧
+      ∃ p q : Fin n, p ≠ u ∧ q ≠ v ∧
+        ∃ ψ : G.induce ({u, p}ᶜ : Set (Fin n)) ≃g G.induce ({v, q}ᶜ : Set (Fin n)),
+          ∀ x : ({u, p}ᶜ : Set (Fin n)), G.Adj q (ψ x).1 ↔ K.Adj u x.1 := by
+  classical
+  have hnp : ¬ Pin G τ u v := fun hp =>
+    h ⟨u, v, huv, (pcat_iff_pin G τ hinv haut hH1 u v huv).2 hp⟩
+  unfold Pin at hnp
+  push Not at hnp
+  obtain ⟨K, hagree, hprof, hmult, htwo, hni⟩ := hnp
+  have hm := hmult v u (Ne.symm huv) ⟨by rw [Set.pair_comm]⟩
+  have hp : ∃ p : Fin n, p ≠ u ∧
+      Nonempty (K.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n))) := by
+    by_cases hu : Nonempty (K.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)))
+    · obtain ⟨g⟩ := hu
+      let f : G.induce ({u}ᶜ : Set (Fin n)) ≃g K.induce ({u}ᶜ : Set (Fin n)) :=
+        isoOn (G := G) (H := K) (Equiv.refl (Fin n)) _ _ (fun x => Iff.rfl)
+          (fun x y hx hy => hagree x y (by simpa using hx) (by simpa using hy))
+      have hτ : τ u = v := h1_no_pseudosimilar n G τ hH1 u v huv ⟨f.trans g⟩
+      have h2 : ({v, τ v} : Set (Fin n)).ncard = 2 := by
+        apply Set.ncard_pair
+        rw [← hτ, hinv]
+        exact fun h => huv (by rw [← hτ]; exact h.symm)
+      rw [h2] at hm
+      obtain ⟨p, hp, hpu⟩ := Set.exists_ne_of_one_lt_ncard (by omega :
+        1 < {p : Fin n | Nonempty (K.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)))}.ncard) u
+      exact ⟨p, hpu, hp⟩
+    · have hpos : 0 < {p : Fin n | Nonempty (K.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)))}.ncard := by
+        rw [hm]
+        exact (Set.ncard_pos).2 ⟨v, Or.inl rfl⟩
+      obtain ⟨p, hp⟩ := (Set.ncard_pos).1 hpos
+      exact ⟨p, fun h => hu (h ▸ hp), hp⟩
+  obtain ⟨p, hpu, ⟨e⟩⟩ := hp
+  obtain ⟨q, hq, ψ, hψ⟩ := phantom_two_card G K u v p hagree hpu e
+  exact ⟨K, hagree, hprof, deg_u_of_profile G K u hagree hprof, hmult, htwo, not_nonempty_iff.2 hni,
+    p, q, hpu, hq, ψ, hψ⟩
+
+end R74
+
+/-! ## ROUND 75 ADDITIONS (line DET; thinker draft, nothing here is checked) -/
+
+section R75
+
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+
+variable {n : ℕ}
+
+/-- A bijection of the complements of two pairs extends to a permutation with prescribed values
+on the first pair. -/
+lemma ext_two {u p v q : Fin n} (hup : u ≠ p)
+    (ψ : ({u, p}ᶜ : Set (Fin n)) ≃ ({v, q}ᶜ : Set (Fin n))) :
+    ∃ π : Fin n ≃ Fin n, π u = q ∧ π p = v ∧ ∀ x : ({u, p}ᶜ : Set (Fin n)), π x.1 = (ψ x).1 := by
+  classical
+  let σ : Equiv.Perm (Fin n) := Equiv.extendSubtype ψ
+  have hσ : ∀ x : ({u, p}ᶜ : Set (Fin n)), σ x.1 = (ψ x).1 := fun x =>
+    Equiv.extendSubtype_apply_of_mem ψ x.1 x.2
+  have hnot : ∀ x : Fin n, x ∉ ({u, p}ᶜ : Set (Fin n)) → σ x ∉ ({v, q}ᶜ : Set (Fin n)) := fun x hx =>
+    Equiv.extendSubtype_not_mem ψ x hx
+  have hu : σ u = v ∨ σ u = q := by
+    have := hnot u (by simp)
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_not] at this
+    exact this
+  have hp : σ p = v ∨ σ p = q := by
+    have := hnot p (by simp)
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_not] at this
+    exact this
+  have hne : σ u ≠ σ p := fun h => hup (σ.injective h)
+  have hfix : ∀ x : ({u, p}ᶜ : Set (Fin n)), Equiv.swap v q (ψ x).1 = (ψ x).1 := by
+    intro x
+    have hx := (ψ x).2
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hx
+    exact Equiv.swap_apply_of_ne_of_ne hx.1 hx.2
+  rcases hu with hu | hu
+  · have hp' : σ p = q := by
+      rcases hp with hp | hp
+      · exact (hne (hu.trans hp.symm)).elim
+      · exact hp
+    refine ⟨σ.trans (Equiv.swap v q), ?_, ?_, fun x => ?_⟩
+    · simp [hu]
+    · simp [hp']
+    · simp only [Equiv.trans_apply, hσ x, hfix x]
+  · have hp' : σ p = v := by
+      rcases hp with hp | hp
+      · exact hp
+      · exact (hne (hu.trans hp.symm)).elim
+    exact ⟨σ, hu, hp', hσ⟩
+
+/-- **Converse of `phantom_two_card`.**  A 2-card isomorphism `ψ : G - {u,p} ≅ G - {v,q}` that
+carries the trace of `N_K(u)` onto the trace of `N_G(q)` extends (by `u ↦ q`) to a card
+isomorphism `K - p ≅ G - v`, for every `K` that agrees with `G` off `u`. -/
+theorem card_of_triple (G K : SimpleGraph (Fin n)) (u v p q : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) (hpu : p ≠ u)
+    (ψ : G.induce ({u, p}ᶜ : Set (Fin n)) ≃g G.induce ({v, q}ᶜ : Set (Fin n)))
+    (hψ : ∀ x : ({u, p}ᶜ : Set (Fin n)), G.Adj q (ψ x).1 ↔ K.Adj u x.1) :
+    Nonempty (K.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n))) := by
+  classical
+  obtain ⟨π, hπu, hπp, hπ⟩ := ext_two (Ne.symm hpu) ψ.toEquiv
+  have hCD : ∀ x : Fin n, x ∈ ({p}ᶜ : Set (Fin n)) ↔ π x ∈ ({v}ᶜ : Set (Fin n)) := by
+    intro x
+    simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+    rw [← hπp]
+    exact not_congr π.injective.eq_iff.symm
+  have hmem : ∀ x : Fin n, x ≠ u → x ≠ p → x ∈ ({u, p}ᶜ : Set (Fin n)) := by
+    intro x h1 h2; simp [h1, h2]
+  have hux : ∀ y : Fin n, y ≠ u → y ≠ p → (G.Adj (π u) (π y) ↔ K.Adj u y) := by
+    intro y hy hyp
+    have h := hψ ⟨y, hmem y hy hyp⟩
+    have h2 := hπ ⟨y, hmem y hy hyp⟩
+    simp only at h2
+    rw [hπu, h2]
+    exact h
+  refine ⟨isoOn (G := K) (H := G) π _ _ hCD (fun x y hx hy => ?_)⟩
+  have hxp : x ≠ p := by simpa using hx
+  have hyp : y ≠ p := by simpa using hy
+  by_cases hxu : x = u
+  · by_cases hyu : y = u
+    · subst hxu; subst hyu; simp
+    · subst hxu
+      exact hux y hyu hyp
+  · by_cases hyu : y = u
+    · subst hyu
+      rw [G.adj_comm, K.adj_comm]
+      exact hux x hxu hxp
+    · have h1 := hπ ⟨x, hmem x hxu hxp⟩
+      have h2 := hπ ⟨y, hmem y hyu hyp⟩
+      simp only at h1 h2
+      rw [h1, h2, hagree x y hxu hyu]
+      exact ψ.map_rel_iff (a := ⟨x, hmem x hxu hxp⟩) (b := ⟨y, hmem y hyu hyp⟩)
+
+/-- The one-vertex re-extension `(G - u) + (u joined to N)`. -/
+def reext (G : SimpleGraph (Fin n)) (u : Fin n) (N : Set (Fin n)) : SimpleGraph (Fin n) :=
+  SimpleGraph.fromRel (fun a b => (a ≠ u ∧ b ≠ u ∧ G.Adj a b) ∨ (a = u ∧ b ∈ N))
+
+lemma reext_off (G : SimpleGraph (Fin n)) (u : Fin n) (N : Set (Fin n)) (a b : Fin n)
+    (ha : a ≠ u) (hb : b ≠ u) : (reext G u N).Adj a b ↔ G.Adj a b := by
+  unfold reext
+  rw [SimpleGraph.fromRel_adj]
+  constructor
+  · rintro ⟨_, h | h⟩
+    · rcases h with h | h
+      · exact h.2.2
+      · exact (ha h.1).elim
+    · rcases h with h | h
+      · exact h.2.2.symm
+      · exact (hb h.1).elim
+  · intro h
+    exact ⟨G.ne_of_adj h, Or.inl (Or.inl ⟨ha, hb, h⟩)⟩
+
+lemma reext_u (G : SimpleGraph (Fin n)) (u : Fin n) (N : Set (Fin n)) (x : Fin n) (hx : x ≠ u) :
+    (reext G u N).Adj u x ↔ x ∈ N := by
+  unfold reext
+  rw [SimpleGraph.fromRel_adj]
+  constructor
+  · rintro ⟨_, h | h⟩
+    · rcases h with h | h
+      · exact (h.1 rfl).elim
+      · exact h.2
+    · rcases h with h | h
+      · exact (h.2.1 rfl).elim
+      · exact (hx h.1).elim
+  · intro h
+    exact ⟨Ne.symm hx, Or.inl (Or.inr ⟨rfl, h⟩)⟩
+
+/-- `K` agreeing with `G` off `u` is the re-extension of `G - u` by its own neighbourhood of `u`. -/
+lemma eq_reext (G K : SimpleGraph (Fin n)) (u : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) :
+    K = reext G u (K.neighborSet u) := by
+  ext a b
+  by_cases ha : a = u
+  · by_cases hb : b = u
+    · subst ha; subst hb; simp
+    · subst ha
+      rw [reext_u G a _ b hb]
+      rfl
+  · by_cases hb : b = u
+    · subst hb
+      rw [K.adj_comm, (reext G b (K.neighborSet b)).adj_comm, reext_u G b _ a ha]
+      rfl
+    · rw [reext_off G u _ a b ha hb]
+      exact hagree a b ha hb
+
+/-- An automorphism of the card `G - u` carrying `N_K(u)` onto `N_G(u)` gives `G ≅ K` (no H1). -/
+lemma iso_of_orbit (G K : SimpleGraph (Fin n)) (u : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b))
+    (φ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)))
+    (hφ : ∀ x : ({u}ᶜ : Set (Fin n)), G.Adj u (φ x).1 ↔ K.Adj u x.1) : Nonempty (G ≃g K) := by
+  classical
+  let f : K.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)) :=
+    isoOn (G := K) (H := G) (Equiv.refl (Fin n)) _ _ (fun x => Iff.rfl)
+      (fun x y hx hy => (hagree x y (by simpa using hx) (by simpa using hy)).symm)
+  let g : Recon.card K u ≃g Recon.card G u := f.trans φ
+  have hgu : extE g u = u := extE_a g
+  have hgx : ∀ x : Fin n, ∀ hx : x ≠ u, extE g x = (φ ⟨x, hx⟩).1 := by
+    intro x hx
+    rw [extE_ne g hx]
+    rfl
+  have hadj : ∀ a b : Fin n, G.Adj (extE g a) (extE g b) ↔ K.Adj a b := by
+    intro a b
+    by_cases ha : a = u
+    · by_cases hb : b = u
+      · subst ha; subst hb; simp
+      · subst ha
+        rw [hgu, hgx b hb]
+        exact hφ ⟨b, hb⟩
+    · by_cases hb : b = u
+      · subst hb
+        rw [hgu, hgx a ha, G.adj_comm, K.adj_comm]
+        exact hφ ⟨a, ha⟩
+      · exact extE_adj g a b ha hb
+  exact ⟨(⟨extE g, fun {a b} => hadj a b⟩ : K ≃g G).symm⟩
+
+/-- Conversely, under integral H1 an isomorphism `G ≅ K` onto a re-extension of `G - u` can be
+normalised to fix `u`, and then restricts to an automorphism of the card carrying `N_K(u)` onto
+`N_G(u)`.  (`card_iso_orbit` is the only use of H1.) -/
+lemma orbit_of_iso (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (haut : ∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) (hH1 : H1w G τ) (u : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) (θ : G ≃g K) :
+    ∃ φ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)),
+      ∀ x : ({u}ᶜ : Set (Fin n)), G.Adj u (φ x).1 ↔ K.Adj u x.1 := by
+  classical
+  have hθ : ∃ θ' : G ≃g K, θ' u = u := by
+    obtain ⟨c⟩ := iso_cards θ (θ.symm u)
+    rw [RelIso.apply_symm_apply] at c
+    let f : K.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)) :=
+      isoOn (G := K) (H := G) (Equiv.refl (Fin n)) _ _ (fun x => Iff.rfl)
+        (fun x y hx hy => (hagree x y (by simpa using hx) (by simpa using hy)).symm)
+    have h := card_iso_orbit n G τ hH1 u (θ.symm u) ⟨(c.trans f).symm⟩
+    rcases h with h | h
+    · exact ⟨θ, (congrArg θ h.symm).trans (RelIso.apply_symm_apply θ u)⟩
+    · let T : G ≃g G := ⟨τ, fun {a b} => haut a b⟩
+      refine ⟨T.trans θ, ?_⟩
+      show θ (τ u) = u
+      exact (congrArg θ h.symm).trans (RelIso.apply_symm_apply θ u)
+  obtain ⟨θ', hθu⟩ := hθ
+  have hsu : θ'.symm u = u :=
+    (congrArg θ'.symm hθu.symm).trans (RelIso.symm_apply_apply θ' u)
+  have hCD : ∀ x : Fin n, x ∈ ({u}ᶜ : Set (Fin n)) ↔ θ'.symm.toEquiv x ∈ ({u}ᶜ : Set (Fin n)) := by
+    intro x
+    simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+    constructor
+    · intro hx h
+      apply hx
+      have : θ'.symm x = θ'.symm u := by rw [hsu]; exact h
+      exact θ'.symm.injective this
+    · intro hx h
+      apply hx
+      subst h
+      exact hsu
+  refine ⟨isoOn (G := G) (H := G) θ'.symm.toEquiv _ _ hCD (fun x y hx hy => ?_), fun x => ?_⟩
+  · have hx' : x ≠ u := by simpa using hx
+    have hy' : y ≠ u := by simpa using hy
+    rw [← hagree x y hx' hy']
+    exact θ'.symm.map_rel_iff
+  · show G.Adj u (θ'.symm x.1) ↔ _
+    have := θ'.symm.map_rel_iff (a := u) (b := x.1)
+    rw [hsu] at this
+    exact this
+
+/-- **G-only form of `TwoCardDet`.**  For every 2-card isomorphism `ψ : G - {u,p} ≅ G - {v,q}`
+(`p ≠ u`, `q ≠ v`) and every completion `N` (of size `deg u`, avoiding `u`) of the pulled-back
+trace `ψ⁻¹ (N(q))`, some automorphism of the card `G - u` carries `N` onto `N(u)`. -/
+def TwoCardOrb (G : SimpleGraph (Fin n)) (u v : Fin n) : Prop :=
+  ∀ p q : Fin n, p ≠ u → q ≠ v →
+    ∀ ψ : G.induce ({u, p}ᶜ : Set (Fin n)) ≃g G.induce ({v, q}ᶜ : Set (Fin n)),
+    ∀ N : Set (Fin n), u ∉ N → N.ncard = (G.neighborSet u).ncard →
+      (∀ x : ({u, p}ᶜ : Set (Fin n)), G.Adj q (ψ x).1 ↔ x.1 ∈ N) →
+      ∃ φ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)),
+        ∀ x : ({u}ᶜ : Set (Fin n)), G.Adj u (φ x).1 ↔ x.1 ∈ N
+
+/-- `TwoCardOrb` implies `TwoCardDet` (no H1). -/
+theorem det_of_orb (G : SimpleGraph (Fin n)) (u v : Fin n) (ho : TwoCardOrb G u v) :
+    TwoCardDet G u v := by
+  intro K hagree hdeg hp
+  obtain ⟨p, hpu, ⟨e⟩⟩ := hp
+  obtain ⟨q, hq, ψ, hψ⟩ := phantom_two_card G K u v p hagree hpu e
+  obtain ⟨φ, hφ⟩ := ho p q hpu hq ψ (K.neighborSet u) (by simp) hdeg hψ
+  exact iso_of_orbit G K u hagree φ hφ
+
+lemma reext_nbr (G : SimpleGraph (Fin n)) (u : Fin n) (N : Set (Fin n)) (huN : u ∉ N) :
+    (reext G u N).neighborSet u = N := by
+  ext x
+  by_cases hx : x = u
+  · subst hx
+    simp [huN]
+  · exact reext_u G u N x hx
+
+lemma reext_trace (G : SimpleGraph (Fin n)) (u p q : Fin n) (N : Set (Fin n)) {D : Set (Fin n)}
+    (ψ : ({u, p}ᶜ : Set (Fin n)) → D)
+    (hψ : ∀ x : ({u, p}ᶜ : Set (Fin n)), G.Adj q (ψ x).1 ↔ x.1 ∈ N) :
+    ∀ x : ({u, p}ᶜ : Set (Fin n)), G.Adj q (ψ x).1 ↔ (reext G u N).Adj u x.1 := by
+  intro x
+  have hx : x.1 ≠ u := by
+    have := x.2
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at this
+    exact this.1
+  rw [reext_u G u N x.1 hx]
+  exact hψ x
+
+lemma reext_orbit (G : SimpleGraph (Fin n)) (u : Fin n) (N : Set (Fin n))
+    (φ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)))
+    (hφ : ∀ x : ({u}ᶜ : Set (Fin n)), G.Adj u (φ x).1 ↔ (reext G u N).Adj u x.1) :
+    ∀ x : ({u}ᶜ : Set (Fin n)), G.Adj u (φ x).1 ↔ x.1 ∈ N := by
+  intro x
+  rw [← reext_u G u N x.1 x.2]
+  exact hφ x
+
+/-- Under integral H1, `TwoCardDet` implies `TwoCardOrb`. -/
+theorem orb_of_det (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (haut : ∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) (hH1 : H1w G τ) (u v : Fin n)
+    (hd : TwoCardDet G u v) : TwoCardOrb G u v := by
+  intro p q hpu _ ψ N huN hN hψ
+  have hagree := reext_off G u N
+  have hcard := card_of_triple G (reext G u N) u v p q hagree hpu ψ (reext_trace G u p q N ψ hψ)
+  obtain ⟨θ⟩ := hd (reext G u N) hagree (by rw [reext_nbr G u N huN, hN]) ⟨p, hpu, hcard⟩
+  obtain ⟨φ, hφ⟩ := orbit_of_iso G (reext G u N) τ haut hH1 u hagree θ
+  exact ⟨φ, reext_orbit G u N φ hφ⟩
+
+/-- **Exact G-only form** of the `drn`-pair condition under integral H1. -/
+theorem det_iff_orb (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (haut : ∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) (hH1 : H1w G τ) (u v : Fin n) :
+    TwoCardDet G u v ↔ TwoCardOrb G u v :=
+  ⟨orb_of_det G τ haut hH1 u v, det_of_orb G u v⟩
+
+/-! ### Profile constraints on one-vertex re-extensions (idea (b): `Σ deg²`) -/
+
+/-- Integer adjacency indicator of `u`. -/
+noncomputable def adjI (K : SimpleGraph (Fin n)) (u x : Fin n) : ℤ := by
+  classical exact if K.Adj u x then 1 else 0
+
+/-- Integer degree. -/
+noncomputable def degI (K : SimpleGraph (Fin n)) (x : Fin n) : ℤ := ((K.neighborSet x).ncard : ℤ)
+
+lemma adjI_of_adj {K : SimpleGraph (Fin n)} {u x : Fin n} (h : K.Adj u x) : adjI K u x = 1 := by
+  classical
+  unfold adjI
+  rw [if_pos h]
+
+lemma adjI_of_not {K : SimpleGraph (Fin n)} {u x : Fin n} (h : ¬ K.Adj u x) : adjI K u x = 0 := by
+  classical
+  unfold adjI
+  rw [if_neg h]
+
+lemma adjI_cases (K : SimpleGraph (Fin n)) (u x : Fin n) :
+    (adjI K u x = 1 ∧ K.Adj u x) ∨ (adjI K u x = 0 ∧ ¬ K.Adj u x) := by
+  by_cases h : K.Adj u x
+  · exact Or.inl ⟨adjI_of_adj h, h⟩
+  · exact Or.inr ⟨adjI_of_not h, h⟩
+
+lemma adjI_self (K : SimpleGraph (Fin n)) (u : Fin n) : adjI K u u = 0 :=
+  adjI_of_not (K.loopless.irrefl u)
+
+/-- Off `u`, the degree changes by the change of adjacency to `u`. -/
+lemma deg_shift (G K : SimpleGraph (Fin n)) (u : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) (x : Fin n) (hx : x ≠ u) :
+    degI K x = degI G x + (adjI K u x - adjI G u x) := by
+  classical
+  let f : Recon.card K u ≃g Recon.card G u :=
+    isoOn (G := K) (H := G) (Equiv.refl (Fin n)) _ _ (fun x => Iff.rfl)
+      (fun x y hx hy => (hagree x y (by simpa using hx) (by simpa using hy)).symm)
+  have hfx : extE f x = x := by
+    rw [extE_ne f hx]
+    rfl
+  have h := deg_extE f x hx
+  rw [hfx] at h
+  unfold degI adjI
+  by_cases hK : K.Adj u x <;> by_cases hG : G.Adj u x <;> simp only [hK, hG, ite_true, ite_false] at h ⊢ <;> linarith
+
+/-- The same at every vertex, given `deg_K u = deg_G u`. -/
+lemma deg_shift_all (G K : SimpleGraph (Fin n)) (u : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b))
+    (hdeg : (K.neighborSet u).ncard = (G.neighborSet u).ncard) (x : Fin n) :
+    degI K x = degI G x + (adjI K u x - adjI G u x) := by
+  by_cases hx : x = u
+  · subst hx
+    rw [adjI_self, adjI_self]
+    unfold degI
+    rw [hdeg]
+    ring
+  · exact deg_shift G K u hagree x hx
+
+/-- A profile bijection transports every degree statistic. -/
+lemma profile_stat {G K : SimpleGraph (Fin n)} (hprof : PCprofile G K) (F : ℤ → ℤ) :
+    ∑ x : Fin n, F (degI G x) = ∑ x : Fin n, F (degI K x) := by
+  obtain ⟨σ, hσ⟩ := hprof
+  rw [← Equiv.sum_comp σ (fun x => F (degI K x))]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  unfold degI
+  rw [(hσ x).1]
+
+/-- Two re-extensions with the same adjacency at `u` are equal. -/
+lemma eq_of_adjI (G K : SimpleGraph (Fin n)) (u : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b))
+    (h : ∀ x : Fin n, adjI K u x = adjI G u x) : K = G := by
+  have hu : ∀ x : Fin n, K.Adj u x ↔ G.Adj u x := by
+    intro x
+    have hx := h x
+    rcases adjI_cases K u x with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;>
+      rcases adjI_cases G u x with ⟨h3, h4⟩ | ⟨h3, h4⟩
+    · exact ⟨fun _ => h4, fun _ => h2⟩
+    · rw [h1, h3] at hx; exact absurd hx (by norm_num)
+    · rw [h1, h3] at hx; exact absurd hx (by norm_num)
+    · exact ⟨fun a => (h2 a).elim, fun a => (h4 a).elim⟩
+  ext a b
+  by_cases ha : a = u
+  · subst ha
+    exact hu b
+  by_cases hb : b = u
+  · subst hb
+    rw [K.adj_comm, G.adj_comm]
+    exact hu a
+  exact hagree a b ha hb
+
+/-- **`Σ deg²` balance.**  If `K` agrees with `G` off `u`, `deg_K u = deg_G u` and
+`Σ deg_K² = Σ deg_G²`, then twice the change of the `G`-degree sum over the neighbourhood of `u`
+plus the size of the symmetric difference of the two neighbourhoods is zero. -/
+theorem sumsq_balance (G K : SimpleGraph (Fin n)) (u : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b))
+    (hdeg : (K.neighborSet u).ncard = (G.neighborSet u).ncard)
+    (hsq : ∑ x : Fin n, degI K x ^ 2 = ∑ x : Fin n, degI G x ^ 2) :
+    2 * ∑ x : Fin n, (adjI K u x - adjI G u x) * degI G x
+      + ∑ x : Fin n, (adjI K u x - adjI G u x) ^ 2 = 0 := by
+  have e : ∀ x : Fin n, degI K x ^ 2 =
+      degI G x ^ 2 + (2 * ((adjI K u x - adjI G u x) * degI G x) + (adjI K u x - adjI G u x) ^ 2) := by
+    intro x
+    rw [deg_shift_all G K u hagree hdeg x]
+    ring
+  rw [Finset.sum_congr rfl (fun x _ => e x), Finset.sum_add_distrib, Finset.sum_add_distrib,
+    ← Finset.mul_sum] at hsq
+  linarith
+
+/-- **`Σ deg²` rejection.**  A re-extension `K` of `G - u` with `deg_K u = deg_G u` and
+`Σ deg_K² = Σ deg_G²` whose new neighbourhood does not have a smaller `G`-degree sum is `G`. -/
+theorem sumsq_reject (G K : SimpleGraph (Fin n)) (u : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b))
+    (hdeg : (K.neighborSet u).ncard = (G.neighborSet u).ncard)
+    (hsq : ∑ x : Fin n, degI K x ^ 2 = ∑ x : Fin n, degI G x ^ 2)
+    (hmono : ∑ x : Fin n, adjI G u x * degI G x ≤ ∑ x : Fin n, adjI K u x * degI G x) : K = G := by
+  have hb := sumsq_balance G K u hagree hdeg hsq
+  have hsplit : ∑ x : Fin n, (adjI K u x - adjI G u x) * degI G x =
+      ∑ x : Fin n, adjI K u x * degI G x - ∑ x : Fin n, adjI G u x * degI G x := by
+    rw [← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun x _ => by ring
+  have hnn : 0 ≤ ∑ x : Fin n, (adjI K u x - adjI G u x) ^ 2 :=
+    Finset.sum_nonneg fun x _ => sq_nonneg _
+  have hz : ∑ x : Fin n, (adjI K u x - adjI G u x) ^ 2 = 0 := by
+    rw [hsplit] at hb
+    linarith
+  have hall := (Finset.sum_eq_zero_iff_of_nonneg (fun x _ => sq_nonneg _)).1 hz
+  refine eq_of_adjI G K u hagree fun x => ?_
+  have h := hall x (Finset.mem_univ x)
+  have h2 : adjI K u x - adjI G u x = 0 := by
+    simpa using h
+  linarith
+
+/-- The profile gives `Σ deg²`. -/
+lemma sumsq_of_profile {G K : SimpleGraph (Fin n)} (hprof : PCprofile G K) :
+    ∑ x : Fin n, degI K x ^ 2 = ∑ x : Fin n, degI G x ^ 2 :=
+  (profile_stat hprof (fun d => d ^ 2)).symm
+
+/-- **Degree-preserving images are rejected by the profile.**  If the new neighbourhood of `u` is
+the image of the old one under a permutation that preserves `G`-degrees on `N_G(u)`, and `K` has
+the profile of `G`, then `K = G`.  (Twin and orbit-flip phantoms at a swap pair are of this kind.) -/
+theorem profile_reject_perm (G K : SimpleGraph (Fin n)) (u : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) (hprof : PCprofile G K)
+    (σ : Equiv.Perm (Fin n)) (hσ : ∀ x : Fin n, K.Adj u (σ x) ↔ G.Adj u x)
+    (hσd : ∀ x : Fin n, G.Adj u x → (G.neighborSet (σ x)).ncard = (G.neighborSet x).ncard) :
+    K = G := by
+  refine sumsq_reject G K u hagree (deg_u_of_profile G K u hagree hprof) (sumsq_of_profile hprof)
+    (le_of_eq ?_)
+  rw [← Equiv.sum_comp σ (fun x => adjI K u x * degI G x)]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  by_cases h : G.Adj u x
+  · rw [adjI_of_adj h, adjI_of_adj ((hσ x).2 h)]
+    unfold degI
+    rw [hσd x h]
+  · rw [adjI_of_not h, adjI_of_not (fun h' => h ((hσ x).1 h'))]
+    ring
+
+/-- **Degree-swap structure of a profile phantom.**  A re-extension `K ≠ G` of `G - u` with the
+profile of `G` trades a neighbour `y` of `u` for a non-neighbour `y'` with
+`deg_G y = deg_G y' + 1`. -/
+theorem phantom_deg_swap (G K : SimpleGraph (Fin n)) (u : Fin n)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) (hprof : PCprofile G K)
+    (hne : K ≠ G) :
+    ∃ y y' : Fin n, G.Adj u y ∧ ¬ K.Adj u y ∧ ¬ G.Adj u y' ∧ K.Adj u y' ∧
+      (G.neighborSet y).ncard = (G.neighborSet y').ncard + 1 := by
+  classical
+  have hdeg := deg_u_of_profile G K u hagree hprof
+  have hsh := deg_shift_all G K u hagree hdeg
+  set c : Fin n → ℤ := fun x => adjI K u x - adjI G u x with hc
+  have hcval : ∀ x : Fin n, c x = 1 ∨ c x = 0 ∨ c x = -1 := by
+    intro x
+    simp only [hc]
+    rcases adjI_cases K u x with ⟨h1, _⟩ | ⟨h1, _⟩ <;>
+      rcases adjI_cases G u x with ⟨h3, _⟩ | ⟨h3, _⟩ <;> rw [h1, h3] <;> norm_num
+  have hex : ∃ x : Fin n, c x ≠ 0 := by
+    by_contra h
+    push Not at h
+    exact hne (eq_of_adjI G K u hagree fun x => by have := h x; simp only [hc] at this; linarith)
+  obtain ⟨x0, hx0, hmin⟩ := Finset.exists_min_image (Finset.univ.filter fun x : Fin n => c x ≠ 0)
+    (fun x => degI G x) (by obtain ⟨x, hx⟩ := hex; exact ⟨x, by simp [hx]⟩)
+  have hx0c : c x0 ≠ 0 := (Finset.mem_filter.1 hx0).2
+  have hmin' : ∀ x : Fin n, c x ≠ 0 → degI G x0 ≤ degI G x := fun x hx =>
+    hmin x (Finset.mem_filter.2 ⟨Finset.mem_univ x, hx⟩)
+  set j0 := degI G x0 with hj0
+  -- Step 1: a changed vertex on the lowest level gains.
+  have step1 : ∀ x1 : Fin n, c x1 ≠ 0 → degI G x1 = j0 → c x1 = 1 := by
+    intro x1 hx1 hd1
+    rcases hcval x1 with h | h | h
+    · exact h
+    · exact (hx1 h).elim
+    · exfalso
+      have hstat := profile_stat hprof (fun d => if d = j0 - 1 then 1 else 0)
+      have hnn : ∀ x ∈ (Finset.univ : Finset (Fin n)),
+          0 ≤ (fun x => (if degI K x = j0 - 1 then (1 : ℤ) else 0) -
+            (if degI G x = j0 - 1 then (1 : ℤ) else 0)) x := by
+        intro x _
+        show 0 ≤ (if degI K x = j0 - 1 then (1 : ℤ) else 0) - (if degI G x = j0 - 1 then (1 : ℤ) else 0)
+        by_cases hG : degI G x = j0 - 1
+        · have hcx : c x = 0 := by
+            by_contra hcx
+            have := hmin' x hcx
+            linarith
+          have hK : degI K x = j0 - 1 := by rw [hsh x]; show degI G x + c x = _; rw [hcx, hG]; ring
+          rw [if_pos hG, if_pos hK]
+          norm_num
+        · rw [if_neg hG]
+          split_ifs <;> norm_num
+      have hle := Finset.single_le_sum hnn (Finset.mem_univ x1)
+      have hK1 : degI K x1 = j0 - 1 := by rw [hsh x1]; show degI G x1 + c x1 = _; rw [h, hd1]; ring
+      have hG1 : ¬ degI G x1 = j0 - 1 := by rw [hd1]; intro h'; linarith
+      simp only [if_pos hK1, if_neg hG1] at hle
+      rw [Finset.sum_sub_distrib] at hle
+      linarith
+  have hc0 : c x0 = 1 := step1 x0 hx0c rfl
+  -- Step 2: the gain at level `j0` is paid for by a loss at level `j0 + 1`.
+  have hstat := profile_stat hprof (fun d => if d = j0 then 1 else 0)
+  have hy : ∃ y : Fin n, 0 < (if degI K y = j0 then (1 : ℤ) else 0) -
+      (if degI G y = j0 then (1 : ℤ) else 0) := by
+    by_contra h
+    push Not at h
+    have hK0 : ¬ degI K x0 = j0 := by rw [hsh x0]; show ¬ degI G x0 + c x0 = _; rw [hc0]; intro h'; linarith
+    have hlt : ∑ x : Fin n, ((if degI K x = j0 then (1 : ℤ) else 0) -
+        (if degI G x = j0 then (1 : ℤ) else 0)) < ∑ _x : Fin n, (0 : ℤ) := by
+      refine Finset.sum_lt_sum (fun x _ => h x) ⟨x0, Finset.mem_univ x0, ?_⟩
+      rw [if_neg hK0, if_pos hj0.symm]
+      norm_num
+    rw [Finset.sum_sub_distrib, Finset.sum_const_zero] at hlt
+    linarith
+  obtain ⟨y, hy⟩ := hy
+  have hKy : degI K y = j0 := by
+    by_contra h
+    rw [if_neg h] at hy
+    split_ifs at hy <;> linarith
+  have hGy : ¬ degI G y = j0 := by
+    intro h
+    rw [if_pos hKy, if_pos h] at hy
+    linarith
+  have hcy : c y ≠ 0 := by
+    intro h
+    apply hGy
+    rw [← hKy, hsh y]
+    show degI G y = degI G y + c y
+    rw [h]; ring
+  have hge := hmin' y hcy
+  have hrel : degI G y + c y = j0 := by rw [← hKy, hsh y]
+  have hcy' : c y = -1 := by
+    rcases hcval y with h | h | h
+    · exfalso
+      rw [h] at hrel
+      linarith
+    · exact (hcy h).elim
+    · exact h
+  have hdy : degI G y = degI G x0 + 1 := by rw [hcy'] at hrel; linarith
+  refine ⟨y, x0, ?_, ?_, ?_, ?_, ?_⟩
+  · rcases adjI_cases G u y with ⟨_, h2⟩ | ⟨h1, _⟩
+    · exact h2
+    · exfalso
+      simp only [hc] at hcy'
+      rcases adjI_cases K u y with ⟨h3, _⟩ | ⟨h3, _⟩ <;> rw [h1, h3] at hcy' <;> norm_num at hcy'
+  · rcases adjI_cases K u y with ⟨h1, _⟩ | ⟨_, h2⟩
+    · exfalso
+      simp only [hc] at hcy'
+      rcases adjI_cases G u y with ⟨h3, _⟩ | ⟨h3, _⟩ <;> rw [h1, h3] at hcy' <;> norm_num at hcy'
+    · exact h2
+  · rcases adjI_cases G u x0 with ⟨h1, _⟩ | ⟨_, h2⟩
+    · exfalso
+      simp only [hc] at hc0
+      rcases adjI_cases K u x0 with ⟨h3, _⟩ | ⟨h3, _⟩ <;> rw [h1, h3] at hc0 <;> norm_num at hc0
+    · exact h2
+  · rcases adjI_cases K u x0 with ⟨_, h2⟩ | ⟨h1, _⟩
+    · exact h2
+    · exfalso
+      simp only [hc] at hc0
+      rcases adjI_cases G u x0 with ⟨h3, _⟩ | ⟨h3, _⟩ <;> rw [h1, h3] at hc0 <;> norm_num at hc0
+  · unfold degI at hdy
+    exact_mod_cast hdy
+
+lemma sum_adjI (K : SimpleGraph (Fin n)) (u : Fin n) : ∑ x : Fin n, adjI K u x = degI K u := by
+  classical
+  unfold degI
+  rw [ncard_sum K u]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  by_cases h : K.Adj u x
+  · rw [adjI_of_adj h, if_pos h]
+  · rw [adjI_of_not h, if_neg h]
+
+/-- **Automorphism-type triples with a degree-preserving `ψ` are rejected by the profile**
+(idea (b)).  If `ψ` is a bijection of `V ∖ {u, v}` that preserves `G`-degrees and pulls the trace
+of `N_G(u)` back to the trace of `N_K(u)`, and `K` (agreeing with `G` off `u`) has the profile of
+`G`, then `K = G`.  At a swap pair `v = τ u` this covers `ψ = τ` (the twin phantom) and the flips
+of unions of components of the matching graph. -/
+theorem aut_triple_reject (G K : SimpleGraph (Fin n)) (u v : Fin n) (huv : u ≠ v)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) (hprof : PCprofile G K)
+    (ψ : ({u, v}ᶜ : Set (Fin n)) ≃ ({u, v}ᶜ : Set (Fin n)))
+    (hψ : ∀ x : ({u, v}ᶜ : Set (Fin n)), G.Adj u (ψ x).1 ↔ K.Adj u x.1)
+    (hd : ∀ x : ({u, v}ᶜ : Set (Fin n)),
+      (G.neighborSet (ψ x).1).ncard = (G.neighborSet x.1).ncard) : K = G := by
+  classical
+  have hdeg := deg_u_of_profile G K u hagree hprof
+  have hvu : ∀ x : Fin n, x ∈ ({u, v}ᶜ : Set (Fin n)) ↔ x ∈ ({v, u}ᶜ : Set (Fin n)) := by
+    intro x
+    rw [Set.pair_comm]
+  obtain ⟨π, hπu, hπv, hπ⟩ : ∃ π : Fin n ≃ Fin n, π u = u ∧ π v = v ∧
+      ∀ x : ({u, v}ᶜ : Set (Fin n)), π x.1 = (ψ x).1 := by
+    obtain ⟨π, h1, h2, h3⟩ := ext_two huv (ψ.trans (Equiv.subtypeEquivRight hvu))
+    exact ⟨π, h1, h2, fun x => h3 x⟩
+  have hmem : ∀ x : Fin n, x ≠ u → x ≠ v → x ∈ ({u, v}ᶜ : Set (Fin n)) := by
+    intro x h1 h2; simp [h1, h2]
+  have hterm : ∀ x : Fin n, x ≠ v → adjI G u (π x) = adjI K u x := by
+    intro x hxv
+    by_cases hxu : x = u
+    · subst hxu
+      rw [hπu, adjI_self, adjI_self]
+    · have h1 := hπ ⟨x, hmem x hxu hxv⟩
+      have h2 := hψ ⟨x, hmem x hxu hxv⟩
+      simp only at h1 h2
+      rw [h1]
+      by_cases hK : K.Adj u x
+      · rw [adjI_of_adj hK, adjI_of_adj (h2.2 hK)]
+      · rw [adjI_of_not hK, adjI_of_not (fun h => hK (h2.1 h))]
+  have hdterm : ∀ x : Fin n, x ≠ v → x ≠ u → degI G (π x) = degI G x := by
+    intro x hxv hxu
+    have h1 := hπ ⟨x, hmem x hxu hxv⟩
+    have h2 := hd ⟨x, hmem x hxu hxv⟩
+    simp only at h1 h2
+    unfold degI
+    rw [h1, h2]
+  -- the status of `v` is forced by the degree of `u`
+  have hv : adjI G u v = adjI K u v := by
+    have hs : ∑ x : Fin n, (adjI K u x - adjI G u (π x)) = 0 := by
+      rw [Finset.sum_sub_distrib, Equiv.sum_comp π (fun x => adjI G u x), sum_adjI, sum_adjI]
+      unfold degI
+      rw [hdeg]
+      ring
+    rw [Finset.sum_eq_single v] at hs
+    · rw [hπv] at hs
+      linarith
+    · intro x _ hx
+      rw [hterm x hx]
+      ring
+    · intro h
+      exact (h (Finset.mem_univ v)).elim
+  refine sumsq_reject G K u hagree hdeg (sumsq_of_profile hprof) (le_of_eq ?_)
+  rw [← Equiv.sum_comp π (fun x => adjI G u x * degI G x)]
+  refine Finset.sum_congr rfl fun x _ => ?_
+  by_cases hxv : x = v
+  · subst hxv
+    rw [hπv, hv]
+  · by_cases hxu : x = u
+    · subst hxu
+      rw [hπu, adjI_self, adjI_self]
+    · rw [hterm x hxv, hdterm x hxv hxu]
+
+/-- **The twin phantom has no profile.**  At a swap pair `(u, τ u)`: if `K` agrees with `G` off
+`u`, makes `u` a twin of `τ u` on `V ∖ {u, τ u}`, and has the profile of `G`, then `K = G`. -/
+theorem twin_phantom_reject (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hinv : ∀ x : Fin n, τ (τ x) = x) (haut : ∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (u : Fin n) (hu : τ u ≠ u)
+    (hagree : ∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) (hprof : PCprofile G K)
+    (htwin : ∀ x : Fin n, x ≠ u → x ≠ τ u → (K.Adj u x ↔ G.Adj (τ u) x)) : K = G := by
+  classical
+  have hmaps : ∀ x : Fin n, x ∈ ({u, τ u}ᶜ : Set (Fin n)) → τ x ∈ ({u, τ u}ᶜ : Set (Fin n)) := by
+    intro x hx
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hx ⊢
+    refine ⟨fun h => hx.2 ?_, fun h => hx.1 (τ.injective h)⟩
+    rw [← h, hinv]
+  let ψ : ({u, τ u}ᶜ : Set (Fin n)) ≃ ({u, τ u}ᶜ : Set (Fin n)) :=
+    { toFun := fun x => ⟨τ x.1, hmaps x.1 x.2⟩
+      invFun := fun x => ⟨τ x.1, hmaps x.1 x.2⟩
+      left_inv := fun x => Subtype.ext (hinv x.1)
+      right_inv := fun x => Subtype.ext (hinv x.1) }
+  refine aut_triple_reject G K u (τ u) (Ne.symm hu) hagree hprof ψ (fun x => ?_) (fun x => ?_)
+  · have hx := x.2
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hx
+    show G.Adj u (τ x.1) ↔ K.Adj u x.1
+    rw [htwin x.1 hx.1 hx.2, ← haut u (τ x.1), hinv]
+  · show (G.neighborSet (τ x.1)).ncard = (G.neighborSet x.1).ncard
+    exact deg_iso (⟨τ, fun {a b} => haut a b⟩ : G ≃g G) x.1
+
+
+/-! ### The profile-sharpened residual: `TwoCardDetP` / `TwoCardOrbP` -/
+
+/-- `TwoCardDet` with the PC+ profile hypothesis (1) kept: every re-extension `K` of `G - u` with
+the degree / neighbour-degree-sum profile of `G` and a card `K - p ≅ G - v` (`p ≠ u`) is `≅ G`. -/
+def TwoCardDetP (G : SimpleGraph (Fin n)) (u v : Fin n) : Prop :=
+  ∀ K : SimpleGraph (Fin n),
+    (∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) →
+    PCprofile G K →
+    (∃ p : Fin n, p ≠ u ∧ Nonempty (K.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)))) →
+    Nonempty (G ≃g K)
+
+theorem detP_of_det (G : SimpleGraph (Fin n)) (u v : Fin n) (h : TwoCardDet G u v) :
+    TwoCardDetP G u v :=
+  fun K ha hp hc => h K ha (deg_u_of_profile G K u ha hp) hc
+
+/-- **`TwoCardDetP` gives PC+** (every graph, no H1).  Proof of `pcat_of_det` with the profile
+carried along. -/
+theorem pcat_of_detP (G : SimpleGraph (Fin n)) (u v : Fin n) (huv : u ≠ v)
+    (hDet : TwoCardDetP G u v) : PCat G u v := by
+  classical
+  intro K hprof hpt _
+  have h1 := hpt u v huv ⟨SimpleGraph.Iso.refl⟩
+  have hpos : 0 < (ptdSet G G u v).ncard :=
+    (Set.ncard_pos).2 ⟨(u, v), huv, SimpleGraph.Iso.refl, fun z hz => hz⟩
+  have hne : (ptdSet K G u v).Nonempty := by
+    rw [← Set.ncard_pos]
+    omega
+  obtain ⟨⟨p1, p2⟩, _, e, _⟩ := hne
+  obtain ⟨K', ⟨θ⟩, hagree⟩ := relabel e
+  have hσ := iso_cards θ
+  have hprof' := profile_iso θ hprof
+  have h2 := hpt v u (Ne.symm huv) ⟨by rw [Set.pair_comm]⟩
+  rw [← census_A (M := G) θ.toEquiv hσ v u] at h2
+  have hm := (ptd_iff_mult K' G v u (Ne.symm huv)).1 h2
+  have hp : ∃ p : Fin n, p ≠ u ∧
+      Nonempty (K'.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n))) := by
+    by_cases hu : Nonempty (K'.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)))
+    · obtain ⟨g⟩ := hu
+      let f : G.induce ({u}ᶜ : Set (Fin n)) ≃g K'.induce ({u}ᶜ : Set (Fin n)) :=
+        isoOn (G := G) (H := K') (Equiv.refl (Fin n)) _ _ (fun x => Iff.rfl)
+          (fun x y hx hy => hagree x y (by simpa using hx) (by simpa using hy))
+      have h2G : 1 < {p : Fin n | Nonempty (G.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)))}.ncard :=
+        (Set.one_lt_ncard_iff).2 ⟨u, v, ⟨f.trans g⟩, ⟨SimpleGraph.Iso.refl⟩, huv⟩
+      rw [← hm] at h2G
+      obtain ⟨p, hp, hpu⟩ := Set.exists_ne_of_one_lt_ncard h2G u
+      exact ⟨p, hpu, hp⟩
+    · have hpos : 0 < {p : Fin n | Nonempty (K'.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)))}.ncard := by
+        rw [hm]
+        exact (Set.ncard_pos).2 ⟨v, ⟨SimpleGraph.Iso.refl⟩⟩
+      obtain ⟨p, hp⟩ := (Set.ncard_pos).1 hpos
+      exact ⟨p, fun h => hu (h ▸ hp), hp⟩
+  obtain ⟨f⟩ := hDet K' hagree hprof' hp
+  exact ⟨f.trans θ.symm⟩
+
+/-- **The G-only residual clause.**  Every 2-card isomorphism `ψ : G - {u,p} ≅ G - {v,q}`
+(`p ≠ u`, `q ≠ v`) whose pulled-back trace completes to a set `N` such that `(G - u) + (u ∼ N)`
+has the profile of `G` is harmless: an automorphism of the card `G - u` carries `N` onto `N(u)`.
+No graph `K` is quantified. -/
+def TwoCardOrbP (G : SimpleGraph (Fin n)) (u v : Fin n) : Prop :=
+  ∀ p q : Fin n, p ≠ u → q ≠ v →
+    ∀ ψ : G.induce ({u, p}ᶜ : Set (Fin n)) ≃g G.induce ({v, q}ᶜ : Set (Fin n)),
+    ∀ N : Set (Fin n), u ∉ N → PCprofile G (reext G u N) →
+      (∀ x : ({u, p}ᶜ : Set (Fin n)), G.Adj q (ψ x).1 ↔ x.1 ∈ N) →
+      ∃ φ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)),
+        ∀ x : ({u}ᶜ : Set (Fin n)), G.Adj u (φ x).1 ↔ x.1 ∈ N
+
+/-- `TwoCardOrbP` implies `TwoCardDetP` (no H1). -/
+theorem detP_of_orbP (G : SimpleGraph (Fin n)) (u v : Fin n) (ho : TwoCardOrbP G u v) :
+    TwoCardDetP G u v := by
+  intro K hagree hprof hp
+  obtain ⟨p, hpu, ⟨e⟩⟩ := hp
+  obtain ⟨q, hq, ψ, hψ⟩ := phantom_two_card G K u v p hagree hpu e
+  have hK := eq_reext G K u hagree
+  obtain ⟨φ, hφ⟩ := ho p q hpu hq ψ (K.neighborSet u) (by simp) (hK ▸ hprof) hψ
+  exact iso_of_orbit G K u hagree φ hφ
+
+/-- Under integral H1, `TwoCardDetP` implies `TwoCardOrbP`. -/
+theorem orbP_of_detP (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (haut : ∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) (hH1 : H1w G τ) (u v : Fin n)
+    (hd : TwoCardDetP G u v) : TwoCardOrbP G u v := by
+  intro p q hpu _ ψ N _ hprof hψ
+  have hagree := reext_off G u N
+  have hcard := card_of_triple G (reext G u N) u v p q hagree hpu ψ (reext_trace G u p q N ψ hψ)
+  obtain ⟨θ⟩ := hd (reext G u N) hagree hprof ⟨p, hpu, hcard⟩
+  obtain ⟨φ, hφ⟩ := orbit_of_iso G (reext G u N) τ haut hH1 u hagree θ
+  exact ⟨φ, reext_orbit G u N φ hφ⟩
+
+/-- **Exact G-only form** of the profile-sharpened `drn`-pair condition under integral H1. -/
+theorem detP_iff_orbP (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (haut : ∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) (hH1 : H1w G τ) (u v : Fin n) :
+    TwoCardDetP G u v ↔ TwoCardOrbP G u v :=
+  ⟨orbP_of_detP G τ haut hH1 u v, detP_of_orbP G u v⟩
+
+/-- `TwoCardOrb` implies `TwoCardOrbP` (the profile fixes `|N| = deg u`). -/
+theorem orbP_of_orb (G : SimpleGraph (Fin n)) (u v : Fin n) (ho : TwoCardOrb G u v) :
+    TwoCardOrbP G u v := by
+  intro p q hpu hqv ψ N huN hprof hψ
+  refine ho p q hpu hqv ψ N huN ?_ hψ
+  have h := deg_u_of_profile G (reext G u N) u (reext_off G u N) hprof
+  rwa [reext_nbr G u N huN] at h
+
+/-- **C11 excludes `TwoCardDetP`, `TwoCardOrbP` (hence `TwoCardOrb`) at every pair.** -/
+theorem no_detP_of_c11 (n : ℕ) (G : SimpleGraph (Fin n)) (h : C11 n G) :
+    ∀ u v : Fin n, u ≠ v → ¬ TwoCardDetP G u v :=
+  fun u v huv hDet => h ⟨u, v, huv, pcat_of_detP G u v huv hDet⟩
+
+theorem no_orbP_of_c11 (n : ℕ) (G : SimpleGraph (Fin n)) (h : C11 n G) :
+    ∀ u v : Fin n, u ≠ v → ¬ TwoCardOrbP G u v :=
+  fun u v huv ho => no_detP_of_c11 n G h u v huv (detP_of_orbP G u v ho)
+
+/-- **The leaf's phantom in G-only form** (no H1, no `K`): on a graph with C11, at every ordered
+pair `(u, v)` there are a 2-card isomorphism `ψ : G - {u,p} ≅ G - {v,q}` and a set `N ∌ u`
+completing the pulled-back trace such that `(G - u) + (u ∼ N)` has the profile of `G`, no
+automorphism of the card `G - u` carries `N` onto `N(u)`, and `N` trades a neighbour `y` of `u`
+for a non-neighbour `y'` with `deg y = deg y' + 1`. -/
+theorem leaf_phantom_Gonly (n : ℕ) (G : SimpleGraph (Fin n)) (h : C11 n G) (u v : Fin n)
+    (huv : u ≠ v) :
+    ∃ p q : Fin n, p ≠ u ∧ q ≠ v ∧
+      ∃ ψ : G.induce ({u, p}ᶜ : Set (Fin n)) ≃g G.induce ({v, q}ᶜ : Set (Fin n)),
+      ∃ N : Set (Fin n), u ∉ N ∧ PCprofile G (reext G u N) ∧
+        (∀ x : ({u, p}ᶜ : Set (Fin n)), G.Adj q (ψ x).1 ↔ x.1 ∈ N) ∧
+        (¬ ∃ φ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)),
+          ∀ x : ({u}ᶜ : Set (Fin n)), G.Adj u (φ x).1 ↔ x.1 ∈ N) ∧
+        ∃ y y' : Fin n, G.Adj u y ∧ y ∉ N ∧ ¬ G.Adj u y' ∧ y' ∈ N ∧ y' ≠ u ∧
+          (G.neighborSet y).ncard = (G.neighborSet y').ncard + 1 := by
+  have hn := no_orbP_of_c11 n G h u v huv
+  unfold TwoCardOrbP at hn
+  push Not at hn
+  obtain ⟨p, q, hpu, hqv, ψ, N, huN, hprof, hψ, hno0⟩ := hn
+  have hno : ∀ φ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)),
+      ¬ ∀ x : ({u}ᶜ : Set (Fin n)), G.Adj u (φ x).1 ↔ x.1 ∈ N := by
+    intro φ hall
+    obtain ⟨x, hx⟩ := hno0 φ
+    rcases hx with ⟨a, b⟩ | ⟨a, b⟩
+    · exact b ((hall x).1 a)
+    · exact a ((hall x).2 b)
+  refine ⟨p, q, hpu, hqv, ψ, N, huN, hprof, hψ, fun ⟨φ, hφ⟩ => hno φ hφ, ?_⟩
+  · have hneq : reext G u N ≠ G := by
+      intro hEq
+      refine hno SimpleGraph.Iso.refl fun x => ?_
+      show G.Adj u x.1 ↔ x.1 ∈ N
+      rw [← reext_u G u N x.1 x.2, hEq]
+    obtain ⟨y, y', h1, h2, h3, h4, h5⟩ :=
+      phantom_deg_swap G (reext G u N) u (reext_off G u N) hprof hneq
+    have hyu : y ≠ u := fun e => G.loopless.irrefl u (e ▸ h1)
+    have hy'u : y' ≠ u := fun e => (reext G u N).loopless.irrefl u (e ▸ h4)
+    exact ⟨y, y', h1, fun hy => h2 ((reext_u G u N y hyu).2 hy), h3,
+      (reext_u G u N y' hy'u).1 h4, hy'u, h5⟩
+
+/-- Consumer (D leaf): a `TwoCardOrbP` pair in every member empties the class. -/
+theorem leaf_empty_of_orbP
+    (hT : ∀ (n : ℕ) (G : SimpleGraph (Fin n)), CoreD n G → ∃ u v : Fin n, u ≠ v ∧ TwoCardOrbP G u v) :
+    ∀ (n : ℕ) (G : SimpleGraph (Fin n)), CoreD n G → False := by
+  intro n G h
+  obtain ⟨u, v, huv, ho⟩ := hT n G h
+  exact no_orbP_of_c11 n G (c11_of_coreD n G h) u v huv ho
+
+/-- Consumer (E leaf). -/
+theorem leaf_empty_of_orbP_E
+    (hT : ∀ (n : ℕ) (G : SimpleGraph (Fin n)), CoreE n G → ∃ u v : Fin n, u ≠ v ∧ TwoCardOrbP G u v) :
+    ∀ (n : ℕ) (G : SimpleGraph (Fin n)), CoreE n G → False := by
+  intro n G h
+  obtain ⟨u, v, huv, ho⟩ := hT n G h
+  exact no_orbP_of_c11 n G (c11_of_coreE n G h) u v huv ho
+
+end R75
+
+/-! ## ROUND 77 ADDITIONS (line PCPOS; thinker draft, nothing here is checked)
+
+The informative PC+ residual of review r75 F1, typed on the POSITIVE conjuncts only (C11 is not a
+hypothesis): `ResidualPC` (positive D conjuncts imply a PC+ pair) and the stronger
+`ResidualPCOrb` (positive D conjuncts imply a `TwoCardOrbP` pair), with their consumers down to
+the frozen D leaf statement.  These are candidate Props; `leafD_of_residualPC` is conditional and
+is not a closure. -/
+
+section R77
+
+variable {n : ℕ}
+
+/-- The five positive conjuncts of the D leaf (verbatim copy of `PosD` in `r76_tame.lean`). -/
+def PosD (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  G.Connected ∧ Gᶜ.Connected ∧
+    (∀ u v : Fin n, G.edist u v ≤ 2 ∧ Gᶜ.edist u v ≤ 2) ∧
+    (∃ τ : Fin n ≃ Fin n, (∀ x : Fin n, τ (τ x) = x) ∧
+      (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ H1w G τ) ∧
+    (∀ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧
+      (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ H1w G τ) →
+      ¬ (SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧
+        ¬ (G.Adj i j ↔ G.Adj i (τ j)))).IsAcyclic)
+
+/-- The positive conjuncts are conjuncts C0, C1, C2, C15, C16 of the D core (kernel projection). -/
+theorem posD_of_coreD (n : ℕ) (G : SimpleGraph (Fin n)) (h : CoreD n G) : PosD n G :=
+  ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩
+
+/-- Candidate Prop (weak form): the positive D conjuncts force a PC+ pair. -/
+def ResidualPC : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)), PosD n G → ∃ u v : Fin n, u ≠ v ∧ PCat G u v
+
+/-- Candidate Prop (strong form): the positive D conjuncts force a `TwoCardOrbP` pair. -/
+def ResidualPCOrb : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)), PosD n G → ∃ u v : Fin n, u ≠ v ∧ TwoCardOrbP G u v
+
+/-- Candidate Prop (strong form, `K`-version): a `TwoCardDetP` pair. -/
+def ResidualPCDetP : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)), PosD n G → ∃ u v : Fin n, u ≠ v ∧ TwoCardDetP G u v
+
+/-- Candidate Prop (exact form of `ResidualPC` under H1): a `Pin` pair for every H1 involution. -/
+def ResidualPin : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)), PosD n G → ∀ τ : Fin n ≃ Fin n,
+    (∀ x : Fin n, τ (τ x) = x) → (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) → H1w G τ →
+    ∃ u v : Fin n, u ≠ v ∧ Pin G τ u v
+
+theorem residualPC_of_orb (h : ResidualPCOrb) : ResidualPC := fun n G hp => by
+  obtain ⟨u, v, huv, ho⟩ := h n G hp
+  exact ⟨u, v, huv, pcat_of_detP G u v huv (detP_of_orbP G u v ho)⟩
+
+/-- The two strong forms are the same Prop (H1 is among the positive conjuncts). -/
+theorem residualPCOrb_iff_detP : ResidualPCOrb ↔ ResidualPCDetP := by
+  constructor
+  · intro h n G hp
+    obtain ⟨u, v, huv, ho⟩ := h n G hp
+    exact ⟨u, v, huv, detP_of_orbP G u v ho⟩
+  · intro h n G hp
+    obtain ⟨u, v, huv, hd⟩ := h n G hp
+    obtain ⟨τ, _, haut, hH1⟩ := hp.2.2.2.1
+    exact ⟨u, v, huv, orbP_of_detP G τ haut hH1 u v hd⟩
+
+/-- The weak form is exactly the `Pin` form. -/
+theorem residualPC_iff_pin : ResidualPC ↔ ResidualPin := by
+  constructor
+  · intro h n G hp τ hinv haut hH1
+    obtain ⟨u, v, huv, hpc⟩ := h n G hp
+    exact ⟨u, v, huv, (pcat_iff_pin G τ hinv haut hH1 u v huv).1 hpc⟩
+  · intro h n G hp
+    obtain ⟨τ, hinv, haut, hH1⟩ := hp.2.2.2.1
+    obtain ⟨u, v, huv, hpin⟩ := h n G hp τ hinv haut hH1
+    exact ⟨u, v, huv, (pcat_iff_pin G τ hinv haut hH1 u v huv).2 hpin⟩
+
+/-- Consumer: `ResidualPC` empties the D core (uses C0, C1, C2, C15, C16 and C11 of `CoreD`). -/
+theorem coreD_empty_of_residualPC (h : ResidualPC) :
+    ∀ (n : ℕ) (G : SimpleGraph (Fin n)), CoreD n G → False := fun n G hc =>
+  c11_of_coreD n G hc (h n G (posD_of_coreD n G hc))
+
+/-- Consumer down to the frozen D leaf statement.  **Conditional; not a closure.** -/
+theorem leafD_of_residualPC (h : ResidualPC) :
+    Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__r__r__r := by
+  obtain ⟨C, hS, hC⟩ := leaf_core_D
+  rw [hS]
+  intro n _ G hG
+  exact (coreD_empty_of_residualPC h n G ((hC n G).1 hG)).elim
+
+theorem leafD_of_residualPCOrb (h : ResidualPCOrb) :
+    Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__r__r__r :=
+  leafD_of_residualPC (residualPC_of_orb h)
+
+/-- One positive-conjunct graph outside PC+ contradicts the weak form. -/
+theorem not_residualPC_of_witness (n : ℕ) (G : SimpleGraph (Fin n)) (hp : PosD n G)
+    (h : ∀ u v : Fin n, u ≠ v → ¬ PCat G u v) : ¬ ResidualPC := fun hr => by
+  obtain ⟨u, v, huv, hpc⟩ := hr n G hp
+  exact h u v huv hpc
+
+/-- One positive-conjunct graph without a `TwoCardOrbP` pair contradicts the strong form. -/
+theorem not_residualPCOrb_of_witness (n : ℕ) (G : SimpleGraph (Fin n)) (hp : PosD n G)
+    (h : ∀ u v : Fin n, u ≠ v → ¬ TwoCardOrbP G u v) : ¬ ResidualPCOrb := fun hr => by
+  obtain ⟨u, v, huv, ho⟩ := hr n G hp
+  exact h u v huv ho
+
+/-! ### The trade: a necessary condition for a phantom at `u` -/
+
+/-- `u` has a degree trade: a neighbour `y` and a non-neighbour `y'` with `deg y = deg y' + 1`. -/
+def Trade (G : SimpleGraph (Fin n)) (u : Fin n) : Prop :=
+  ∃ y y' : Fin n, G.Adj u y ∧ ¬ G.Adj u y' ∧ y' ≠ u ∧
+    (G.neighborSet y).ncard = (G.neighborSet y').ncard + 1
+
+/-- A vertex without a trade is `TwoCardOrbP` against every `v` (no H1): the profile forces the
+re-extension to be `G` itself. -/
+theorem orbP_of_no_trade (G : SimpleGraph (Fin n)) (u v : Fin n) (h : ¬ Trade G u) :
+    TwoCardOrbP G u v := by
+  intro p q _ _ ψ N huN hprof _
+  by_cases hEq : reext G u N = G
+  · refine ⟨SimpleGraph.Iso.refl, fun x => ?_⟩
+    show G.Adj u x.1 ↔ x.1 ∈ N
+    rw [← reext_u G u N x.1 x.2, hEq]
+  · obtain ⟨y, y', h1, _, h3, h4, h5⟩ :=
+      phantom_deg_swap G (reext G u N) u (reext_off G u N) hprof hEq
+    have hy'u : y' ≠ u := fun e => (reext G u N).loopless.irrefl u (e ▸ h4)
+    exact (h ⟨y, y', h1, h3, hy'u, h5⟩).elim
+
+/-- Design constraint: a graph outside PC+ has a trade at every vertex (for `n ≥ 2`). -/
+theorem trade_of_no_pc (G : SimpleGraph (Fin n))
+    (h : ∀ u v : Fin n, u ≠ v → ¬ PCat G u v) (u v : Fin n) (huv : u ≠ v) : Trade G u := by
+  by_contra hno
+  exact h u v huv (pcat_of_detP G u v huv (detP_of_orbP G u v (orbP_of_no_trade G u v hno)))
+
+/-- PC+ is symmetric in the pair (the three hypotheses only see the unordered pair). -/
+theorem pcat_symm (G : SimpleGraph (Fin n)) (u v : Fin n) (h : PCat G u v) : PCat G v u := by
+  have hset : ({v, u}ᶜ : Set (Fin n)) = {u, v}ᶜ := by rw [Set.pair_comm]
+  intro K hprof hpt htwo
+  refine h K hprof ?_ ?_
+  · intro r s hrs hiso
+    exact hpt r s hrs (hset ▸ hiso)
+  · have e1 : twoSet K G u v = twoSet K G v u := by
+      unfold twoSet; rw [Set.pair_comm u v]
+    have e2 : twoSet G G u v = twoSet G G v u := by
+      unfold twoSet; rw [Set.pair_comm u v]
+    rw [e1, e2]; exact htwo
+
+/-! ### E twin (review r75 F3): the same residual on the dominating-edge line -/
+
+/-- The five positive conjuncts of the E leaf (C2 replaced by the dominating edge, verbatim). -/
+def PosE (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  G.Connected ∧ Gᶜ.Connected ∧
+    (∃ u v : Fin n, G.Adj u v ∧ ∀ x : Fin n, x = u ∨ x = v ∨ G.Adj x u ∨ G.Adj x v) ∧
+    (∃ τ : Fin n ≃ Fin n, (∀ x : Fin n, τ (τ x) = x) ∧
+      (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ H1w G τ) ∧
+    (∀ τ : Fin n ≃ Fin n, ((∀ x : Fin n, τ (τ x) = x) ∧
+      (∀ x y : Fin n, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ H1w G τ) →
+      ¬ (SimpleGraph.fromRel (fun i j : Fin n => i < τ i ∧ j < τ j ∧
+        ¬ (G.Adj i j ↔ G.Adj i (τ j)))).IsAcyclic)
+
+theorem posE_of_coreE (n : ℕ) (G : SimpleGraph (Fin n)) (h : CoreE n G) : PosE n G :=
+  ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩
+
+/-- Candidate Prop (E line): the positive E conjuncts force a PC+ pair. -/
+def ResidualPCE : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)), PosE n G → ∃ u v : Fin n, u ≠ v ∧ PCat G u v
+
+/-- Consumer down to the frozen E leaf statement.  **Conditional; not a closure.** -/
+theorem leafE_of_residualPCE (h : ResidualPCE) :
+    Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__dominating_edge_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rgd_conn__r__x__rest__r__r__r__r := by
+  obtain ⟨C, hS, hC⟩ := leaf_core_E
+  rw [hS]
+  intro n _ G hG
+  have hc := (hC n G).1 hG
+  exact (c11_of_coreE n G hc (h n G (posE_of_coreE n G hc))).elim
+
+end R77
+
+/-! ### ROUND 77, part 2: exactness of hypotheses (2) + (3), and the T0 reduction
+
+`two_mem_ptd`: under the pointed-count hypothesis (2) and the 2-card-count hypothesis (3) of PC+,
+EVERY ordered pair of `K` whose 2-card is isomorphic to `G - {u, v}` realises a pointed card
+`(G - r, s)` of the 2-card class of `{u, v}` (counting argument; no H1).
+`pcat_of_t0`: if the 2-card class of `{u, v}` consists of pointed copies of `(v, u)` or `(u, v)`
+(`ClassPtd`), then PC+ at `(u, v)` only depends on the automorphisms of the ONE 2-card
+`G - {u, v}` (`T0Orb`); no H1, no quantified graph. -/
+
+section R77b
+
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__slice_determined
+
+variable {n : ℕ}
+
+lemma ptd_ne {H G : SimpleGraph (Fin n)} {p : Fin n × Fin n} {r s : Fin n}
+    (h : p ∈ ptdSet H G r s) : r ≠ s := by
+  obtain ⟨hp, e, he⟩ := h
+  have hp2 : p.2 ∈ ({p.1}ᶜ : Set (Fin n)) := Set.mem_compl_singleton_iff.2 (Ne.symm hp)
+  have h1 : (e ⟨p.2, hp2⟩).1 = s := he ⟨p.2, hp2⟩ rfl
+  have h2 : (e ⟨p.2, hp2⟩).1 ≠ r := Set.mem_compl_singleton_iff.1 (e ⟨p.2, hp2⟩).2
+  rw [h1] at h2
+  exact Ne.symm h2
+
+lemma ptd_trans' {H G : SimpleGraph (Fin n)} {p : Fin n × Fin n} {r s r' s' : Fin n}
+    (h1 : p ∈ ptdSet H G r s) (h2 : ((r, s) : Fin n × Fin n) ∈ ptdSet G G r' s') :
+    p ∈ ptdSet H G r' s' := by
+  obtain ⟨hp, e, he⟩ := h1
+  obtain ⟨_, e', he'⟩ := h2
+  exact ⟨hp, e.trans e', fun z hz => he' (e z) (he z hz)⟩
+
+lemma ptd_join' {H G : SimpleGraph (Fin n)} {p : Fin n × Fin n} {r s r' s' : Fin n}
+    (h1 : p ∈ ptdSet H G r s) (h2 : p ∈ ptdSet H G r' s') :
+    ((r, s) : Fin n × Fin n) ∈ ptdSet G G r' s' := by
+  have hrs := ptd_ne h1
+  obtain ⟨hp, e, he⟩ := h1
+  obtain ⟨_, e', he'⟩ := h2
+  have hp2 : p.2 ∈ ({p.1}ᶜ : Set (Fin n)) := Set.mem_compl_singleton_iff.2 (Ne.symm hp)
+  have hs : (e ⟨p.2, hp2⟩).1 = s := he ⟨p.2, hp2⟩ rfl
+  refine ⟨hrs, e.symm.trans e', fun z hz => ?_⟩
+  have hz' : z = e ⟨p.2, hp2⟩ := Subtype.ext (hz.trans hs.symm)
+  rw [hz']
+  have hback : e.symm (e ⟨p.2, hp2⟩) = ⟨p.2, hp2⟩ := e.symm_apply_apply _
+  show (e' (e.symm (e ⟨p.2, hp2⟩))).1 = s'
+  rw [hback]
+  exact he' ⟨p.2, hp2⟩ rfl
+
+lemma ptd_refl' (G : SimpleGraph (Fin n)) {r s : Fin n} (hrs : r ≠ s) :
+    ((r, s) : Fin n × Fin n) ∈ ptdSet G G r s :=
+  ⟨hrs, SimpleGraph.Iso.refl, fun z hz => hz⟩
+
+/-- A pointed isomorphism of cards restricts to an isomorphism of 2-cards. -/
+lemma two_of_ptd {H G : SimpleGraph (Fin n)} {p : Fin n × Fin n} {r s : Fin n}
+    (h : p ∈ ptdSet H G r s) :
+    Nonempty (H.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g G.induce ({r, s}ᶜ : Set (Fin n))) := by
+  classical
+  obtain ⟨hp, e, he⟩ := h
+  have hp2 : p.2 ∈ ({p.1}ᶜ : Set (Fin n)) := Set.mem_compl_singleton_iff.2 (Ne.symm hp)
+  have h1 : extE e p.1 = r := extE_a e
+  have h2 : extE e p.2 = s := by
+    rw [extE_ne e (Ne.symm hp)]
+    exact he ⟨p.2, hp2⟩ rfl
+  refine ⟨isoOn (G := H) (H := G) (extE e) _ _ (fun x => ?_) (fun x y hx hy => ?_)⟩
+  · simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
+    constructor
+    · rintro ⟨a, b⟩
+      exact ⟨fun h => a ((extE e).injective (h.trans h1.symm)),
+        fun h => b ((extE e).injective (h.trans h2.symm))⟩
+    · rintro ⟨a, b⟩
+      exact ⟨fun h => a (h ▸ h1), fun h => b (h ▸ h2)⟩
+  · simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hx hy
+    exact extE_adj e x y hx.1 hy.1
+
+lemma ncard_eq_card_filter {α : Type*} [Fintype α] (S : Set α) [DecidablePred (· ∈ S)] :
+    S.ncard = (Finset.univ.filter (fun x => x ∈ S)).card := by
+  rw [← Set.ncard_coe_finset]
+  congr 1
+  ext x
+  simp
+
+/-- **Exactness of (2) + (3).**  Every 2-card copy of `G - {u, v}` in `K` sits in a pointed card
+of the class. -/
+theorem two_mem_ptd (G K : SimpleGraph (Fin n)) (u v : Fin n) (hpt : PCpointed G K u v)
+    (htwo : (twoSet K G u v).ncard = (twoSet G G u v).ncard) :
+    ∀ p ∈ twoSet K G u v, ∃ r s : Fin n, r ≠ s ∧
+      Nonempty (G.induce ({r, s}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) ∧
+      p ∈ ptdSet K G r s := by
+  classical
+  set T : Finset (Fin n × Fin n) := Finset.univ.filter (fun t => t ∈ twoSet G G u v) with hT
+  have hTmem : ∀ t : Fin n × Fin n, t ∈ T ↔ t.1 ≠ t.2 ∧
+      Nonempty (G.induce ({t.1, t.2}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) := by
+    intro t; simp [hT]
+  -- the class of a point of `H`
+  let cl : SimpleGraph (Fin n) → Fin n × Fin n → Finset (Fin n × Fin n) :=
+    fun H p => T.filter (fun t => p ∈ ptdSet H G t.1 t.2)
+  have hcl : ∀ (H : SimpleGraph (Fin n)) (p t : Fin n × Fin n),
+      t ∈ cl H p ↔ t ∈ T ∧ p ∈ ptdSet H G t.1 t.2 := by
+    intro H p t; simp [cl]
+  -- closure of T under pointed isomorphism
+  have hTcl : ∀ t₀ ∈ T, ∀ t : Fin n × Fin n, t ∈ ptdSet G G t₀.1 t₀.2 → t ∈ T := by
+    intro t₀ ht₀ t ht
+    obtain ⟨_, ⟨f⟩⟩ := (hTmem t₀).1 ht₀
+    obtain ⟨g⟩ := two_of_ptd ht
+    exact (hTmem t).2 ⟨ht.1, ⟨g.trans f⟩⟩
+  -- F2: a point of the pointed type `t₀` has class `cl G t₀`
+  have hF2 : ∀ (H : SimpleGraph (Fin n)) (p t₀ : Fin n × Fin n), t₀ ∈ T →
+      p ∈ ptdSet H G t₀.1 t₀.2 → cl H p = cl G t₀ := by
+    intro H p t₀ ht₀ hp
+    ext t
+    rw [hcl, hcl]
+    constructor
+    · rintro ⟨ht, hpt'⟩
+      exact ⟨ht, ptd_join' hp hpt'⟩
+    · rintro ⟨ht, h⟩
+      exact ⟨ht, ptd_trans' hp h⟩
+  have hself : ∀ t₀ ∈ T, t₀ ∈ cl G t₀ := fun t₀ ht₀ =>
+    (hcl G t₀ t₀).2 ⟨ht₀, ptd_refl' G ((hTmem t₀).1 ht₀).1⟩
+  let UK : Finset (Fin n × Fin n) :=
+    Finset.univ.filter (fun p => ∃ t ∈ T, p ∈ ptdSet K G t.1 t.2)
+  have hUK : ∀ p : Fin n × Fin n, p ∈ UK ↔ ∃ t ∈ T, p ∈ ptdSet K G t.1 t.2 := by
+    intro p; simp [UK]
+  let C : Finset (Finset (Fin n × Fin n)) := T.image (cl G)
+  have hmapK : ∀ p ∈ UK, cl K p ∈ C := by
+    intro p hp
+    obtain ⟨t₀, ht₀, hp0⟩ := (hUK p).1 hp
+    exact Finset.mem_image.2 ⟨t₀, ht₀, (hF2 K p t₀ ht₀ hp0).symm⟩
+  have hmapG : ∀ t ∈ T, cl G t ∈ C := fun t ht => Finset.mem_image.2 ⟨t, ht, rfl⟩
+  have hfib : ∀ c ∈ C, (UK.filter (fun p => cl K p = c)).card = (T.filter (fun t => cl G t = c)).card := by
+    intro c hc
+    obtain ⟨t₀, ht₀, rfl⟩ := Finset.mem_image.1 hc
+    have e1 : UK.filter (fun p => cl K p = cl G t₀) =
+        Finset.univ.filter (fun p => p ∈ ptdSet K G t₀.1 t₀.2) := by
+      ext p
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      constructor
+      · rintro ⟨_, h⟩
+        have := hself t₀ ht₀
+        rw [← h, hcl] at this
+        exact this.2
+      · intro h
+        exact ⟨(hUK p).2 ⟨t₀, ht₀, h⟩, hF2 K p t₀ ht₀ h⟩
+    have e2 : T.filter (fun t => cl G t = cl G t₀) =
+        Finset.univ.filter (fun p => p ∈ ptdSet G G t₀.1 t₀.2) := by
+      ext t
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+      constructor
+      · rintro ⟨_, h⟩
+        have := hself t₀ ht₀
+        rw [← h, hcl] at this
+        exact this.2
+      · intro h
+        exact ⟨hTcl t₀ ht₀ t h, hF2 G t t₀ ht₀ h⟩
+    rw [e1, e2, ← ncard_eq_card_filter, ← ncard_eq_card_filter]
+    obtain ⟨h1, h2⟩ := (hTmem t₀).1 ht₀
+    exact hpt t₀.1 t₀.2 h1 h2
+  have hcard : UK.card = T.card := by
+    rw [Finset.card_eq_sum_card_fiberwise hmapK, Finset.card_eq_sum_card_fiberwise hmapG]
+    exact Finset.sum_congr rfl hfib
+  -- UK ⊆ twoSet K G u v
+  let TK : Finset (Fin n × Fin n) := Finset.univ.filter (fun t => t ∈ twoSet K G u v)
+  have hsub : UK ⊆ TK := by
+    intro p hp
+    obtain ⟨t₀, ht₀, hp0⟩ := (hUK p).1 hp
+    obtain ⟨_, ⟨f⟩⟩ := (hTmem t₀).1 ht₀
+    obtain ⟨g⟩ := two_of_ptd hp0
+    simp only [TK, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact ⟨hp0.1, ⟨g.trans f⟩⟩
+  have hTK : TK.card = T.card := by
+    rw [← ncard_eq_card_filter, ← ncard_eq_card_filter]
+    exact htwo
+  have heq : UK = TK := Finset.eq_of_subset_of_card_le hsub (by rw [hTK, hcard])
+  intro p hp
+  have hpU : p ∈ UK := by
+    rw [heq]
+    simp only [TK, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact hp
+  obtain ⟨t₀, ht₀, hp0⟩ := (hUK p).1 hpU
+  exact ⟨t₀.1, t₀.2, ((hTmem t₀).1 ht₀).1, ((hTmem t₀).1 ht₀).2, hp0⟩
+
+/-- The 2-card class of `{u, v}` consists of pointed copies of `(v, u)` or of `(u, v)`
+(G-only; holds for the pair itself and its mate under any automorphism). -/
+def ClassPtd (G : SimpleGraph (Fin n)) (u v : Fin n) : Prop :=
+  ∀ r s : Fin n, r ≠ s →
+    Nonempty (G.induce ({r, s}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n))) →
+    ((r, s) : Fin n × Fin n) ∈ ptdSet G G v u ∨ ((r, s) : Fin n × Fin n) ∈ ptdSet G G u v
+
+/-- The T0 clause (G-only, ONE 2-card): every automorphism `ρ` of `G - {u, v}` whose pulled-back
+trace of `N(u)` (or of `N(v)`) completes to a profile-compatible `N` is harmless. -/
+def T0Orb (G : SimpleGraph (Fin n)) (u v : Fin n) : Prop :=
+  ∀ ρ : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)),
+  ∀ N : Set (Fin n), u ∉ N → PCprofile G (reext G u N) →
+    ((∀ x : ({u, v}ᶜ : Set (Fin n)), G.Adj u (ρ x).1 ↔ x.1 ∈ N) ∨
+     (∀ x : ({u, v}ᶜ : Set (Fin n)), G.Adj v (ρ x).1 ↔ x.1 ∈ N)) →
+    ∃ φ : G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({u}ᶜ : Set (Fin n)),
+      ∀ x : ({u}ᶜ : Set (Fin n)), G.Adj u (φ x).1 ↔ x.1 ∈ N
+
+/-- **T0 reduction** (every graph, no H1): on a pair with a pointed 2-card class, PC+ follows from
+the T0 clause. -/
+theorem pcat_of_t0 (G : SimpleGraph (Fin n)) (u v : Fin n) (huv : u ≠ v)
+    (hc : ClassPtd G u v) (ht : T0Orb G u v) : PCat G u v := by
+  classical
+  intro K hprof hpt htwo
+  have h1 := hpt u v huv ⟨SimpleGraph.Iso.refl⟩
+  have hpos : 0 < (ptdSet G G u v).ncard :=
+    (Set.ncard_pos).2 ⟨(u, v), huv, SimpleGraph.Iso.refl, fun z hz => hz⟩
+  have hne : (ptdSet K G u v).Nonempty := by
+    rw [← Set.ncard_pos]
+    omega
+  obtain ⟨⟨p1, p2⟩, _, e, _⟩ := hne
+  obtain ⟨K', ⟨θ⟩, hagree⟩ := relabel e
+  have hσ := iso_cards θ
+  have hprof' := profile_iso θ hprof
+  have hpt' : PCpointed G K' u v := fun r s hrs hiso => by
+    rw [census_A (M := G) θ.toEquiv hσ r s]
+    exact hpt r s hrs hiso
+  have htwo' : (twoSet K' G u v).ncard = (twoSet G G u v).ncard := by
+    rw [census_F (M := G) θ.toEquiv hσ u v]
+    exact htwo
+  have mem2 : ∀ x : Fin n, x ∈ ({u, v}ᶜ : Set (Fin n)) ↔ x ≠ u ∧ x ≠ v := by intro x; simp
+  have hmem : ((v, u) : Fin n × Fin n) ∈ twoSet K' G u v := by
+    refine ⟨Ne.symm huv, ⟨isoOn (G := K') (H := G) (Equiv.refl (Fin n)) _ _ (fun x => ?_)
+      (fun x y hx hy => ?_)⟩⟩
+    · simp [or_comm]
+    · simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hx hy
+      exact (hagree x y hx.2 hy.2).symm
+  obtain ⟨r, s, hrs, hiso, hp⟩ := two_mem_ptd G K' u v hpt' htwo' _ hmem
+  have hN : K' = reext G u (K'.neighborSet u) := eq_reext G K' u hagree
+  have huN : u ∉ K'.neighborSet u := fun h => K'.loopless.irrefl u h
+  have hu1 : u ∈ ({v}ᶜ : Set (Fin n)) := Set.mem_compl_singleton_iff.2 huv
+  have key : ∀ (c : Fin n) (e3 : K'.induce ({v}ᶜ : Set (Fin n)) ≃g G.induce ({c}ᶜ : Set (Fin n)))
+      (d : Fin n), ({c, d} : Set (Fin n)) = {u, v} → (e3 ⟨u, hu1⟩).1 = d →
+      ∃ ρ : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)),
+        ∀ x : ({u, v}ᶜ : Set (Fin n)), G.Adj d (ρ x).1 ↔ x.1 ∈ K'.neighborSet u := by
+    intro c e3 d hcd he3
+    have hv : extE e3 v = c := extE_a e3
+    have hu : extE e3 u = d := by rw [extE_ne e3 huv]; exact he3
+    have himg : ∀ x : Fin n, extE e3 x ∈ ({c, d} : Set (Fin n)) ↔ x ∈ ({u, v} : Set (Fin n)) := by
+      intro x
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+      constructor
+      · rintro (h | h)
+        · exact Or.inr ((extE e3).injective (h.trans hv.symm))
+        · exact Or.inl ((extE e3).injective (h.trans hu.symm))
+      · rintro (h | h)
+        · exact Or.inr (by rw [h]; exact hu)
+        · exact Or.inl (by rw [h]; exact hv)
+    have hCD : ∀ x : Fin n, x ∈ ({u, v}ᶜ : Set (Fin n)) ↔ extE e3 x ∈ ({u, v}ᶜ : Set (Fin n)) := by
+      intro x
+      rw [Set.mem_compl_iff, Set.mem_compl_iff, ← himg x, hcd]
+    have hadj : ∀ x y : Fin n, x ∈ ({u, v}ᶜ : Set (Fin n)) → y ∈ ({u, v}ᶜ : Set (Fin n)) →
+        (G.Adj (extE e3 x) (extE e3 y) ↔ G.Adj x y) := by
+      intro x y hx hy
+      rw [mem2] at hx hy
+      rw [extE_adj e3 x y hx.2 hy.2]
+      exact hagree x y hx.1 hy.1
+    refine ⟨isoOn (G := G) (H := G) (extE e3) _ _ hCD hadj, fun x => ?_⟩
+    have hx := (mem2 x.1).1 x.2
+    show G.Adj d (extE e3 x.1) ↔ K'.Adj u x.1
+    rw [← hu]
+    exact extE_adj e3 u x.1 huv hx.2
+  have fin : ∀ ρ : G.induce ({u, v}ᶜ : Set (Fin n)) ≃g G.induce ({u, v}ᶜ : Set (Fin n)),
+      ((∀ x : ({u, v}ᶜ : Set (Fin n)), G.Adj u (ρ x).1 ↔ x.1 ∈ K'.neighborSet u) ∨
+       (∀ x : ({u, v}ᶜ : Set (Fin n)), G.Adj v (ρ x).1 ↔ x.1 ∈ K'.neighborSet u)) →
+      Nonempty (G ≃g K) := by
+    intro ρ hρ
+    obtain ⟨φ, hφ⟩ := ht ρ (K'.neighborSet u) huN (hN ▸ hprof') hρ
+    obtain ⟨f⟩ := iso_of_orbit G K' u hagree φ hφ
+    exact ⟨f.trans θ.symm⟩
+  rcases hc r s hrs hiso with h | h
+  · obtain ⟨_, e3, he3⟩ := ptd_trans' hp h
+    obtain ⟨ρ, hρ⟩ := key v e3 u (Set.pair_comm v u) (he3 ⟨u, hu1⟩ rfl)
+    exact fin ρ (Or.inl hρ)
+  · obtain ⟨_, e3, he3⟩ := ptd_trans' hp h
+    obtain ⟨ρ, hρ⟩ := key u e3 v rfl (he3 ⟨u, hu1⟩ rfl)
+    exact fin ρ (Or.inr hρ)
+
+/-- Candidate Prop: the positive D conjuncts force a pair with a pointed 2-card class and the T0
+clause.  It implies `ResidualPC` (`residualPC_of_t0`) and quantifies over the automorphisms of one
+2-card only. -/
+def ResidualT0 : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)), PosD n G →
+    ∃ u v : Fin n, u ≠ v ∧ ClassPtd G u v ∧ T0Orb G u v
+
+theorem residualPC_of_t0 (h : ResidualT0) : ResidualPC := fun n G hp => by
+  obtain ⟨u, v, huv, hc, ht⟩ := h n G hp
+  exact ⟨u, v, huv, pcat_of_t0 G u v huv hc ht⟩
+
+theorem leafD_of_residualT0 (h : ResidualT0) :
+    Recon.Statements.S_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__r__r__r :=
+  leafD_of_residualPC (residualPC_of_t0 h)
+
+end R77b
+
+#print axioms Recon.Scratch.R73Leaf.posD_of_coreD
+#print axioms Recon.Scratch.R73Leaf.residualPC_of_orb
+#print axioms Recon.Scratch.R73Leaf.residualPCOrb_iff_detP
+#print axioms Recon.Scratch.R73Leaf.residualPC_iff_pin
+#print axioms Recon.Scratch.R73Leaf.coreD_empty_of_residualPC
+#print axioms Recon.Scratch.R73Leaf.leafD_of_residualPC
+#print axioms Recon.Scratch.R73Leaf.leafD_of_residualPCOrb
+#print axioms Recon.Scratch.R73Leaf.not_residualPC_of_witness
+#print axioms Recon.Scratch.R73Leaf.not_residualPCOrb_of_witness
+#print axioms Recon.Scratch.R73Leaf.orbP_of_no_trade
+#print axioms Recon.Scratch.R73Leaf.trade_of_no_pc
+#print axioms Recon.Scratch.R73Leaf.pcat_symm
+#print axioms Recon.Scratch.R73Leaf.ptd_ne
+#print axioms Recon.Scratch.R73Leaf.ptd_trans'
+#print axioms Recon.Scratch.R73Leaf.ptd_join'
+#print axioms Recon.Scratch.R73Leaf.two_of_ptd
+#print axioms Recon.Scratch.R73Leaf.two_mem_ptd
+#print axioms Recon.Scratch.R73Leaf.pcat_of_t0
+#print axioms Recon.Scratch.R73Leaf.residualPC_of_t0
+#print axioms Recon.Scratch.R73Leaf.leafD_of_residualT0
+#print axioms Recon.Scratch.R73Leaf.posE_of_coreE
+#print axioms Recon.Scratch.R73Leaf.leafE_of_residualPCE
+
+end Recon.Scratch.R73Leaf
