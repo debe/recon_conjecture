@@ -1,0 +1,728 @@
+import Mathlib
+import Recon.Basic
+
+/-!
+r80, line PAIR: the pair step of the coloured induction frame.  Scratch only; nothing here is a
+gate verdict.
+
+Candidate Props (definitions, copied verbatim from `Recon/Scratch/r79_traces/ColRC.lean`):
+`ColHypo`, `ColIso`, `ColRC`, `GColHypo`, `GColIso`, `GColRC`.  `GColRC` is an UNPROVED
+assumption wherever it appears as a hypothesis; it is not known to follow from the conjecture.
+
+Theorems proved here:
+* `gColHypo_induce`   restriction of card maps to the complement of a set kept by every card map;
+* `iso_extend_pair`   extension of a doubly coloured isomorphism over the two deleted vertices;
+* `pair_step_type`, `pairStep`   set-wise pair step from `GColRC pairSwap`;
+* `colHypo_of_gauge_id`   the deleted colour is forced when no card applies a gauge;
+* `pair_step_tau_type`, `pairStepTau`   when the pair is an orbit of involutive automorphisms
+  matched by `σ`, plain `ColRC` suffices (no gauged hypothesis);
+* `pairColumn_of_iso`, `iso_iff_pairColumn`   the existence form of the trigger is a restatement.
+-/
+
+namespace Recon.Scratch.r80_pair
+
+open SimpleGraph Recon
+
+universe u v
+
+/-! ## Definitions copied verbatim from r79 `ColRC.lean` -/
+
+section defs
+
+variable {V : Type u} {W : Type v}
+
+def ColHypo (G : SimpleGraph V) (c : V → ℕ) (H : SimpleGraph W) (d : W → ℕ) : Prop :=
+  ∃ σ : V ≃ W, (∀ x, d (σ x) = c x) ∧
+    ∀ x : V, ∃ e : card G x ≃g card H (σ x), ∀ y, d (e y).1 = c y.1
+
+def ColIso (G : SimpleGraph V) (c : V → ℕ) (H : SimpleGraph W) (d : W → ℕ) : Prop :=
+  ∃ e : G ≃g H, ∀ y, d (e y) = c y
+
+def ColRC (n : ℕ) : Prop :=
+  ∀ (G H : SimpleGraph (Fin n)) (c d : Fin n → ℕ), ColHypo G c H d → ColIso G c H d
+
+def GColHypo (s : ℕ → ℕ) (G : SimpleGraph V) (c : V → ℕ) (H : SimpleGraph W) (d : W → ℕ) :
+    Prop :=
+  ∃ σ : V ≃ W, ∀ x : V, ∃ e : card G x ≃g card H (σ x),
+    (∀ y, d (e y).1 = c y.1) ∨ (∀ y, d (e y).1 = s (c y.1))
+
+def GColIso (s : ℕ → ℕ) (G : SimpleGraph V) (c : V → ℕ) (H : SimpleGraph W) (d : W → ℕ) :
+    Prop :=
+  ∃ e : G ≃g H, (∀ y, d (e y) = c y) ∨ (∀ y, d (e y) = s (c y))
+
+def GColRC (s : ℕ → ℕ) (n : ℕ) : Prop :=
+  ∀ (G H : SimpleGraph (Fin n)) (c d : Fin n → ℕ), GColHypo s G c H d → GColIso s G c H d
+
+end defs
+
+section main
+
+open Classical
+
+variable {V W : Type}
+
+/-! ## Card maps in permutation form -/
+
+/-- `F z = z'` and `F` is an isomorphism from the card `G - z` onto the card `K - z'`. -/
+def CardEq (G : SimpleGraph V) (K : SimpleGraph W) (z : V) (z' : W) (F : V ≃ W) : Prop :=
+  F z = z' ∧ ∀ a b, a ≠ z → b ≠ z → (K.Adj (F a) (F b) ↔ G.Adj a b)
+
+/-- A card isomorphism of `Recon.Basic`, extended by `z ↦ z'`. -/
+noncomputable def extCard {G : SimpleGraph V} {K : SimpleGraph W} {z : V} {z' : W}
+    (e : card G z ≃g card K z') : V ≃ W where
+  toFun a := if h : a = z then z' else (e ⟨a, h⟩).1
+  invFun b := if h : b = z' then z else (e.symm ⟨b, h⟩).1
+  left_inv a := by
+    by_cases h : a = z
+    · simp [h]
+    · have h2 : (e ⟨a, h⟩).1 ≠ z' := (e ⟨a, h⟩).2
+      simp [h, h2]
+  right_inv b := by
+    by_cases h : b = z'
+    · simp [h]
+    · have h2 : (e.symm ⟨b, h⟩).1 ≠ z := (e.symm ⟨b, h⟩).2
+      simp [h, h2]
+
+lemma extCard_ne {G : SimpleGraph V} {K : SimpleGraph W} {z : V} {z' : W}
+    (e : card G z ≃g card K z') (a : V) (h : a ≠ z) : extCard e a = (e ⟨a, h⟩).1 := by
+  simp [extCard, h]
+
+lemma extCard_cardEq {G : SimpleGraph V} {K : SimpleGraph W} {z : V} {z' : W}
+    (e : card G z ≃g card K z') : CardEq G K z z' (extCard e) := by
+  refine ⟨by simp [extCard], fun a b ha hb => ?_⟩
+  rw [extCard_ne e a ha, extCard_ne e b hb]
+  exact e.map_rel_iff (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)
+
+/-! ## Restriction to the complement of a set kept by every card map -/
+
+/-- **Anchor restriction (set form).**  `A` is the complement of the anchor set on the `G` side,
+`B` on the `K` side, `ρ` matches them.  If for every `z ∈ A` some card map at `(z, ρ z)` maps `A`
+onto `B` and carries the colouring `c` to `d`, or to `d` up to the gauge `s`, then the coloured
+graphs induced on `A` and `B` are gauged-hypomorphic. -/
+theorem gColHypo_induce (s : ℕ → ℕ) (G : SimpleGraph V) (K : SimpleGraph W) (A : Set V)
+    (B : Set W) (c : V → ℕ) (d : W → ℕ) (ρ : A ≃ B)
+    (h : ∀ z : A, ∃ F : V ≃ W, F z.1 = (ρ z).1 ∧ (∀ v, F v ∈ B ↔ v ∈ A) ∧
+      (∀ a b, a ∈ A → b ∈ A → a ≠ z.1 → b ≠ z.1 → (K.Adj (F a) (F b) ↔ G.Adj a b)) ∧
+      ((∀ v, v ∈ A → v ≠ z.1 → d (F v) = c v) ∨ (∀ v, v ∈ A → v ≠ z.1 → d (F v) = s (c v)))) :
+    GColHypo s (G.induce A) (fun a => c a.1) (K.induce B) (fun b => d b.1) := by
+  refine ⟨ρ, fun z => ?_⟩
+  obtain ⟨F, hz, hAB, hadj, hcol⟩ := h z
+  have key1 : ∀ t : ({z}ᶜ : Set A), F t.1.1 ∈ B := fun t => (hAB _).mpr t.1.2
+  have key2 : ∀ t : ({z}ᶜ : Set A), (⟨F t.1.1, key1 t⟩ : B) ∈ ({ρ z}ᶜ : Set B) := by
+    intro t ht
+    have h1 : F t.1.1 = (ρ z).1 := congrArg Subtype.val ht
+    rw [← hz] at h1
+    exact t.2 (Subtype.ext (F.injective h1))
+  have key3 : ∀ t : ({ρ z}ᶜ : Set B), F.symm t.1.1 ∈ A := fun t =>
+    (hAB _).mp (by rw [Equiv.apply_symm_apply]; exact t.1.2)
+  have key4 : ∀ t : ({ρ z}ᶜ : Set B), (⟨F.symm t.1.1, key3 t⟩ : A) ∈ ({z}ᶜ : Set A) := by
+    intro t ht
+    have h1 : F.symm t.1.1 = z.1 := congrArg Subtype.val ht
+    have h2 : t.1.1 = (ρ z).1 := by rw [← hz, ← h1, Equiv.apply_symm_apply]
+    exact t.2 (Subtype.ext h2)
+  let e : card (G.induce A) z ≃g card (K.induce B) (ρ z) :=
+    { toFun := fun t => ⟨⟨F t.1.1, key1 t⟩, key2 t⟩
+      invFun := fun t => ⟨⟨F.symm t.1.1, key3 t⟩, key4 t⟩
+      left_inv := fun t => Subtype.ext (Subtype.ext (F.symm_apply_apply _))
+      right_inv := fun t => Subtype.ext (Subtype.ext (F.apply_symm_apply _))
+      map_rel_iff' := by
+        intro a b
+        exact hadj a.1.1 b.1.1 a.1.2 b.1.2 (fun h => a.2 (Subtype.ext h))
+          (fun h => b.2 (Subtype.ext h)) }
+  refine ⟨e, ?_⟩
+  rcases hcol with hc | hc
+  · left
+    intro y
+    exact hc y.1.1 y.1.2 (fun h => y.2 (Subtype.ext h))
+  · right
+    intro y
+    exact hc y.1.1 y.1.2 (fun h => y.2 (Subtype.ext h))
+
+/-! ## The pair colouring -/
+
+/-- Colour of a vertex relative to the pair `(x, y)`: bit 0 = adjacent to `x`, bit 1 = adjacent
+to `y`. -/
+noncomputable def pairCol (G : SimpleGraph V) (x y : V) : V → ℕ :=
+  fun v => (if G.Adj x v then 1 else 0) + (if G.Adj y v then 2 else 0)
+
+/-- The gauge of the pair step: exchange `only x` (1) and `only y` (2). -/
+def pairSwap : ℕ → ℕ := fun m => if m = 1 then 2 else if m = 2 then 1 else m
+
+lemma pairCol_eq_iff (G : SimpleGraph V) (K : SimpleGraph W) (x y v : V) (x' y' w : W) :
+    pairCol K x' y' w = pairCol G x y v ↔
+      ((K.Adj x' w ↔ G.Adj x v) ∧ (K.Adj y' w ↔ G.Adj y v)) := by
+  unfold pairCol
+  by_cases h1 : K.Adj x' w <;> by_cases h2 : G.Adj x v <;> by_cases h3 : K.Adj y' w <;>
+    by_cases h4 : G.Adj y v <;> simp [h1, h2, h3, h4]
+
+lemma pairCol_swap_iff (G : SimpleGraph V) (K : SimpleGraph W) (x y v : V) (x' y' w : W) :
+    pairCol K x' y' w = pairSwap (pairCol G x y v) ↔
+      ((K.Adj x' w ↔ G.Adj y v) ∧ (K.Adj y' w ↔ G.Adj x v)) := by
+  unfold pairCol pairSwap
+  by_cases h1 : K.Adj x' w <;> by_cases h2 : G.Adj x v <;> by_cases h3 : K.Adj y' w <;>
+    by_cases h4 : G.Adj y v <;> simp [h1, h2, h3, h4]
+
+/-! ## Extension over the two deleted vertices -/
+
+/-- An isomorphism of the pair-deleted graphs that matches adjacency to `x` with adjacency to
+`x'` and adjacency to `y` with adjacency to `y'` extends by `x ↦ x'`, `y ↦ y'`. -/
+theorem iso_extend_pair (G : SimpleGraph V) (K : SimpleGraph W) (A : Set V) (B : Set W)
+    (x y : V) (x' y' : W) (hA : ∀ v, v ∈ A ↔ v ≠ x ∧ v ≠ y) (hB : ∀ w, w ∈ B ↔ w ≠ x' ∧ w ≠ y')
+    (hxy : x ≠ y) (hxy' : x' ≠ y') (hadj : K.Adj x' y' ↔ G.Adj x y)
+    (e : G.induce A ≃g K.induce B)
+    (hx : ∀ v : A, K.Adj x' (e v).1 ↔ G.Adj x v.1)
+    (hy : ∀ v : A, K.Adj y' (e v).1 ↔ G.Adj y v.1) : Nonempty (G ≃g K) := by
+  let f : V → W := fun v =>
+    if hvx : v = x then x' else if hvy : v = y then y' else (e ⟨v, (hA v).mpr ⟨hvx, hvy⟩⟩).1
+  have fx : f x = x' := by simp [f]
+  have fy : f y = y' := by simp [f, hxy.symm]
+  have fo : ∀ v (h1 : v ≠ x) (h2 : v ≠ y), f v = (e ⟨v, (hA v).mpr ⟨h1, h2⟩⟩).1 :=
+    fun v h1 h2 => by simp [f, h1, h2]
+  have fne : ∀ v (h1 : v ≠ x) (h2 : v ≠ y), f v ≠ x' ∧ f v ≠ y' := fun v h1 h2 => by
+    rw [fo v h1 h2]
+    exact (hB _).mp (e _).2
+  have hf : Function.Bijective f := by
+    constructor
+    · intro a b hab
+      by_cases ha1 : a = x
+      · by_cases hb1 : b = x
+        · rw [ha1, hb1]
+        · by_cases hb2 : b = y
+          · rw [ha1, hb2, fx, fy] at hab
+            exact absurd hab hxy'
+          · rw [ha1, fx] at hab
+            exact absurd hab.symm (fne b hb1 hb2).1
+      · by_cases ha2 : a = y
+        · by_cases hb1 : b = x
+          · rw [ha2, hb1, fx, fy] at hab
+            exact absurd hab.symm hxy'
+          · by_cases hb2 : b = y
+            · rw [ha2, hb2]
+            · rw [ha2, fy] at hab
+              exact absurd hab.symm (fne b hb1 hb2).2
+        · by_cases hb1 : b = x
+          · rw [hb1, fx] at hab
+            exact absurd hab (fne a ha1 ha2).1
+          · by_cases hb2 : b = y
+            · rw [hb2, fy] at hab
+              exact absurd hab (fne a ha1 ha2).2
+            · rw [fo a ha1 ha2, fo b hb1 hb2] at hab
+              exact congrArg Subtype.val (e.injective (Subtype.ext hab))
+    · intro w
+      by_cases hw1 : w = x'
+      · exact ⟨x, by rw [fx, hw1]⟩
+      · by_cases hw2 : w = y'
+        · exact ⟨y, by rw [fy, hw2]⟩
+        · have hwB : w ∈ B := (hB w).mpr ⟨hw1, hw2⟩
+          have hm := (hA _).mp (e.symm ⟨w, hwB⟩).2
+          refine ⟨(e.symm ⟨w, hwB⟩).1, ?_⟩
+          rw [fo _ hm.1 hm.2]
+          simp
+  refine ⟨{ toEquiv := Equiv.ofBijective f hf, map_rel_iff' := ?_ }⟩
+  intro a b
+  show K.Adj (f a) (f b) ↔ G.Adj a b
+  by_cases ha1 : a = x
+  · by_cases hb1 : b = x
+    · rw [ha1, hb1]; simp
+    · by_cases hb2 : b = y
+      · rw [ha1, hb2, fx, fy]; exact hadj
+      · rw [ha1, fx, fo b hb1 hb2]; exact hx ⟨b, _⟩
+  · by_cases ha2 : a = y
+    · by_cases hb1 : b = x
+      · rw [ha2, hb1, fx, fy, adj_comm, adj_comm G]; exact hadj
+      · by_cases hb2 : b = y
+        · rw [ha2, hb2]; simp
+        · rw [ha2, fy, fo b hb1 hb2]; exact hy ⟨b, _⟩
+    · by_cases hb1 : b = x
+      · rw [hb1, fx, fo a ha1 ha2, adj_comm, adj_comm G]; exact hx ⟨a, _⟩
+      · by_cases hb2 : b = y
+        · rw [hb2, fy, fo a ha1 ha2, adj_comm, adj_comm G]; exact hy ⟨a, _⟩
+        · rw [fo a ha1 ha2, fo b hb1 hb2]
+          exact e.map_rel_iff (a := ⟨a, _⟩) (b := ⟨b, _⟩)
+
+/-! ## Type-generic forms of the candidate Props, and transport from `Fin n` -/
+
+def ColRCType (n : ℕ) : Prop :=
+  ∀ (V W : Type) [Finite V] [Finite W], Nat.card V = n →
+    ∀ (G : SimpleGraph V) (H : SimpleGraph W) (c : V → ℕ) (d : W → ℕ),
+      ColHypo G c H d → ColIso G c H d
+
+def GColRCType (s : ℕ → ℕ) (n : ℕ) : Prop :=
+  ∀ (V W : Type) [Finite V] [Finite W], Nat.card V = n →
+    ∀ (G : SimpleGraph V) (H : SimpleGraph W) (c : V → ℕ) (d : W → ℕ),
+      GColHypo s G c H d → GColIso s G c H d
+
+/-- An isomorphism restricts to the cards (copied from r79 `ColRC.lean`). -/
+def cardIsoOfIso {V1 V2 : Type} {G1 : SimpleGraph V1} {G2 : SimpleGraph V2} (a : G1 ≃g G2)
+    (x : V1) : card G1 x ≃g card G2 (a x) where
+  toFun y := ⟨a y.1, fun h => y.2 (a.injective h)⟩
+  invFun y := ⟨a.symm y.1, fun h => y.2 (by
+    have h2 := congrArg a (show a.symm y.1 = x from h)
+    rw [RelIso.apply_symm_apply] at h2
+    exact h2)⟩
+  left_inv y := Subtype.ext (by simp)
+  right_inv y := Subtype.ext (by simp)
+  map_rel_iff' := by
+    intro y y'
+    exact a.map_rel_iff (a := y.1) (b := y'.1)
+
+/-- Gauged coloured hypomorphism is invariant under coloured relabelling of both graphs. -/
+theorem gColHypo_congr (s : ℕ → ℕ) {V1 V2 W1 W2 : Type} {G1 : SimpleGraph V1}
+    {G2 : SimpleGraph V2} {H1 : SimpleGraph W1} {H2 : SimpleGraph W2} (a : G1 ≃g G2)
+    (b : H1 ≃g H2) {c1 : V1 → ℕ} {c2 : V2 → ℕ} {d1 : W1 → ℕ} {d2 : W2 → ℕ}
+    (hc : ∀ x, c2 (a x) = c1 x) (hd : ∀ y, d2 (b y) = d1 y)
+    (h : GColHypo s G1 c1 H1 d1) : GColHypo s G2 c2 H2 d2 := by
+  obtain ⟨σ, hcard⟩ := h
+  refine ⟨a.symm.toEquiv.trans (σ.trans b.toEquiv), ?_⟩
+  intro x
+  obtain ⟨e, he⟩ := hcard (a.symm x)
+  refine ⟨((cardIsoOfIso a.symm x).trans e).trans (cardIsoOfIso b (σ (a.symm x))), ?_⟩
+  have hc' : ∀ y : ({x}ᶜ : Set V2), c1 (a.symm y.1) = c2 y.1 := fun y => by
+    rw [← hc (a.symm y.1), RelIso.apply_symm_apply]
+  rcases he with he | he
+  · left
+    intro y
+    show d2 (b (e ⟨a.symm y.1, _⟩).1) = c2 y.1
+    rw [hd, he]
+    exact hc' y
+  · right
+    intro y
+    show d2 (b (e ⟨a.symm y.1, _⟩).1) = s (c2 y.1)
+    rw [hd, he]
+    exact congrArg s (hc' y)
+
+/-- The `Fin n` gauged statement gives the type-generic one. -/
+theorem gColRCType_of_gColRC {s : ℕ → ℕ} {n : ℕ} (h : GColRC s n) : GColRCType s n := by
+  intro V W _ _ hV G H c d hyp
+  have hW : Nat.card W = n := by
+    obtain ⟨σ, -⟩ := hyp
+    rw [← Nat.card_congr σ, hV]
+  let a : V ≃ Fin n := Finite.equivFinOfCardEq hV
+  let b : W ≃ Fin n := Finite.equivFinOfCardEq hW
+  have key := h (G.map a.toEmbedding) (H.map b.toEmbedding) (c ∘ a.symm) (d ∘ b.symm)
+    (gColHypo_congr s (Iso.map a G) (Iso.map b H) (fun x => by simp [Iso.map])
+      (fun y => by simp [Iso.map]) hyp)
+  obtain ⟨e, he⟩ := key
+  refine ⟨((Iso.map a G).trans e).trans (Iso.map b H).symm, ?_⟩
+  rcases he with he | he
+  · left
+    intro y
+    have h1 := he (a y)
+    simp only [Function.comp_apply, Equiv.symm_apply_apply] at h1
+    show d (b.symm (e (a y))) = c y
+    exact h1
+  · right
+    intro y
+    have h1 := he (a y)
+    simp only [Function.comp_apply, Equiv.symm_apply_apply] at h1
+    show d (b.symm (e (a y))) = s (c y)
+    exact h1
+
+/-- Coloured hypomorphism is invariant under coloured relabelling (copied from r79). -/
+theorem colHypo_congr {V1 V2 W1 W2 : Type} {G1 : SimpleGraph V1} {G2 : SimpleGraph V2}
+    {H1 : SimpleGraph W1} {H2 : SimpleGraph W2} (a : G1 ≃g G2) (b : H1 ≃g H2)
+    {c1 : V1 → ℕ} {c2 : V2 → ℕ} {d1 : W1 → ℕ} {d2 : W2 → ℕ}
+    (hc : ∀ x, c2 (a x) = c1 x) (hd : ∀ y, d2 (b y) = d1 y)
+    (h : ColHypo G1 c1 H1 d1) : ColHypo G2 c2 H2 d2 := by
+  obtain ⟨σ, hσ, hcard⟩ := h
+  refine ⟨a.symm.toEquiv.trans (σ.trans b.toEquiv), ?_, ?_⟩
+  · intro x
+    show d2 (b (σ (a.symm x))) = c2 x
+    rw [hd, hσ, ← hc (a.symm x), RelIso.apply_symm_apply]
+  · intro x
+    obtain ⟨e, he⟩ := hcard (a.symm x)
+    refine ⟨((cardIsoOfIso a.symm x).trans e).trans (cardIsoOfIso b (σ (a.symm x))), ?_⟩
+    intro y
+    show d2 (b (e ⟨a.symm y.1, _⟩).1) = c2 y.1
+    rw [hd, he]
+    show c1 (a.symm y.1) = c2 y.1
+    rw [← hc (a.symm y.1), RelIso.apply_symm_apply]
+
+/-- The `Fin n` statement gives the type-generic one (copied from r79). -/
+theorem colRCType_of_colRC {n : ℕ} (h : ColRC n) : ColRCType n := by
+  intro V W _ _ hV G H c d hyp
+  have hW : Nat.card W = n := by
+    obtain ⟨σ, -, -⟩ := hyp
+    rw [← Nat.card_congr σ, hV]
+  let a : V ≃ Fin n := Finite.equivFinOfCardEq hV
+  let b : W ≃ Fin n := Finite.equivFinOfCardEq hW
+  have key := h (G.map a.toEmbedding) (H.map b.toEmbedding) (c ∘ a.symm) (d ∘ b.symm)
+    (colHypo_congr (Iso.map a G) (Iso.map b H) (fun x => by simp [Iso.map])
+      (fun y => by simp [Iso.map]) hyp)
+  obtain ⟨e, he⟩ := key
+  refine ⟨((Iso.map a G).trans e).trans (Iso.map b H).symm, ?_⟩
+  intro y
+  have h1 := he (a y)
+  simp only [Function.comp_apply, Equiv.symm_apply_apply] at h1
+  show d (b.symm (e (a y))) = c y
+  exact h1
+
+/-! ## The set-wise pair step from the gauged hypothesis -/
+
+lemma card_pair_compl [Finite V] {m : ℕ} (hV : Nat.card V = m + 2) (x y : V) (hxy : x ≠ y) :
+    Nat.card ({x, y}ᶜ : Set V) = m := by
+  have := Set.ncard_add_ncard_compl ({x, y} : Set V)
+  rw [Set.ncard_pair hxy, hV] at this
+  rw [Nat.card_coe_set_eq]
+  omega
+
+/-- A card map that keeps the pair as a set maps the complement of the pair onto the complement
+of the image pair. -/
+lemma compl_pair_iff (F : V ≃ W) (x y : V) (x' y' : W)
+    (h : (F x = x' ∧ F y = y') ∨ (F x = y' ∧ F y = x')) (v : V) :
+    F v ∈ ({x', y'}ᶜ : Set W) ↔ v ∈ ({x, y}ᶜ : Set V) := by
+  simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
+  rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · rw [← h1, ← h2]
+    simp [F.injective.eq_iff]
+  · rw [← h1, ← h2]
+    simp [F.injective.eq_iff, and_comm]
+
+/-- **Pair step, type-generic.**  `GColRCType pairSwap m` is an unproved hypothesis.  If every
+card map at a vertex off the pair `{x, y}` sends the pair onto `{σ x, σ y}` (in either order, the
+order may change from card to card), then `G ≅ K`.  Only the cards off the pair are used. -/
+theorem pair_step_type {m : ℕ} (ih : GColRCType pairSwap m) [Finite V] [Finite W]
+    (hV : Nat.card V = m + 2) (G : SimpleGraph V) (K : SimpleGraph W) (σ : V ≃ W) (x y : V)
+    (hxy : x ≠ y) (hz : ∃ z, z ≠ x ∧ z ≠ y)
+    (h : ∀ z, z ≠ x → z ≠ y → ∃ F : V ≃ W, CardEq G K z (σ z) F ∧
+      ((F x = σ x ∧ F y = σ y) ∨ (F x = σ y ∧ F y = σ x))) : Nonempty (G ≃g K) := by
+  have hσxy : σ x ≠ σ y := fun h' => hxy (σ.injective h')
+  -- adjacency inside the pair, from one card off the pair
+  have hadj : K.Adj (σ x) (σ y) ↔ G.Adj x y := by
+    obtain ⟨z, hzx, hzy⟩ := hz
+    obtain ⟨F, ⟨-, hF⟩, hp⟩ := h z hzx hzy
+    have := hF x y (Ne.symm hzx) (Ne.symm hzy)
+    rcases hp with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · rwa [h1, h2] at this
+    · rwa [h1, h2, adj_comm] at this
+  let ρ : ({x, y}ᶜ : Set V) ≃ ({σ x, σ y}ᶜ : Set W) := σ.subtypeEquiv (fun a => by
+    simp [σ.injective.eq_iff])
+  have hyp : GColHypo pairSwap (G.induce ({x, y}ᶜ : Set V)) (fun a => pairCol G x y a.1)
+      (K.induce ({σ x, σ y}ᶜ : Set W)) (fun b => pairCol K (σ x) (σ y) b.1) := by
+    refine gColHypo_induce pairSwap G K _ _ _ _ ρ (fun z => ?_)
+    have hzm : z.1 ≠ x ∧ z.1 ≠ y := by
+      have h0 : z.1 ∈ ({x, y}ᶜ : Set V) := z.2
+      simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at h0
+      exact h0
+    obtain ⟨F, ⟨hFz, hF⟩, hp⟩ := h z.1 hzm.1 hzm.2
+    refine ⟨F, hFz, compl_pair_iff F x y (σ x) (σ y) hp, fun a b _ _ ha hb => hF a b ha hb, ?_⟩
+    rcases hp with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · left
+      intro v _ hv
+      rw [pairCol_eq_iff]
+      refine ⟨?_, ?_⟩
+      · rw [← h1]; exact hF x v (Ne.symm hzm.1) hv
+      · rw [← h2]; exact hF y v (Ne.symm hzm.2) hv
+    · right
+      intro v _ hv
+      rw [pairCol_swap_iff]
+      refine ⟨?_, ?_⟩
+      · rw [← h2]; exact hF y v (Ne.symm hzm.2) hv
+      · rw [← h1]; exact hF x v (Ne.symm hzm.1) hv
+  obtain ⟨e, he⟩ := ih _ _ (card_pair_compl hV x y hxy) _ _ _ _ hyp
+  rcases he with he | he
+  · refine iso_extend_pair G K _ _ x y (σ x) (σ y) (fun v => by simp [not_or])
+      (fun w => by simp [not_or]) hxy hσxy hadj e ?_ ?_
+    · intro v
+      exact ((pairCol_eq_iff G K x y v.1 (σ x) (σ y) (e v).1).mp (he v)).1
+    · intro v
+      exact ((pairCol_eq_iff G K x y v.1 (σ x) (σ y) (e v).1).mp (he v)).2
+  · refine iso_extend_pair G K _ _ x y (σ y) (σ x) (fun v => by simp [not_or])
+      (fun w => by simp [not_or, and_comm]) hxy (Ne.symm hσxy)
+      (by rw [adj_comm]; exact hadj) e ?_ ?_
+    · intro v
+      exact ((pairCol_swap_iff G K x y v.1 (σ x) (σ y) (e v).1).mp (he v)).2
+    · intro v
+      exact ((pairCol_swap_iff G K x y v.1 (σ x) (σ y) (e v).1).mp (he v)).1
+
+/-- **Pair step, `Fin` form, with the card isomorphisms of `Recon.Basic`.**
+`GColRC pairSwap m` is an unproved hypothesis. -/
+theorem pairStep (m : ℕ) (hm : 1 ≤ m) (ih : GColRC pairSwap m)
+    (G K : SimpleGraph (Fin (m + 2))) (σ : Fin (m + 2) ≃ Fin (m + 2)) (x y : Fin (m + 2))
+    (hxy : x ≠ y)
+    (h : ∀ z (hzx : z ≠ x) (hzy : z ≠ y), ∃ e : card G z ≃g card K (σ z),
+      (((e ⟨x, Ne.symm hzx⟩).1 = σ x ∧ (e ⟨y, Ne.symm hzy⟩).1 = σ y) ∨
+        ((e ⟨x, Ne.symm hzx⟩).1 = σ y ∧ (e ⟨y, Ne.symm hzy⟩).1 = σ x))) :
+    Nonempty (G ≃g K) := by
+  refine pair_step_type (gColRCType_of_gColRC ih) (by simp) G K σ x y hxy ?_ ?_
+  · have hc : 2 < Fintype.card (Fin (m + 2)) := by simp; omega
+    obtain ⟨p, q, r, hpq, hpr, hqr⟩ := Fintype.two_lt_card_iff.mp hc
+    by_cases hp : p = x
+    · by_cases hq : q = y
+      · exact ⟨r, fun h' => hpr (hp.trans h'.symm), fun h' => hqr (hq.trans h'.symm)⟩
+      · exact ⟨q, fun h' => hpq (hp.trans h'.symm), hq⟩
+    · by_cases hp' : p = y
+      · by_cases hq : q = x
+        · exact ⟨r, fun h' => hqr (hq.trans h'.symm), fun h' => hpr (hp'.trans h'.symm)⟩
+        · exact ⟨q, hq, fun h' => hpq (hp'.trans h'.symm)⟩
+      · exact ⟨p, hp, hp'⟩
+  · intro z hzx hzy
+    obtain ⟨e, he⟩ := h z hzx hzy
+    refine ⟨extCard e, extCard_cardEq e, ?_⟩
+    rw [extCard_ne e x (Ne.symm hzx), extCard_ne e y (Ne.symm hzy)]
+    exact he
+
+/-! ## The deleted colour is forced when no card applies a gauge -/
+
+/-- If every card map keeps colours and there are at least two vertices, the vertex bijection
+keeps colours as well (count each colour class).  So the hypothesis of `ColRC` without its first
+clause is the same hypothesis. -/
+theorem colHypo_of_cards [Finite V] [Finite W] {G : SimpleGraph V} {H : SimpleGraph W}
+    {c : V → ℕ} {d : W → ℕ} (σ : V ≃ W) (h2 : ∃ a b : V, a ≠ b)
+    (h : ∀ x : V, ∃ e : card G x ≃g card H (σ x), ∀ y, d (e y).1 = c y.1) :
+    ColHypo G c H d := by
+  refine ⟨σ, ?_, h⟩
+  intro x
+  by_contra hne
+  have hcount : ∀ z, ({v | c v = c x} \ {z}).ncard = ({w | d w = c x} \ {σ z}).ncard := by
+    intro z
+    obtain ⟨e, he⟩ := h z
+    refine Set.ncard_congr (fun y hy => (e ⟨y, hy.2⟩).1) ?_ ?_ ?_
+    · intro y hy
+      exact ⟨(he ⟨y, hy.2⟩).trans hy.1, (e ⟨y, hy.2⟩).2⟩
+    · intro a b ha hb hab
+      exact congrArg Subtype.val (e.injective (Subtype.ext hab))
+    · intro w hw
+      refine ⟨(e.symm ⟨w, hw.2⟩).1, ⟨?_, (e.symm ⟨w, hw.2⟩).2⟩, ?_⟩
+      · have h1 := he (e.symm ⟨w, hw.2⟩)
+        rw [RelIso.apply_symm_apply] at h1
+        show c (e.symm ⟨w, hw.2⟩).1 = c x
+        rw [← h1]
+        exact hw.1
+      · simp
+  have hxA : x ∈ {v | c v = c x} := rfl
+  have hxB : σ x ∉ {w | d w = c x} := hne
+  have hx := hcount x
+  rw [Set.ncard_sdiff_singleton_of_mem hxA, Set.sdiff_singleton_eq_self hxB] at hx
+  have pA : 0 < ({v | c v = c x} : Set V).ncard :=
+    (Set.ncard_pos (s := {v | c v = c x})).mpr ⟨x, hxA⟩
+  have hall : ∀ z, z ∈ {v | c v = c x} ∧ σ z ∉ {w | d w = c x} := by
+    intro z
+    have hz := hcount z
+    by_cases h1 : z ∈ {v | c v = c x} <;> by_cases h2 : σ z ∈ {w | d w = c x}
+    · have pB : 0 < ({w | d w = c x} : Set W).ncard :=
+        (Set.ncard_pos (s := {w | d w = c x})).mpr ⟨σ z, h2⟩
+      rw [Set.ncard_sdiff_singleton_of_mem h1, Set.ncard_sdiff_singleton_of_mem h2] at hz
+      omega
+    · exact ⟨h1, h2⟩
+    · have pB : 0 < ({w | d w = c x} : Set W).ncard :=
+        (Set.ncard_pos (s := {w | d w = c x})).mpr ⟨σ z, h2⟩
+      rw [Set.sdiff_singleton_eq_self h1, Set.ncard_sdiff_singleton_of_mem h2] at hz
+      omega
+    · rw [Set.sdiff_singleton_eq_self h1, Set.sdiff_singleton_eq_self h2] at hz
+      omega
+  have hB0 : ({w | d w = c x} : Set W) = ∅ := by
+    ext w
+    simp only [Set.mem_empty_iff_false, iff_false]
+    intro hw
+    have := (hall (σ.symm w)).2
+    rw [Equiv.apply_symm_apply] at this
+    exact this hw
+  obtain ⟨a, b, hab⟩ := h2
+  have h1lt : 1 < ({v | c v = c x} : Set V).ncard :=
+    (Set.one_lt_ncard_iff (s := {v | c v = c x})).mpr ⟨a, b, (hall a).1, (hall b).1, hab⟩
+  rw [hB0, Set.ncard_empty] at hx
+  omega
+
+/-! ## The pair step for an orbit of involutive automorphisms: plain `ColRC` suffices -/
+
+/-- **Pair step for an orbit `{x, τ x}`, type-generic.**  `τ` is an involutive automorphism of
+`G`, `τ'` an automorphism of `K`, and `σ` intertwines them (`σ τ = τ' σ`; under integral H1 this
+is `τ' = σ τ σ⁻¹`, an automorphism of `K` by `deck_h1`, r77).  If every card map off the orbit
+keeps the orbit as a set, then `G ≅ K`, from the PLAIN coloured hypothesis `ColRCType m`:
+a card map that swaps the orbit is replaced by `τ' ∘ F`, a card map at `(z, σ (τ z))` that fixes
+it pointwise. -/
+theorem pair_step_tau_type {m : ℕ} (hm : 2 ≤ m) (ih : ColRCType m) [Finite V] [Finite W]
+    (hV : Nat.card V = m + 2) (G : SimpleGraph V) (K : SimpleGraph W) (σ : V ≃ W)
+    (τ : V ≃ V) (τ' : W ≃ W) (hτ : ∀ v, τ (τ v) = v)
+    (hτG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b) (hτK : ∀ a b, K.Adj (τ' a) (τ' b) ↔ K.Adj a b)
+    (hστ : ∀ v, σ (τ v) = τ' (σ v)) (x : V) (hx : τ x ≠ x)
+    (h : ∀ z, z ≠ x → z ≠ τ x → ∃ F : V ≃ W, CardEq G K z (σ z) F ∧
+      ((F x = σ x ∧ F (τ x) = σ (τ x)) ∨ (F x = σ (τ x) ∧ F (τ x) = σ x))) :
+    Nonempty (G ≃g K) := by
+  have hxy : x ≠ τ x := Ne.symm hx
+  have hσxy : σ x ≠ σ (τ x) := fun h' => hxy (σ.injective h')
+  -- vertices whose card has a map fixing the orbit pointwise
+  let Aid : V → Prop := fun z => ∃ F : V ≃ W, CardEq G K z (σ z) F ∧ F x = σ x ∧ F (τ x) = σ (τ x)
+  have hAτ : ∀ z, Aid z → Aid (τ z) := by
+    rintro z ⟨F, ⟨hFz, hF⟩, h1, h2⟩
+    refine ⟨τ.trans (F.trans τ'), ⟨?_, ?_⟩, ?_, ?_⟩
+    · show τ' (F (τ (τ z))) = σ (τ z)
+      rw [hτ, hFz, hστ]
+    · intro a b ha hb
+      show K.Adj (τ' (F (τ a))) (τ' (F (τ b))) ↔ G.Adj a b
+      rw [hτK, hF (τ a) (τ b) (fun h' => ha (by rw [← h', hτ])) (fun h' => hb (by rw [← h', hτ])),
+        hτG]
+    · show τ' (F (τ x)) = σ x
+      rw [h2, ← hστ, hτ]
+    · show τ' (F (τ (τ x))) = σ (τ x)
+      rw [hτ, h1, ← hστ]
+  have hπ : Function.Involutive (fun v : V => if Aid v then v else τ v) := by
+    intro v
+    by_cases hv : Aid v
+    · simp [hv]
+    · have hv' : ¬ Aid (τ v) := fun h' => hv (by have := hAτ _ h'; rwa [hτ] at this)
+      simp [hv, hv', hτ]
+  let π : V ≃ V := Function.Involutive.toPerm _ hπ
+  have hπa : ∀ v, Aid v → π v = v := fun v hv => by simp [π, hv]
+  have hπn : ∀ v, ¬ Aid v → π v = τ v := fun v hv => by simp [π, hv]
+  have hπpair : ∀ a, (π a = x ∨ π a = τ x) ↔ (a = x ∨ a = τ x) := by
+    intro a
+    by_cases ha : Aid a
+    · rw [hπa a ha]
+    · rw [hπn a ha]
+      constructor
+      · rintro (h' | h')
+        · right; rw [← h', hτ]
+        · left; exact τ.injective h'
+      · rintro (h' | h')
+        · right; rw [h']
+        · left; rw [h', hτ]
+  let ρ0 : V ≃ W := π.trans σ
+  let ρ : ({x, τ x}ᶜ : Set V) ≃ ({σ x, σ (τ x)}ᶜ : Set W) := ρ0.subtypeEquiv (fun a => by
+    show a ∈ ({x, τ x}ᶜ : Set V) ↔ σ (π a) ∈ ({σ x, σ (τ x)}ᶜ : Set W)
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, σ.injective.eq_iff]
+    rw [hπpair])
+  -- every card off the orbit has a map along `ρ0` fixing the orbit pointwise
+  have key : ∀ z, z ≠ x → z ≠ τ x → ∃ F : V ≃ W, CardEq G K z (ρ0 z) F ∧
+      F x = σ x ∧ F (τ x) = σ (τ x) := by
+    intro z hzx hzy
+    by_cases hz : Aid z
+    · obtain ⟨F, hc, h1, h2⟩ := hz
+      refine ⟨F, ?_, h1, h2⟩
+      have : ρ0 z = σ z := by show σ (π z) = σ z; rw [hπa z ⟨F, hc, h1, h2⟩]
+      rw [this]
+      exact hc
+    · obtain ⟨F, ⟨hFz, hF⟩, hp⟩ := h z hzx hzy
+      rcases hp with hid | hsw
+      · exact absurd ⟨F, ⟨hFz, hF⟩, hid.1, hid.2⟩ hz
+      · refine ⟨F.trans τ', ⟨?_, ?_⟩, ?_, ?_⟩
+        · show τ' (F z) = σ (π z)
+          rw [hπn z hz, hFz, hστ]
+        · intro a b ha hb
+          show K.Adj (τ' (F a)) (τ' (F b)) ↔ G.Adj a b
+          rw [hτK, hF a b ha hb]
+        · show τ' (F x) = σ x
+          rw [hsw.1, ← hστ, hτ]
+        · show τ' (F (τ x)) = σ (τ x)
+          rw [hsw.2, ← hστ]
+  have hcardA : Nat.card ({x, τ x}ᶜ : Set V) = m := card_pair_compl hV x (τ x) hxy
+  obtain ⟨z0, z1, hz01⟩ : ∃ a b : ({x, τ x}ᶜ : Set V), a ≠ b := by
+    have : Nontrivial ({x, τ x}ᶜ : Set V) :=
+      Finite.one_lt_card_iff_nontrivial.mp (by rw [hcardA]; omega)
+    exact exists_pair_ne _
+  have hmem : ∀ z : ({x, τ x}ᶜ : Set V), z.1 ≠ x ∧ z.1 ≠ τ x := by
+    intro z
+    have h0 : z.1 ∈ ({x, τ x}ᶜ : Set V) := z.2
+    simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at h0
+    exact h0
+  have hadj : K.Adj (σ x) (σ (τ x)) ↔ G.Adj x (τ x) := by
+    obtain ⟨F, ⟨-, hF⟩, h1, h2⟩ := key z0.1 (hmem z0).1 (hmem z0).2
+    have := hF x (τ x) (Ne.symm (hmem z0).1) (Ne.symm (hmem z0).2)
+    rwa [h1, h2] at this
+  have hg : GColHypo id (G.induce ({x, τ x}ᶜ : Set V)) (fun a => pairCol G x (τ x) a.1)
+      (K.induce ({σ x, σ (τ x)}ᶜ : Set W)) (fun b => pairCol K (σ x) (σ (τ x)) b.1) := by
+    refine gColHypo_induce id G K _ _ _ _ ρ (fun z => ?_)
+    obtain ⟨F, ⟨hFz, hF⟩, h1, h2⟩ := key z.1 (hmem z).1 (hmem z).2
+    refine ⟨F, hFz, compl_pair_iff F x (τ x) (σ x) (σ (τ x)) (Or.inl ⟨h1, h2⟩),
+      fun a b _ _ ha hb => hF a b ha hb, Or.inl ?_⟩
+    intro v _ hv
+    rw [pairCol_eq_iff]
+    refine ⟨?_, ?_⟩
+    · rw [← h1]; exact hF x v (Ne.symm (hmem z).1) hv
+    · rw [← h2]; exact hF (τ x) v (Ne.symm (hmem z).2) hv
+  obtain ⟨ρ', hρ'⟩ := hg
+  have hyp : ColHypo (G.induce ({x, τ x}ᶜ : Set V)) (fun a => pairCol G x (τ x) a.1)
+      (K.induce ({σ x, σ (τ x)}ᶜ : Set W)) (fun b => pairCol K (σ x) (σ (τ x)) b.1) :=
+    colHypo_of_cards ρ' ⟨z0, z1, hz01⟩ (fun z => by
+      obtain ⟨e, he⟩ := hρ' z
+      exact ⟨e, he.elim id (fun h' => h')⟩)
+  obtain ⟨e, he⟩ := ih _ _ hcardA _ _ _ _ hyp
+  refine iso_extend_pair G K _ _ x (τ x) (σ x) (σ (τ x)) (fun v => by simp [not_or])
+    (fun w => by simp [not_or]) hxy hσxy hadj e ?_ ?_
+  · intro v
+    exact ((pairCol_eq_iff G K x (τ x) v.1 (σ x) (σ (τ x)) (e v).1).mp (he v)).1
+  · intro v
+    exact ((pairCol_eq_iff G K x (τ x) v.1 (σ x) (σ (τ x)) (e v).1).mp (he v)).2
+
+/-- **Pair step for an orbit, `Fin` form, with the card isomorphisms of `Recon.Basic`.**
+The hypothesis is plain coloured reconstruction two orders down. -/
+theorem pairStepTau (m : ℕ) (hm : 2 ≤ m) (ih : ColRC m) (G K : SimpleGraph (Fin (m + 2)))
+    (σ τ τ' : Fin (m + 2) ≃ Fin (m + 2)) (hτ : ∀ v, τ (τ v) = v)
+    (hτG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b) (hτK : ∀ a b, K.Adj (τ' a) (τ' b) ↔ K.Adj a b)
+    (hστ : ∀ v, σ (τ v) = τ' (σ v)) (x : Fin (m + 2)) (hx : τ x ≠ x)
+    (h : ∀ z (hzx : z ≠ x) (hzy : z ≠ τ x), ∃ e : card G z ≃g card K (σ z),
+      (((e ⟨x, Ne.symm hzx⟩).1 = σ x ∧ (e ⟨τ x, Ne.symm hzy⟩).1 = σ (τ x)) ∨
+        ((e ⟨x, Ne.symm hzx⟩).1 = σ (τ x) ∧ (e ⟨τ x, Ne.symm hzy⟩).1 = σ x))) :
+    Nonempty (G ≃g K) := by
+  refine pair_step_tau_type hm (colRCType_of_colRC ih) (by simp) G K σ τ τ' hτ hτG hτK hστ x hx ?_
+  intro z hzx hzy
+  obtain ⟨e, he⟩ := h z hzx hzy
+  refine ⟨extCard e, extCard_cardEq e, ?_⟩
+  rw [extCard_ne e x (Ne.symm hzx), extCard_ne e (τ x) (Ne.symm hzy)]
+  exact he
+
+/-! ## The existence form of the trigger is a restatement -/
+
+/-- The column trigger in existence form: some vertex matching, some pair and some choice of one
+card map per vertex off the pair, all keeping the pair as a set. -/
+def PairColumn (G : SimpleGraph V) (K : SimpleGraph W) : Prop :=
+  ∃ (σ : V ≃ W) (x y : V), x ≠ y ∧ ∀ z, z ≠ x → z ≠ y → ∃ F : V ≃ W, CardEq G K z (σ z) F ∧
+    ((F x = σ x ∧ F y = σ y) ∨ (F x = σ y ∧ F y = σ x))
+
+/-- An isomorphism satisfies the trigger at every pair (restriction to the cards). -/
+theorem pairColumn_of_iso {G : SimpleGraph V} {K : SimpleGraph W} (φ : G ≃g K) (x y : V)
+    (hxy : x ≠ y) : PairColumn G K :=
+  ⟨φ.toEquiv, x, y, hxy, fun _ _ _ =>
+    ⟨φ.toEquiv, ⟨rfl, fun _ _ _ _ => φ.map_rel_iff⟩, Or.inl ⟨rfl, rfl⟩⟩⟩
+
+/-- **Restatement check.**  Given the (unproved) gauged hypothesis two orders down, the existence
+form of the column trigger is equivalent to `G ≅ K`.  It is not a weaker obligation. -/
+theorem iso_iff_pairColumn (m : ℕ) (hm : 1 ≤ m) (ih : GColRC pairSwap m)
+    (G K : SimpleGraph (Fin (m + 2))) : Nonempty (G ≃g K) ↔ PairColumn G K := by
+  constructor
+  · rintro ⟨φ⟩
+    exact pairColumn_of_iso φ 0 1 (by
+      intro h'
+      have := congrArg Fin.val h'
+      simp at this)
+  · rintro ⟨σ, x, y, hxy, h⟩
+    refine pair_step_type (gColRCType_of_gColRC ih) (by simp) G K σ x y hxy ?_ h
+    have hc : 2 < Fintype.card (Fin (m + 2)) := by simp; omega
+    obtain ⟨p, q, r, hpq, hpr, hqr⟩ := Fintype.two_lt_card_iff.mp hc
+    by_cases hp : p = x
+    · by_cases hq : q = y
+      · exact ⟨r, fun h' => hpr (hp.trans h'.symm), fun h' => hqr (hq.trans h'.symm)⟩
+      · exact ⟨q, fun h' => hpq (hp.trans h'.symm), hq⟩
+    · by_cases hp' : p = y
+      · by_cases hq : q = x
+        · exact ⟨r, fun h' => hqr (hq.trans h'.symm), fun h' => hpr (hp'.trans h'.symm)⟩
+        · exact ⟨q, hq, fun h' => hpq (hp'.trans h'.symm)⟩
+      · exact ⟨p, hp, hp'⟩
+
+/-- Skeleton: what remains of the conjecture in the pair frame.  Both hypotheses are open:
+`GColRC pairSwap` at every order `≥ 3` is not known to follow from the conjecture, and the trigger
+`PairColumn` is, given the first, a restatement of the conclusion (`iso_iff_pairColumn`). -/
+theorem rc_of_pairColumn (hG : ∀ m, 3 ≤ m → GColRC pairSwap m)
+    (hsmall : ∀ n, 3 ≤ n → n ≤ 4 → ∀ G : SimpleGraph (Fin n), Reconstructible G)
+    (hcol : ∀ n, 5 ≤ n → ∀ G K : SimpleGraph (Fin n), Hypomorphic G K → PairColumn G K) :
+    ReconstructionConjecture := by
+  intro n hn G K hGK
+  rcases Nat.lt_or_ge n 5 with h5 | h5
+  · exact hsmall n hn (by omega) G K hGK
+  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
+    exact (iso_iff_pairColumn m (by omega) (hG m (by omega)) G K).mpr (hcol _ h5 G K hGK)
+
+end main
+
+end Recon.Scratch.r80_pair
+
+#print axioms Recon.Scratch.r80_pair.gColHypo_induce
+#print axioms Recon.Scratch.r80_pair.iso_extend_pair
+#print axioms Recon.Scratch.r80_pair.pair_step_type
+#print axioms Recon.Scratch.r80_pair.pairStep
+#print axioms Recon.Scratch.r80_pair.colHypo_of_cards
+#print axioms Recon.Scratch.r80_pair.pair_step_tau_type
+#print axioms Recon.Scratch.r80_pair.pairStepTau
+#print axioms Recon.Scratch.r80_pair.iso_iff_pairColumn
+#print axioms Recon.Scratch.r80_pair.rc_of_pairColumn

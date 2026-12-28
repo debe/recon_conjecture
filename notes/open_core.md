@@ -216,3 +216,8 @@ E-cyc. D-noH1 and E-noH1 stay parked until a new formal reduction is on the tabl
   Whole-deck composition and the whole-map walk system are both restatements
   (`iso_iff_comp_one`, `tame_iff_apexHagosDet`); walk data at one card cannot tell a hypomorph map
   from a card automorphism.
+
+- Rounds 79–80 (local compiles, nothing checked): cross-field technique search in openai/math gave
+  no fundable idea. Coloured induction is equivalent to the conjecture (`rc_iff_colRC`) and helps
+  only at a vertex or τ-orbit that every card map keeps; no leaf conjunct supplies one, and
+  C19^5 − v satisfies the positive conjuncts without one.

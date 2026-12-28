@@ -1,0 +1,343 @@
+import Mathlib
+import Recon.Basic
+
+/-!
+Round 79 triage. Local compile only; nothing here is checked.
+1. FC holds (short proof), and for a non-twin pair "two card maps agree on a separating frame"
+   is equivalent to `G ≃g K`.
+2. For a matching twist, "some card map is orbitwise on a separating frame" is equivalent to
+   "some card map is orbitwise", so the frame version of `CardOrbitwiseOn` is a restatement.
+-/
+
+namespace Recon.Scratch.R79Triage
+
+open SimpleGraph
+
+variable {n : ℕ}
+
+def Separates (G : SimpleGraph (Fin n)) (B : Set (Fin n)) : Prop :=
+  ∀ u v : Fin n, u ∉ B → v ∉ B → (∀ b ∈ B, G.Adj u b ↔ G.Adj v b) → u = v
+
+def FrameContinuation : Prop :=
+  ∀ (n : ℕ) (G K : SimpleGraph (Fin n)) (z w z' w' : Fin n), z ≠ w →
+    ∀ (fz : Recon.card G z ≃g Recon.card K z') (fw : Recon.card G w ≃g Recon.card K w')
+      (B : Set (Fin n)) (hz : z ∉ B) (hw : w ∉ B),
+      Separates G B →
+      (∀ (b : Fin n) (hb : b ∈ B),
+        ((fz ⟨b, fun h => hz (h ▸ hb)⟩ : ({z'}ᶜ : Set (Fin n))) : Fin n)
+          = ((fw ⟨b, fun h => hw (h ▸ hb)⟩ : ({w'}ᶜ : Set (Fin n))) : Fin n)) →
+      G.edgeSet.ncard = K.edgeSet.ncard →
+      Nonempty (G ≃g K)
+
+/-- A card isomorphism as a total injective map sending the hole to the hole. -/
+lemma total (G K : SimpleGraph (Fin n)) (z z' : Fin n) (f : Recon.card G z ≃g Recon.card K z') :
+    ∃ a : Fin n → Fin n, Function.Injective a ∧ a z = z' ∧
+      (∀ v (h : v ≠ z), a v = (f ⟨v, h⟩).1) ∧
+      (∀ u v, u ≠ z → v ≠ z → (K.Adj (a u) (a v) ↔ G.Adj u v)) := by
+  classical
+  let a : Fin n → Fin n := fun v => if h : v = z then z' else (f ⟨v, h⟩).1
+  have hz : a z = z' := by simp [a]
+  have hv : ∀ v (h : v ≠ z), a v = (f ⟨v, h⟩).1 := fun v h => by simp [a, h]
+  refine ⟨a, ?_, hz, hv, ?_⟩
+  · intro u v huv
+    by_cases hu : u = z <;> by_cases hw : v = z
+    · rw [hu, hw]
+    · subst hu; rw [hz, hv v hw] at huv
+      exact absurd huv.symm (f ⟨v, hw⟩).2
+    · subst hw; rw [hz, hv u hu] at huv
+      exact absurd huv (f ⟨u, hu⟩).2
+    · rw [hv u hu, hv v hw] at huv
+      exact congrArg Subtype.val (f.injective (Subtype.ext huv))
+  · intro u v hu hw
+    rw [hv u hu, hv v hw]
+    exact f.map_rel_iff (a := ⟨u, hu⟩) (b := ⟨v, hw⟩)
+
+/-- One step of continuation. -/
+lemma cont (G K : SimpleGraph (Fin n)) (B : Set (Fin n)) (hs : Separates G B) (z w w' : Fin n)
+    (a b : Fin n → Fin n) (ha : Function.Injective a) (hb : Function.Injective b)
+    (hzB : z ∉ B) (hwB : w ∉ B) (hbw : b w = w')
+    (ea : ∀ u v, u ≠ z → v ≠ z → (K.Adj (a u) (a v) ↔ G.Adj u v))
+    (eb : ∀ u v, u ≠ w → v ≠ w → (K.Adj (b u) (b v) ↔ G.Adj u v))
+    (hab : ∀ c ∈ B, a c = b c) (u : Fin n) (huz : u ≠ z) (huB : u ∉ B) :
+    b u = a u ∨ a u = w' := by
+  obtain ⟨v, hv⟩ := (Finite.injective_iff_surjective.mp hb) (a u)
+  by_cases hvw : v = w
+  · right; rw [← hv, hvw, hbw]
+  · left
+    have hvB : v ∉ B := by
+      intro h
+      exact huB (ha (hv.symm.trans (hab v h).symm) ▸ h)
+    have : u = v := hs u v huB hvB (fun c hc => by
+      have hcz : c ≠ z := fun h => hzB (h ▸ hc)
+      have hcw : c ≠ w := fun h => hwB (h ▸ hc)
+      rw [← ea u c huz hcz, ← eb v c hvw hcw, hv, hab c hc])
+    rw [this]; rw [this] at hv; exact hv
+
+theorem frameContinuation : FrameContinuation := by
+  intro n G K z w z' w' hzw fz fw B hz hw hs hag hcard
+  obtain ⟨a, ha, haz, hav, ea⟩ := total G K z z' fz
+  obtain ⟨b, hb, hbw, hbv, eb⟩ := total G K w w' fw
+  have hab : ∀ c ∈ B, a c = b c := by
+    intro c hc
+    rw [hav c (fun h => hz (h ▸ hc)), hbv c (fun h => hw (h ▸ hc))]
+    exact hag c hc
+  have haw : a w = w' := by
+    rcases cont G K B hs z w w' a b ha hb hz hw hbw ea eb hab w hzw.symm hw with h | h
+    · rw [← h, hbw]
+    · exact h
+  have hEq : ∀ u, u ≠ z → a u = b u := by
+    intro u huz
+    by_cases huB : u ∈ B
+    · exact hab u huB
+    · rcases cont G K B hs z w w' a b ha hb hz hw hbw ea eb hab u huz huB with h | h
+      · exact h.symm
+      · have : u = w := ha (h.trans haw.symm)
+        rw [this, haw, hbw]
+  have hEz : a z = b z := by
+    rcases cont G K B hs w z z' b a hb ha hw hz haz eb ea (fun c hc => (hab c hc).symm)
+      z hzw hz with h | h
+    · exact h
+    · rw [haz, h]
+  have hoff : ∀ u v, ¬ (u = z ∧ v = w) → ¬ (u = w ∧ v = z) → (K.Adj (a u) (a v) ↔ G.Adj u v) := by
+    intro u v h1 h2
+    by_cases huv : u = v
+    · subst huv; simp
+    by_cases hu : u = z
+    · have hvz : v ≠ z := fun h => huv (hu.trans h.symm)
+      have hvw : v ≠ w := fun h => h1 ⟨hu, h⟩
+      rw [hEq v hvz, hu, hEz]
+      exact eb z v hzw hvw
+    · by_cases hv : v = z
+      · have huw : u ≠ w := fun h => h2 ⟨h, hv⟩
+        rw [hEq u hu, hv, hEz]
+        exact eb u z huw hzw
+      · exact ea u v hu hv
+  let e : Fin n ≃ Fin n := Equiv.ofBijective a (Finite.injective_iff_bijective.mp ha)
+  let K' := K.comap a
+  let iK : K' ≃g K := { toEquiv := e, map_rel_iff' := Iff.rfl }
+  have hK' : K'.edgeSet.ncard = K.edgeSet.ncard := by
+    rw [← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq]
+    exact Nat.card_congr iK.mapEdgeSet
+  have hle : ∀ (A C : SimpleGraph (Fin n)), A ≤ C → A.edgeSet.ncard = C.edgeSet.ncard → A = C := by
+    intro A C h hc
+    exact edgeSet_injective (Set.eq_of_subset_of_ncard_le (edgeSet_mono h) hc.ge (Set.toFinite _))
+  have hGK : G = K' := by
+    by_cases hGz : G.Adj z w
+    · refine (hle K' G ?_ (hK'.trans hcard.symm)).symm
+      intro u v huv
+      by_cases h1 : u = z ∧ v = w
+      · rw [h1.1, h1.2]; exact hGz
+      by_cases h2 : u = w ∧ v = z
+      · rw [h2.1, h2.2]; exact hGz.symm
+      exact (hoff u v h1 h2).1 huv
+    · refine hle G K' ?_ (hcard.trans hK'.symm)
+      intro u v huv
+      have h1 : ¬ (u = z ∧ v = w) := fun h => hGz (h.1 ▸ h.2 ▸ huv)
+      have h2 : ¬ (u = w ∧ v = z) := fun h => hGz (h.1 ▸ h.2 ▸ huv.symm)
+      exact (hoff u v h1 h2).2 huv
+  exact ⟨hGK ▸ iK⟩
+
+/-- The trigger of FC: some two card maps agree on some separating frame. -/
+def FrameAgree (G K : SimpleGraph (Fin n)) : Prop :=
+  ∃ (z w z' w' : Fin n) (_ : z ≠ w)
+    (fz : Recon.card G z ≃g Recon.card K z') (fw : Recon.card G w ≃g Recon.card K w')
+    (B : Set (Fin n)) (hz : z ∉ B) (hw : w ∉ B), Separates G B ∧
+      ∀ (b : Fin n) (hb : b ∈ B),
+        ((fz ⟨b, fun h => hz (h ▸ hb)⟩ : ({z'}ᶜ : Set (Fin n))) : Fin n)
+          = ((fw ⟨b, fun h => hw (h ▸ hb)⟩ : ({w'}ᶜ : Set (Fin n))) : Fin n)
+
+def cardOf {G K : SimpleGraph (Fin n)} (ψ : G ≃g K) (z : Fin n) :
+    Recon.card G z ≃g Recon.card K (ψ z) where
+  toEquiv := ψ.toEquiv.subtypeEquiv (fun a => by
+    simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+    exact not_congr ψ.injective.eq_iff.symm)
+  map_rel_iff' := by
+    intro a b
+    exact ψ.map_rel_iff (a := a.1) (b := b.1)
+
+/-- If `G` has one pair of non-twins and edge counts agree, the trigger is the conclusion. -/
+theorem frameAgree_iff (G K : SimpleGraph (Fin n))
+    (hnt : ∃ z w c : Fin n, c ≠ z ∧ c ≠ w ∧ ¬ (G.Adj z c ↔ G.Adj w c))
+    (hcard : G.edgeSet.ncard = K.edgeSet.ncard) : FrameAgree G K ↔ Nonempty (G ≃g K) := by
+  constructor
+  · rintro ⟨z, w, z', w', hzw, fz, fw, B, hz, hw, hs, hag⟩
+    exact frameContinuation n G K z w z' w' hzw fz fw B hz hw hs hag hcard
+  · rintro ⟨ψ⟩
+    obtain ⟨z, w, c, hcz, hcw, hc⟩ := hnt
+    have hzw : z ≠ w := fun h => hc (by rw [h])
+    refine ⟨z, w, ψ z, ψ w, hzw, cardOf ψ z, cardOf ψ w, {v | v ≠ z ∧ v ≠ w},
+      fun h => h.1 rfl, fun h => h.2 rfl, ?_, fun b hb => rfl⟩
+    intro u v hu hv htr
+    have hcB : c ∈ {v | v ≠ z ∧ v ≠ w} := ⟨hcz, hcw⟩
+    have h := htr c hcB
+    simp only [Set.mem_ofPred_eq, not_and_or, not_not] at hu hv
+    rcases hu with rfl | rfl <;> rcases hv with rfl | rfl
+    · rfl
+    · exact absurd h hc
+    · exact absurd h.symm hc
+    · rfl
+
+/-! ### Orbit frames -/
+
+def QTraceEq (G K : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n)) (u v b : Fin n) : Prop :=
+  ((G.Adj u b ∨ G.Adj u (τ b)) ↔ (K.Adj v b ∨ K.Adj v (τ b))) ∧
+  ((G.Adj u b ∧ G.Adj u (τ b)) ↔ (K.Adj v b ∧ K.Adj v (τ b)))
+
+/-- All side conditions of OF on a frame, for the card map `f`. -/
+def FrameOrb (G K : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n)) (x : Fin n)
+    (f : Recon.card K x ≃g Recon.card G x) (B : Set (Fin n)) : Prop :=
+  (∀ b ∈ B, τ b ∈ B) ∧ x ∉ B ∧
+  (∀ v : ({x}ᶜ : Set (Fin n)), v.1 ∈ B → (f v).1 = v.1 ∨ (f v).1 = τ v.1) ∧
+  (∀ u b, u ∉ B → b ∈ B → QTraceEq K G τ u u b) ∧
+  (∀ u v, u ∉ B → v ∉ B → (∀ b ∈ B, QTraceEq G G τ u v b) → v = u ∨ v = τ u)
+
+/-- An orbitwise card map always has a frame: everything off the orbit of `x`. The separation
+clause is then void, for every graph `G`. -/
+theorem frame_exists (G K : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n)) (hτ : ∀ v, τ (τ v) = v)
+    (hQ : ∀ u b, QTraceEq K G τ u u b) (x : Fin n) (f : Recon.card K x ≃g Recon.card G x)
+    (hf : ∀ v : ({x}ᶜ : Set (Fin n)), (f v).1 = v.1 ∨ (f v).1 = τ v.1) :
+    FrameOrb G K τ x f {v | v ≠ x ∧ v ≠ τ x} := by
+  refine ⟨?_, fun h => h.1 rfl, fun v _ => hf v, fun u b _ _ => hQ u b, ?_⟩
+  · rintro b ⟨h1, h2⟩
+    exact ⟨fun h => h2 (by rw [← h, hτ]), fun h => h1 (τ.injective h)⟩
+  · intro u v hu hv _
+    simp only [Set.mem_ofPred_eq, not_and_or, not_not] at hu hv
+    rcases hu with rfl | rfl <;> rcases hv with rfl | rfl
+    · exact Or.inl rfl
+    · exact Or.inr rfl
+    · exact Or.inr (hτ _).symm
+    · exact Or.inl rfl
+
+lemma flip (G : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n)) (hτ : ∀ v, τ (τ v) = v)
+    (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) (u b p q : Fin n) (hp : p = u ∨ p = τ u)
+    (hq : q = b ∨ q = τ b) (h : G.Adj u b ↔ G.Adj u (τ b)) : G.Adj p q ↔ G.Adj p (τ q) := by
+  have a1 : G.Adj (τ u) b ↔ G.Adj u (τ b) := by rw [← haut u (τ b), hτ]
+  rcases hp with rfl | rfl <;> rcases hq with rfl | rfl
+  · exact h
+  · rw [hτ]; exact h.symm
+  · rw [a1, haut]; exact h.symm
+  · rw [hτ, a1, haut]; exact h
+
+lemma prop1 (A B A' B' D : Prop) (k1 : A' ↔ (A ∧ ¬ D) ∨ (D ∧ ¬ A))
+    (k2 : B' ↔ (B ∧ ¬ D) ∨ (D ∧ ¬ B)) (hD : D) (hx : ¬ (A ↔ B)) :
+    ((A' ∨ B') ↔ (A ∨ B)) ∧ ((A' ∧ B') ↔ (A ∧ B)) := by
+  by_cases A <;> by_cases B <;> simp_all
+
+lemma prop2 (A B A' B' D : Prop) (k1 : A' ↔ (A ∧ ¬ D) ∨ (D ∧ ¬ A))
+    (k2 : B' ↔ (B ∧ ¬ D) ∨ (D ∧ ¬ B)) (hD : ¬ D) :
+    ((A' ∨ B') ↔ (A ∨ B)) ∧ ((A' ∧ B') ↔ (A ∧ B)) := by
+  simp_all
+
+/-- The bridge: a matching twist (binders of `CardOrbitwiseOn`, r41) keeps all quotient traces. -/
+theorem twist_qtrace (G : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n)) (hτ : ∀ v, τ (τ v) = v)
+    (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) :
+    let rep := fun x : Fin n => min x (τ x)
+    let M := SimpleGraph.fromRel
+      (fun i j : Fin n => i < τ i ∧ j < τ j ∧ ¬ (G.Adj i j ↔ G.Adj i (τ j)))
+    let twist := fun Q : Finset (Sym2 (Fin n)) =>
+      let D := (SimpleGraph.fromEdgeSet (Q : Set (Sym2 (Fin n)))).comap rep
+      (G \ D) ⊔ (D \ G)
+    ∀ Q : Finset (Sym2 (Fin n)), (Q : Set (Sym2 (Fin n))) ⊆ M.edgeSet →
+      ∀ u b, QTraceEq (twist Q) G τ u u b := by
+  intro rep M twist Q hQM u b
+  have hrep : ∀ v, rep (τ v) = rep v := fun v => by simp only [rep, hτ, min_comm]
+  have hK : ∀ c, (twist Q).Adj u c ↔
+      ((G.Adj u c ∧ ¬ (s(rep u, rep c) ∈ Q ∧ rep u ≠ rep c)) ∨
+        ((s(rep u, rep c) ∈ Q ∧ rep u ≠ rep c) ∧ ¬ G.Adj u c)) := by
+    intro c
+    simp only [twist, sup_adj, sdiff_adj, comap_adj, fromEdgeSet_adj, Finset.mem_coe]
+  have k1 := hK b
+  have k2 := hK (τ b)
+  rw [hrep] at k2
+  show ((_ ∨ _) ↔ (_ ∨ _)) ∧ ((_ ∧ _) ↔ (_ ∧ _))
+  by_cases hD : s(rep u, rep b) ∈ Q ∧ rep u ≠ rep b
+  · have hM : M.Adj (rep u) (rep b) := hQM hD.1
+    have a1 : ∀ p q, G.Adj p (τ q) ↔ G.Adj (τ p) q := fun p q => by
+      rw [← haut p (τ q), hτ]
+    have hr : ∀ v, rep v = v ∨ rep v = τ v := fun v => min_choice v (τ v)
+    have hx : ¬ (G.Adj u b ↔ G.Adj u (τ b)) := by
+      have hM' : ¬ (G.Adj (rep u) (rep b) ↔ G.Adj (rep u) (τ (rep b))) := by
+        rcases (SimpleGraph.fromRel_adj _ _ _).1 hM with ⟨_, h | h⟩
+        · exact h.2.2
+        · intro h'
+          apply h.2.2
+          rw [G.adj_comm, h', a1, G.adj_comm]
+      exact fun h => hM' (flip G τ hτ haut u b _ _ (hr u) (hr b) h)
+    exact prop1 _ _ _ _ _ k1 k2 hD hx
+  · exact prop2 _ _ _ _ _ k1 k2 hD
+
+/-- OF, proof copied from r79_arithgeom/frame.lean. -/
+theorem orbitFrame (G K : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n)) (x : Fin n)
+    (f : Recon.card K x ≃g Recon.card G x) (B : Set (Fin n)) (hτ : ∀ v, τ (τ v) = v)
+    (hF : FrameOrb G K τ x f B) :
+    ∀ v : ({x}ᶜ : Set (Fin n)), (f v).1 = v.1 ∨ (f v).1 = τ v.1 := by
+  obtain ⟨hτB, hxB, hfB, hQ, hsep⟩ := hF
+  have hne : ∀ b : Fin n, b ∈ B → b ∈ ({x}ᶜ : Set (Fin n)) := fun b hb h => hxB (h ▸ hb)
+  have hadj : ∀ a c : ({x}ᶜ : Set (Fin n)), G.Adj (f a).1 (f c).1 ↔ K.Adj a.1 c.1 := by
+    intro a c
+    exact f.map_rel_iff (a := a) (b := c)
+  have horb : ∀ (b : Fin n) (hb : b ∈ B),
+      ((f ⟨b, hne b hb⟩).1 = b ∧ (f ⟨τ b, hne _ (hτB b hb)⟩).1 = τ b) ∨
+      ((f ⟨b, hne b hb⟩).1 = τ b ∧ (f ⟨τ b, hne _ (hτB b hb)⟩).1 = b) := by
+    intro b hb
+    have h1 := hfB ⟨b, hne b hb⟩ hb
+    have h2 := hfB ⟨τ b, hne _ (hτB b hb)⟩ (hτB b hb)
+    simp only [hτ] at h2
+    rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2
+    · exact Or.inl ⟨h1, h2⟩
+    · have h3 : (⟨τ b, hne _ (hτB b hb)⟩ : ({x}ᶜ : Set (Fin n))) = ⟨b, hne b hb⟩ :=
+        f.injective (Subtype.ext (h2.trans h1.symm))
+      have hb' : τ b = b := congrArg Subtype.val h3
+      exact Or.inl ⟨h1, by rw [h2, hb']⟩
+    · have h3 : (⟨τ b, hne _ (hτB b hb)⟩ : ({x}ᶜ : Set (Fin n))) = ⟨b, hne b hb⟩ :=
+        f.injective (Subtype.ext (h2.trans h1.symm))
+      have hb' : τ b = b := congrArg Subtype.val h3
+      exact Or.inl ⟨by rw [h1, hb'], h2⟩
+    · exact Or.inr ⟨h1, h2⟩
+  intro v
+  by_cases hv : v.1 ∈ B
+  · exact hfB v hv
+  · have hfv : (f v).1 ∉ B := by
+      intro hmem
+      rcases horb (f v).1 hmem with ⟨h1, _⟩ | ⟨_, h2⟩
+      · have h3 : (⟨(f v).1, hne _ hmem⟩ : ({x}ᶜ : Set (Fin n))) = v :=
+          f.injective (Subtype.ext h1)
+        have hv1 : (f v).1 = v.1 := congrArg Subtype.val h3
+        exact hv (hv1 ▸ hmem)
+      · have h3 : (⟨τ (f v).1, hne _ (hτB _ hmem)⟩ : ({x}ᶜ : Set (Fin n))) = v :=
+          f.injective (Subtype.ext h2)
+        have hv1 : τ (f v).1 = v.1 := congrArg Subtype.val h3
+        exact hv (hv1 ▸ hτB _ hmem)
+    have key : ∀ b ∈ B, QTraceEq G G τ v.1 (f v).1 b := by
+      intro b hb
+      have q := hQ v.1 b hv hb
+      have a1 : G.Adj (f v).1 (f ⟨b, hne b hb⟩).1 ↔ K.Adj v.1 b := hadj v ⟨b, hne b hb⟩
+      have a2 : G.Adj (f v).1 (f ⟨τ b, hne _ (hτB b hb)⟩).1 ↔ K.Adj v.1 (τ b) :=
+        hadj v ⟨τ b, hne _ (hτB b hb)⟩
+      unfold QTraceEq at q ⊢
+      rcases horb b hb with ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · rw [h1] at a1; rw [h2] at a2
+        rw [a1, a2]
+        exact ⟨q.1.symm, q.2.symm⟩
+      · rw [h1] at a1; rw [h2] at a2
+        rw [a2, a1]
+        exact ⟨q.1.symm.trans or_comm, q.2.symm.trans and_comm⟩
+    exact hsep v.1 (f v).1 hv hfv key
+
+/-- Per twist: "some card map is orbitwise on a separating frame" iff "some card map is
+orbitwise". By `twist_qtrace` the hypothesis `hQ` holds for every twist in `CardOrbitwiseOn`. -/
+theorem frame_iff (G K : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n)) (hτ : ∀ v, τ (τ v) = v)
+    (hQ : ∀ u b, QTraceEq K G τ u u b) :
+    (∃ x, ∃ f : Recon.card K x ≃g Recon.card G x, ∃ B, FrameOrb G K τ x f B) ↔
+    (∃ x, ∃ f : Recon.card K x ≃g Recon.card G x,
+      ∀ v : ({x}ᶜ : Set (Fin n)), (f v).1 = v.1 ∨ (f v).1 = τ v.1) :=
+  ⟨fun ⟨x, f, B, h⟩ => ⟨x, f, orbitFrame G K τ x f B hτ h⟩,
+   fun ⟨x, f, h⟩ => ⟨x, f, _, frame_exists G K τ hτ hQ x f h⟩⟩
+
+#print axioms frame_iff
+#print axioms frameContinuation
+#print axioms frameAgree_iff
+#print axioms twist_qtrace
+#print axioms frame_exists
+
+end Recon.Scratch.R79Triage

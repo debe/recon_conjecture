@@ -1,0 +1,12 @@
+'Recon.Scratch.r80_induct.rootedStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.r80_induct.rooted_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.r80_induct.rows_differ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.r80_induct.similar_of_rooted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.r80_induct.moveWitness_of_moved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.r80_induct.starPin_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.r80_induct.degIsolated_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.r80_induct.moved_everywhere' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.r80_induct.vertex_data_is_card_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.r80_induct.starPin_step_col' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.r80_induct.rc_of_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0

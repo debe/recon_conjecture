@@ -1,0 +1,6 @@
+borg schedule: J2114 queued 2 CPU 102 MiB
+borg schedule: J2114 running 2 CPU 102 MiB backend="affinity"
+m=3 order of G=8 trials=300 seed=80: {'similar': 240, 'pseudo-similar': 60, 'differ at k=4': 42, 'differ at k=5': 60} (unrooted sanity passed)
+m=4 order of G=11 trials=300 seed=80: {'pseudo-similar': 181, 'differ at k=4': 78, 'differ at k=5': 165, 'similar': 119} (unrooted sanity passed)
+borg schedule: J2114 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J2114 finished status=0 wall_ms=201362

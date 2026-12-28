@@ -1,0 +1,118 @@
+borg schedule: J2116 queued 2 CPU 102 MiB
+borg schedule: J2116 running 2 CPU 102 MiB backend="affinity"
+== CE12: n=12 m=31 positive(D)={'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+   tau=(1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2)  moved orbits=6  fixed=0  |Aut(card)| sorted=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2]  2-card classes=31 of 66 pairs
+   P=(0, 1) deg=6  N0=True  viol_a=8/20  viol_t=0  viol_w=0  Named=False  Named+=True  V1=0  V2=0
+   P=(2, 11) deg=5  N0=False  viol_a=2/20  viol_t=2  viol_w=2  Named=False  Named+=False  V1=6  V2=6
+   P=(3, 10) deg=5  N0=False  viol_a=4/20  viol_t=0  viol_w=4  Named=False  Named+=False  V1=6  V2=6
+   P=(4, 9) deg=5  N0=False  viol_a=4/20  viol_t=0  viol_w=4  Named=False  Named+=False  V1=4  V2=4
+   P=(5, 8) deg=5  N0=False  viol_a=4/20  viol_t=0  viol_w=4  Named=False  Named+=False  V1=4  V2=4
+   P=(6, 7) deg=5  N0=False  viol_a=2/20  viol_t=0  viol_w=2  Named=False  Named+=False  V1=6  V2=6
+   ROW (r77 WalkMoveFree, unconditional): vertices with no degree-changing walk move: 10 of 12
+   SUMMARY CE12: orbits 6, N0 holds at 1, Named at 0, Named+ at 1, V1=0 at 1, V2=0 at 1, min viol_a 2, min viol_t 0, min viol_w 0
+== CE14: n=14 m=43 positive(D)={'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 7, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+   tau=(1, 0, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2)  moved orbits=7  fixed=0  |Aut(card)| sorted=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2]  2-card classes=43 of 91 pairs
+   P=(0, 1) deg=7  N0=True  viol_a=12/24  viol_t=0  viol_w=0  Named=False  Named+=True  V1=0  V2=0
+   P=(2, 13) deg=6  N0=False  viol_a=2/24  viol_t=2  viol_w=2  Named=False  Named+=False  V1=4  V2=4
+   P=(3, 12) deg=6  N0=False  viol_a=4/24  viol_t=0  viol_w=4  Named=False  Named+=False  V1=4  V2=4
+   P=(4, 11) deg=6  N0=False  viol_a=4/24  viol_t=0  viol_w=4  Named=False  Named+=False  V1=4  V2=4
+   P=(5, 10) deg=6  N0=False  viol_a=4/24  viol_t=0  viol_w=4  Named=False  Named+=False  V1=4  V2=4
+   P=(6, 9) deg=6  N0=False  viol_a=4/24  viol_t=0  viol_w=4  Named=False  Named+=False  V1=4  V2=4
+   P=(7, 8) deg=6  N0=False  viol_a=2/24  viol_t=0  viol_w=2  Named=False  Named+=False  V1=2  V2=2
+   ROW (r77 WalkMoveFree, unconditional): vertices with no degree-changing walk move: 12 of 14
+   SUMMARY CE14: orbits 7, N0 holds at 1, Named at 0, Named+ at 1, V1=0 at 1, V2=0 at 1, min viol_a 2, min viol_t 0, min viol_w 0
+== hz48: n=20 m=94 positive(D)={'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 9, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+   tau=(7, 6, 5, 4, 3, 2, 1, 0, 8, 9, 15, 16, 17, 18, 19, 10, 11, 12, 13, 14)  moved orbits=9  fixed=2  |Aut(card)| sorted=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2]  2-card classes=97 of 190 pairs
+   P=(0, 7) deg=10  N0=False  viol_a=2/36  viol_t=0  viol_w=2  Named=False  Named+=False  V1=2  V2=2
+   P=(1, 6) deg=9  N0=False  viol_a=2/36  viol_t=2  viol_w=2  Named=False  Named+=False  V1=4  V2=4
+   P=(2, 5) deg=8  N0=False  viol_a=2/36  viol_t=0  viol_w=2  Named=False  Named+=False  V1=2  V2=2
+   P=(3, 4) deg=7  N0=False  viol_a=2/36  viol_t=0  viol_w=2  Named=False  Named+=False  V1=2  V2=2
+   P=(10, 15) deg=10  N0=True  viol_a=0/36  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(11, 16) deg=10  N0=True  viol_a=0/36  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(12, 17) deg=10  N0=True  viol_a=0/36  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(13, 18) deg=10  N0=True  viol_a=0/36  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(14, 19) deg=10  N0=True  viol_a=0/36  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   ROW (r77 WalkMoveFree, unconditional): vertices with no degree-changing walk move: 14 of 20
+   SUMMARY hz48: orbits 9, N0 holds at 5, Named at 5, Named+ at 5, V1=0 at 5, V2=0 at 5, min viol_a 0, min viol_t 0, min viol_w 0
+== TW4: n=17 m=77 positive(D)={'conn': True, 'coconn': True, 'C2': True, '|Aut|': 32, 'dimker': 8, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+   tau=(1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 11, 10, 13, 12, 15, 14, 16)  moved orbits=8  fixed=1  |Aut(card)| sorted=[16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 32]  2-card classes=50 of 136 pairs
+   P=(0, 1) deg=8  N0=True  viol_a=0/30  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(2, 3) deg=7  N0=True  viol_a=0/30  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(4, 5) deg=8  N0=True  viol_a=0/30  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(6, 7) deg=10  N0=True  viol_a=0/30  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(8, 9) deg=8  N0=True  viol_a=0/30  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(10, 11) deg=11  N0=True  viol_a=0/30  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(12, 13) deg=10  N0=True  viol_a=0/30  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(14, 15) deg=11  N0=True  viol_a=0/30  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   ROW (r77 WalkMoveFree, unconditional): vertices with no degree-changing walk move: 17 of 17
+   SUMMARY TW4: orbits 8, N0 holds at 8, Named at 8, Named+ at 8, V1=0 at 8, V2=0 at 8, min viol_a 0, min viol_t 0, min viol_w 0
+== K10: n=16 m=54 positive(D)={'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+   tau=(1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 11, 10, 12, 13, 14, 15)  moved orbits=6  fixed=4  |Aut(card)| sorted=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2]  2-card classes=65 of 120 pairs
+   P=(0, 1) deg=6  N0=True  viol_a=0/28  viol_t=0  viol_w=0  Named=True  Named+=True  V1=2  V2=2
+   P=(2, 3) deg=6  N0=True  viol_a=0/28  viol_t=0  viol_w=0  Named=True  Named+=True  V1=2  V2=2
+   P=(4, 5) deg=5  N0=True  viol_a=0/28  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(6, 7) deg=5  N0=True  viol_a=0/28  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(8, 9) deg=9  N0=True  viol_a=0/28  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(10, 11) deg=9  N0=True  viol_a=0/28  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   ROW (r77 WalkMoveFree, unconditional): vertices with no degree-changing walk move: 14 of 16
+   SUMMARY K10: orbits 6, N0 holds at 6, Named at 6, Named+ at 6, V1=0 at 4, V2=0 at 4, min viol_a 0, min viol_t 0, min viol_w 0
+== A: n=18 m=85 positive(D)={'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 9, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+   tau=(17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)  moved orbits=9  fixed=0  |Aut(card)| sorted=[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4, 4]  2-card classes=30 of 153 pairs
+   P=(0, 17) deg=9  N0=False  viol_a=28/32  viol_t=2  viol_w=28  Named=False  Named+=False  V1=30  V2=30
+   P=(1, 16) deg=9  N0=False  viol_a=28/32  viol_t=2  viol_w=28  Named=False  Named+=False  V1=30  V2=30
+   P=(2, 15) deg=9  N0=False  viol_a=28/32  viol_t=2  viol_w=28  Named=False  Named+=False  V1=30  V2=30
+   P=(3, 14) deg=9  N0=False  viol_a=28/32  viol_t=2  viol_w=28  Named=False  Named+=False  V1=30  V2=30
+   P=(4, 13) deg=9  N0=False  viol_a=28/32  viol_t=2  viol_w=28  Named=False  Named+=False  V1=30  V2=30
+   P=(5, 12) deg=10  N0=False  viol_a=28/32  viol_t=2  viol_w=28  Named=False  Named+=False  V1=30  V2=30
+   P=(6, 11) deg=10  N0=False  viol_a=28/32  viol_t=2  viol_w=28  Named=False  Named+=False  V1=30  V2=30
+   P=(7, 10) deg=10  N0=False  viol_a=28/32  viol_t=2  viol_w=28  Named=False  Named+=False  V1=30  V2=30
+   P=(8, 9) deg=10  N0=False  viol_a=28/32  viol_t=2  viol_w=28  Named=False  Named+=False  V1=30  V2=30
+   ROW (r77 WalkMoveFree, unconditional): vertices with no degree-changing walk move: 0 of 18
+   SUMMARY A: orbits 9, N0 holds at 0, Named at 0, Named+ at 0, V1=0 at 0, V2=0 at 0, min viol_a 28, min viol_t 2, min viol_w 28
+== DS8: n=22 m=122 positive(D)={'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 3, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+   tau=(1, 0, 3, 2, 5, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21)  moved orbits=3  fixed=16  |Aut(card)| sorted=[1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]  2-card classes=177 of 231 pairs
+   P=(0, 1) deg=14  N0=True  viol_a=0/40  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(2, 3) deg=10  N0=True  viol_a=0/40  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(4, 5) deg=10  N0=True  viol_a=0/40  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   ROW (r77 WalkMoveFree, unconditional): vertices with no degree-changing walk move: 22 of 22
+   SUMMARY DS8: orbits 3, N0 holds at 3, Named at 3, Named+ at 3, V1=0 at 3, V2=0 at 3, min viol_a 0, min viol_t 0, min viol_w 0
+== W2: n=19 m=71 positive(D)={'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 8, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+   tau=(1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 11, 10, 13, 12, 15, 14, 16, 17, 18)  moved orbits=8  fixed=3  |Aut(card)| sorted=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2]  2-card classes=91 of 171 pairs
+   P=(0, 1) deg=8  N0=True  viol_a=0/34  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(2, 3) deg=7  N0=True  viol_a=0/34  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(4, 5) deg=8  N0=True  viol_a=0/34  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(6, 7) deg=10  N0=True  viol_a=0/34  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(8, 9) deg=9  N0=True  viol_a=0/34  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(10, 11) deg=5  N0=True  viol_a=0/34  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(12, 13) deg=8  N0=True  viol_a=0/34  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(14, 15) deg=6  N0=True  viol_a=0/34  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   ROW (r77 WalkMoveFree, unconditional): vertices with no degree-changing walk move: 19 of 19
+   SUMMARY W2: orbits 8, N0 holds at 8, Named at 8, Named+ at 8, V1=0 at 8, V2=0 at 8, min viol_a 0, min viol_t 0, min viol_w 0
+== DT93: n=15 m=55 positive(D)={'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 3, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+   tau=(1, 0, 3, 2, 5, 4, 6, 7, 8, 9, 10, 11, 12, 13, 14)  moved orbits=3  fixed=9  |Aut(card)| sorted=[1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2]  2-card classes=72 of 105 pairs
+   P=(0, 1) deg=6  N0=True  viol_a=0/26  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(2, 3) deg=11  N0=True  viol_a=0/26  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(4, 5) deg=7  N0=True  viol_a=0/26  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   ROW (r77 WalkMoveFree, unconditional): vertices with no degree-changing walk move: 15 of 15
+   SUMMARY DT93: orbits 3, N0 holds at 3, Named at 3, Named+ at 3, V1=0 at 3, V2=0 at 3, min viol_a 0, min viol_t 0, min viol_w 0
+== DTS148: n=15 m=56 positive(D)={'conn': True, 'coconn': True, 'C2': True, '|Aut|': 2, 'dimker': 5, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': True}
+   tau=(1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 10, 11, 12, 13, 14)  moved orbits=5  fixed=5  |Aut(card)| sorted=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2]  2-card classes=60 of 105 pairs
+   P=(0, 1) deg=8  N0=True  viol_a=0/26  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(2, 3) deg=7  N0=True  viol_a=0/26  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(4, 5) deg=10  N0=True  viol_a=0/26  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(6, 7) deg=5  N0=True  viol_a=0/26  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   P=(8, 9) deg=6  N0=True  viol_a=0/26  viol_t=0  viol_w=0  Named=True  Named+=True  V1=0  V2=0
+   ROW (r77 WalkMoveFree, unconditional): vertices with no degree-changing walk move: 15 of 15
+   SUMMARY DTS148: orbits 5, N0 holds at 5, Named at 5, Named+ at 5, V1=0 at 5, V2=0 at 5, min viol_a 0, min viol_t 0, min viol_w 0
+== half6: n=12 m=21 positive(D)={'conn': True, 'coconn': True, 'C2': False, '|Aut|': 2, 'dimker': 6, '#H1 involutions': 1, 'C15': True, 'C16': True, 'ok': False}
+   tau=(11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0)  moved orbits=6  fixed=0  |Aut(card)| sorted=[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]  2-card classes=26 of 66 pairs
+   P=(0, 11) deg=6  N0=False  viol_a=2/20  viol_t=0  viol_w=2  Named=False  Named+=False  V1=2  V2=2
+   P=(1, 10) deg=5  N0=False  viol_a=6/20  viol_t=2  viol_w=6  Named=False  Named+=False  V1=8  V2=8
+   P=(2, 9) deg=4  N0=False  viol_a=6/20  viol_t=2  viol_w=6  Named=False  Named+=False  V1=8  V2=8
+   P=(3, 8) deg=3  N0=False  viol_a=6/20  viol_t=0  viol_w=6  Named=False  Named+=False  V1=6  V2=6
+   P=(4, 7) deg=2  N0=False  viol_a=8/20  viol_t=0  viol_w=8  Named=False  Named+=False  V1=8  V2=8
+   P=(5, 6) deg=1  N0=False  viol_a=4/20  viol_t=0  viol_w=4  Named=False  Named+=False  V1=4  V2=4
+   ROW (r77 WalkMoveFree, unconditional): vertices with no degree-changing walk move: 0 of 12
+   SUMMARY half6: orbits 6, N0 holds at 0, Named at 0, Named+ at 0, V1=0 at 0, V2=0 at 0, min viol_a 2, min viol_t 0, min viol_w 2
+borg schedule: J2116 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J2116 finished status=0 wall_ms=10772
