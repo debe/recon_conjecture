@@ -1,0 +1,63 @@
+borg schedule: J2106 queued 2 CPU 1024 MiB
+borg schedule: J2106 running 2 CPU 1024 MiB backend="affinity"
+pair    |GAMMA|=2 k=4 n=3: structures 74, deck collisions 0
+pair    |GAMMA|=2 k=4 n=4: structures 572, deck collisions 0
+pair    |GAMMA|=2 k=4 n=5: structures 6564, deck collisions 0
+pair    |GAMMA|=2 k=4 n=6: structures 125120, deck collisions 0
+id4     |GAMMA|=1 k=4 n=3: structures 120, deck collisions 0
+id4     |GAMMA|=1 k=4 n=4: structures 996, deck collisions 0
+id4     |GAMMA|=1 k=4 n=5: structures 12208, deck collisions 0
+id4     |GAMMA|=1 k=4 n=6: structures 241520, deck collisions 0
+bip     |GAMMA|=2 k=2 n=3: structures 10, deck collisions 0
+bip     |GAMMA|=2 k=2 n=4: structures 50, deck collisions 0
+bip     |GAMMA|=2 k=2 n=5: structures 272, deck collisions 0
+bip     |GAMMA|=2 k=2 n=6: structures 2600, deck collisions 0
+k3s2    |GAMMA|=2 k=3 n=3: structures 32, deck collisions 0
+k3s2    |GAMMA|=2 k=3 n=4: structures 197, deck collisions 0
+k3s2    |GAMMA|=2 k=3 n=5: structures 1692, deck collisions 0
+k3s2    |GAMMA|=2 k=3 n=6: structures 24076, deck collisions 0
+k3c3    |GAMMA|=3 k=3 n=3: structures 20, deck collisions 6
+     e.g. (1, 2, 2) 0b0  vs  (1, 1, 2) 0b0
+     e.g. (1, 2, 2) 0b1  vs  (1, 1, 2) 0b10
+     e.g. (1, 2, 2) 0b11  vs  (1, 1, 2) 0b110
+     e.g. (1, 2, 2) 0b100  vs  (1, 1, 2) 0b1
+k3c3    |GAMMA|=3 k=3 n=4: structures 119, deck collisions 0
+k3c3    |GAMMA|=3 k=3 n=5: structures 1086, deck collisions 0
+k3c3    |GAMMA|=3 k=3 n=6: structures 15788, deck collisions 0
+k3s3    |GAMMA|=6 k=3 n=3: structures 14, deck collisions 0
+k3s3    |GAMMA|=6 k=3 n=4: structures 78, deck collisions 0
+k3s3    |GAMMA|=6 k=3 n=5: structures 606, deck collisions 0
+k3s3    |GAMMA|=6 k=3 n=6: structures 8308, deck collisions 0
+k4free  |GAMMA|=2 k=4 n=3: structures 60, deck collisions 0
+k4free  |GAMMA|=2 k=4 n=4: structures 516, deck collisions 0
+k4free  |GAMMA|=2 k=4 n=5: structures 6104, deck collisions 0
+k4free  |GAMMA|=2 k=4 n=6: structures 121136, deck collisions 0
+k4rev   |GAMMA|=2 k=4 n=3: structures 60, deck collisions 0
+k4rev   |GAMMA|=2 k=4 n=4: structures 516, deck collisions 0
+k4rev   |GAMMA|=2 k=4 n=5: structures 6104, deck collisions 0
+k4rev   |GAMMA|=2 k=4 n=6: structures 121136, deck collisions 0
+k4v4    |GAMMA|=4 k=4 n=3: structures 30, deck collisions 0
+k4v4    |GAMMA|=4 k=4 n=4: structures 276, deck collisions 0
+k4v4    |GAMMA|=4 k=4 n=5: structures 3052, deck collisions 0
+k4v4    |GAMMA|=4 k=4 n=6: structures 60944, deck collisions 0
+k4c4    |GAMMA|=4 k=4 n=3: structures 30, deck collisions 8
+     e.g. (2, 3, 3) 0b0  vs  (2, 2, 3) 0b0
+     e.g. (2, 3, 3) 0b1  vs  (2, 2, 3) 0b10
+     e.g. (2, 3, 3) 0b11  vs  (2, 2, 3) 0b110
+     e.g. (2, 3, 3) 0b100  vs  (2, 2, 3) 0b1
+k4c4    |GAMMA|=4 k=4 n=4: structures 260, deck collisions 0
+k4c4    |GAMMA|=4 k=4 n=5: structures 3052, deck collisions 0
+k4c4    |GAMMA|=4 k=4 n=6: structures 60568, deck collisions 0
+k4s4    |GAMMA|=24 k=4 n=3: structures 14, deck collisions 0
+k4s4    |GAMMA|=24 k=4 n=4: structures 89, deck collisions 0
+k4s4    |GAMMA|=24 k=4 n=5: structures 754, deck collisions 0
+k4s4    |GAMMA|=24 k=4 n=6: structures 12412, deck collisions 0
+pairpt  |GAMMA|=2 k=8 n=3: structures 484, deck collisions 0
+pairpt  |GAMMA|=2 k=8 n=4: structures 7272, deck collisions 0
+pairpt  |GAMMA|=2 k=8 n=5: structures 172760, deck collisions 0
+pairpt  |GAMMA|=2 k=8 n=6: structures 6907424, deck collisions 0
+bip     |GAMMA|=2 k=2 n=7: structures 39632, deck collisions 0
+k3s3    |GAMMA|=6 k=3 n=7: structures 197356, deck collisions 0
+pair    |GAMMA|=2 k=4 n=7: structures 4147832, deck collisions 0
+borg schedule: J2106 I/O peak_dev_tps=unavailable stall_pct=0.28 accounted_requests=unavailable
+borg schedule: J2106 finished status=0 wall_ms=615914

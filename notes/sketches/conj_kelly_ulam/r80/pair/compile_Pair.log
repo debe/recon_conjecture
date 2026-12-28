@@ -1,0 +1,10 @@
+'Recon.Scratch.r80_pair.gColHypo_induce' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.r80_pair.iso_extend_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.r80_pair.pair_step_type' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.r80_pair.pairStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.r80_pair.colHypo_of_cards' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.r80_pair.pair_step_tau_type' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.r80_pair.pairStepTau' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.r80_pair.iso_iff_pairColumn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.r80_pair.rc_of_pairColumn' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0

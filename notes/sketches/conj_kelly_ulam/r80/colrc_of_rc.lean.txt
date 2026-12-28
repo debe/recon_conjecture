@@ -1,0 +1,229 @@
+import Mathlib
+import Recon.Basic
+
+/-! r80 librarian probe: the reconstruction conjecture (all orders) implies vertex-coloured
+reconstruction at every order `≥ 3`. `ColHypo`, `ColIso`, `ColRC` copied from r79. -/
+
+namespace Recon.Scratch.r80_librarian
+
+open SimpleGraph Recon
+
+universe u v
+
+def ColHypo {V : Type u} {W : Type v} (G : SimpleGraph V) (c : V → ℕ) (H : SimpleGraph W)
+    (d : W → ℕ) : Prop :=
+  ∃ σ : V ≃ W, (∀ x, d (σ x) = c x) ∧
+    ∀ x : V, ∃ e : card G x ≃g card H (σ x), ∀ y, d (e y).1 = c y.1
+
+def ColIso {V : Type u} {W : Type v} (G : SimpleGraph V) (c : V → ℕ) (H : SimpleGraph W)
+    (d : W → ℕ) : Prop :=
+  ∃ e : G ≃g H, ∀ y, d (e y) = c y
+
+def ColRC (n : ℕ) : Prop :=
+  ∀ (G H : SimpleGraph (Fin n)) (c d : Fin n → ℕ), ColHypo G c H d → ColIso G c H d
+
+/-- `G` plus independent pads `p : P`; pad `p` is joined to the colour class `q p`. -/
+def padG {V P : Type} (G : SimpleGraph V) (c : V → ℕ) (q : P → ℕ) : SimpleGraph (V ⊕ P) where
+  Adj a b := match a, b with
+    | .inl x, .inl y => G.Adj x y
+    | .inl x, .inr p => c x = q p
+    | .inr p, .inl x => c x = q p
+    | .inr _, .inr _ => False
+  symm := ⟨by
+    rintro (x | p) (y | r) h
+    · exact G.adj_symm (show G.Adj x y from h)
+    all_goals exact h⟩
+  loopless := ⟨by rintro (x | p) h; exacts [G.loopless.irrefl x h, h]⟩
+
+/-- Restriction of an isomorphism to cards. -/
+def cardIso {V W : Type} {G : SimpleGraph V} {H : SimpleGraph W} (φ : G ≃g H) (x : V) :
+    card G x ≃g card H (φ x) where
+  toEquiv := φ.toEquiv.subtypeEquiv (fun a => by simp)
+  map_rel_iff' := by intro a b; exact φ.map_rel_iff
+
+/-- The conjecture on arbitrary finite types. -/
+theorem rc_type (h : ReconstructionConjecture) {V W : Type} [Finite V] (hV : 3 ≤ Nat.card V)
+    (G : SimpleGraph V) (H : SimpleGraph W) (hyp : Hypomorphic G H) : Nonempty (G ≃g H) := by
+  obtain ⟨σ, hσ⟩ := hyp
+  let a : V ≃ Fin (Nat.card V) := Finite.equivFin V
+  let b : W ≃ Fin (Nat.card V) := σ.symm.trans a
+  let G' := G.map a.toEmbedding
+  let H' := H.map b.toEmbedding
+  let ea : G ≃g G' := SimpleGraph.Iso.map a G
+  let eb : H ≃g H' := SimpleGraph.Iso.map b H
+  have key : Hypomorphic G' H' := by
+    refine ⟨a.symm.trans (σ.trans b), fun y => ?_⟩
+    obtain ⟨x, rfl⟩ := a.surjective y
+    have h1 : card G' (a x) ≃g card G x := (cardIso ea x).symm
+    have h2 : card H (σ x) ≃g card H' (b (σ x)) := cardIso eb (σ x)
+    have : (a.symm.trans (σ.trans b)) (a x) = b (σ x) := by simp
+    rw [this]
+    exact ⟨(h1.trans (hσ x).some).trans h2⟩
+  obtain ⟨e⟩ := h _ hV G' H' key
+  exact ⟨(ea.trans e).trans eb.symm⟩
+
+/-- Deleting an old vertex: a coloured card isomorphism extends by the identity on pads. -/
+theorem card_old {V W P : Type} {G : SimpleGraph V} {H : SimpleGraph W} {c : V → ℕ} {d : W → ℕ}
+    (q : P → ℕ) (x : V) (w : W) (e : card G x ≃g card H w) (he : ∀ y, d (e y).1 = c y.1) :
+    Nonempty (card (padG G c q) (.inl x) ≃g card (padG H d q) (.inl w)) := by
+  have he' : ∀ y, c (e.symm y).1 = d y.1 := fun y => by rw [← he]; simp
+  refine ⟨{ toFun := ?_, invFun := ?_, left_inv := ?_, right_inv := ?_, map_rel_iff' := ?_ }⟩
+  · rintro ⟨y | p, h⟩
+    · exact ⟨.inl (e ⟨y, fun k => h (congrArg Sum.inl k)⟩).1,
+        fun k => (e ⟨y, fun k => h (congrArg Sum.inl k)⟩).2 (Sum.inl.inj k)⟩
+    · exact ⟨.inr p, by simp⟩
+  · rintro ⟨y | p, h⟩
+    · exact ⟨.inl (e.symm ⟨y, fun k => h (congrArg Sum.inl k)⟩).1,
+        fun k => (e.symm ⟨y, fun k => h (congrArg Sum.inl k)⟩).2 (Sum.inl.inj k)⟩
+    · exact ⟨.inr p, by simp⟩
+  · rintro ⟨y | p, h⟩ <;> simp
+  · rintro ⟨y | p, h⟩ <;> simp
+  · rintro ⟨y | p, h⟩ ⟨y' | p', h'⟩
+    · exact e.map_rel_iff (a := ⟨y, fun k => h (congrArg Sum.inl k)⟩)
+        (b := ⟨y', fun k => h' (congrArg Sum.inl k)⟩)
+    · show d (e _).1 = q p' ↔ c y = q p'
+      rw [he]
+    · show d (e _).1 = q p ↔ c y' = q p
+      rw [he]
+    · exact Iff.rfl
+
+/-- Deleting a pad leaves the graph with one pad fewer. -/
+def card_pad {V P : Type} (G : SimpleGraph V) (c : V → ℕ) (q : P → ℕ) (p : P) :
+    card (padG G c q) (.inr p) ≃g padG G c (fun r : {r : P // r ≠ p} => q r.1) where
+  toFun := fun
+    | ⟨.inl y, _⟩ => .inl y
+    | ⟨.inr r, h⟩ => .inr ⟨r, fun k => h (congrArg Sum.inr k)⟩
+  invFun := fun
+    | .inl y => ⟨.inl y, by simp⟩
+    | .inr r => ⟨.inr r.1, fun k => r.2 (Sum.inr.inj k)⟩
+  left_inv := by rintro ⟨y | r, h⟩ <;> rfl
+  right_inv := by rintro (y | r) <;> rfl
+  map_rel_iff' := by rintro ⟨y | r, h⟩ ⟨y' | r', h'⟩ <;> exact Iff.rfl
+
+/-- All padded levels are isomorphic, by induction on the number of pads. -/
+theorem pad_iso (h : ReconstructionConjecture) {V W : Type} [Finite V] (hV : 3 ≤ Nat.card V)
+    {G : SimpleGraph V} {H : SimpleGraph W} {c : V → ℕ} {d : W → ℕ} (hyp : ColHypo G c H d) :
+    ∀ (m : ℕ) (P : Type) [Finite P] (q : P → ℕ), Nat.card P = m →
+      Nonempty (padG G c q ≃g padG H d q) := by
+  obtain ⟨σ, hσ, hc⟩ := hyp
+  intro m
+  induction m with
+  | zero =>
+    intro P _ q hP
+    haveI : Finite W := Finite.of_equiv V σ
+    haveI : IsEmpty P := (Nat.card_eq_zero.mp hP).resolve_right (fun k => k.not_finite ‹_›)
+    refine rc_type h (by rw [Nat.card_sum]; omega) _ _
+      ⟨σ.sumCongr (Equiv.refl P), ?_⟩
+    rintro (x | p)
+    · obtain ⟨e, he⟩ := hc x
+      exact card_old q x (σ x) e he
+    · exact isEmptyElim p
+  | succ m ih =>
+    intro P _ q hP
+    refine rc_type h (by rw [Nat.card_sum]; omega) _ _
+      ⟨σ.sumCongr (Equiv.refl P), ?_⟩
+    rintro (x | p)
+    · obtain ⟨e, he⟩ := hc x
+      exact card_old q x (σ x) e he
+    · have hcard : Nat.card {r : P // r ≠ p} = m := by
+        classical
+        haveI := Fintype.ofFinite P
+        rw [Nat.card_eq_fintype_card] at hP ⊢
+        rw [Fintype.card_subtype_compl, Fintype.card_subtype_eq]; omega
+      obtain ⟨e⟩ := ih {r : P // r ≠ p} (fun r => q r.1) hcard
+      exact ⟨((card_pad G c q p).trans e).trans (card_pad H d q p).symm⟩
+
+/-- Neighbour count. -/
+noncomputable def nb {V : Type} (G : SimpleGraph V) (x : V) : ℕ := Nat.card {y // G.Adj x y}
+
+theorem nb_iso {V W : Type} {G : SimpleGraph V} {H : SimpleGraph W} (φ : G ≃g H) (x : V) :
+    nb H (φ x) = nb G x :=
+  (Nat.card_congr (φ.toEquiv.subtypeEquiv (fun _ => φ.map_rel_iff.symm))).symm
+
+theorem nb_inl {V P : Type} [Finite V] [Finite P] (G : SimpleGraph V) (c : V → ℕ) (q : P → ℕ)
+    (x : V) : nb (padG G c q) (.inl x) = nb G x + Nat.card {p // c x = q p} := by
+  unfold nb
+  rw [← Nat.card_sum]
+  exact Nat.card_congr (Equiv.subtypeSum (p := fun y => (padG G c q).Adj (.inl x) y))
+
+theorem nb_inr {V P : Type} [Finite V] [Finite P] (G : SimpleGraph V) (c : V → ℕ) (q : P → ℕ)
+    (p : P) : nb (padG G c q) (.inr p) ≤ Nat.card V := by
+  unfold nb
+  rw [Nat.card_congr (Equiv.subtypeSum (p := fun y => (padG G c q).Adj (.inr p) y)), Nat.card_sum]
+  haveI : IsEmpty {b : P // (padG G c q).Adj (.inr p) (.inr b)} := ⟨fun b => b.2⟩
+  rw [Nat.card_of_isEmpty (α := {b : P // (padG G c q).Adj (.inr p) (.inr b)}), add_zero]
+  exact Finite.card_subtype_le _
+
+theorem nb_le {V : Type} [Finite V] (G : SimpleGraph V) (x : V) : nb G x ≤ Nat.card V :=
+  Finite.card_subtype_le _
+
+/-- Main: the conjecture implies coloured reconstruction on finite types of size at least 3. -/
+theorem colIso_of_rc (h : ReconstructionConjecture) {V W : Type} [Finite V]
+    (hV : 3 ≤ Nat.card V) {G : SimpleGraph V} {H : SimpleGraph W} {c : V → ℕ} {d : W → ℕ}
+    (hyp : ColHypo G c H d) : ColIso G c H d := by
+  obtain ⟨σ, hσ, -⟩ := id hyp
+  haveI : Finite W := Finite.of_equiv V σ
+  have hWV : Nat.card W = Nat.card V := (Nat.card_congr σ).symm
+  set n := Nat.card V with hn
+  obtain ⟨k, hk⟩ : ∃ k, ∀ x, c x < k := by
+    obtain ⟨B, hB⟩ := (Set.finite_range c).bddAbove
+    exact ⟨B + 1, fun x => Nat.lt_succ_of_le (hB ⟨x, rfl⟩)⟩
+  have hk' : ∀ y, d y < k := fun y => by
+    have := hσ (σ.symm y); rw [Equiv.apply_symm_apply] at this; rw [this]; exact hk _
+  let P := Σ i : Fin k, Fin (2 * n * (i.1 + 1))
+  let q : P → ℕ := fun p => p.1.1
+  have hq : ∀ i, i < k → Nat.card {p : P // i = q p} = 2 * n * (i + 1) := by
+    intro i hi
+    have e : {p : P // i = q p} ≃ Fin (2 * n * (i + 1)) :=
+      { toFun := fun p => Fin.cast (by have h : i = p.1.1.1 := p.2; exact congrArg (fun t => 2 * n * (t + 1)) h.symm) p.1.2
+        invFun := fun j => ⟨⟨⟨i, hi⟩, j⟩, rfl⟩
+        left_inv := by rintro ⟨⟨⟨i', hi'⟩, j⟩, h⟩; obtain rfl : i = i' := h; rfl
+        right_inv := fun j => rfl }
+    rw [Nat.card_congr e, Nat.card_fin]
+  obtain ⟨φ⟩ := pad_iso h hV hyp _ P q rfl
+  have main : ∀ x, ∃ y, φ (.inl x) = .inl y ∧ d y = c x := by
+    intro x
+    have h1 := nb_iso φ (.inl x)
+    rw [nb_inl, hq _ (hk x)] at h1
+    rcases hy : φ (.inl x) with y | p
+    · refine ⟨y, rfl, ?_⟩
+      rw [hy, nb_inl, hq _ (hk' y)] at h1
+      have h2 := nb_le G x
+      have h3 := nb_le H y
+      rcases lt_trichotomy (d y) (c x) with hlt | heq | hgt
+      · exfalso
+        have : 2 * n * (d y + 1) + 2 * n ≤ 2 * n * (c x + 1) := by nlinarith
+        omega
+      · exact heq
+      · exfalso
+        have : 2 * n * (c x + 1) + 2 * n ≤ 2 * n * (d y + 1) := by nlinarith
+        omega
+    · exfalso
+      rw [hy] at h1
+      have h2 := nb_inr H d q p
+      have : 2 * n ≤ 2 * n * (c x + 1) := by nlinarith
+      omega
+  choose f hf hfd using main
+  have hinj : Function.Injective f := fun a b hab => by
+    have : φ (.inl a) = φ (.inl b) := by rw [hf, hf, hab]
+    exact Sum.inl.inj (φ.injective this)
+  have hbij : Function.Bijective f :=
+    hinj.bijective_of_nat_card_le (by rw [hWV])
+  refine ⟨{ toEquiv := Equiv.ofBijective f hbij, map_rel_iff' := ?_ }, hfd⟩
+  intro a b
+  have := φ.map_rel_iff (a := .inl a) (b := .inl b)
+  rw [hf, hf] at this
+  exact this
+
+theorem colRC_of_rc (h : ReconstructionConjecture) : ∀ n, 3 ≤ n → ColRC n :=
+  fun n hn _ _ _ _ hyp => colIso_of_rc h (by simpa using hn) hyp
+
+theorem rc_iff_colRC : ReconstructionConjecture ↔ ∀ n, 3 ≤ n → ColRC n := by
+  refine ⟨colRC_of_rc, fun h n hn G H ⟨σ, hs⟩ => ?_⟩
+  obtain ⟨e, -⟩ := h n hn G H (fun _ => 0) (fun _ => 0)
+    ⟨σ, fun _ => rfl, fun x => ⟨(hs x).some, fun _ => rfl⟩⟩
+  exact ⟨e⟩
+
+end Recon.Scratch.r80_librarian
+
+#print axioms Recon.Scratch.r80_librarian.rc_iff_colRC

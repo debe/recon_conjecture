@@ -1,0 +1,522 @@
+import Mathlib
+import Recon.Basic
+
+/-!
+r79 traces, idea T: the coloured statement as an inductive statement.
+Scratch only. `ColRC`, `PointStep`, `CoreStep`, `GColRC` are candidate Props (definitions).
+Theorems proved here: `hypo_iff_colHypo_const`, `rc_of_colRC`, `colRC_of_steps`, `rc_of_steps`.
+-/
+
+namespace Recon.Scratch.r79_traces
+
+open SimpleGraph Recon
+
+universe u v
+
+variable {V : Type u} {W : Type v}
+
+/-- Coloured hypomorphism: a colour-preserving bijection `σ` and, for every vertex, a
+colour-preserving isomorphism of the cards. Colours are names (natural numbers). -/
+def ColHypo (G : SimpleGraph V) (c : V → ℕ) (H : SimpleGraph W) (d : W → ℕ) : Prop :=
+  ∃ σ : V ≃ W, (∀ x, d (σ x) = c x) ∧
+    ∀ x : V, ∃ e : card G x ≃g card H (σ x), ∀ y, d (e y).1 = c y.1
+
+/-- Coloured isomorphism. -/
+def ColIso (G : SimpleGraph V) (c : V → ℕ) (H : SimpleGraph W) (d : W → ℕ) : Prop :=
+  ∃ e : G ≃g H, ∀ y, d (e y) = c y
+
+/-- Coloured reconstruction at order `n` (candidate Prop; all colourings). -/
+def ColRC (n : ℕ) : Prop :=
+  ∀ (G H : SimpleGraph (Fin n)) (c d : Fin n → ℕ), ColHypo G c H d → ColIso G c H d
+
+/-- Plain hypomorphism is coloured hypomorphism for the constant colouring. -/
+theorem hypo_iff_colHypo_const (G : SimpleGraph V) (H : SimpleGraph W) :
+    Hypomorphic G H ↔ ColHypo G (fun _ => 0) H (fun _ => 0) := by
+  constructor
+  · rintro ⟨σ, h⟩
+    exact ⟨σ, fun _ => rfl, fun x => ⟨(h x).some, fun _ => rfl⟩⟩
+  · rintro ⟨σ, -, h⟩
+    exact ⟨σ, fun x => ⟨(h x).choose⟩⟩
+
+/-- Consumer: the coloured family implies the reconstruction conjecture. -/
+theorem rc_of_colRC (h : ∀ n, 3 ≤ n → ColRC n) : ReconstructionConjecture := by
+  intro n hn G H hGH
+  obtain ⟨e, -⟩ := h n hn G H _ _ ((hypo_iff_colHypo_const G H).mp hGH)
+  exact ⟨e⟩
+
+/-- Inductive step at a named vertex (candidate Prop): if some colour class of `G` is a
+singleton, coloured reconstruction one order down finishes. -/
+def PointStep (n : ℕ) : Prop :=
+  ColRC n → ∀ (G H : SimpleGraph (Fin (n + 1))) (c d : Fin (n + 1) → ℕ),
+    ColHypo G c H d → (∃ z, ∀ y, c y = c z → y = z) → ColIso G c H d
+
+/-- The open core (candidate Prop): no singleton colour class, with coloured reconstruction
+at every smaller order `≥ 3` as a hypothesis. -/
+def CoreStep (n : ℕ) : Prop :=
+  (∀ m, 3 ≤ m → m < n → ColRC m) →
+    ∀ (G H : SimpleGraph (Fin n)) (c d : Fin n → ℕ),
+      ColHypo G c H d → (∀ z, ∃ y, y ≠ z ∧ c y = c z) → ColIso G c H d
+
+/-- Strong induction skeleton: base, named-vertex step and core step give every order. -/
+theorem colRC_of_steps (hbase : ColRC 3) (hpoint : ∀ n, 3 ≤ n → PointStep n)
+    (hcore : ∀ n, 4 ≤ n → CoreStep n) : ∀ n, 3 ≤ n → ColRC n := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    intro hn
+    rcases Nat.lt_or_ge n 4 with h4 | h4
+    · have : n = 3 := by omega
+      subst this
+      exact hbase
+    · obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+      intro G H c d hyp
+      by_cases hz : ∃ z, ∀ y, c y = c z → y = z
+      · exact hpoint m (by omega) (ih m (by omega) (by omega)) G H c d hyp hz
+      · refine hcore (m + 1) h4 (fun k hk hk' => ih k hk' hk) G H c d hyp ?_
+        intro z
+        by_contra hcon
+        exact hz ⟨z, fun y hy => by
+          by_contra hne
+          exact hcon ⟨y, hne, hy⟩⟩
+
+theorem rc_of_steps (hbase : ColRC 3) (hpoint : ∀ n, 3 ≤ n → PointStep n)
+    (hcore : ∀ n, 4 ≤ n → CoreStep n) : ReconstructionConjecture :=
+  rc_of_colRC (colRC_of_steps hbase hpoint hcore)
+
+/-- Gauged variant (candidate Prop): an involution `s` of the colour names; each card
+isomorphism may preserve colours or apply `s` (the unordered-marks shape of round 38). -/
+def GColHypo (s : ℕ → ℕ) (G : SimpleGraph V) (c : V → ℕ) (H : SimpleGraph W) (d : W → ℕ) :
+    Prop :=
+  ∃ σ : V ≃ W, ∀ x : V, ∃ e : card G x ≃g card H (σ x),
+    (∀ y, d (e y).1 = c y.1) ∨ (∀ y, d (e y).1 = s (c y.1))
+
+def GColIso (s : ℕ → ℕ) (G : SimpleGraph V) (c : V → ℕ) (H : SimpleGraph W) (d : W → ℕ) :
+    Prop :=
+  ∃ e : G ≃g H, (∀ y, d (e y) = c y) ∨ (∀ y, d (e y) = s (c y))
+
+def GColRC (s : ℕ → ℕ) (n : ℕ) : Prop :=
+  ∀ (G H : SimpleGraph (Fin n)) (c d : Fin n → ℕ), GColHypo s G c H d → GColIso s G c H d
+
+/-- Anchor: the coloured statement fails at order 2 (same witness as `Basic.lean`). -/
+theorem not_colRC_two : ¬ ColRC 2 := by
+  intro h
+  obtain ⟨e, -⟩ := h ⊤ ⊥ (fun _ => 0) (fun _ => 0)
+    ((hypo_iff_colHypo_const _ _).mp anchor_two_vertices_hypomorphic)
+  exact anchor_two_vertices_not_iso ⟨e⟩
+
+/-! ## The named-vertex step, type-generic form -/
+
+section point
+
+open Classical
+
+variable {V W : Type}
+
+/-- Type-generic coloured reconstruction at order `n` (candidate Prop). -/
+def ColRCType (n : ℕ) : Prop :=
+  ∀ (V W : Type) [Finite V] [Finite W], Nat.card V = n →
+    ∀ (G : SimpleGraph V) (H : SimpleGraph W) (c : V → ℕ) (d : W → ℕ),
+      ColHypo G c H d → ColIso G c H d
+
+/-- Colouring of the card at the named vertex: old colour and adjacency to it. -/
+noncomputable def ptCol (G : SimpleGraph V) (c : V → ℕ) (z : V) : ({z}ᶜ : Set V) → ℕ :=
+  fun y => 2 * c y.1 + if G.Adj z y.1 then 1 else 0
+
+lemma ptCol_eq_iff {G : SimpleGraph V} {H : SimpleGraph W} {c : V → ℕ} {d : W → ℕ}
+    {z : V} {z' : W} (y : ({z}ᶜ : Set V)) (w : ({z'}ᶜ : Set W)) :
+    ptCol H d z' w = ptCol G c z y ↔ (d w.1 = c y.1 ∧ (H.Adj z' w.1 ↔ G.Adj z y.1)) := by
+  unfold ptCol
+  by_cases h1 : H.Adj z' w.1 <;> by_cases h2 : G.Adj z y.1 <;> simp [h1, h2] <;> omega
+
+/-- If every card map sends the named vertex `z` to `σ z` and adjacency to `z` is matched by
+`σ`, the cards at `z` and `σ z`, coloured by `ptCol`, are coloured-hypomorphic. -/
+theorem colHypo_del {G : SimpleGraph V} {H : SimpleGraph W} {c : V → ℕ} {d : W → ℕ}
+    (σ : V ≃ W) (hσ : ∀ x, d (σ x) = c x)
+    (e : ∀ x, card G x ≃g card H (σ x)) (he : ∀ x y, d (e x y).1 = c y.1)
+    (z : V) (hez : ∀ x (hx : z ∈ ({x}ᶜ : Set V)), (e x ⟨z, hx⟩).1 = σ z)
+    (hadj : ∀ x, x ≠ z → (H.Adj (σ z) (σ x) ↔ G.Adj z x)) :
+    ColHypo (card G z) (ptCol G c z) (card H (σ z)) (ptCol H d (σ z)) := by
+  let σ' : ({z}ᶜ : Set V) ≃ ({σ z}ᶜ : Set W) := σ.subtypeEquiv (fun a => by simp)
+  refine ⟨σ', ?_, ?_⟩
+  · intro x
+    rw [ptCol_eq_iff]
+    exact ⟨hσ x.1, hadj x.1 x.2⟩
+  · intro x
+    have hxz : z ∈ ({x.1}ᶜ : Set V) := fun h => x.2 (by simpa using h.symm)
+    -- the vertex map
+    have key : ∀ y : ({x}ᶜ : Set ({z}ᶜ : Set V)),
+        ∃ hy : y.1.1 ∈ ({x.1}ᶜ : Set V), (e x.1 ⟨y.1.1, hy⟩).1 ∈ ({σ z}ᶜ : Set W) := by
+      intro y
+      have hy : y.1.1 ∈ ({x.1}ᶜ : Set V) := fun h => y.2 (Subtype.ext h)
+      refine ⟨hy, ?_⟩
+      intro h
+      have h' : e x.1 ⟨y.1.1, hy⟩ = e x.1 ⟨z, hxz⟩ := Subtype.ext (h.trans (hez x.1 hxz).symm)
+      have := congrArg Subtype.val ((e x.1).injective h')
+      exact y.1.2 this
+    let f : ({x}ᶜ : Set ({z}ᶜ : Set V)) → ({σ' x}ᶜ : Set ({σ z}ᶜ : Set W)) := fun y =>
+      ⟨⟨(e x.1 ⟨y.1.1, (key y).1⟩).1, (key y).2⟩, fun h =>
+        (e x.1 ⟨y.1.1, (key y).1⟩).2 (congrArg Subtype.val h)⟩
+    have hf : Function.Bijective f := by
+      constructor
+      · intro a b hab
+        have h1 : (e x.1 ⟨a.1.1, (key a).1⟩).1 = (e x.1 ⟨b.1.1, (key b).1⟩).1 :=
+          congrArg (fun t => t.1.1) hab
+        have h2 := congrArg Subtype.val ((e x.1).injective (Subtype.ext h1))
+        exact Subtype.ext (Subtype.ext h2)
+      · intro b
+        have hb : b.1.1 ∈ ({σ x.1}ᶜ : Set W) := fun h => b.2 (Subtype.ext h)
+        set y0 := (e x.1).symm ⟨b.1.1, hb⟩ with hy0
+        have hy0z : y0.1 ∈ ({z}ᶜ : Set V) := by
+          intro h
+          have h' : y0 = ⟨z, hxz⟩ := Subtype.ext h
+          have h3 : (e x.1 y0).1 = σ z := by rw [h']; exact hez x.1 hxz
+          rw [hy0, RelIso.apply_symm_apply] at h3
+          exact b.1.2 h3
+        have hy0x : (⟨y0.1, hy0z⟩ : ({z}ᶜ : Set V)) ∈ ({x}ᶜ : Set ({z}ᶜ : Set V)) :=
+          fun h => y0.2 (congrArg Subtype.val h)
+        refine ⟨⟨⟨y0.1, hy0z⟩, hy0x⟩, ?_⟩
+        apply Subtype.ext
+        apply Subtype.ext
+        show (e x.1 ⟨y0.1, _⟩).1 = b.1.1
+        have : (⟨y0.1, (key ⟨⟨y0.1, hy0z⟩, hy0x⟩).1⟩ : ({x.1}ᶜ : Set V)) = y0 := rfl
+        rw [this, hy0, RelIso.apply_symm_apply]
+    refine ⟨{ toEquiv := Equiv.ofBijective f hf, map_rel_iff' := ?_ }, ?_⟩
+    · intro a b
+      exact (e x.1).map_rel_iff (a := ⟨a.1.1, (key a).1⟩) (b := ⟨b.1.1, (key b).1⟩)
+    · intro y
+      show ptCol H d (σ z) (f y).1 = ptCol G c z y.1
+      rw [ptCol_eq_iff]
+      refine ⟨he x.1 ⟨y.1.1, (key y).1⟩, ?_⟩
+      have h1 := (e x.1).map_rel_iff (a := ⟨z, hxz⟩) (b := ⟨y.1.1, (key y).1⟩)
+      have h2 : (e x.1 ⟨z, hxz⟩).1 = σ z := hez x.1 hxz
+      show H.Adj (σ z) (e x.1 ⟨y.1.1, (key y).1⟩).1 ↔ G.Adj z y.1.1
+      rw [← h2]
+      exact h1
+
+/-- A coloured isomorphism of the `ptCol`-coloured cards extends over the named vertex. -/
+theorem colIso_of_del {G : SimpleGraph V} {H : SimpleGraph W} {c : V → ℕ} {d : W → ℕ}
+    (z : V) (z' : W) (hzz : d z' = c z)
+    (h : ColIso (card G z) (ptCol G c z) (card H z') (ptCol H d z')) : ColIso G c H d := by
+  obtain ⟨e', he'⟩ := h
+  have hd : ∀ y : ({z}ᶜ : Set V), d (e' y).1 = c y.1 ∧ (H.Adj z' (e' y).1 ↔ G.Adj z y.1) :=
+    fun y => (ptCol_eq_iff y (e' y)).mp (he' y)
+  let f : V → W := fun y => if hy : y = z then z' else (e' ⟨y, hy⟩).1
+  have fz : f z = z' := by simp [f]
+  have fne : ∀ y (hy : y ≠ z), f y = (e' ⟨y, hy⟩).1 := fun y hy => by simp [f, hy]
+  have hf : Function.Bijective f := by
+    constructor
+    · intro a b hab
+      by_cases ha : a = z <;> by_cases hb : b = z
+      · rw [ha, hb]
+      · rw [ha, fz, fne b hb] at hab
+        exact ((e' ⟨b, hb⟩).2 hab.symm).elim
+      · rw [hb, fz, fne a ha] at hab
+        exact ((e' ⟨a, ha⟩).2 hab).elim
+      · rw [fne a ha, fne b hb] at hab
+        exact congrArg Subtype.val (e'.injective (Subtype.ext hab))
+    · intro w
+      by_cases hw : w = z'
+      · exact ⟨z, by rw [fz, hw]⟩
+      · refine ⟨(e'.symm ⟨w, hw⟩).1, ?_⟩
+        rw [fne _ (e'.symm ⟨w, hw⟩).2]
+        simp
+  refine ⟨{ toEquiv := Equiv.ofBijective f hf, map_rel_iff' := ?_ }, ?_⟩
+  · intro a b
+    show H.Adj (f a) (f b) ↔ G.Adj a b
+    by_cases ha : a = z <;> by_cases hb : b = z
+    · subst ha; subst hb; simp
+    · subst ha; rw [fz, fne b hb]; exact (hd ⟨b, hb⟩).2
+    · subst hb; rw [fz, fne a ha, adj_comm, adj_comm G]; exact (hd ⟨a, ha⟩).2
+    · rw [fne a ha, fne b hb]
+      exact e'.map_rel_iff (a := ⟨a, ha⟩) (b := ⟨b, hb⟩)
+  · intro y
+    show d (f y) = c y
+    by_cases hy : y = z
+    · subst hy; rw [fz]; exact hzz
+    · rw [fne y hy]; exact (hd ⟨y, hy⟩).1
+
+/-- Card maps that fix the named vertex match adjacency to it (degree count at `z`). -/
+theorem adj_named_iff [Finite V] [Finite W] {G : SimpleGraph V} {H : SimpleGraph W}
+    (σ : V ≃ W) (e : ∀ x, card G x ≃g card H (σ x)) (z : V)
+    (hez : ∀ x (hx : z ∈ ({x}ᶜ : Set V)), (e x ⟨z, hx⟩).1 = σ z)
+    (h3 : ∃ x1 x2 : V, x1 ≠ z ∧ x2 ≠ z ∧ x1 ≠ x2) :
+    ∀ x, x ≠ z → (H.Adj (σ z) (σ x) ↔ G.Adj z x) := by
+  have hcount : ∀ x, x ≠ z →
+      (G.neighborSet z \ {x}).ncard = (H.neighborSet (σ z) \ {σ x}).ncard := by
+    intro x hx
+    have hxz : z ∈ ({x}ᶜ : Set V) := fun h => hx (Set.mem_singleton_iff.mp h).symm
+    refine Set.ncard_congr (fun y hy => (e x ⟨y, hy.2⟩).1) ?_ ?_ ?_
+    · intro y hy
+      refine ⟨?_, (e x ⟨y, hy.2⟩).2⟩
+      have h1 := (e x).map_rel_iff (a := ⟨z, hxz⟩) (b := ⟨y, hy.2⟩)
+      have h2 := hez x hxz
+      show H.Adj (σ z) (e x ⟨y, hy.2⟩).1
+      rw [← h2]
+      exact h1.mpr hy.1
+    · intro a b ha hb hab
+      exact congrArg Subtype.val ((e x).injective (Subtype.ext hab))
+    · intro w hw
+      refine ⟨((e x).symm ⟨w, hw.2⟩).1, ⟨?_, ((e x).symm ⟨w, hw.2⟩).2⟩, ?_⟩
+      · have h1 := (e x).map_rel_iff (a := ⟨z, hxz⟩) (b := (e x).symm ⟨w, hw.2⟩)
+        rw [RelIso.apply_symm_apply] at h1
+        have h2 := hez x hxz
+        apply h1.mp
+        show H.Adj (e x ⟨z, hxz⟩).1 w
+        rw [h2]
+        exact hw.1
+      · simp
+  have hrel : ∀ x, x ≠ z →
+      (G.Adj z x ∧ H.Adj (σ z) (σ x)) ∨ (¬ G.Adj z x ∧ ¬ H.Adj (σ z) (σ x)) ∨
+      (G.Adj z x ∧ ¬ H.Adj (σ z) (σ x) ∧
+        (G.neighborSet z).ncard = (H.neighborSet (σ z)).ncard + 1) ∨
+      (¬ G.Adj z x ∧ H.Adj (σ z) (σ x) ∧
+        (H.neighborSet (σ z)).ncard = (G.neighborSet z).ncard + 1) := by
+    intro x hx
+    have hc := hcount x hx
+    by_cases h1 : G.Adj z x <;> by_cases h2 : H.Adj (σ z) (σ x)
+    · exact Or.inl ⟨h1, h2⟩
+    · have e1 := Set.ncard_sdiff_singleton_of_mem (s := G.neighborSet z) (a := x) h1
+      have p1 : 0 < (G.neighborSet z).ncard := (Set.ncard_pos (s := G.neighborSet z)).mpr ⟨x, h1⟩
+      have e2 : H.neighborSet (σ z) \ {σ x} = H.neighborSet (σ z) :=
+        Set.sdiff_singleton_eq_self h2
+      rw [e1, e2] at hc
+      exact Or.inr (Or.inr (Or.inl ⟨h1, h2, by omega⟩))
+    · have e1 := Set.ncard_sdiff_singleton_of_mem (s := H.neighborSet (σ z)) (a := σ x) h2
+      have p1 : 0 < (H.neighborSet (σ z)).ncard :=
+        (Set.ncard_pos (s := H.neighborSet (σ z))).mpr ⟨σ x, h2⟩
+      have e2 : G.neighborSet z \ {x} = G.neighborSet z := Set.sdiff_singleton_eq_self h1
+      rw [e1, e2] at hc
+      exact Or.inr (Or.inr (Or.inr ⟨h1, h2, by omega⟩))
+    · exact Or.inr (Or.inl ⟨h1, h2⟩)
+  obtain ⟨x1, x2, hx1, hx2, hx12⟩ := h3
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨x0, hx0, hmis⟩ := hcon
+  rcases hrel x0 hx0 with h | h | h | h
+  · exact absurd (hmis.elim (fun t => t.2 h.1) (fun t => t.1 h.2)) id
+  · exact absurd (hmis.elim (fun t => h.2 t.1) (fun t => h.1 t.2)) id
+  · -- every other vertex is a neighbour of z in G and not of σ z in H
+    have hall : ∀ x, x ≠ z → G.Adj z x ∧ ¬ H.Adj (σ z) (σ x) := by
+      intro x hx
+      rcases hrel x hx with h' | h' | h' | h'
+      · exact absurd (hcount x hx) (by
+          have e1 := Set.ncard_sdiff_singleton_of_mem (s := G.neighborSet z) (a := x) h'.1
+          have e2 := Set.ncard_sdiff_singleton_of_mem (s := H.neighborSet (σ z)) (a := σ x) h'.2
+          have p2 : 0 < (H.neighborSet (σ z)).ncard :=
+            (Set.ncard_pos (s := H.neighborSet (σ z))).mpr ⟨σ x, h'.2⟩
+          rw [e1, e2]; omega)
+      · exact absurd (hcount x hx) (by
+          rw [Set.sdiff_singleton_eq_self h'.1, Set.sdiff_singleton_eq_self h'.2]; omega)
+      · exact ⟨h'.1, h'.2.1⟩
+      · omega
+    have hb0 : H.neighborSet (σ z) = ∅ := by
+      ext w
+      simp only [mem_neighborSet, Set.mem_empty_iff_false, iff_false]
+      intro hw
+      have hne : σ.symm w ≠ z := fun h' => H.loopless.irrefl _ (by
+        rw [← h', Equiv.apply_symm_apply] at hw; exact hw)
+      have := (hall (σ.symm w) hne).2
+      rw [Equiv.apply_symm_apply] at this
+      exact this hw
+    have h1lt : 1 < (G.neighborSet z).ncard :=
+      (Set.one_lt_ncard_iff (s := G.neighborSet z)).mpr
+        ⟨x1, x2, (hall x1 hx1).1, (hall x2 hx2).1, hx12⟩
+    rw [hb0, Set.ncard_empty] at h
+    omega
+  · have hall : ∀ x, x ≠ z → ¬ G.Adj z x ∧ H.Adj (σ z) (σ x) := by
+      intro x hx
+      rcases hrel x hx with h' | h' | h' | h'
+      · exact absurd (hcount x hx) (by
+          have e1 := Set.ncard_sdiff_singleton_of_mem (s := G.neighborSet z) (a := x) h'.1
+          have e2 := Set.ncard_sdiff_singleton_of_mem (s := H.neighborSet (σ z)) (a := σ x) h'.2
+          have p1 : 0 < (G.neighborSet z).ncard :=
+            (Set.ncard_pos (s := G.neighborSet z)).mpr ⟨x, h'.1⟩
+          rw [e1, e2]; omega)
+      · exact absurd (hcount x hx) (by
+          rw [Set.sdiff_singleton_eq_self h'.1, Set.sdiff_singleton_eq_self h'.2]; omega)
+      · omega
+      · exact ⟨h'.1, h'.2.1⟩
+    have ha0 : G.neighborSet z = ∅ := by
+      ext y
+      simp only [mem_neighborSet, Set.mem_empty_iff_false, iff_false]
+      intro hy
+      exact (hall y (fun h' => G.loopless.irrefl _ (by rw [h'] at hy; exact hy))).1 hy
+    have h1lt : 1 < (H.neighborSet (σ z)).ncard :=
+      (Set.one_lt_ncard_iff (s := H.neighborSet (σ z))).mpr
+        ⟨σ x1, σ x2, (hall x1 hx1).2, (hall x2 hx2).2, fun h' => hx12 (σ.injective h')⟩
+    rw [ha0, Set.ncard_empty] at h
+    omega
+
+/-- **Named-vertex step, type-generic.** If one colour class of `G` is a singleton, coloured
+reconstruction one order down gives a coloured isomorphism. -/
+theorem point_step_type {n : ℕ} (hn : 2 ≤ n) (ih : ColRCType n)
+    {V W : Type} [Finite V] [Finite W] (hV : Nat.card V = n + 1)
+    (G : SimpleGraph V) (H : SimpleGraph W) (c : V → ℕ) (d : W → ℕ)
+    (hyp : ColHypo G c H d) (z : V) (hz : ∀ y, c y = c z → y = z) : ColIso G c H d := by
+  obtain ⟨σ, hσ, hcard⟩ := hyp
+  choose e he using hcard
+  have hz' : ∀ w, d w = c z → w = σ z := by
+    intro w hw
+    have h1 := hz (σ.symm w) (by rw [← hσ (σ.symm w), Equiv.apply_symm_apply]; exact hw)
+    rw [← h1, Equiv.apply_symm_apply]
+  have hez : ∀ x (hx : z ∈ ({x}ᶜ : Set V)), (e x ⟨z, hx⟩).1 = σ z :=
+    fun x hx => hz' _ (he x ⟨z, hx⟩)
+  have h3 : ∃ x1 x2 : V, x1 ≠ z ∧ x2 ≠ z ∧ x1 ≠ x2 := by
+    have : Fintype V := Fintype.ofFinite V
+    have hc : 2 < Fintype.card V := by rw [← Nat.card_eq_fintype_card]; omega
+    obtain ⟨p, q, r, hpq, hpr, hqr⟩ := Fintype.two_lt_card_iff.mp hc
+    by_cases hp : p = z
+    · exact ⟨q, r, fun h => hpq (hp.trans h.symm), fun h => hpr (hp.trans h.symm), hqr⟩
+    · by_cases hq : q = z
+      · exact ⟨p, r, hp, fun h => hqr (hq.trans h.symm), hpr⟩
+      · exact ⟨p, q, hp, hq, hpq⟩
+  have hadj := adj_named_iff σ e z hez h3
+  have hH := colHypo_del σ hσ e he z hez hadj
+  have hcardz : Nat.card ({z}ᶜ : Set V) = n := by
+    have := Set.ncard_add_ncard_compl ({z} : Set V)
+    rw [Set.ncard_singleton, hV] at this
+    rw [Nat.card_coe_set_eq]; omega
+  exact colIso_of_del z (σ z) (hσ z) (ih _ _ hcardz _ _ _ _ hH)
+
+/-- An isomorphism restricts to the cards. -/
+def cardIsoOfIso {V1 V2 : Type} {G1 : SimpleGraph V1} {G2 : SimpleGraph V2} (a : G1 ≃g G2)
+    (x : V1) : card G1 x ≃g card G2 (a x) where
+  toFun y := ⟨a y.1, fun h => y.2 (a.injective h)⟩
+  invFun y := ⟨a.symm y.1, fun h => y.2 (by
+    have h2 := congrArg a (show a.symm y.1 = x from h)
+    rw [RelIso.apply_symm_apply] at h2
+    exact h2)⟩
+  left_inv y := Subtype.ext (by simp)
+  right_inv y := Subtype.ext (by simp)
+  map_rel_iff' := by
+    intro y y'
+    exact a.map_rel_iff (a := y.1) (b := y'.1)
+
+/-- Coloured hypomorphism is invariant under coloured relabelling of both graphs. -/
+theorem colHypo_congr {V1 V2 W1 W2 : Type} {G1 : SimpleGraph V1} {G2 : SimpleGraph V2}
+    {H1 : SimpleGraph W1} {H2 : SimpleGraph W2} (a : G1 ≃g G2) (b : H1 ≃g H2)
+    {c1 : V1 → ℕ} {c2 : V2 → ℕ} {d1 : W1 → ℕ} {d2 : W2 → ℕ}
+    (hc : ∀ x, c2 (a x) = c1 x) (hd : ∀ y, d2 (b y) = d1 y)
+    (h : ColHypo G1 c1 H1 d1) : ColHypo G2 c2 H2 d2 := by
+  obtain ⟨σ, hσ, hcard⟩ := h
+  refine ⟨a.symm.toEquiv.trans (σ.trans b.toEquiv), ?_, ?_⟩
+  · intro x
+    show d2 (b (σ (a.symm x))) = c2 x
+    rw [hd, hσ, ← hc (a.symm x), RelIso.apply_symm_apply]
+  · intro x
+    obtain ⟨e, he⟩ := hcard (a.symm x)
+    refine ⟨((cardIsoOfIso a.symm x).trans e).trans (cardIsoOfIso b (σ (a.symm x))), ?_⟩
+    intro y
+    show d2 (b (e ⟨a.symm y.1, _⟩).1) = c2 y.1
+    rw [hd, he]
+    show c1 (a.symm y.1) = c2 y.1
+    rw [← hc (a.symm y.1), RelIso.apply_symm_apply]
+
+/-- The `Fin n` statement gives the type-generic one. -/
+theorem colRCType_of_colRC {n : ℕ} (h : ColRC n) : ColRCType n := by
+  intro V W _ _ hV G H c d hyp
+  have hW : Nat.card W = n := by
+    obtain ⟨σ, -, -⟩ := hyp
+    rw [← Nat.card_congr σ, hV]
+  let a : V ≃ Fin n := Finite.equivFinOfCardEq hV
+  let b : W ≃ Fin n := Finite.equivFinOfCardEq hW
+  have key := h (G.map a.toEmbedding) (H.map b.toEmbedding) (c ∘ a.symm) (d ∘ b.symm)
+    (colHypo_congr (Iso.map a G) (Iso.map b H) (fun x => by simp [Iso.map])
+      (fun y => by simp [Iso.map]) hyp)
+  obtain ⟨e, he⟩ := key
+  refine ⟨((Iso.map a G).trans e).trans (Iso.map b H).symm, ?_⟩
+  intro y
+  have h1 := he (a y)
+  simp only [Function.comp_apply, Equiv.symm_apply_apply] at h1
+  show d (b.symm (e (a y))) = c y
+  exact h1
+
+/-- **The named-vertex step in the `Fin` form** (the candidate Prop `PointStep` holds). -/
+theorem pointStep (n : ℕ) (hn : 2 ≤ n) : PointStep n := by
+  intro ih G H c d hyp hz
+  obtain ⟨z, hz⟩ := hz
+  exact point_step_type hn (colRCType_of_colRC ih) (by simp) G H c d hyp z hz
+
+/-- Induction skeleton with the named-vertex step discharged: only base and core remain. -/
+theorem rc_of_base_core (hbase : ColRC 3) (hcore : ∀ n, 4 ≤ n → CoreStep n) :
+    ReconstructionConjecture :=
+  rc_of_steps hbase (fun n hn => pointStep n (by omega)) hcore
+
+end point
+
+end Recon.Scratch.r79_traces
+
+
+namespace Recon.Scratch.r79_traces
+open SimpleGraph Recon
+
+/-- Order 3: the card at x is one pair, so σ itself is a coloured isomorphism. -/
+theorem colRC_three : ColRC 3 := by
+  rintro G H c d ⟨σ, hσ, hcard⟩
+  have key : ∀ a b : Fin 3, a ≠ b → (H.Adj (σ a) (σ b) ↔ G.Adj a b) := by
+    intro a b hab
+    obtain ⟨x, hxa, hxb, hall⟩ : ∃ x : Fin 3, a ≠ x ∧ b ≠ x ∧ ∀ y, y ≠ x → y = a ∨ y = b := by
+      revert a b; decide
+    obtain ⟨e, -⟩ := hcard x
+    have hval : ∀ y : ({x}ᶜ : Set (Fin 3)), (e y).1 = σ a ∨ (e y).1 = σ b := by
+      intro y
+      have h1 : σ.symm (e y).1 ≠ x := fun h =>
+        (e y).2 (Set.mem_singleton_iff.mpr (σ.symm_apply_eq.mp h))
+      rcases hall _ h1 with h | h
+      · exact Or.inl (by rw [← h, Equiv.apply_symm_apply])
+      · exact Or.inr (by rw [← h, Equiv.apply_symm_apply])
+    have hne : (e ⟨a, hxa⟩).1 ≠ (e ⟨b, hxb⟩).1 := fun h =>
+      hab (congrArg Subtype.val (e.injective (Subtype.ext h)))
+    have hadj : H.Adj (e ⟨a, hxa⟩).1 (e ⟨b, hxb⟩).1 ↔ G.Adj a b :=
+      e.map_rel_iff (a := ⟨a, hxa⟩) (b := ⟨b, hxb⟩)
+    rcases hval ⟨a, hxa⟩ with h1 | h1 <;> rcases hval ⟨b, hxb⟩ with h2 | h2
+    · exact absurd (h1.trans h2.symm) hne
+    · rw [h1, h2] at hadj; exact hadj
+    · rw [h1, h2, H.adj_comm] at hadj; exact hadj
+    · exact absurd (h1.trans h2.symm) hne
+  refine ⟨{ toEquiv := σ, map_rel_iff' := ?_ }, hσ⟩
+  intro a b
+  by_cases hab : a = b
+  · subst hab; simp
+  · exact key a b hab
+
+/-- Base discharged: only the core remains. -/
+theorem rc_of_core (hcore : ∀ n, 4 ≤ n → CoreStep n) : ReconstructionConjecture :=
+  rc_of_base_core colRC_three hcore
+
+/-- Some choice of `σ` and of the card maps names `z` in every card. -/
+def NamedSome {n : ℕ} (G H : SimpleGraph (Fin n)) : Prop :=
+  ∃ (z : Fin n) (σ : Fin n ≃ Fin n) (e : ∀ x, card G x ≃g card H (σ x)),
+    ∀ x (hx : z ∈ ({x}ᶜ : Set (Fin n))), (e x ⟨z, hx⟩).1 = σ z
+
+/-- Claim 4 of the review: right with σ and the card maps existential. -/
+theorem named_iff {n : ℕ} (hn : 2 ≤ n) (ih : ColRC n) (G H : SimpleGraph (Fin (n + 1))) :
+    NamedSome G H ↔ Nonempty (G ≃g H) := by
+  constructor
+  · rintro ⟨z, σ, e, hez⟩
+    let c : Fin (n + 1) → ℕ := fun y => if y = z then 1 else 0
+    let d : Fin (n + 1) → ℕ := fun w => if w = σ z then 1 else 0
+    have hyp : ColHypo G c H d := by
+      refine ⟨σ, fun x => by simp [c, d], fun x => ⟨e x, fun y => ?_⟩⟩
+      by_cases hy : y.1 = z
+      · have hx : z ∈ ({x}ᶜ : Set (Fin (n + 1))) := hy ▸ y.2
+        have hyz : y = ⟨z, hx⟩ := Subtype.ext hy
+        rw [hyz]; simp [c, d, hez x hx]
+      · have h2 : (e x y).1 ≠ σ z := by
+          intro h
+          by_cases hx : z ∈ ({x}ᶜ : Set (Fin (n + 1)))
+          · exact hy (congrArg Subtype.val
+              ((e x).injective (Subtype.ext (h.trans (hez x hx).symm))))
+          · have hxz : z = x := by simpa using hx
+            exact (e x y).2 (by rw [h, hxz]; rfl)
+        simp [c, d, hy, h2]
+    obtain ⟨f, -⟩ := pointStep n hn ih G H c d hyp ⟨z, fun y hy => by
+      by_contra h; simp [c, h] at hy⟩
+    exact ⟨f⟩
+  · rintro ⟨f⟩
+    exact ⟨0, f.toEquiv, fun x => cardIsoOfIso f x, fun x hx => rfl⟩
+
+end Recon.Scratch.r79_traces
+#print axioms Recon.Scratch.r79_traces.colRC_three
+#print axioms Recon.Scratch.r79_traces.rc_of_core
+#print axioms Recon.Scratch.r79_traces.named_iff

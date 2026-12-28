@@ -1,0 +1,86 @@
+/-! ## r80 PAIR: the column form of walk-move freeness (bridge to the r77 walk identity) -/
+
+namespace Recon.Scratch.r80_pair
+
+open Recon
+open SimpleGraph
+open Recon.Scratch.R67S Recon.Scratch.R68F Recon.Scratch.R69A Recon.Scratch.R70M Recon.Scratch.R71O
+open Recon.Scratch.R72K Recon.Scratch.R72Rev
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degree_corank_one
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__walk_diag
+open Recon.Scratch.R77D
+
+open Classical in
+/-- Column form of walk-move freeness: some moved orbit `{x, τ x}` is not walk-moved out of
+itself at any card off the orbit.  A statement about `G` and `τ` alone (`WalkMove` is the
+`G`-only identity of r77). -/
+def ColWalkFree {n : ℕ} (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) : Prop :=
+  ∃ x, τ x ≠ x ∧ ∀ t p y, t ≠ x → t ≠ τ x → (p = x ∨ p = τ x) → y ≠ t → y ≠ x → y ≠ τ x →
+    ¬ WalkMove G t p y
+
+open Classical in
+/-- **Conditional class.**  `ColRC (n - 2)` is an unproved hypothesis.  An integral-H1 graph with
+a walk-move-free orbit column is reconstructible: every card map of every hypomorph keeps the
+orbit as a set (`deck_walk_move`), the hypomorph is integral-H1 for `σ τ σ⁻¹` (`deck_h1`), and
+`pair_step_tau_type` applies. -/
+theorem colWalkFree_reconstructible {n : ℕ} (hn : 4 ≤ n) (hC : ColRC (n - 2))
+    (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ) (hfree : ColWalkFree G τ) :
+    Recon.Reconstructible G := by
+  intro H hyp
+  obtain ⟨σ₀, hσ⟩ := hyp
+  have hf : ∀ z, ∃ f₀ : Equiv.Perm (Fin n), CardMap G H z (σ₀ z) f₀ := fun z =>
+    cardMap_of_card G H σ₀ z (hσ z).some
+  choose f₀ hd using hf
+  have hdeck : DeckMaps G H σ₀ f₀ := hd
+  have hK := deck_h1 (by omega) τ h1 hdeck
+  obtain ⟨x, hx, hfree⟩ := hfree
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
+  have hC' : ColRC m := by simpa using hC
+  have hin : ∀ z p, z ≠ x → z ≠ τ x → (p = x ∨ p = τ x) → p ≠ z →
+      (f₀ z p = σ₀ x ∨ f₀ z p = σ₀ (τ x)) := by
+    intro z p hzx hzy hp hpz
+    have hm := deck_walk_move (by omega) hdeck z p hpz
+    by_contra hcon
+    push Not at hcon
+    refine hfree z p _ hzx hzy hp ?_ ?_ ?_ hm
+    · intro h'
+      have h2 : f₀ z p = σ₀ z := by
+        have h3 := congrArg σ₀ h'
+        rwa [papply_inv] at h3
+      exact hpz ((f₀ z).injective (h2.trans (hd z).1.symm))
+    · intro h'
+      have h3 := congrArg σ₀ h'
+      rw [papply_inv] at h3
+      exact hcon.1 h3
+    · intro h'
+      have h3 := congrArg σ₀ h'
+      rw [papply_inv] at h3
+      exact hcon.2 h3
+  refine pair_step_tau_type (m := m) (by omega) (colRCType_of_colRC hC') (by simp) G H σ₀ τ
+    (σ₀ * (τ : Equiv.Perm (Fin (m + 2))) * σ₀⁻¹) h1.1 h1.2.1 (fun a b => hK.2.1 a b) ?_ x hx ?_
+  · intro v
+    show σ₀ (τ v) = σ₀ (τ (σ₀⁻¹ (σ₀ v)))
+    rw [pinv_apply]
+  · intro z hzx hzy
+    refine ⟨f₀ z, ⟨(hd z).1, (hd z).2⟩, ?_⟩
+    rcases hin z x hzx hzy (Or.inl rfl) (Ne.symm hzx) with a | a <;>
+      rcases hin z (τ x) hzx hzy (Or.inr rfl) (Ne.symm hzy) with b | b
+    · exact absurd ((f₀ z).injective (a.trans b.symm)) (Ne.symm hx)
+    · exact Or.inl ⟨a, b⟩
+    · exact Or.inr ⟨a, b⟩
+    · exact absurd ((f₀ z).injective (a.trans b.symm)) (Ne.symm hx)
+
+/-- Contrapositive, the column analogue of r77 `everyVertexMoves_of_noniso` (which needs no
+hypothesis): given `ColRC (n - 2)`, a non-reconstructible integral-H1 graph has, at every moved
+orbit, a card off the orbit that walk-moves the orbit out of itself. -/
+theorem everyOrbitMoves_of_not_reconstructible {n : ℕ} (hn : 4 ≤ n) (hC : ColRC (n - 2))
+    (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (hnr : ¬ Recon.Reconstructible G) : ¬ ColWalkFree G τ :=
+  fun h => hnr (colWalkFree_reconstructible hn hC G τ h1 h)
+
+end Recon.Scratch.r80_pair
+
+#print axioms Recon.Scratch.r80_pair.pair_step_tau_type
+#print axioms Recon.Scratch.r80_pair.colWalkFree_reconstructible
+#print axioms Recon.Scratch.r80_pair.everyOrbitMoves_of_not_reconstructible

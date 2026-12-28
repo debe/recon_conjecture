@@ -1,0 +1,15 @@
+n=1 order=3 iso(B,C)=False
+  hypomorphic=True  card classes=1
+  rooted card classes=2  column sums equal=True
+  pairs (z in B, z' in C) with equal rooted decks: 3  e.g. [(0, 1), (0, 2), (0, 0)]
+  pairs inside B with equal rooted decks: 0
+n=2 order=5 iso(B,C)=False
+  hypomorphic=True  card classes=3
+  rooted card classes=8  column sums equal=True
+  pairs (z in B, z' in C) with equal rooted decks: 3  e.g. [(2, 0), (3, 0), (0, 0)]
+  pairs inside B with equal rooted decks: 3
+n=3 order=9 iso(B,C)=False
+  hypomorphic=True  card classes=9
+  rooted card classes=72  column sums equal=True
+  pairs (z in B, z' in C) with equal rooted decks: 1  e.g. [(0, 0)]
+  pairs inside B with equal rooted decks: 0
