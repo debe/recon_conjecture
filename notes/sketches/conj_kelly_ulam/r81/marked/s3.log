@@ -1,0 +1,9 @@
+n=2: order 8; (Gamma;c) iso (Gamma;c'): False
+   cards with a partner: 0 of 8 ; partners all distinct: True
+   failing set: all 8 cards
+n=3: order 16; (Gamma;c) iso (Gamma;c'): False
+   cards with a partner: 0 of 16 ; partners all distinct: True
+   failing set: all 16 cards
+n=4: order 32; (Gamma;c) iso (Gamma;c'): False
+   cards with a partner: 0 of 32 ; partners all distinct: True
+   failing set: all 32 cards

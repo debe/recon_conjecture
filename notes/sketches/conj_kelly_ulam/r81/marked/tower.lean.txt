@@ -1,0 +1,463 @@
+import Mathlib
+
+/-!
+Round 81, line MARKED.  Scratch draft: local compile only, nothing here is checked.
+
+Stockmeyer's card maps (the conjugated 2-adic odometers) as an abstract *card system*, and the
+statement that no simple graph can carry them with a defect.
+
+* `Admits X F`  : for every hole `z`, `F z` preserves adjacency on all pairs avoiding `z`
+                  (so `F z` restricts to an isomorphism `X - z -> X - F z z` when it is bijective).
+* `Tame F`      : every simple graph admitting `F` has every `F z` as a full adjacency-preserving
+                  map (no card map has a defect at its hole).
+* `dbl F`       : Stockmeyer's doubling of a card system: swap the two copies, recurse in the copy
+                  that contains the hole.
+* `stF n`       : the n-fold doubling of the trivial system on one point; on `{0,1}^n` this is
+                  `x |-> x xor (2^(k+1) - 1)`, `k` = length of the common prefix of `x` and the hole.
+* `stockmeyer_tame`      : every `stF n` is tame for simple graphs.
+* `tR n`, `tR_admits`, `tR_defect` : the tournament relation of Stockmeyer's `T_n` admits `stF n`
+                  and every card map has a defect.  So tameness uses symmetric adjacency.
+-/
+
+namespace Recon.Scratch.R81Marked
+
+/-- `X` admits the card system `F`: `F z` preserves adjacency off the hole `z`. -/
+def Admits {V : Type*} (X : SimpleGraph V) (F : V → V → V) : Prop :=
+  ∀ z u v, u ≠ z → v ≠ z → (X.Adj u v ↔ X.Adj (F z u) (F z v))
+
+/-- Every simple graph that admits `F` is preserved by every `F z`, hole included. -/
+def Tame {V : Type*} (F : V → V → V) : Prop :=
+  ∀ X : SimpleGraph V, Admits X F → ∀ z u v, X.Adj u v ↔ X.Adj (F z u) (F z v)
+
+/-- The cross relation between two swapped copies is forced to be constant. -/
+def CrossRigid {V : Type*} (F : V → V → V) : Prop :=
+  ∀ B : V → V → Prop,
+    (∀ z x y, x ≠ z → (B x y ↔ B y (F z x))) →
+    (∀ z x y, y ≠ z → (B x y ↔ B (F z y) x)) →
+    ∀ x y x' y', B x y ↔ B x' y'
+
+/-- One move of a point by a card map whose hole is elsewhere. -/
+def Step {V : Type*} (F : V → V → V) (a b : V) : Prop := ∃ z, z ≠ a ∧ b = F z a
+
+/-- The moves by card maps with the hole elsewhere connect all points. -/
+def PointMix {V : Type*} (F : V → V → V) : Prop :=
+  ∀ x x', Relation.ReflTransGen (Step F) x x'
+
+/-- Stockmeyer's doubling: exchange the two copies; in the copy of the hole apply the old map. -/
+def dbl {V : Type*} (F : V → V → V) : Bool × V → Bool × V → Bool × V :=
+  fun z x => (!x.1, if x.1 = z.1 then F z.2 x.2 else x.2)
+
+theorem dbl_same {V : Type*} (F : V → V → V) (a : Bool) (z x : V) :
+    dbl F (a, z) (a, x) = (!a, F z x) := by
+  simp [dbl]
+
+theorem dbl_other {V : Type*} (F : V → V → V) (a : Bool) (z x : V) :
+    dbl F (!a, z) (a, x) = (!a, x) := by
+  cases a <;> simp [dbl]
+
+theorem dbl_other' {V : Type*} (F : V → V → V) (a : Bool) (z x : V) :
+    dbl F (a, z) (!a, x) = (a, x) := by
+  cases a <;> simp [dbl]
+
+/-- Doubling step for simple graphs.  Symmetry of adjacency is used for the cross relation. -/
+theorem dbl_tame {V : Type*} {F : V → V → V} (hT : Tame F) (hC : CrossRigid F) :
+    Tame (dbl F) := by
+  intro X hX
+  -- the two copies carry the same graph
+  have h01 : ∀ a x y, X.Adj (a, x) (a, y) ↔ X.Adj (!a, x) (!a, y) := by
+    intro a x y
+    have h := hX (!a, x) (a, x) (a, y) (by cases a <;> simp) (by cases a <;> simp)
+    rwa [dbl_other, dbl_other] at h
+  let K : SimpleGraph V := X.comap (fun x => (true, x))
+  have hK : Admits K F := by
+    intro z u v hu hv
+    have h := hX (true, z) (true, u) (true, v) (by simpa using hu) (by simpa using hv)
+    rw [dbl_same, dbl_same] at h
+    have h2 := h01 false (F z u) (F z v)
+    simp only [Bool.not_false] at h2
+    exact h.trans h2
+  have hKall := hT K hK
+  have hsame : ∀ a x y, X.Adj (a, x) (a, y) ↔ K.Adj x y := by
+    intro a x y
+    cases a
+    · have := h01 false x y
+      simpa [K] using this
+    · rfl
+  -- the cross relation
+  let B : V → V → Prop := fun x y => X.Adj (false, x) (true, y)
+  have hi : ∀ z x y, x ≠ z → (B x y ↔ B y (F z x)) := by
+    intro z x y hx
+    have h := hX (false, z) (false, x) (true, y) (by simpa using hx) (by simp)
+    rw [dbl_same] at h
+    have e : dbl F (false, z) (true, y) = (false, y) := dbl_other' F false z y
+    rw [e] at h
+    simp only [Bool.not_false] at h
+    exact h.trans (X.adj_comm _ _)
+  have hii : ∀ z x y, y ≠ z → (B x y ↔ B (F z y) x) := by
+    intro z x y hy
+    have h := hX (true, z) (false, x) (true, y) (by simp) (by simpa using hy)
+    rw [dbl_same] at h
+    have e : dbl F (true, z) (false, x) = (true, x) := dbl_other' F true z x
+    rw [e] at h
+    simp only [Bool.not_true] at h
+    exact h.trans (X.adj_comm _ _)
+  have hB := hC B hi hii
+  rintro ⟨b, z⟩ ⟨a, x⟩ ⟨a', y⟩
+  by_cases hab : a = b
+  · by_cases hab' : a' = b
+    · subst hab; subst hab'
+      rw [dbl_same, dbl_same, hsame, hsame]
+      exact hKall z x y
+    · have ha' : a' = !a := by subst hab; cases a <;> cases a' <;> simp_all
+      subst hab; subst ha'
+      rw [dbl_same, dbl_other']
+      cases a
+      · show B x y ↔ X.Adj (true, F z x) (false, y)
+        rw [X.adj_comm]
+        exact hB _ _ _ _
+      · show X.Adj (true, x) (false, y) ↔ B (F z x) y
+        rw [X.adj_comm]
+        exact hB _ _ _ _
+  · have hb : b = !a := by cases a <;> cases b <;> simp_all
+    subst hb
+    by_cases hab' : a' = a
+    · subst hab'
+      rw [dbl_other, dbl_other, hsame, hsame]
+    · have ha' : a' = !a := by cases a <;> cases a' <;> simp_all
+      subst ha'
+      rw [dbl_other, dbl_same]
+      cases a
+      · show B x y ↔ X.Adj (true, x) (false, F z y)
+        rw [X.adj_comm]
+        exact hB _ _ _ _
+      · show X.Adj (true, x) (false, y) ↔ B x (F z y)
+        rw [X.adj_comm]
+        exact hB _ _ _ _
+
+/-- A doubled system forces the next cross relation to be constant. -/
+theorem dbl_crossRigid {V : Type*} {F : V → V → V} (hM : PointMix F) :
+    CrossRigid (dbl F) := by
+  intro B hi hii
+  -- transposition moves
+  have t1 : ∀ a x y, B (a, x) y ↔ B y (!a, x) := by
+    intro a x y
+    have h := hi (!a, x) (a, x) y (by cases a <;> simp)
+    rwa [dbl_other] at h
+  have t2 : ∀ a x y, B y (!a, x) ↔ B (a, x) y := by
+    intro a x y
+    have h := hii (a, x) y (!a, x) (by cases a <;> simp)
+    rwa [dbl_other'] at h
+  -- one step in the first argument
+  have s1 : ∀ a x y w, w ≠ x → (B (a, x) y ↔ B (a, F w x) y) := by
+    intro a x y w hw
+    have h := hi (a, w) (a, x) y (by simpa using fun h => hw h.symm)
+    rw [dbl_same] at h
+    exact h.trans (t2 a (F w x) y)
+  have s2 : ∀ a x y w, w ≠ x → (B y (a, x) ↔ B y (a, F w x)) := by
+    intro a x y w hw
+    have h := hii (a, w) y (a, x) (by simpa using fun h => hw h.symm)
+    rw [dbl_same] at h
+    exact h.trans (t1 (!a) (F w x) y |>.trans (by simp))
+  have m1 : ∀ a x x' y, B (a, x) y ↔ B (a, x') y := by
+    intro a x x' y
+    have := hM x x'
+    induction this with
+    | refl => rfl
+    | tail _ hstep ih =>
+      obtain ⟨w, hw, rfl⟩ := hstep
+      exact ih.trans (s1 a _ y w hw)
+  have m2 : ∀ a x x' y, B y (a, x) ↔ B y (a, x') := by
+    intro a x x' y
+    have := hM x x'
+    induction this with
+    | refl => rfl
+    | tail _ hstep ih =>
+      obtain ⟨w, hw, rfl⟩ := hstep
+      exact ih.trans (s2 a _ y w hw)
+  have m : ∀ a b x y x' y', B (a, x) (b, y) ↔ B (a, x') (b, y') := fun a b x y x' y' =>
+    (m1 a x x' (b, y)).trans (m2 b y y' (a, x'))
+  -- the four-cycle (a, b) -> (b, !a) on the first coordinates
+  have c : ∀ a b x y, B (a, x) (b, y) ↔ B (b, y) (!a, x) := fun a b x y => t1 a x (b, y)
+  have key : ∀ a b x y x0 y0, B (a, x) (b, y) ↔ B (false, x0) (false, y0) := by
+    intro a b x y x0 y0
+    have hff : ∀ x y, B (false, x) (false, y) ↔ B (false, x0) (false, y0) :=
+      fun x y => m _ _ _ _ _ _
+    have hft : ∀ x y, B (false, x) (true, y) ↔ B (false, x0) (false, y0) := by
+      intro x y
+      have h := c false false y x
+      simp only [Bool.not_false] at h
+      exact h.symm.trans (hff y x)
+    have htt : ∀ x y, B (true, x) (true, y) ↔ B (false, x0) (false, y0) := by
+      intro x y
+      have h := c false true y x
+      simp only [Bool.not_false] at h
+      exact h.symm.trans (hft y x)
+    have htf : ∀ x y, B (true, x) (false, y) ↔ B (false, x0) (false, y0) := by
+      intro x y
+      have h := c true true y x
+      simp only [Bool.not_true] at h
+      exact h.symm.trans (htt y x)
+    cases a <;> cases b
+    · exact hff x y
+    · exact hft x y
+    · exact htf x y
+    · exact htt x y
+  rintro ⟨a, x⟩ ⟨b, y⟩ ⟨a', x'⟩ ⟨b', y'⟩
+  exact (key a b x y x y).trans (key a' b' x' y' x y).symm
+
+/-- Point mixing survives doubling. -/
+theorem dbl_pointMix {V : Type*} {F : V → V → V} (hM : PointMix F) : PointMix (dbl F) := by
+  have flip : ∀ a x, Step (dbl F) (a, x) (!a, x) := fun a x =>
+    ⟨(!a, x), by cases a <;> simp, (dbl_other F a x x).symm⟩
+  have lift : ∀ a x y, Relation.ReflTransGen (Step F) x y →
+      Relation.ReflTransGen (Step (dbl F)) (a, x) (a, y) := by
+    intro a x y h
+    induction h with
+    | refl => exact Relation.ReflTransGen.refl
+    | @tail b _ _ hstep ih =>
+      obtain ⟨w, hw, rfl⟩ := hstep
+      have s : Step (dbl F) (a, b) (!a, F w b) :=
+        ⟨(a, w), by simpa using fun h => hw h, (dbl_same F a w b).symm⟩
+      have s' := flip (!a) (F w b)
+      simp only [Bool.not_not] at s'
+      exact (ih.tail s).tail s'
+  rintro ⟨a, x⟩ ⟨b, y⟩
+  by_cases hab : a = b
+  · subst hab; exact lift a x y (hM x y)
+  · have hb : b = !a := by cases a <;> cases b <;> simp_all
+    subst hb
+    exact (lift a x y (hM x y)).tail (flip a y)
+
+/-- The tower of vertex sets `{0,1}^n`, lowest bit outermost. -/
+def Tow : ℕ → Type
+  | 0 => Unit
+  | n + 1 => Bool × Tow n
+
+/-- Stockmeyer's card system on `{0,1}^n`. -/
+def stF : (n : ℕ) → Tow n → Tow n → Tow n
+  | 0 => fun _ x => x
+  | n + 1 => dbl (stF n)
+
+theorem tower_invariants (n : ℕ) :
+    Tame (stF n) ∧ CrossRigid (stF n) ∧ PointMix (stF n) := by
+  induction n with
+  | zero =>
+    refine ⟨?_, ?_, ?_⟩
+    · intro X _ z u v; rfl
+    · intro B _ _ x y x' y'
+      cases x; cases y; cases x'; cases y'; rfl
+    · intro x x'
+      cases x; cases x'; exact Relation.ReflTransGen.refl
+  | succ n ih =>
+    exact ⟨dbl_tame ih.1 ih.2.1, dbl_crossRigid ih.2.2, dbl_pointMix ih.2.2⟩
+
+/-- **No simple graph carries Stockmeyer's card maps with a defect.**  If every conjugated
+odometer `stF n z` preserves the adjacency of `X` on the pairs avoiding its hole `z`, then it
+preserves the adjacency of `X` on all pairs. -/
+theorem stockmeyer_tame (n : ℕ) (X : SimpleGraph (Tow n))
+    (h : ∀ z u v, u ≠ z → v ≠ z → (X.Adj u v ↔ X.Adj (stF n z u) (stF n z v))) :
+    ∀ z u v, X.Adj u v ↔ X.Adj (stF n z u) (stF n z v) :=
+  (tower_invariants n).1 X h
+
+/-! ### The tournament anchor: the same system has a defect at every hole -/
+
+/-- Lowest bit (`false` on the one-point level). -/
+def col : (n : ℕ) → Tow n → Bool
+  | 0 => fun _ => false
+  | _ + 1 => fun x => x.1
+
+/-- Stockmeyer's tournament `T_n` in tree form: at the first bit where `x` and `y` differ, the
+arc leaves the `false` side iff the next bits agree. -/
+def tR : (n : ℕ) → Tow n → Tow n → Prop
+  | 0 => fun _ _ => False
+  | n + 1 => fun x y =>
+      if x.1 = y.1 then tR n x.2 y.2 else (x.1 = false ↔ col n x.2 = col n y.2)
+
+theorem col_stF (n : ℕ) (z x : Tow (n + 1)) : col (n + 1) (stF (n + 1) z x) = !col (n + 1) x := rfl
+
+/-- `tR n` is a tournament. -/
+theorem tR_tournament (n : ℕ) : ∀ x y : Tow n, x ≠ y → (tR n x y ↔ ¬ tR n y x) := by
+  induction n with
+  | zero => intro x y h; cases x; cases y; exact absurd rfl h
+  | succ n ih =>
+    rintro ⟨a, x⟩ ⟨b, y⟩ h
+    by_cases hab : a = b
+    · subst hab
+      have hxy : x ≠ y := fun e => h (by rw [e])
+      simpa [tR] using ih x y hxy
+    · have hba : ¬ b = a := fun e => hab e.symm
+      simp only [tR, hab, hba, ite_false]
+      cases a <;> cases b <;> simp_all [eq_comm]
+
+/-- The tournament admits Stockmeyer's card system: each `stF n z` preserves the arcs that
+avoid `z`. -/
+theorem tR_admits (n : ℕ) :
+    ∀ z u v : Tow n, u ≠ z → v ≠ z → (tR n u v ↔ tR n (stF n z u) (stF n z v)) := by
+  induction n with
+  | zero => intro z u v hu; cases u; cases z; exact absurd rfl hu
+  | succ n ih =>
+    rintro ⟨b, z⟩ ⟨a, x⟩ ⟨a', y⟩ hu hv
+    by_cases hab : a = b
+    · by_cases hab' : a' = b
+      · subst hab'; subst hab
+        have hx : x ≠ z := fun e => hu (by rw [e])
+        have hy : y ≠ z := fun e => hv (by rw [e])
+        show tR (n + 1) (a, x) (a, y) ↔ tR (n + 1) (dbl (stF n) (a, z) (a, x)) (dbl (stF n) (a, z) (a, y))
+        rw [dbl_same, dbl_same]
+        simpa [tR] using ih z x y hx hy
+      · have ha' : a' = !a := by subst hab; cases a <;> cases a' <;> simp_all
+        subst hab; subst ha'
+        have hx : x ≠ z := fun e => hu (by rw [e])
+        show tR (n + 1) (a, x) (!a, y) ↔ tR (n + 1) (dbl (stF n) (a, z) (a, x)) (dbl (stF n) (a, z) (!a, y))
+        rw [dbl_same, dbl_other']
+        cases n with
+        | zero => cases x; cases z; exact absurd rfl hx
+        | succ m =>
+          have hc := col_stF m z x
+          cases a <;> simp [tR, hc] <;> (cases col (m + 1) x <;> cases col (m + 1) y <;> simp)
+    · have hb : b = !a := by cases a <;> cases b <;> simp_all
+      subst hb
+      by_cases hab' : a' = a
+      · subst hab'
+        show tR (n + 1) (a', x) (a', y) ↔
+          tR (n + 1) (dbl (stF n) (!a', z) (a', x)) (dbl (stF n) (!a', z) (a', y))
+        rw [dbl_other, dbl_other]
+        simp [tR]
+      · have ha' : a' = !a := by cases a <;> cases a' <;> simp_all
+        subst ha'
+        have hy : y ≠ z := fun e => hv (by rw [e])
+        show tR (n + 1) (a, x) (!a, y) ↔
+          tR (n + 1) (dbl (stF n) (!a, z) (a, x)) (dbl (stF n) (!a, z) (!a, y))
+        rw [dbl_other, dbl_same]
+        cases n with
+        | zero => cases y; cases z; exact absurd rfl hy
+        | succ m =>
+          have hc := col_stF m z y
+          cases a <;> simp [tR, hc] <;> (cases col (m + 1) x <;> cases col (m + 1) y <;> simp)
+
+/-- Every card map of the tournament has a defect: some arc through the hole is reversed. -/
+theorem tR_defect (n : ℕ) (z : Tow (n + 1)) :
+    ∃ u v, ¬ (tR (n + 1) u v ↔ tR (n + 1) (stF (n + 1) z u) (stF (n + 1) z v)) := by
+  induction n with
+  | zero =>
+    obtain ⟨b, z⟩ := z
+    refine ⟨(false, ()), (true, ()), ?_⟩
+    cases b <;> simp [tR, stF, dbl, col]
+  | succ n ih =>
+    obtain ⟨b, z⟩ := z
+    obtain ⟨u, v, huv⟩ := ih z
+    refine ⟨(b, u), (b, v), ?_⟩
+    show ¬ (tR (n + 2) (b, u) (b, v) ↔
+      tR (n + 2) (dbl (stF (n + 1)) (b, z) (b, u)) (dbl (stF (n + 1)) (b, z) (b, v)))
+    rw [dbl_same, dbl_same]
+    simpa [tR] using huv
+
+
+/-! ### Each Stockmeyer card map serves two holes -/
+
+/-- The sibling leaf (antipode): flip the deepest bit. -/
+def anti : (n : ℕ) → Tow n → Tow n
+  | 0 => fun x => x
+  | 1 => fun x => (!x.1, x.2)
+  | n + 2 => fun x => (x.1, anti (n + 1) x.2)
+
+theorem anti_ne (n : ℕ) (z : Tow (n + 1)) : anti (n + 1) z ≠ z := by
+  induction n with
+  | zero =>
+    obtain ⟨b, z⟩ := z
+    intro h
+    have h1 : (!b) = b := congrArg Prod.fst h
+    cases b <;> simp at h1
+  | succ n ih =>
+    obtain ⟨b, z⟩ := z
+    intro h
+    exact ih z (congrArg Prod.snd h)
+
+/-- The card maps at a leaf and at its sibling are the same permutation. -/
+theorem stF_shared (n : ℕ) (z x : Tow n) : stF n (anti n z) x = stF n z x := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    obtain ⟨b, z⟩ := z
+    obtain ⟨a, x⟩ := x
+    cases n with
+    | zero => cases a <;> cases b <;> rfl
+    | succ m =>
+      show dbl (stF (m + 1)) (b, anti (m + 1) z) (a, x) = dbl (stF (m + 1)) (b, z) (a, x)
+      simp only [dbl, ih]
+
+/-- **Tournament anchor for the two-hole lemma.**  In Stockmeyer's tournament the card map at
+`z` is a card map at two different holes, `z` and its sibling, and still has a defect. -/
+theorem tR_two_hole_defect (n : ℕ) (z : Tow (n + 1)) :
+    anti (n + 1) z ≠ z ∧
+    (∀ u v, u ≠ z → v ≠ z →
+      (tR (n + 1) u v ↔ tR (n + 1) (stF (n + 1) z u) (stF (n + 1) z v))) ∧
+    (∀ u v, u ≠ anti (n + 1) z → v ≠ anti (n + 1) z →
+      (tR (n + 1) u v ↔ tR (n + 1) (stF (n + 1) z u) (stF (n + 1) z v))) ∧
+    ∃ u v, ¬ (tR (n + 1) u v ↔ tR (n + 1) (stF (n + 1) z u) (stF (n + 1) z v)) := by
+  refine ⟨anti_ne n z, tR_admits (n + 1) z, ?_, tR_defect n z⟩
+  intro u v hu hv
+  have h := tR_admits (n + 1) (anti (n + 1) z) u v hu hv
+  rwa [stF_shared, stF_shared] at h
+
+
+/-! ### No graph seed on the Stockmeyer / Kocay card system -/
+
+theorem dbl_bijective {V : Type*} {F : V → V → V} (hF : ∀ z, Function.Bijective (F z))
+    (z : Bool × V) : Function.Bijective (dbl F z) := by
+  obtain ⟨b, z⟩ := z
+  constructor
+  · rintro ⟨a, x⟩ ⟨a', x'⟩ h
+    have h1 : (!a) = !a' := congrArg Prod.fst h
+    have ha : a = a' := by cases a <;> cases a' <;> simp_all
+    subst ha
+    have h2 : (if a = b then F z x else x) = (if a = b then F z x' else x') := congrArg Prod.snd h
+    by_cases hab : a = b
+    · rw [if_pos hab, if_pos hab] at h2
+      rw [(hF z).1 h2]
+    · rw [if_neg hab, if_neg hab] at h2
+      rw [h2]
+  · rintro ⟨a, y⟩
+    by_cases hab : (!a) = b
+    · obtain ⟨x, hx⟩ := (hF z).2 y
+      refine ⟨(!a, x), ?_⟩
+      simp [dbl, hab, hx]
+    · refine ⟨(!a, y), ?_⟩
+      simp [dbl, hab]
+
+theorem stF_bijective (n : ℕ) (z : Tow n) : Function.Bijective (stF n z) := by
+  induction n with
+  | zero => exact Function.bijective_id
+  | succ n ih => exact dbl_bijective ih z
+
+/-- **Rung 3 in split form is out of reach of the Stockmeyer / Kocay card system.**  Let `X` be
+a simple graph on `{0,1}^(n+1)` with two colourings `c`, `c'` whose coloured cards are matched
+by Stockmeyer's card maps: `stF z` maps `X - z` isomorphically onto `X - stF z z` and carries
+`c` to `c'` there.  Then every `stF z` is a colour-carrying automorphism of `X`: the two
+colourings are equivalent under `Aut X`. -/
+theorem stockmeyer_no_graph_seed (n : ℕ) {C : Type*} (X : SimpleGraph (Tow (n + 1)))
+    (c c' : Tow (n + 1) → C)
+    (hX : ∀ z u v, u ≠ z → v ≠ z → (X.Adj u v ↔ X.Adj (stF (n + 1) z u) (stF (n + 1) z v)))
+    (hc : ∀ z x, x ≠ z → c' (stF (n + 1) z x) = c x) :
+    ∀ z, ∃ e : X ≃g X, (∀ x, e x = stF (n + 1) z x) ∧ ∀ x, c' (e x) = c x := by
+  intro z
+  have hT := stockmeyer_tame (n + 1) X hX z
+  refine ⟨{ toEquiv := Equiv.ofBijective _ (stF_bijective (n + 1) z),
+            map_rel_iff' := fun {a b} => (hT a b).symm }, fun x => rfl, ?_⟩
+  intro x
+  show c' (stF (n + 1) z x) = c x
+  by_cases hx : x = z
+  · -- the colour at the hole comes from the sibling hole, which has the same card map
+    subst hx
+    have h := hc (anti (n + 1) x) x (fun e => anti_ne n x e.symm)
+    rwa [stF_shared] at h
+  · exact hc z x hx
+
+end Recon.Scratch.R81Marked
+
+#print axioms Recon.Scratch.R81Marked.stockmeyer_tame
+#print axioms Recon.Scratch.R81Marked.tR_admits
+#print axioms Recon.Scratch.R81Marked.tR_defect
+#print axioms Recon.Scratch.R81Marked.tR_tournament
+#print axioms Recon.Scratch.R81Marked.tR_two_hole_defect
+#print axioms Recon.Scratch.R81Marked.stockmeyer_no_graph_seed

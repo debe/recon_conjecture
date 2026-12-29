@@ -1,0 +1,71 @@
+Recon/Scratch/r81_ladder/ladder.lean:351:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/r81_ladder/ladder.lean:351:19: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/r81_ladder/ladder.lean:352:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r81_ladder/ladder.lean:352:19: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r81_ladder/ladder.lean:518:14: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/r81_ladder/ladder.lean:518:25: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/r81_ladder/ladder.lean:519:14: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r81_ladder/ladder.lean:519:25: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r81_ladder/ladder.lean:571:61: warning: This simp argument is unused:
+  Matrix.one_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Jm, adjMatrix_apply, hxy, ha]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/r81_ladder/ladder.lean:671:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r81_ladder/ladder.lean:671:20: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/r81_ladder/ladder.lean:681:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r81_ladder/ladder.lean:681:20: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+'Recon.Scratch.R81L.swap_ties' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81L.srg_swap_ties' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81L.srg_mate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81L.srg_no_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81L.exists_rho' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81L.srg_del_not_tame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81L.srg_del_not_tame'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81L.not_all_tame_of_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81W.S_srg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81W.S_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81L.srg25Witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81L.g24_not_tame' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+real	0m12,426s
+user	0m16,384s
+sys	0m1,264s

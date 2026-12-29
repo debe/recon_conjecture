@@ -1,0 +1,708 @@
+import R81Base.Move
+
+-- ===================== ROUND 81 ADDITIONS (line DICHOTOMY) =====================
+
+/-! # ROUND 81 ADDITIONS (line DICHOTOMY): two one-vertex re-attachments linked by an isomorphism
+
+Scratch: NOT a checked result.  Base = `r78_move.lean` verbatim.  Namespace `R81D`. -/
+
+namespace Recon.Scratch.R81D
+
+open SimpleGraph
+open Recon.Scratch.R67S Recon.Scratch.R68F Recon.Scratch.R69A Recon.Scratch.R70M Recon.Scratch.R71O
+open Recon.Scratch.R72K Recon.Scratch.R72Rev Recon.Scratch.R77D Recon.Scratch.R78M
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degree_corank_one
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__pointed_pair_symmetric
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__r__x__rest__r__walk_diag
+
+variable {n : ℕ}
+
+/-! ## A. The link between two re-attachments (no H1, no walks) -/
+
+/-- `θ` is an isomorphism from `X` onto `Y`. -/
+def IsIso (X Y : SimpleGraph (Fin n)) (θ : Equiv.Perm (Fin n)) : Prop :=
+  ∀ a b, Y.Adj (θ a) (θ b) ↔ X.Adj a b
+
+/-- `K` is a re-attachment of `G` at `t`: the two graphs agree off `t`. -/
+def OffEq (G K : SimpleGraph (Fin n)) (t : Fin n) : Prop :=
+  ∀ a b, a ≠ t → b ≠ t → (K.Adj a b ↔ G.Adj a b)
+
+lemma isIso_nonempty {X Y : SimpleGraph (Fin n)} {θ : Equiv.Perm (Fin n)} (h : IsIso X Y θ) :
+    Nonempty (X ≃g Y) :=
+  ⟨{ toEquiv := θ, map_rel_iff' := fun {a b} => h a b }⟩
+
+lemma isIso_of_iso {X Y : SimpleGraph (Fin n)} (e : X ≃g Y) : IsIso X Y e.toEquiv :=
+  fun _ _ => e.map_rel_iff
+
+lemma isIso_inv {X Y : SimpleGraph (Fin n)} {θ : Equiv.Perm (Fin n)} (h : IsIso X Y θ) :
+    IsIso Y X θ⁻¹ := by
+  intro a b
+  have := h (θ⁻¹ a) (θ⁻¹ b)
+  rw [perm_apply_inv, perm_apply_inv] at this
+  exact this.symm
+
+lemma offEq_reattach (G : SimpleGraph (Fin n)) (t : Fin n) (P : Fin n → Prop) :
+    OffEq G (reattach G t P) t := fun a b ha hb => reattach_off G t P a b ha hb
+
+lemma offEq_wmGraph (G : SimpleGraph (Fin n)) (t : Fin n) (π : Equiv.Perm (Fin n)) :
+    OffEq G (wmGraph G t π) t := fun a b ha hb => reattach_off G t _ a b ha hb
+
+/-- A re-attachment that has the old neighbourhood at `t` is the old graph. -/
+lemma offEq_eq (G K : SimpleGraph (Fin n)) (t : Fin n) (hK : OffEq G K t)
+    (h : ∀ z, z ≠ t → (K.Adj t z ↔ G.Adj t z)) : K = G := by
+  ext a b
+  by_cases ha : a = t
+  · by_cases hb : b = t
+    · rw [ha, hb]
+      exact ⟨fun e => absurd rfl (K.ne_of_adj e), fun e => absurd rfl (G.ne_of_adj e)⟩
+    · rw [ha]
+      exact h b hb
+  · by_cases hb : b = t
+    · rw [hb, K.adj_comm, G.adj_comm]
+      exact h a ha
+    · exact hK a b ha hb
+
+/-- **(L1) the common part.**  An isomorphism between a re-attachment at `t` and a re-attachment
+at `s` restricts to an isomorphism of 2-cards of `G`: `G - {t, θ⁻¹ s} → G - {θ t, s}`. -/
+theorem link_two_card (G Kt Ks : SimpleGraph (Fin n)) (t s : Fin n) (hKt : OffEq G Kt t)
+    (hKs : OffEq G Ks s) (θ : Equiv.Perm (Fin n)) (h : IsIso Kt Ks θ) (a b : Fin n)
+    (ha : a ≠ t) (ha' : a ≠ θ⁻¹ s) (hb : b ≠ t) (hb' : b ≠ θ⁻¹ s) :
+    G.Adj (θ a) (θ b) ↔ G.Adj a b := by
+  have h1 : θ a ≠ s := fun e => ha' (by rw [← e, inv_self])
+  have h2 : θ b ≠ s := fun e => hb' (by rw [← e, inv_self])
+  rw [← hKs _ _ h1 h2, h a b, hKt a b ha hb]
+
+/-- **(L2) the trace at the image of `t`.**  If `θ t ≠ s`, the new neighbourhood of `t` is carried
+onto the *old* neighbourhood of `θ t` (off the two holes). -/
+theorem link_trace_t (G Kt Ks : SimpleGraph (Fin n)) (t s : Fin n)
+    (hKs : OffEq G Ks s) (θ : Equiv.Perm (Fin n)) (h : IsIso Kt Ks θ) (hx : θ t ≠ s)
+    (z : Fin n) (hz' : z ≠ θ⁻¹ s) : G.Adj (θ t) (θ z) ↔ Kt.Adj t z := by
+  have h2 : θ z ≠ s := fun e => hz' (by rw [← e, inv_self])
+  rw [← hKs _ _ hx h2, h t z]
+
+/-- **(L3) the trace at the preimage of `s`.**  If `θ⁻¹ s ≠ t`, the old neighbourhood of `θ⁻¹ s`
+is carried onto the *new* neighbourhood of `s`. -/
+theorem link_trace_s (G Kt Ks : SimpleGraph (Fin n)) (t s : Fin n) (hKt : OffEq G Kt t)
+    (θ : Equiv.Perm (Fin n)) (h : IsIso Kt Ks θ) (hy : θ⁻¹ s ≠ t)
+    (z : Fin n) (hz : z ≠ t) : Ks.Adj s (θ z) ↔ G.Adj (θ⁻¹ s) z := by
+  rw [← hKt _ _ hy hz, ← h (θ⁻¹ s) z, perm_apply_inv]
+
+/-- **Case (A).**  `θ t = s`: `θ` is an isomorphism of the cards `G - t → G - s` that carries the
+new neighbourhood of `t` onto the new neighbourhood of `s`. -/
+theorem link_caseA (G Kt Ks : SimpleGraph (Fin n)) (t s : Fin n) (hKt : OffEq G Kt t)
+    (hKs : OffEq G Ks s) (θ : Equiv.Perm (Fin n)) (h : IsIso Kt Ks θ) (hx : θ t = s) :
+    (∀ a b, a ≠ t → b ≠ t → (G.Adj (θ a) (θ b) ↔ G.Adj a b)) ∧
+      ∀ z, Ks.Adj s (θ z) ↔ Kt.Adj t z := by
+  have hy : θ⁻¹ s = t := by rw [← hx, inv_self]
+  refine ⟨fun a b ha hb => link_two_card G Kt Ks t s hKt hKs θ h a b ha (by rw [hy]; exact ha) hb
+    (by rw [hy]; exact hb), fun z => ?_⟩
+  rw [← h t z, hx]
+
+/-- **The trichotomy.**  `Kt`, `Ks` re-attachments of `G` at `t`, `s`; `θ : Kt ≅ Ks`.
+(A) `θ t = s`: a card isomorphism `G - t → G - s`;
+(B) `θ` fixes `t` and `s`: an automorphism of the 2-card `G - {t, s}` that carries the new trace of
+    `t` to the old one and the old trace of `s` to the new one (the split form);
+(C) otherwise: an isomorphism between the 2-cards `G - {t, θ⁻¹ s}` and `G - {θ t, s}` with the two
+    trace conditions, and `(t, θ⁻¹ s) ≠ (θ t, s)` as ordered pairs. -/
+theorem link_cases (G Kt Ks : SimpleGraph (Fin n)) (t s : Fin n) (hKt : OffEq G Kt t)
+    (hKs : OffEq G Ks s) (θ : Equiv.Perm (Fin n)) (h : IsIso Kt Ks θ) :
+    (θ t = s ∧ (∀ a b, a ≠ t → b ≠ t → (G.Adj (θ a) (θ b) ↔ G.Adj a b)) ∧
+        ∀ z, Ks.Adj s (θ z) ↔ Kt.Adj t z) ∨
+    (t ≠ s ∧ IsoOff2 G G t s θ ∧
+        (∀ z, z ≠ s → (G.Adj t (θ z) ↔ Kt.Adj t z)) ∧
+        (∀ z, z ≠ t → (Ks.Adj s (θ z) ↔ G.Adj s z))) ∨
+    (θ t ≠ s ∧ θ⁻¹ s ≠ t ∧ ¬ (θ t = t ∧ θ s = s) ∧
+        (∀ a b, a ≠ t → a ≠ θ⁻¹ s → b ≠ t → b ≠ θ⁻¹ s → (G.Adj (θ a) (θ b) ↔ G.Adj a b)) ∧
+        (∀ z, z ≠ θ⁻¹ s → (G.Adj (θ t) (θ z) ↔ Kt.Adj t z)) ∧
+        (∀ z, z ≠ t → (Ks.Adj s (θ z) ↔ G.Adj (θ⁻¹ s) z))) := by
+  by_cases hx : θ t = s
+  · exact Or.inl ⟨hx, link_caseA G Kt Ks t s hKt hKs θ h hx⟩
+  have hy : θ⁻¹ s ≠ t := fun e => hx (by rw [← e, perm_apply_inv])
+  by_cases hB : θ t = t ∧ θ s = s
+  · obtain ⟨h1, h2⟩ := hB
+    have hys : θ⁻¹ s = s := by
+      conv_lhs => rw [← h2]
+      exact inv_self θ s
+    have hts : t ≠ s := fun e => hx (by rw [h1]; exact e)
+    refine Or.inr (Or.inl ⟨hts, ⟨h1, h2, fun a b ha ha' hb hb' => ?_⟩, fun z hz => ?_, fun z hz => ?_⟩)
+    · exact link_two_card G Kt Ks t s hKt hKs θ h a b ha (by rw [hys]; exact ha') hb
+        (by rw [hys]; exact hb')
+    · have := link_trace_t G Kt Ks t s hKs θ h hx z (by rw [hys]; exact hz)
+      rw [h1] at this
+      exact this
+    · have := link_trace_s G Kt Ks t s hKt θ h hy z hz
+      rw [hys] at this
+      exact this
+  · exact Or.inr (Or.inr ⟨hx, hy, hB,
+      fun a b ha ha' hb hb' => link_two_card G Kt Ks t s hKt hKs θ h a b ha ha' hb hb',
+      fun z hz => link_trace_t G Kt Ks t s hKs θ h hx z hz,
+      fun z hz => link_trace_s G Kt Ks t s hKt θ h hy z hz⟩)
+
+/-- Two predicates with equally many points that agree off one point agree there too. -/
+lemma pred_eq_of_off (P N : Fin n → Prop) (y : Fin n)
+    (hc : {z | P z}.ncard = {z | N z}.ncard) (h : ∀ z, z ≠ y → (P z ↔ N z)) : P y ↔ N y := by
+  by_cases hP : P y <;> by_cases hN : N y
+  · exact ⟨fun _ => hN, fun _ => hP⟩
+  · exfalso
+    have hss : {z | N z} ⊂ {z | P z} := by
+      refine ⟨fun z hz => ?_, fun hsub => hN (hsub hP)⟩
+      by_cases e : z = y
+      · rw [e]; exact hP
+      · exact (h z e).mpr hz
+    exact (Set.ncard_lt_ncard hss (Set.toFinite _)).ne' hc
+  · exfalso
+    have hss : {z | P z} ⊂ {z | N z} := by
+      refine ⟨fun z hz => ?_, fun hsub => hP (hsub hN)⟩
+      by_cases e : z = y
+      · rw [e]; exact hN
+      · exact (h z e).mp hz
+    exact (Set.ncard_lt_ncard hss (Set.toFinite _)).ne hc
+  · exact ⟨fun h' => absurd h' hP, fun h' => absurd h' hN⟩
+
+/-- **The link is exotic at `t` (the only graph-specific step: the degree of the re-attached
+vertex is kept).**  If `Kt ≠ G` has the degree of `G` at `t` and `θ t ≠ s`, the 2-card isomorphism
+of `link_two_card` does **not** carry the trace of `N_G(t)` onto the trace of `N_G(θ t)`. -/
+theorem link_exotic (G Kt Ks : SimpleGraph (Fin n)) (t s : Fin n) (hKt : OffEq G Kt t)
+    (hKs : OffEq G Ks s) (θ : Equiv.Perm (Fin n)) (h : IsIso Kt Ks θ) (hx : θ t ≠ s)
+    (hdeg : (Kt.neighborSet t).ncard = (G.neighborSet t).ncard) (hne : Kt ≠ G) :
+    ∃ z, z ≠ t ∧ z ≠ θ⁻¹ s ∧ ¬ (G.Adj (θ t) (θ z) ↔ G.Adj t z) := by
+  by_contra hall
+  push Not at hall
+  apply hne
+  have hoff : ∀ z, z ≠ θ⁻¹ s → (Kt.Adj t z ↔ G.Adj t z) := by
+    intro z hz
+    by_cases hzt : z = t
+    · rw [hzt]
+      exact ⟨fun e => absurd rfl (Kt.ne_of_adj e), fun e => absurd rfl (G.ne_of_adj e)⟩
+    · rw [← link_trace_t G Kt Ks t s hKs θ h hx z hz]
+      exact hall z hzt hz
+  have hy := pred_eq_of_off (fun z => Kt.Adj t z) (fun z => G.Adj t z) (θ⁻¹ s) hdeg hoff
+  refine offEq_eq G Kt t hKt fun z _ => ?_
+  by_cases hz : z = θ⁻¹ s
+  · rw [hz]; exact hy
+  · exact hoff z hz
+
+/-! ## B. Restatement check: card automorphisms produce the same link -/
+
+/-- A card automorphism `γ` at `t` gives a re-attachment `G.comap γ` of `G` at `t`, isomorphic to
+`G`; two of them (at `t` and at `s`) are linked by `γs⁻¹ * γt`. -/
+theorem tame_link (G : SimpleGraph (Fin n)) (t s : Fin n) (γt γs : Equiv.Perm (Fin n))
+    (ht : IsoOff G G t γt) (hs : IsoOff G G s γs) :
+    OffEq G (G.comap γt) t ∧ OffEq G (G.comap γs) s ∧ IsIso (G.comap γt) G γt ∧
+      IsIso (G.comap γt) (G.comap γs) (γs⁻¹ * γt) ∧ (γs⁻¹ * γt) t = γs⁻¹ t ∧
+      (γs⁻¹ * γt)⁻¹ s = γt⁻¹ s := by
+  refine ⟨fun a b ha hb => ht.2 a b ha hb, fun a b ha hb => hs.2 a b ha hb, fun a b => Iff.rfl,
+    fun a b => ?_, ?_, ?_⟩
+  · show G.Adj (γs ((γs⁻¹ * γt) a)) (γs ((γs⁻¹ * γt) b)) ↔ G.Adj (γt a) (γt b)
+    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, perm_apply_inv, perm_apply_inv]
+  · rw [Equiv.Perm.mul_apply, ht.1]
+  · rw [mul_inv_rev, inv_inv, Equiv.Perm.mul_apply, hs.1]
+
+/-- The degree at `t` of a re-attachment through a card automorphism. -/
+lemma tame_deg (G : SimpleGraph (Fin n)) (t : Fin n) (γ : Equiv.Perm (Fin n))
+    (ht : IsoOff G G t γ) : ((G.comap γ).neighborSet t).ncard = (G.neighborSet t).ncard := by
+  have e : (G.comap γ).neighborSet t = γ ⁻¹' (G.neighborSet t) := by
+    ext z
+    show G.Adj (γ t) (γ z) ↔ G.Adj t (γ z)
+    rw [ht.1]
+  rw [e, ← Equiv.image_symm_eq_preimage]
+  exact Set.ncard_image_of_injective _ γ.symm.injective
+
+/-- **Restatement check, compiled.**  Whenever two card automorphisms move the traces (`G.comap γt
+≠ G`), the link between the two *tame* re-attachments is exotic exactly as in `link_exotic`.  So
+the conclusions of part A hold with `K ≅ G`; they cannot separate a hypomorph from a symmetric
+card. -/
+theorem tame_link_exotic (G : SimpleGraph (Fin n)) (t s : Fin n) (γt γs : Equiv.Perm (Fin n))
+    (ht : IsoOff G G t γt) (hs : IsoOff G G s γs) (hts : t ≠ s) (hne : G.comap γt ≠ G) :
+    ∃ z, z ≠ t ∧ z ≠ γt⁻¹ s ∧ ¬ (G.Adj (γs⁻¹ t) (γs⁻¹ (γt z)) ↔ G.Adj t z) := by
+  obtain ⟨h1, h2, -, h4, h5, h6⟩ := tame_link G t s γt γs ht hs
+  have hx : (γs⁻¹ * γt) t ≠ s := by
+    rw [h5]
+    intro e
+    apply hts
+    have h := perm_apply_inv γs t
+    rw [e, hs.1] at h
+    exact h.symm
+  obtain ⟨z, hz, hz', hzz⟩ := link_exotic G _ _ t s h1 h2 _ h4 hx (tame_deg G t γt ht) hne
+  rw [h6] at hz'
+  rw [h5, Equiv.Perm.mul_apply] at hzz
+  exact ⟨z, hz, hz', hzz⟩
+
+/-! ## C. Integral H1: case (A) is the orbit, the re-attachment is unique, the mirror form -/
+
+/-- Under integral H1 of `G`, case (A) happens only inside a `τ`-orbit. -/
+theorem h1_link_caseA (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (Kt Ks : SimpleGraph (Fin n)) (t s : Fin n) (hKt : OffEq G Kt t) (hKs : OffEq G Ks s)
+    (θ : Equiv.Perm (Fin n)) (h : IsIso Kt Ks θ) (hx : θ t = s) : t = s ∨ t = τ s :=
+  h1_card_similar G τ h1 θ t s hx (link_caseA G Kt Ks t s hKt hKs θ h hx).1
+
+/-- Two re-attachments of `G` at `t` that are isomorphic to `K` through maps whose values at `t`
+are related by an automorphism of `K` differ by an automorphism of the card `G - t`. -/
+theorem reattach_unique_of_aut (G K Kt Kt' : SimpleGraph (Fin n)) (t : Fin n)
+    (hKt : OffEq G Kt t) (hKt' : OffEq G Kt' t) (φ φ' α : Equiv.Perm (Fin n))
+    (hφ : IsIso Kt K φ) (hφ' : IsIso Kt' K φ') (hα : IsIso K K α) (hαt : α (φ' t) = φ t) :
+    ∃ γ : Equiv.Perm (Fin n), IsoOff G G t γ ∧ ∀ z, Kt'.Adj t z ↔ Kt.Adj t (γ z) := by
+  have hγ : IsIso Kt' Kt (φ⁻¹ * α * φ') := by
+    intro a b
+    rw [← hφ ((φ⁻¹ * α * φ') a) ((φ⁻¹ * α * φ') b), ← hφ' a b]
+    simp only [Equiv.Perm.mul_apply, perm_apply_inv]
+    exact hα _ _
+  have ht : (φ⁻¹ * α * φ') t = t := by
+    simp only [Equiv.Perm.mul_apply]
+    rw [hαt, inv_self]
+  refine ⟨φ⁻¹ * α * φ', ⟨ht, fun a b ha hb => ?_⟩, fun z => ?_⟩
+  · have ha' : (φ⁻¹ * α * φ') a ≠ t := fun e => ha ((φ⁻¹ * α * φ').injective (e.trans ht.symm))
+    have hb' : (φ⁻¹ * α * φ') b ≠ t := fun e => hb ((φ⁻¹ * α * φ').injective (e.trans ht.symm))
+    rw [← hKt _ _ ha' hb', hγ a b, hKt' a b ha hb]
+  · have := hγ t z
+    rw [ht] at this
+    exact this.symm
+
+/-- **Uniqueness of the re-attachment (integral H1 of the target).**  If `K` is integral-H1, the
+re-attachments of `G` at `t` that are isomorphic to `K` form one orbit of `Aut(G - t)`. -/
+theorem h1_reattach_unique (G K Kt Kt' : SimpleGraph (Fin n)) (τK : Fin n ≃ Fin n)
+    (h1K : H1 K τK) (t : Fin n) (hKt : OffEq G Kt t) (hKt' : OffEq G Kt' t)
+    (φ φ' : Equiv.Perm (Fin n)) (hφ : IsIso Kt K φ) (hφ' : IsIso Kt' K φ') :
+    ∃ γ : Equiv.Perm (Fin n), IsoOff G G t γ ∧ ∀ z, Kt'.Adj t z ↔ Kt.Adj t (γ z) := by
+  have hΦ : ∀ a b, a ≠ φ' t → b ≠ φ' t →
+      (K.Adj ((φ * φ'⁻¹) a) ((φ * φ'⁻¹) b) ↔ K.Adj a b) := by
+    intro a b ha hb
+    have ha' : φ'⁻¹ a ≠ t := fun e => ha (by rw [← e, perm_apply_inv])
+    have hb' : φ'⁻¹ b ≠ t := fun e => hb (by rw [← e, perm_apply_inv])
+    simp only [Equiv.Perm.mul_apply]
+    rw [hφ (φ'⁻¹ a) (φ'⁻¹ b), hKt _ _ ha' hb', ← hKt' _ _ ha' hb', ← hφ' (φ'⁻¹ a) (φ'⁻¹ b),
+      perm_apply_inv, perm_apply_inv]
+  have hΦt : (φ * φ'⁻¹) (φ' t) = φ t := by
+    simp only [Equiv.Perm.mul_apply]
+    rw [inv_self]
+  rcases h1_card_similar K τK h1K (φ * φ'⁻¹) (φ' t) (φ t) hΦt hΦ with e | e
+  · exact reattach_unique_of_aut G K Kt Kt' t hKt hKt' φ φ' 1 hφ hφ' (fun a b => Iff.rfl)
+      (by simpa using e)
+  · refine reattach_unique_of_aut G K Kt Kt' t hKt hKt' φ φ' τK hφ hφ'
+      (fun a b => h1K.2.1 a b) ?_
+    rw [e]
+    exact h1K.1 _
+
+/-- An involutive automorphism of a re-attachment that moves `t`: it is an automorphism of the
+2-card `G - {t, α t}`, and the new neighbourhood of `t` is the mirror of the old neighbourhood of
+`α t`. -/
+theorem reattach_aut_mirror (G Kt : SimpleGraph (Fin n)) (t : Fin n) (hKt : OffEq G Kt t)
+    (α : Equiv.Perm (Fin n)) (hα : IsIso Kt Kt α) (hinv : ∀ x, α (α x) = x) (hy : α t ≠ t) :
+    (∀ a b, a ≠ t → a ≠ α t → b ≠ t → b ≠ α t → (G.Adj (α a) (α b) ↔ G.Adj a b)) ∧
+      ∀ z, z ≠ α t → (Kt.Adj t z ↔ G.Adj (α t) (α z)) := by
+  have hi : α⁻¹ t = α t := by
+    rw [Equiv.Perm.inv_eq_iff_eq]
+    exact (hinv t).symm
+  refine ⟨fun a b ha ha' hb hb' => link_two_card G Kt Kt t t hKt hKt α hα a b ha
+    (by rw [hi]; exact ha') hb (by rw [hi]; exact hb'), fun z hz => ?_⟩
+  exact (link_trace_t G Kt Kt t t hKt α hα hy z (by rw [hi]; exact hz)).symm
+
+/-- An automorphism of a re-attachment that fixes `t` is a card automorphism keeping the new
+neighbourhood. -/
+theorem reattach_aut_fixed (G Kt : SimpleGraph (Fin n)) (t : Fin n) (hKt : OffEq G Kt t)
+    (α : Equiv.Perm (Fin n)) (hα : IsIso Kt Kt α) (hy : α t = t) :
+    IsoOff G G t α ∧ ∀ z, Kt.Adj t (α z) ↔ Kt.Adj t z := by
+  obtain ⟨h1, h2⟩ := link_caseA G Kt Kt t t hKt hKt α hα hy
+  exact ⟨⟨hy, h1⟩, h2⟩
+
+/-- **Mirror form at every vertex (integral H1 of the target).**  The involution of `K` pulled back
+to a re-attachment `Kt ≅ K` of `G` at `t`. -/
+theorem h1_mirror (G K Kt : SimpleGraph (Fin n)) (τK : Fin n ≃ Fin n) (h1K : H1 K τK)
+    (t : Fin n) (hKt : OffEq G Kt t) (φ : Equiv.Perm (Fin n)) (hφ : IsIso Kt K φ) :
+    ∃ α : Equiv.Perm (Fin n), (∀ x, α (α x) = x) ∧ IsIso Kt Kt α ∧ α t = φ⁻¹ (τK (φ t)) ∧
+      (α t = t → IsoOff G G t α ∧ ∀ z, Kt.Adj t (α z) ↔ Kt.Adj t z) ∧
+      (α t ≠ t →
+        (∀ a b, a ≠ t → a ≠ α t → b ≠ t → b ≠ α t → (G.Adj (α a) (α b) ↔ G.Adj a b)) ∧
+        ∀ z, z ≠ α t → (Kt.Adj t z ↔ G.Adj (α t) (α z))) := by
+  let T : Equiv.Perm (Fin n) := τK
+  have hinv : ∀ x, (φ⁻¹ * T * φ) ((φ⁻¹ * T * φ) x) = x := by
+    intro x
+    simp only [Equiv.Perm.mul_apply, perm_apply_inv]
+    show φ⁻¹ (τK (τK (φ x))) = x
+    rw [h1K.1, inv_self]
+  have hα : IsIso Kt Kt (φ⁻¹ * T * φ) := by
+    intro a b
+    rw [← hφ ((φ⁻¹ * T * φ) a) ((φ⁻¹ * T * φ) b), ← hφ a b]
+    simp only [Equiv.Perm.mul_apply, perm_apply_inv]
+    exact h1K.2.1 _ _
+  exact ⟨φ⁻¹ * T * φ, hinv, hα, rfl, fun hy => reattach_aut_fixed G Kt t hKt _ hα hy,
+    fun hy => reattach_aut_mirror G Kt t hKt _ hα hinv hy⟩
+
+/-- **The link is pinned (integral H1 of the target).**  Every isomorphism between two graphs
+isomorphic to `K` is the composite of the two given maps up to the orbits of `τK`. -/
+theorem h1_link_pin (K Kt Ks : SimpleGraph (Fin n)) (τK : Fin n ≃ Fin n) (h1K : H1 K τK)
+    (φt φs θ : Equiv.Perm (Fin n)) (hφt : IsIso Kt K φt) (hφs : IsIso Ks K φs)
+    (h : IsIso Kt Ks θ) (x : Fin n) :
+    θ x = φs⁻¹ (φt x) ∨ θ x = φs⁻¹ (τK (φt x)) := by
+  have hΦ : ∀ a b, K.Adj ((φs * θ * φt⁻¹) a) ((φs * θ * φt⁻¹) b) ↔ K.Adj a b := by
+    intro a b
+    simp only [Equiv.Perm.mul_apply]
+    rw [hφs, h, ← hφt (φt⁻¹ a) (φt⁻¹ b), perm_apply_inv, perm_apply_inv]
+  rcases h1_aut_fibre K τK h1K _ hΦ (φt x) with e | e
+  · left
+    simp only [Equiv.Perm.mul_apply, inv_self] at e
+    rw [← e, inv_self]
+  · right
+    simp only [Equiv.Perm.mul_apply, inv_self] at e
+    rw [← e, inv_self]
+
+/-! ## D. The family at all vertices: rung 2 of the ladder -/
+
+/-- **Rung 2.**  Every vertex carries a whole-map re-attachment that is not isomorphic to `G`, and
+all of them are isomorphic to each other.  A statement about `G` alone. -/
+def LinkedNonTame (G : SimpleGraph (Fin n)) : Prop :=
+  ∃ π : Fin n → Equiv.Perm (Fin n), (∀ t, WholeMove G t (π t)) ∧
+    (∀ t, ¬ Nonempty (G ≃g wmGraph G t (π t))) ∧
+    ∀ t s, Nonempty (wmGraph G t (π t) ≃g wmGraph G s (π s))
+
+theorem linkedNonTame_of_deck (hn : 3 ≤ n) {G K : SimpleGraph (Fin n)}
+    {σ : Equiv.Perm (Fin n)} {f : Fin n → Equiv.Perm (Fin n)} (hd : DeckMaps G K σ f)
+    (hni : ¬ Nonempty (G ≃g K)) : LinkedNonTame G := by
+  choose π hw _ hK using whole_move_all hn hd hni
+  exact ⟨π, hw, fun t ⟨e⟩ => hni ⟨e.trans (hK t).some⟩,
+    fun t s => ⟨(hK t).some.trans (hK s).some.symm⟩⟩
+
+/-- A graph that is not reconstructible is on rung 2. -/
+theorem linkedNonTame_of_not_reconstructible (hn : 3 ≤ n) (G : SimpleGraph (Fin n))
+    (h : ¬ Recon.Reconstructible G) : LinkedNonTame G := by
+  unfold Recon.Reconstructible at h
+  push Not at h
+  obtain ⟨H, hyp, hni⟩ := h
+  obtain ⟨σ₀, hσ⟩ := hyp
+  have hf : ∀ x, ∃ f₀ : Equiv.Perm (Fin n), CardMap G H x (σ₀ x) f₀ := fun x =>
+    cardMap_of_card G H σ₀ x (hσ x).some
+  choose f₀ hd using hf
+  exact linkedNonTame_of_deck hn (σ := σ₀) (f := f₀) hd (by simpa using hni)
+
+/-- Rung 2 implies rung 1. -/
+theorem not_tame_of_linked (G : SimpleGraph (Fin n)) (h : LinkedNonTame G) :
+    ¬ WholeMoveTame G := by
+  rintro ⟨t, ht⟩
+  obtain ⟨π, hw, hne, -⟩ := h
+  exact hne t (ht (π t) (hw t))
+
+/-- The class off rung 2 is reconstructible (it contains `WholeMoveTame`). -/
+theorem linkFree_reconstructible (hn : 3 ≤ n) (G : SimpleGraph (Fin n))
+    (h : ¬ LinkedNonTame G) : Recon.Reconstructible G := by
+  by_contra hr
+  exact h (linkedNonTame_of_not_reconstructible hn G hr)
+
+open Classical in
+/-- A whole-map re-attachment keeps the degree of `t`. -/
+lemma wm_deg (G : SimpleGraph (Fin n)) (t : Fin n) (π : Equiv.Perm (Fin n))
+    (h : WholeMove G t π) :
+    ((wmGraph G t π).neighborSet t).ncard = (G.neighborSet t).ncard := by
+  have hK := apex_of_wholeMove G t π h
+  have h1 := (hK.2 1 t).2
+  simp only [pow_one, SimpleGraph.adjMatrix_apply] at h1
+  rw [← dg_sum, ← dg_sum, h.1] at h1
+  unfold dg at h1
+  exact_mod_cast h1
+
+/-- **Structure of a pair of re-attachments.**  `Kt`, `Ks` re-attachments of `G` at `t`, `s` that
+keep the degree of the re-attached vertex and differ from `G`; `θ : Kt ≅ Ks` any isomorphism.
+One of:
+(A) `θ t = s`, and `θ` is an isomorphism of the cards `G - t → G - s`;
+(B) `θ` is an automorphism of the 2-card `G - {t, s}` that keeps neither the trace of `N(t)` nor
+    the trace of `N(s)`;
+(C) `θ` is an isomorphism `G - {t, θ⁻¹ s} → G - {θ t, s}` of two different pointed 2-cards that
+    carries neither `N(t)` to `N(θ t)` nor `N(θ⁻¹ s)` to `N(s)`. -/
+theorem pair_structure (G Kt Ks : SimpleGraph (Fin n)) (t s : Fin n) (hKt : OffEq G Kt t)
+    (hKs : OffEq G Ks s) (hdt : (Kt.neighborSet t).ncard = (G.neighborSet t).ncard)
+    (hds : (Ks.neighborSet s).ncard = (G.neighborSet s).ncard) (hnt : Kt ≠ G) (hns : Ks ≠ G)
+    (θ : Equiv.Perm (Fin n)) (h : IsIso Kt Ks θ) :
+    (θ t = s ∧ ∀ a b, a ≠ t → b ≠ t → (G.Adj (θ a) (θ b) ↔ G.Adj a b)) ∨
+    (t ≠ s ∧ IsoOff2 G G t s θ ∧ (∃ z, z ≠ t ∧ z ≠ s ∧ ¬ (G.Adj t (θ z) ↔ G.Adj t z)) ∧
+        ∃ z, z ≠ t ∧ z ≠ s ∧ ¬ (G.Adj s (θ z) ↔ G.Adj s z)) ∨
+    (θ t ≠ s ∧ θ⁻¹ s ≠ t ∧ ¬ (θ t = t ∧ θ s = s) ∧
+        (∀ a b, a ≠ t → a ≠ θ⁻¹ s → b ≠ t → b ≠ θ⁻¹ s → (G.Adj (θ a) (θ b) ↔ G.Adj a b)) ∧
+        (∃ z, z ≠ t ∧ z ≠ θ⁻¹ s ∧ ¬ (G.Adj (θ t) (θ z) ↔ G.Adj t z)) ∧
+        ∃ z, z ≠ t ∧ z ≠ θ⁻¹ s ∧ ¬ (G.Adj s (θ z) ↔ G.Adj (θ⁻¹ s) z)) := by
+  have ex1 : θ t ≠ s → ∃ z, z ≠ t ∧ z ≠ θ⁻¹ s ∧ ¬ (G.Adj (θ t) (θ z) ↔ G.Adj t z) := fun hx =>
+    link_exotic G _ _ t s hKt hKs θ h hx hdt hnt
+  have ex2 : θ⁻¹ s ≠ t → ∃ z, z ≠ t ∧ z ≠ θ⁻¹ s ∧ ¬ (G.Adj s (θ z) ↔ G.Adj (θ⁻¹ s) z) := by
+    intro hy
+    obtain ⟨w, hw, hw', hww⟩ := link_exotic G _ _ s t hKs hKt θ⁻¹ (isIso_inv h) hy hds hns
+    rw [inv_inv] at hw'
+    refine ⟨θ⁻¹ w, fun e => hw' (by rw [← e, perm_apply_inv]),
+      fun e => hw (θ⁻¹.injective e), fun hiff => hww ?_⟩
+    rw [perm_apply_inv] at hiff
+    exact hiff.symm
+  rcases link_cases G _ _ t s hKt hKs θ h with hA | hB | hC
+  · exact Or.inl ⟨hA.1, hA.2.1⟩
+  · obtain ⟨hts, hiso, -, -⟩ := hB
+    have hx : θ t ≠ s := by rw [hiso.1]; exact hts
+    have hys : θ⁻¹ s = s := by
+      conv_lhs => rw [← hiso.2.1]
+      exact inv_self θ s
+    have hy : θ⁻¹ s ≠ t := by rw [hys]; exact hts.symm
+    obtain ⟨z, hz, hz', hzz⟩ := ex1 hx
+    obtain ⟨w, hw, hw', hww⟩ := ex2 hy
+    rw [hys] at hz' hw' hww
+    rw [hiso.1] at hzz
+    exact Or.inr (Or.inl ⟨hts, hiso, ⟨z, hz, hz', hzz⟩, ⟨w, hw, hw', hww⟩⟩)
+  · obtain ⟨hx, hy, hB, h2, -, -⟩ := hC
+    exact Or.inr (Or.inr ⟨hx, hy, hB, h2, ex1 hx, ex2 hy⟩)
+
+/-- `pair_structure` on rung 2 (whole-map re-attachments). -/
+theorem linked_structure (G : SimpleGraph (Fin n)) (t s : Fin n) (πt πs : Equiv.Perm (Fin n))
+    (hwt : WholeMove G t πt) (hws : WholeMove G s πs) (hnt : wmGraph G t πt ≠ G)
+    (hns : wmGraph G s πs ≠ G) (θ : Equiv.Perm (Fin n))
+    (h : IsIso (wmGraph G t πt) (wmGraph G s πs) θ) :
+    (θ t = s ∧ ∀ a b, a ≠ t → b ≠ t → (G.Adj (θ a) (θ b) ↔ G.Adj a b)) ∨
+    (t ≠ s ∧ IsoOff2 G G t s θ ∧ (∃ z, z ≠ t ∧ z ≠ s ∧ ¬ (G.Adj t (θ z) ↔ G.Adj t z)) ∧
+        ∃ z, z ≠ t ∧ z ≠ s ∧ ¬ (G.Adj s (θ z) ↔ G.Adj s z)) ∨
+    (θ t ≠ s ∧ θ⁻¹ s ≠ t ∧ ¬ (θ t = t ∧ θ s = s) ∧
+        (∀ a b, a ≠ t → a ≠ θ⁻¹ s → b ≠ t → b ≠ θ⁻¹ s → (G.Adj (θ a) (θ b) ↔ G.Adj a b)) ∧
+        (∃ z, z ≠ t ∧ z ≠ θ⁻¹ s ∧ ¬ (G.Adj (θ t) (θ z) ↔ G.Adj t z)) ∧
+        ∃ z, z ≠ t ∧ z ≠ θ⁻¹ s ∧ ¬ (G.Adj s (θ z) ↔ G.Adj (θ⁻¹ s) z)) :=
+  pair_structure G _ _ t s (offEq_wmGraph G t πt) (offEq_wmGraph G s πs) (wm_deg G t πt hwt)
+    (wm_deg G s πs hws) hnt hns θ h
+
+/-- Integral H1 of `G`: on rung 2, two vertices in different `τ`-orbits are never in case (A). -/
+theorem h1_linked_structure (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (t s : Fin n) (hts : t ≠ s) (hts' : t ≠ τ s) (πt πs : Equiv.Perm (Fin n))
+    (hwt : WholeMove G t πt) (hws : WholeMove G s πs) (hnt : wmGraph G t πt ≠ G)
+    (hns : wmGraph G s πs ≠ G) (θ : Equiv.Perm (Fin n))
+    (h : IsIso (wmGraph G t πt) (wmGraph G s πs) θ) :
+    (IsoOff2 G G t s θ ∧ (∃ z, z ≠ t ∧ z ≠ s ∧ ¬ (G.Adj t (θ z) ↔ G.Adj t z)) ∧
+        ∃ z, z ≠ t ∧ z ≠ s ∧ ¬ (G.Adj s (θ z) ↔ G.Adj s z)) ∨
+    (θ t ≠ s ∧ θ⁻¹ s ≠ t ∧ ¬ (θ t = t ∧ θ s = s) ∧
+        (∀ a b, a ≠ t → a ≠ θ⁻¹ s → b ≠ t → b ≠ θ⁻¹ s → (G.Adj (θ a) (θ b) ↔ G.Adj a b)) ∧
+        (∃ z, z ≠ t ∧ z ≠ θ⁻¹ s ∧ ¬ (G.Adj (θ t) (θ z) ↔ G.Adj t z)) ∧
+        ∃ z, z ≠ t ∧ z ≠ θ⁻¹ s ∧ ¬ (G.Adj s (θ z) ↔ G.Adj (θ⁻¹ s) z)) := by
+  rcases linked_structure G t s πt πs hwt hws hnt hns θ h with hA | hB | hC
+  · rcases h1_card_similar G τ h1 θ t s hA.1 hA.2 with e | e
+    · exact absurd e hts
+    · exact absurd e hts'
+  · exact Or.inl hB.2
+  · exact Or.inr hC
+
+/-- **Uniqueness on a hypomorph of an integral-H1 graph.**  The re-attachments of `G` at `t`
+isomorphic to a fixed hypomorph `K` form one orbit of `Aut(G - t)`. -/
+theorem h1_hypo_reattach_unique (hn : 3 ≤ n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (hyp : Recon.Hypomorphic G K) (t : Fin n) (Kt Kt' : SimpleGraph (Fin n))
+    (hKt : OffEq G Kt t) (hKt' : OffEq G Kt' t) (e : Kt ≃g K) (e' : Kt' ≃g K) :
+    ∃ γ : Equiv.Perm (Fin n), IsoOff G G t γ ∧ ∀ z, Kt'.Adj t z ↔ Kt.Adj t (γ z) := by
+  obtain ⟨σ₀, hσ⟩ := hyp
+  exact h1_reattach_unique G K Kt Kt' _ (hypo_h1 hn G K τ h1 σ₀ hσ) t hKt hKt' _ _
+    (isIso_of_iso e) (isIso_of_iso e')
+
+/-! ## E. The residual, typed, and its restatement check -/
+
+/-- **The residual of the case analysis (candidate Prop; a statement about `G` alone).**  At every
+pair `t ≠ s` there is a card isomorphism `G - t → G - s`, or an automorphism of the 2-card
+`G - {t, s}` keeping neither trace, or an isomorphism between two different pointed 2-cards
+`G - {t, y} → G - {x, s}` carrying neither `N(t)` to `N(x)` nor `N(y)` to `N(s)`. -/
+def PairResidual (G : SimpleGraph (Fin n)) : Prop :=
+  ∀ t s : Fin n, t ≠ s → ∃ θ : Equiv.Perm (Fin n),
+    (θ t = s ∧ ∀ a b, a ≠ t → b ≠ t → (G.Adj (θ a) (θ b) ↔ G.Adj a b)) ∨
+    (IsoOff2 G G t s θ ∧ (∃ z, z ≠ t ∧ z ≠ s ∧ ¬ (G.Adj t (θ z) ↔ G.Adj t z)) ∧
+        ∃ z, z ≠ t ∧ z ≠ s ∧ ¬ (G.Adj s (θ z) ↔ G.Adj s z)) ∨
+    (θ t ≠ s ∧ θ⁻¹ s ≠ t ∧ ¬ (θ t = t ∧ θ s = s) ∧
+        (∀ a b, a ≠ t → a ≠ θ⁻¹ s → b ≠ t → b ≠ θ⁻¹ s → (G.Adj (θ a) (θ b) ↔ G.Adj a b)) ∧
+        (∃ z, z ≠ t ∧ z ≠ θ⁻¹ s ∧ ¬ (G.Adj (θ t) (θ z) ↔ G.Adj t z)) ∧
+        ∃ z, z ≠ t ∧ z ≠ θ⁻¹ s ∧ ¬ (G.Adj s (θ z) ↔ G.Adj (θ⁻¹ s) z))
+
+/-- Rung 2 gives the residual. -/
+theorem pairResidual_of_linked (G : SimpleGraph (Fin n)) (h : LinkedNonTame G) :
+    PairResidual G := by
+  obtain ⟨π, hw, hne, hl⟩ := h
+  intro t s _
+  have hnt : ∀ v, wmGraph G v (π v) ≠ G := fun v e => hne v ⟨by rw [e]⟩
+  obtain ⟨e⟩ := hl t s
+  refine ⟨e.toEquiv, ?_⟩
+  rcases linked_structure G t s (π t) (π s) (hw t) (hw s) (hnt t) (hnt s) e.toEquiv
+    (isIso_of_iso e) with hA | hB | hC
+  · exact Or.inl hA
+  · exact Or.inr (Or.inl hB.2)
+  · exact Or.inr (Or.inr hC)
+
+/-- **Restatement check, compiled.**  The residual holds in every graph in which each card has
+an automorphism that moves the trace of the deleted vertex (for instance a vertex-transitive graph
+minus a vertex, such as `C19^5 - v`).  No hypomorph is involved: the residual cannot separate a
+non-isomorphic hypomorph from symmetric cards. -/
+theorem pairResidual_of_cardAuts (G : SimpleGraph (Fin n))
+    (h : ∀ t, ∃ γ : Equiv.Perm (Fin n), IsoOff G G t γ ∧ G.comap γ ≠ G) : PairResidual G := by
+  choose γ hγ hne using h
+  intro t s _
+  obtain ⟨h1, h2, -, h4, -, -⟩ := tame_link G t s (γ t) (γ s) (hγ t) (hγ s)
+  refine ⟨(γ s)⁻¹ * γ t, ?_⟩
+  rcases pair_structure G _ _ t s h1 h2 (tame_deg G t (γ t) (hγ t)) (tame_deg G s (γ s) (hγ s))
+    (hne t) (hne s) _ h4 with hA | hB | hC
+  · exact Or.inl hA
+  · exact Or.inr (Or.inl hB.2)
+  · exact Or.inr (Or.inr hC)
+
+/-- **Candidate Prop (NOT a theorem; truth unknown).**  The form in which rung 2 would be
+consumed: a class `C` whose members are all off rung 2. -/
+def LinkResidual (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G : SimpleGraph (Fin n), C n G → ¬ LinkedNonTame G
+
+/-- Consumer: `LinkResidual C` closes the class `C`.  (One direction only: rung 2 is not known to
+imply non-reconstructibility, so this is a sufficient condition, not a reduction.) -/
+theorem classReconstructible_of_linkResidual (C : (n : ℕ) → SimpleGraph (Fin n) → Prop)
+    (h : LinkResidual C) : Recon.ClassReconstructible C :=
+  fun n hn G hC => linkFree_reconstructible hn G (h n hn G hC)
+
+/-- `WholeMoveTame` (round 78, `= ApexHagosDet`) is inside the class off rung 2. -/
+theorem linkResidual_tame : LinkResidual (fun _ G => WholeMoveTame G) :=
+  fun _ _ G hC hl => not_tame_of_linked G hl hC
+
+/-! ## F. Tie to round 74: one determining pair of degree-associated cards is off rung 2 -/
+
+/-- Round 74's `TwoCardDet`, verbatim (`r74_pcplus.lean`): the degree-associated cards at `u` and
+`v` determine `G`. -/
+def TwoCardDet (G : SimpleGraph (Fin n)) (u v : Fin n) : Prop :=
+  ∀ K : SimpleGraph (Fin n),
+    (∀ a b : Fin n, a ≠ u → b ≠ u → (K.Adj a b ↔ G.Adj a b)) →
+    (K.neighborSet u).ncard = (G.neighborSet u).ncard →
+    (∃ p : Fin n, p ≠ u ∧ Nonempty (K.induce ({p}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n)))) →
+    Nonempty (G ≃g K)
+
+/-- A determining pair with non-isomorphic cards takes `G` off rung 2: the link at `(u, v)` is in
+case (B) or (C), and the re-attachment at `u` then has a second card isomorphic to `G - v`. -/
+theorem not_linked_of_twoCardDet (G : SimpleGraph (Fin n)) (u v : Fin n)
+    (hsim : ¬ Nonempty (G.induce ({u}ᶜ : Set (Fin n)) ≃g G.induce ({v}ᶜ : Set (Fin n))))
+    (h : TwoCardDet G u v) : ¬ LinkedNonTame G := by
+  rintro ⟨π, hw, hne, hl⟩
+  obtain ⟨θ, hθ⟩ : ∃ θ : Equiv.Perm (Fin n), IsIso (wmGraph G u (π u)) (wmGraph G v (π v)) θ := by
+    obtain ⟨e⟩ := hl u v
+    exact ⟨e.toEquiv, isIso_of_iso e⟩
+  have hKu := offEq_wmGraph G u (π u)
+  have hKv := offEq_wmGraph G v (π v)
+  have hp : θ⁻¹ v ≠ u := by
+    intro e1
+    have hx : θ u = v := by
+      have := perm_apply_inv θ v
+      rw [e1] at this
+      exact this
+    exact hsim ⟨cardIso_of_cardMap G G u v θ
+      ⟨hx, fun a b ha hb => (link_caseA G _ _ u v hKu hKv θ hθ hx).1 a b ha hb⟩⟩
+  refine hne u (h (wmGraph G u (π u)) hKu (wm_deg G u (π u) (hw u))
+    ⟨θ⁻¹ v, hp, ⟨cardIso_of_cardMap _ G _ v θ ⟨perm_apply_inv _ v, fun a b ha hb => ?_⟩⟩⟩)
+  have ha' : θ a ≠ v := fun e1 => ha (by
+    have := inv_self θ a
+    rw [e1] at this
+    exact this.symm)
+  have hb' : θ b ≠ v := fun e1 => hb (by
+    have := inv_self θ b
+    rw [e1] at this
+    exact this.symm)
+  rw [← hKv _ _ ha' hb']
+  exact hθ a b
+
+/-- Integral H1: a determining pair outside the `τ`-orbits takes `G` off rung 2. -/
+theorem h1_not_linked_of_twoCardDet (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (u v : Fin n) (huv : u ≠ v) (huv' : u ≠ τ v) (h : TwoCardDet G u v) : ¬ LinkedNonTame G := by
+  refine not_linked_of_twoCardDet G u v (fun ⟨g⟩ => ?_) h
+  obtain ⟨f, hf⟩ := cardMap_of_card G G (Equiv.swap u v) u
+    (by rw [Equiv.swap_apply_left]; exact g)
+  rw [Equiv.swap_apply_left] at hf
+  rcases h1_card_similar G τ h1 f u v hf.1 hf.2 with e | e
+  · exact huv e
+  · exact huv' e
+
+/-- The degree at `t` of the pull-back of `G` along a permutation. -/
+lemma comap_deg (G : SimpleGraph (Fin n)) (γ : Equiv.Perm (Fin n)) (t : Fin n) :
+    ((G.comap γ).neighborSet t).ncard = (G.neighborSet (γ t)).ncard := by
+  have e : (G.comap γ).neighborSet t = γ ⁻¹' (G.neighborSet (γ t)) := by
+    ext z
+    exact Iff.rfl
+  rw [e, ← Equiv.image_symm_eq_preimage]
+  exact Set.ncard_image_of_injective _ γ.symm.injective
+
+/-- **The residual is already forced by the absence of a determining pair** (round 74: the leaf
+conjunct C11 gives `¬ TwoCardDet` at every pair, `no_det_of_c11`).  So `PairResidual` holds on
+every member of a leaf that carries C11: it does not shrink such a leaf. -/
+theorem pairResidual_of_no_det (G : SimpleGraph (Fin n))
+    (h : ∀ u v : Fin n, u ≠ v → ¬ TwoCardDet G u v) : PairResidual G := by
+  intro t s hts
+  have h0 := h t s hts
+  unfold TwoCardDet at h0
+  push Not at h0
+  obtain ⟨K, hKt, hdt, ⟨p, hp, ⟨g⟩⟩, hni⟩ := h0
+  obtain ⟨f, hf⟩ := cardMap_of_card K G (Equiv.swap p s) p
+    (by rw [Equiv.swap_apply_left]; exact g)
+  rw [Equiv.swap_apply_left] at hf
+  have hps : f⁻¹ s = p := by
+    have := inv_self f p
+    rw [hf.1] at this
+    exact this
+  -- the re-attachment at `s`
+  have hiso : IsIso K (K.comap (f⁻¹ : Equiv.Perm (Fin n))) f := by
+    intro a b
+    show K.Adj (f⁻¹ (f a)) (f⁻¹ (f b)) ↔ K.Adj a b
+    rw [inv_self, inv_self]
+  have hKs : OffEq G (K.comap (f⁻¹ : Equiv.Perm (Fin n))) s := by
+    intro a b ha hb
+    have ha' : f⁻¹ a ≠ p := fun e => ha (by rw [← perm_apply_inv f a, e, hf.1])
+    have hb' : f⁻¹ b ≠ p := fun e => hb (by rw [← perm_apply_inv f b, e, hf.1])
+    show K.Adj (f⁻¹ a) (f⁻¹ b) ↔ G.Adj a b
+    rw [← hf.2 _ _ ha' hb', perm_apply_inv, perm_apply_inv]
+  -- degrees: two edge counts
+  have e1 := cardmap_dg_total G K t t 1 ⟨rfl, fun a b ha hb => hKt a b ha hb⟩
+  have e2 := cardmap_dg_total K G p s f hf
+  have hdt' : dg K t = dg G t := by
+    unfold dg
+    exact_mod_cast hdt
+  have hdp : dg K p = dg G s := by linarith
+  have hds : ((K.comap (f⁻¹ : Equiv.Perm (Fin n))).neighborSet s).ncard
+      = (G.neighborSet s).ncard := by
+    rw [comap_deg, hps]
+    unfold dg at hdp
+    exact_mod_cast hdp
+  have hni' : ¬ Nonempty (G ≃g K) := not_nonempty_iff.mpr hni
+  have hnt : K ≠ G := fun e => hni' ⟨by rw [e]⟩
+  have hns : K.comap (f⁻¹ : Equiv.Perm (Fin n)) ≠ G := by
+    intro e
+    rw [e] at hiso
+    exact hni' ⟨(isIso_nonempty hiso).some.symm⟩
+  refine ⟨f, ?_⟩
+  rcases pair_structure G K _ t s hKt hKs hdt hds hnt hns f hiso with hA | hB | hC
+  · exact Or.inl hA
+  · exact Or.inr (Or.inl hB.2)
+  · exact Or.inr (Or.inr hC)
+
+/-- **Candidate Prop (NOT a theorem; truth unknown).**  Under integral H1, rung 2 already gives a
+non-isomorphic hypomorph.  If true, `LinkedNonTame` is the `G`-only form of non-reconstructibility
+on integral-H1 graphs (a restatement); if false, rung 2 is strictly below the full deck. -/
+def Rung2Exact : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n), H1 G τ →
+    LinkedNonTame G → ¬ Recon.Reconstructible G
+
+end Recon.Scratch.R81D
+
+#print axioms Recon.Scratch.R81D.link_two_card
+#print axioms Recon.Scratch.R81D.link_trace_t
+#print axioms Recon.Scratch.R81D.link_trace_s
+#print axioms Recon.Scratch.R81D.link_caseA
+#print axioms Recon.Scratch.R81D.link_cases
+#print axioms Recon.Scratch.R81D.pred_eq_of_off
+#print axioms Recon.Scratch.R81D.link_exotic
+#print axioms Recon.Scratch.R81D.tame_link
+#print axioms Recon.Scratch.R81D.tame_deg
+#print axioms Recon.Scratch.R81D.tame_link_exotic
+#print axioms Recon.Scratch.R81D.h1_link_caseA
+#print axioms Recon.Scratch.R81D.reattach_unique_of_aut
+#print axioms Recon.Scratch.R81D.h1_reattach_unique
+#print axioms Recon.Scratch.R81D.reattach_aut_mirror
+#print axioms Recon.Scratch.R81D.reattach_aut_fixed
+#print axioms Recon.Scratch.R81D.h1_mirror
+#print axioms Recon.Scratch.R81D.h1_link_pin
+#print axioms Recon.Scratch.R81D.linkedNonTame_of_deck
+#print axioms Recon.Scratch.R81D.linkedNonTame_of_not_reconstructible
+#print axioms Recon.Scratch.R81D.not_tame_of_linked
+#print axioms Recon.Scratch.R81D.linkFree_reconstructible
+#print axioms Recon.Scratch.R81D.wm_deg
+#print axioms Recon.Scratch.R81D.pair_structure
+#print axioms Recon.Scratch.R81D.linked_structure
+#print axioms Recon.Scratch.R81D.h1_linked_structure
+#print axioms Recon.Scratch.R81D.h1_hypo_reattach_unique
+#print axioms Recon.Scratch.R81D.pairResidual_of_linked
+#print axioms Recon.Scratch.R81D.pairResidual_of_cardAuts
+#print axioms Recon.Scratch.R81D.classReconstructible_of_linkResidual
+#print axioms Recon.Scratch.R81D.linkResidual_tame
+#print axioms Recon.Scratch.R81D.not_linked_of_twoCardDet
+#print axioms Recon.Scratch.R81D.h1_not_linked_of_twoCardDet
+#print axioms Recon.Scratch.R81D.pairResidual_of_no_det

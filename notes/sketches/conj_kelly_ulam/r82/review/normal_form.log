@@ -1,0 +1,46 @@
+borg schedule: J2750 queued 2 CPU 8273 MiB
+borg schedule: J2750 running 2 CPU 8273 MiB backend="affinity"
+/tmp/claude-1000/s/425738153279/scratchpad/nf.lean:67:0: warning: automatically included section variable(s) unused in theorem `Recon.Scratch.R82Holonomy.degree_le_edges`:
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'Recon.Scratch.R82Holonomy.adm_edge_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.adm_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.few_maps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.equivariant_two_hole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.common_conjugate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.centraliser_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.partner_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.small_group_tame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.small_group_dead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.pinned_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.orbits_le_two_aligned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.orbits_le_two_dead' depends on axioms: [propext, Classical.choice, Quot.sound]
+/tmp/claude-1000/s/425738153279/scratchpad/nf.lean:796:0: warning: automatically included section variable(s) unused in theorem `Recon.Scratch.R82Holonomy.rev_adm`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+/tmp/claude-1000/s/425738153279/scratchpad/nf.lean:802:0: warning: automatically included section variable(s) unused in theorem `Recon.Scratch.R82Holonomy.rev_iso`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+/tmp/claude-1000/s/425738153279/scratchpad/nf.lean:809:0: warning: automatically included section variable(s) unused in theorem `Recon.Scratch.R82Holonomy.rev_bij`:
+  [Fintype V]
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'Recon.Scratch.R82Holonomy.rev_hol_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.rev_hol_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J2750 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J2750 finished status=0 wall_ms=11276
+exit 0

@@ -1,0 +1,2 @@
+G=sel:2,3,4,5-[] K=sel:3,2,4,5-[] n=26: isomorphic=False profile multisets equal (exact, lengths 0..52)=True coverage=12 of 26
+  covered t: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]

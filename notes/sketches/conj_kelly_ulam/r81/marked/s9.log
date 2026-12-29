@@ -1,0 +1,5 @@
+seed 1: 20000 random families; distribution of the number of capable holes: [(0, 20000)]; families with a graph having a defect at every hole: 0
+
+real	0m7,145s
+user	0m10,250s
+sys	0m0,057s

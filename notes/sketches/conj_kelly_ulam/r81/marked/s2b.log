@@ -1,0 +1,3 @@
+n=3: |Gamma|=20; prefix flips are card maps Gamma-z -> Gamma-z' taking L0 to L1: True; number of wrong triples per hole: [1]; all wrong triples contain the antipode: True; wrong link pairs at the hole (total): 0
+n=4: |Gamma|=168; prefix flips are card maps Gamma-z -> Gamma-z' taking L0 to L1: True; number of wrong triples per hole: [1]; all wrong triples contain the antipode: True; wrong link pairs at the hole (total): 0
+n=5: |Gamma|=1360; prefix flips are card maps Gamma-z -> Gamma-z' taking L0 to L1: True; number of wrong triples per hole: [1]; all wrong triples contain the antipode: True; wrong link pairs at the hole (total): 0

@@ -1,0 +1,5 @@
+m=5 DA=() DB=() DX=(0, 1, 2, 3) k=5 n=11: coverage of S-v by S-a0: None; by S-b0: None
+m=5 DA=(1,) DB=(1,) DX=(0, 1) k=5 n=11: coverage of S-v by S-a0: None; by S-b0: None
+m=5 DA=(1,) DB=(1,) DX=(0, 2) k=5 n=11: coverage of S-v by S-a0: untied; by S-b0: untied
+m=5 DA=(1,) DB=(2,) DX=(0, 1) k=5 n=11: coverage of S-v by S-a0: untied; by S-b0: untied
+regular members (up to isomorphism): 4  (None = isomorphic, i.e. v similar to that vertex)

@@ -1,0 +1,10 @@
+n=1: tree form == odd() form: True; f_z bijective: True; f_z iso T-z -> T-z' for all z: True; only defect = antipodal arc: True; swaps parity: True; extended map is one 2^n-cycle: True
+      cards rigid: True; number of cards isomorphic to T-z (incl. itself): [2]
+n=2: tree form == odd() form: True; f_z bijective: True; f_z iso T-z -> T-z' for all z: True; only defect = antipodal arc: True; swaps parity: True; extended map is one 2^n-cycle: True
+      cards rigid: False; number of cards isomorphic to T-z (incl. itself): [2]
+n=3: tree form == odd() form: True; f_z bijective: True; f_z iso T-z -> T-z' for all z: True; only defect = antipodal arc: True; swaps parity: True; extended map is one 2^n-cycle: True
+      cards rigid: True; number of cards isomorphic to T-z (incl. itself): [2]
+n=4: tree form == odd() form: True; f_z bijective: True; f_z iso T-z -> T-z' for all z: True; only defect = antipodal arc: True; swaps parity: True; extended map is one 2^n-cycle: True
+      cards rigid: True; number of cards isomorphic to T-z (incl. itself): [2]
+n=5: tree form == odd() form: True; f_z bijective: True; f_z iso T-z -> T-z' for all z: True; only defect = antipodal arc: True; swaps parity: True; extended map is one 2^n-cycle: True
+n=6: tree form == odd() form: True; f_z bijective: True; f_z iso T-z -> T-z' for all z: True; only defect = antipodal arc: True; swaps parity: True; extended map is one 2^n-cycle: True

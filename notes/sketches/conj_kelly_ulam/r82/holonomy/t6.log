@@ -1,0 +1,13 @@
+C4 regular: n = 4, |A| = 4, systems with all maps distinct and bijective targets: 0, not tame: 0
+C5 regular: n = 5, |A| = 5, systems with all maps distinct and bijective targets: 15, not tame: 0
+C6 regular: n = 6, |A| = 6, systems with all maps distinct and bijective targets: 0, not tame: 0
+S3 regular: n = 6, |A| = 6, systems with all maps distinct and bijective targets: 0, not tame: 0
+C6 on 2+3+1: n = 6, |A| = 6, systems with all maps distinct and bijective targets: 72, not tame: 0
+C7 regular: n = 7, |A| = 7, systems with all maps distinct and bijective targets: 133, not tame: 0
+C8 regular: n = 8, |A| = 8, systems with all maps distinct and bijective targets: 0, not tame: 0
+C2^3 regular: n = 8, |A| = 8, systems with all maps distinct and bijective targets: 384, not tame: 0
+D4 regular: n = 8, |A| = 8, systems with all maps distinct and bijective targets: 384, not tame: 0
+Q8 regular: n = 8, |A| = 8, systems with all maps distinct and bijective targets: 384, not tame: 0
+C4xC2 regular: n = 8, |A| = 8, systems with all maps distinct and bijective targets: 384, not tame: 0
+D4 on 4+4 (two natural actions): n = 8, |A| = 8, systems with all maps distinct and bijective targets: 640, not tame: 0
+C4xC2 on 4+2+2: n = 8, |A| = 8, systems with all maps distinct and bijective targets: 640, not tame: 0

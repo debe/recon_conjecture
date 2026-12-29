@@ -1,0 +1,9 @@
+n=4 mode A part 0/1:
+   ('tame', 'colours=1', 'no shared map') 1984
+   ('tame', 'colours>1', 'no shared map') 5184
+   ('tame', 'colours>1', 'shared maps') 1024
+candidates: 0
+
+real	0m5,049s
+user	0m8,182s
+sys	0m0,023s

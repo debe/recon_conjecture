@@ -1,0 +1,99 @@
+import Mathlib
+
+/-!
+Round 81, line MARKED.  Scratch draft: local compile only, nothing here is checked.
+
+The two-hole lemma: a bijection that is a card map at two different holes is an isomorphism,
+because a pair of vertices carries exactly one adjacency bit and the edge count fixes it.
+
+* `two_hole`      : finite graphs with equally many edges.
+* `ray_two_hole`  : the statement fails for an infinite graph (no edge count).
+The tournament failure is `tR_two_hole_defect` in `tower.lean` (an arc is not counted).
+At two vertices the hypothesis `hE` fails for the edge against the non-edge.
+RESTATEMENT TEST: the trigger (one bijection serving two holes) holds for every isomorphism,
+so `two_hole` characterises `G ≅ K`; it is a diagnostic, not a route.
+-/
+
+namespace Recon.Scratch.R81Marked
+
+/-- **Two-hole lemma.**  `G`, `K` finite graphs on `V` with the same number of edges, `g` a
+bijection of `V` that preserves adjacency on all pairs avoiding `z` and on all pairs avoiding
+`y`, with `z ≠ y`.  Then `g` is an isomorphism `G → K`. -/
+theorem two_hole {V : Type*} [Fintype V] [DecidableEq V] (G K : SimpleGraph V)
+    [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (hE : G.edgeFinset.card = K.edgeFinset.card) (g : V ≃ V) (z y : V) (hzy : z ≠ y)
+    (hz : ∀ u v, u ≠ z → v ≠ z → (G.Adj u v ↔ K.Adj (g u) (g v)))
+    (hy : ∀ u v, u ≠ y → v ≠ y → (G.Adj u v ↔ K.Adj (g u) (g v))) :
+    ∀ u v, G.Adj u v ↔ K.Adj (g u) (g v) := by
+  classical
+  let K' : SimpleGraph V := K.comap g
+  have hK' : ∀ u v, K'.Adj u v ↔ K.Adj (g u) (g v) := fun u v => Iff.rfl
+  -- all pairs except {z, y}
+  have hoff : ∀ u v, ¬ (u = z ∧ v = y) → ¬ (u = y ∧ v = z) → (G.Adj u v ↔ K'.Adj u v) := by
+    intro u v h1 h2
+    by_cases huz : u = z
+    · by_cases hvz : v = z
+      · subst huz; subst hvz; simp
+      · exact hy u v (by rw [huz]; exact hzy) (fun hvy => h1 ⟨huz, hvy⟩)
+    · by_cases hvz : v = z
+      · exact hy u v (fun huy => h2 ⟨huy, hvz⟩) (by rw [hvz]; exact hzy)
+      · exact hz u v huz hvz
+  have hcard : G.edgeFinset.card = K'.edgeFinset.card := by
+    rw [hE]
+    exact ((SimpleGraph.Iso.comap g K).card_edgeFinset_eq).symm
+  have key : G.Adj z y ↔ K'.Adj z y := by
+    by_contra hne
+    by_cases hG : G.Adj z y
+    · have hnK : ¬ K'.Adj z y := fun h => hne ⟨fun _ => h, fun _ => hG⟩
+      have hle : K' ≤ G := by
+        intro u v h
+        by_cases h1 : u = z ∧ v = y
+        · exact absurd (h1.1 ▸ h1.2 ▸ h) hnK
+        · by_cases h2 : u = y ∧ v = z
+          · exact absurd (h2.1 ▸ h2.2 ▸ h).symm hnK
+          · exact (hoff u v h1 h2).mpr h
+      have hlt : K' < G := lt_of_le_of_ne hle (fun e => hnK (e ▸ hG))
+      have := Finset.card_lt_card (SimpleGraph.edgeFinset_ssubset_edgeFinset.mpr hlt)
+      omega
+    · have hK : K'.Adj z y := by
+        by_contra h
+        exact hne ⟨fun h' => absurd h' hG, fun h' => absurd h' h⟩
+      have hle : G ≤ K' := by
+        intro u v h
+        by_cases h1 : u = z ∧ v = y
+        · exact absurd (h1.1 ▸ h1.2 ▸ h) hG
+        · by_cases h2 : u = y ∧ v = z
+          · exact absurd (h2.1 ▸ h2.2 ▸ h).symm hG
+          · exact (hoff u v h1 h2).mp h
+      have hlt : G < K' := lt_of_le_of_ne hle (fun e => hG (e ▸ hK))
+      have := Finset.card_lt_card (SimpleGraph.edgeFinset_ssubset_edgeFinset.mpr hlt)
+      omega
+  intro u v
+  by_cases h1 : u = z ∧ v = y
+  · rw [h1.1, h1.2]; exact key
+  · by_cases h2 : u = y ∧ v = z
+    · rw [h2.1, h2.2, G.adj_comm, K.adj_comm]; exact key
+    · exact hoff u v h1 h2
+
+/-- The ray on the non-negative integers, inside `ℤ`. -/
+def ray : SimpleGraph ℤ := SimpleGraph.fromRel (fun i j : ℤ => 0 ≤ i ∧ j = i + 1)
+
+/-- Without finiteness the two-hole lemma fails: the shift of `ℤ` is a card map of the ray at
+the holes `-1` and `0`, and it is not an automorphism. -/
+theorem ray_two_hole :
+    (∀ u v : ℤ, u ≠ -1 → v ≠ -1 → (ray.Adj u v ↔ ray.Adj (u + 1) (v + 1))) ∧
+    (∀ u v : ℤ, u ≠ 0 → v ≠ 0 → (ray.Adj u v ↔ ray.Adj (u + 1) (v + 1))) ∧
+    ¬ (ray.Adj (-1) 0 ↔ ray.Adj (-1 + 1) (0 + 1)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro u v hu hv
+    simp only [ray, SimpleGraph.fromRel_adj]
+    omega
+  · intro u v hu hv
+    simp only [ray, SimpleGraph.fromRel_adj]
+    omega
+  · simp [ray, SimpleGraph.fromRel_adj]
+
+end Recon.Scratch.R81Marked
+
+#print axioms Recon.Scratch.R81Marked.two_hole
+#print axioms Recon.Scratch.R81Marked.ray_two_hole

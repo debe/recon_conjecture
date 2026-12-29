@@ -1,0 +1,7 @@
+PAIR scan, group tree8 on 8 points, order 128; (G, K, z0) triples scanned: 453829504
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:446615214 2:7134236 3:73532 4:6296 5:160 6:8 7:0 8:58
+ALIVE PAIRS: 0
+
+real	0m21,270s
+user	4m52,445s
+sys	0m0,687s

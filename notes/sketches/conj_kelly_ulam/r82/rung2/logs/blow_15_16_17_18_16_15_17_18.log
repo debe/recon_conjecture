@@ -1,0 +1,7 @@
+G=S([15, 16, 17, 18]) K=S([16, 15, 17, 18]) n=78 isomorphic=False degree sequences equal=True profile multisets equal=True
+  port class 0 (size 15): 15 vertices, card is a card of K: 0, at a profile-equal vertex: 0
+  port class 1 (size 16): 16 vertices, card is a card of K: 16, at a profile-equal vertex: 16
+  port class 2 (size 17): 17 vertices, card is a card of K: 17, at a profile-equal vertex: 17
+  port class 3 (size 18): 18 vertices, card is a card of K: 18, at a profile-equal vertex: 18
+  pair/selector vertex: 12 vertices, card is a card of K: 0, at a profile-equal vertex: 0
+  coverage with profile ties: 51 of 78; without ties: 51 of 78

@@ -1,0 +1,9 @@
+n = 4  ordered pairs: 12
+pairs with clause A: 4  B: 4  C: 12
+pairs with no clause (PairResidual fails there): 0
+[]
+PairResidual holds: True
+
+real	0m0,228s
+user	0m0,191s
+sys	0m0,039s

@@ -1,0 +1,299 @@
+import Mathlib
+
+/-!
+Round 83, line TWOGROUP.  Scratch draft: local compile only, nothing here is checked.
+
+Reductions for the statement "a card system inside a 2-group has a hole without defect"
+(`TwoGroupDead` of `r82_holonomy/anchors.lean`).  `Adm`, `IsIso` are the r82 definitions,
+restated so that the file imports `Mathlib` only.
+
+* `common_side`       : a set `W` of at least two holes whose card maps all send `W` to one set
+                        `W'` and all send a vertex `u ∉ W` to one vertex `u'`: no card map of a
+                        hole `w ∈ W` has a defect on the pair `{u, w}`.  No group, no edge count.
+* `fixed_point_step`  : if every card map fixes `p`, a hole `z ≠ p` whose card map has no defect
+                        off `p` has no defect at all.
+* `TGD V`             : the 2-group statement on a fixed vertex type; `TwoGroupDead'` is the
+                        r82 Prop, `twoGroupDead_iff` its reading through `TGD (Fin n)`.
+* `TGD_congr`         : transport along a bijection of the vertex types.
+* `TGD_fixed_point`   : `TGD {v // v ≠ p}` gives the conclusion for every 2-group system on `V`
+                        whose maps fix `p`.
+* `two_group_odd_step`: `TGD (Fin n) → TGD (Fin (n + 1))` when `n + 1` is odd and `3 ≤ n`
+                        (a 2-group on an odd number of points fixes a point).
+* `TGDFam`, `TGDFam_imp` : the form for a family of graphs with one system, and that it
+                        implies `TGD`; `TGDFam` is the form that survives `adm_inf` splitting.
+-/
+
+namespace Recon.Scratch.R83TwoGroup
+
+open Finset
+
+/-- The pair `(G, K)` carries the card system `f`: `f z` preserves adjacency off the hole `z`. -/
+def Adm {V : Type*} (G K : SimpleGraph V) (f : V → Equiv.Perm V) : Prop :=
+  ∀ z u v, u ≠ z → v ≠ z → (G.Adj u v ↔ K.Adj (f z u) (f z v))
+
+/-- `g` has no defect: it preserves adjacency on all pairs. -/
+def IsIso {V : Type*} (G K : SimpleGraph V) (g : Equiv.Perm V) : Prop :=
+  ∀ u v, G.Adj u v ↔ K.Adj (g u) (g v)
+
+section cs
+
+variable {V : Type*} [DecidableEq V]
+
+/-- **Common side.**  `W` is a set of at least two holes.  Every card map of a hole in `W`
+sends `W` onto the same set `W'` and sends the outside vertex `u` to the same vertex `u'`.
+Then no hole `w ∈ W` has a defect on the pair `{u, w}`.  Proof: for each `w ∈ W` the vertex `u`
+has as many neighbours in `W - w` as `u'` has in `W' - σ w`; sum over `w`. -/
+theorem common_side (G K : SimpleGraph V) (f : V → Equiv.Perm V) (h : Adm G K f)
+    (W W' : Finset V) (hW : 2 ≤ W.card)
+    (hWW : ∀ w ∈ W, ∀ x, f w x ∈ W' ↔ x ∈ W)
+    (hσ : ∀ x ∈ W, ∀ y ∈ W, f x x = f y y → x = y)
+    (u u' : V) (hu : u ∉ W) (hfu : ∀ w ∈ W, f w u = u') :
+    ∀ w ∈ W, (G.Adj u w ↔ K.Adj u' (f w w)) := by
+  classical
+  let gI : V → ℕ := fun x => if G.Adj u x then 1 else 0
+  let kI : V → ℕ := fun y => if K.Adj u' y then 1 else 0
+  have himg : ∀ w ∈ W, (W.erase w).image (f w) = W'.erase (f w w) := by
+    intro w hw
+    ext y
+    simp only [mem_image, mem_erase]
+    constructor
+    · rintro ⟨x, ⟨hxw, hxW⟩, rfl⟩
+      exact ⟨fun e => hxw ((f w).injective e), (hWW w hw x).mpr hxW⟩
+    · rintro ⟨hy1, hy2⟩
+      refine ⟨(f w).symm y, ⟨?_, ?_⟩, by simp⟩
+      · intro e
+        apply hy1
+        have e2 := congrArg (f w) e
+        simpa using e2
+      · apply (hWW w hw _).mp
+        simpa using hy2
+  have hstep : ∀ w ∈ W, ∑ x ∈ W.erase w, gI x = ∑ y ∈ W'.erase (f w w), kI y := by
+    intro w hw
+    rw [← himg w hw, Finset.sum_image (fun a _ b _ e => (f w).injective e)]
+    apply Finset.sum_congr rfl
+    intro x hx
+    have hxw : x ≠ w := (mem_erase.mp hx).1
+    have huw : u ≠ w := fun e => hu (e ▸ hw)
+    show (if G.Adj u x then 1 else 0) = (if K.Adj u' (f w x) then 1 else 0)
+    rw [← hfu w hw]
+    simp only [h w u x huw hxw]
+  have hσW : ∀ w ∈ W, f w w ∈ W' := fun w hw => (hWW w hw w).mpr hw
+  have hstar : ∀ w ∈ W, ∑ x ∈ W, gI x + kI (f w w) = ∑ y ∈ W', kI y + gI w := by
+    intro w hw
+    rw [← Finset.add_sum_erase W gI hw, ← Finset.add_sum_erase W' kI (hσW w hw), hstep w hw]
+    ring
+  have himgσ : W.image (fun z => f z z) = W' := by
+    apply Finset.eq_of_subset_of_card_le
+    · intro y hy
+      obtain ⟨w, hw, rfl⟩ := mem_image.mp hy
+      exact hσW w hw
+    · rw [Finset.card_image_of_injOn (fun x hx y hy e => hσ x hx y hy e)]
+      obtain ⟨w0, hw0⟩ : W.Nonempty := Finset.card_pos.mp (by omega)
+      have hW' : W' = W.image (f w0) := by
+        ext y
+        simp only [mem_image]
+        constructor
+        · intro hy
+          exact ⟨(f w0).symm y, (hWW w0 hw0 _).mp (by simpa using hy), by simp⟩
+        · rintro ⟨x, hx, rfl⟩
+          exact (hWW w0 hw0 x).mpr hx
+      rw [hW', Finset.card_image_of_injective _ (f w0).injective]
+  have hsumσ : ∑ w ∈ W, kI (f w w) = ∑ y ∈ W', kI y := by
+    rw [← himgσ, Finset.sum_image hσ]
+  have hsum : ∑ w ∈ W, (∑ x ∈ W, gI x + kI (f w w)) = ∑ w ∈ W, (∑ y ∈ W', kI y + gI w) :=
+    Finset.sum_congr rfl hstar
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_const, Finset.sum_const,
+    hsumσ] at hsum
+  simp only [smul_eq_mul] at hsum
+  have hSG : ∑ x ∈ W, gI x = ∑ y ∈ W', kI y := by
+    obtain ⟨m, hm⟩ : ∃ m, W.card = m + 2 := ⟨W.card - 2, by omega⟩
+    rw [hm] at hsum
+    have e3 : (m + 1) * ∑ x ∈ W, gI x = (m + 1) * ∑ y ∈ W', kI y := by nlinarith
+    exact Nat.eq_of_mul_eq_mul_left (Nat.succ_pos m) e3
+  intro w hw
+  have h1 := hstar w hw
+  rw [hSG] at h1
+  have e : kI (f w w) = gI w := by omega
+  simp only [gI, kI] at e
+  by_cases a : G.Adj u w <;> by_cases b : K.Adj u' (f w w) <;> simp_all
+
+variable [Fintype V]
+
+/-- **Fixed point step.**  Every card map fixes `p`.  If the card map of a hole `z ≠ p` has no
+defect on the pairs avoiding `p`, it has no defect. -/
+theorem fixed_point_step (G K : SimpleGraph V) (f : V → Equiv.Perm V) (h : Adm G K f)
+    (hσ : Function.Injective (fun z => f z z)) (hn : 3 ≤ Fintype.card V) (p : V)
+    (hp : ∀ z, f z p = p) (z : V) (hz : z ≠ p)
+    (hiso : ∀ u v, u ≠ p → v ≠ p → (G.Adj u v ↔ K.Adj (f z u) (f z v))) : IsIso G K (f z) := by
+  have key : G.Adj p z ↔ K.Adj p (f z z) := by
+    refine common_side G K f h (univ.erase p) (univ.erase p) ?_ ?_ ?_ p p (by simp)
+      (fun w _ => hp w) z (by simp [hz])
+    · rw [card_erase_of_mem (mem_univ _), card_univ]
+      omega
+    · intro w _ x
+      simp only [mem_erase, mem_univ, and_true]
+      constructor
+      · intro h1 e
+        exact h1 (by rw [e, hp])
+      · intro h1 e
+        exact h1 ((f w).injective (by rw [e, hp]))
+    · intro x _ y _ e
+      exact hσ e
+  intro u v
+  by_cases hu : u = p
+  · by_cases hv : v = p
+    · subst hu
+      subst hv
+      simp
+    · subst hu
+      rw [hp]
+      by_cases hvz : v = z
+      · subst hvz
+        exact key
+      · have := h z u v (Ne.symm hz) hvz
+        rwa [hp] at this
+  · by_cases hv : v = p
+    · subst hv
+      rw [hp, G.adj_comm, K.adj_comm]
+      by_cases huz : u = z
+      · subst huz
+        exact key
+      · have := h z v u (Ne.symm hz) huz
+        rwa [hp] at this
+    · exact hiso u v hu hv
+
+end cs
+
+/-- The 2-group statement on a fixed vertex type. -/
+def TGD (V : Type) [Fintype V] [DecidableEq V] : Prop :=
+  ∀ (G K : SimpleGraph V) (P : Subgroup (Equiv.Perm V)), IsPGroup 2 P →
+    ∀ f : V → Equiv.Perm V, (∀ z, f z ∈ P) → Function.Bijective (fun z => f z z) →
+    Adm G K f → ∃ z, IsIso G K (f z)
+
+/-- The r82 Prop `TwoGroupDead`, with the definitions of this file. -/
+def TwoGroupDead' : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ (G K : SimpleGraph (Fin n)) (P : Subgroup (Equiv.Perm (Fin n))),
+    IsPGroup 2 P → ∀ f : Fin n → Equiv.Perm (Fin n), (∀ z, f z ∈ P) →
+    Function.Bijective (fun z => f z z) → Adm G K f → ∃ z, IsIso G K (f z)
+
+theorem twoGroupDead_iff : TwoGroupDead' ↔ ∀ n : ℕ, 3 ≤ n → TGD (Fin n) := Iff.rfl
+
+/-- The form for a family of graphs carrying one card system: one hole without defect for all
+members at once.  This is the statement for edge colourings. -/
+def TGDFam (V : Type) [Fintype V] [DecidableEq V] : Prop :=
+  ∀ (ι : Type) (G K : ι → SimpleGraph V) (P : Subgroup (Equiv.Perm V)), IsPGroup 2 P →
+    ∀ f : V → Equiv.Perm V, (∀ z, f z ∈ P) → Function.Bijective (fun z => f z z) →
+    (∀ i, Adm (G i) (K i) f) → ∃ z, ∀ i, IsIso (G i) (K i) (f z)
+
+theorem TGDFam_imp (V : Type) [Fintype V] [DecidableEq V] (h : TGDFam V) : TGD V := by
+  intro G K P hP f hf hσ hadm
+  obtain ⟨z, hz⟩ := h Unit (fun _ => G) (fun _ => K) P hP f hf hσ (fun _ => hadm)
+  exact ⟨z, hz ()⟩
+
+section transport
+
+variable {V W : Type} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
+
+/-- Transport of the statement along a bijection of the vertex types. -/
+theorem TGD_congr (e : V ≃ W) (h : TGD V) : TGD W := by
+  intro G K P hP f hf hσ hadm
+  let φ : Equiv.Perm W →* Equiv.Perm V := (e.symm.permCongrHom).toMonoidHom
+  have hφ : ∀ (g : Equiv.Perm W) (x : V), φ g x = e.symm (g (e x)) := by
+    intro g x
+    rfl
+  let f' : V → Equiv.Perm V := fun v => φ (f (e v))
+  have hσ' : Function.Bijective (fun z => f' z z) := by
+    have : (fun z => f' z z) = e.symm ∘ (fun z => f z z) ∘ e := by
+      funext z
+      simp [f', hφ]
+    rw [this]
+    exact e.symm.bijective.comp (hσ.comp e.bijective)
+  have hadm' : Adm (G.comap e) (K.comap e) f' := by
+    intro z u v hu hv
+    simp only [SimpleGraph.comap_adj, f', hφ, Equiv.apply_symm_apply]
+    exact hadm (e z) (e u) (e v) (fun c => hu (e.injective c)) (fun c => hv (e.injective c))
+  obtain ⟨z, hz⟩ := h (G.comap e) (K.comap e) (P.map φ) (hP.map φ) f'
+    (fun v => Subgroup.mem_map_of_mem φ (hf (e v))) hσ' hadm'
+  refine ⟨e z, fun u v => ?_⟩
+  have := hz (e.symm u) (e.symm v)
+  simpa [f', hφ] using this
+
+end transport
+
+section fixedpoint
+
+variable {V : Type} [Fintype V] [DecidableEq V]
+
+/-- **Removing a common fixed point.**  If the 2-group statement holds on `V` minus `p`, every
+system on `V` (three or more points) inside a 2-group whose card maps all fix `p` has a hole
+without defect. -/
+theorem TGD_fixed_point (hn : 3 ≤ Fintype.card V) (p : V) (hS : TGD {v : V // v ≠ p})
+    (G K : SimpleGraph V) (P : Subgroup (Equiv.Perm V)) (hP : IsPGroup 2 P)
+    (f : V → Equiv.Perm V) (hf : ∀ z, f z ∈ P) (hσ : Function.Bijective (fun z => f z z))
+    (hadm : Adm G K f) (hp : ∀ z, f z p = p) : ∃ z, IsIso G K (f z) := by
+  have hpres : ∀ z x, f z x ≠ p ↔ x ≠ p := by
+    intro z x
+    constructor
+    · intro h1 e
+      exact h1 (by rw [e, hp])
+    · intro h1 e
+      exact h1 ((f z).injective (by rw [e, hp]))
+  let r : V → Equiv.Perm {v : V // v ≠ p} := fun z => (f z).subtypePerm (hpres z)
+  have hr : ∀ z, Equiv.Perm.ofSubtype (r z) = f z := by
+    intro z
+    apply Equiv.Perm.ofSubtype_subtypePerm
+    intro x hx e
+    exact hx (by rw [e, hp])
+  have hrapp : ∀ z (x : {v : V // v ≠ p}), ((r z x : {v : V // v ≠ p}) : V) = f z x := by
+    intro z x
+    rfl
+  let f' : {v : V // v ≠ p} → Equiv.Perm {v : V // v ≠ p} := fun s => r s.1
+  have hσ' : Function.Bijective (fun s => f' s s) := by
+    apply Function.Injective.bijective_of_finite
+    intro s t e
+    have e' := congrArg Subtype.val e
+    simp only [f', hrapp] at e'
+    exact Subtype.ext (hσ.1 e')
+  have hadm' : Adm (G.comap Subtype.val) (K.comap Subtype.val) f' := by
+    intro z u v hu hv
+    simp only [SimpleGraph.comap_adj, f', hrapp]
+    exact hadm z.1 u.1 v.1 (fun c => hu (Subtype.ext c)) (fun c => hv (Subtype.ext c))
+  obtain ⟨s, hs⟩ := hS (G.comap Subtype.val) (K.comap Subtype.val)
+    (P.comap (Equiv.Perm.ofSubtype : Equiv.Perm {v : V // v ≠ p} →* Equiv.Perm V))
+    (hP.comap_of_injective _ Equiv.Perm.ofSubtype_injective) f'
+    (fun s => by
+      show Equiv.Perm.ofSubtype (r s.1) ∈ P
+      rw [hr]
+      exact hf s.1) hσ' hadm'
+  refine ⟨s.1, fixed_point_step G K f hadm hσ.1 hn p hp s.1 s.2 ?_⟩
+  intro u v hu hv
+  have := hs ⟨u, hu⟩ ⟨v, hv⟩
+  simpa [f', hrapp] using this
+
+/-- **Odd number of points.**  A 2-group on an odd number of points fixes a point, so the
+statement on `n + 1` points, `n + 1` odd, follows from the statement on `n` points. -/
+theorem two_group_odd_step (n : ℕ) (hn : 3 ≤ n) (hodd : ¬ 2 ∣ n + 1) (h : TGD (Fin n)) :
+    TGD (Fin (n + 1)) := by
+  intro G K P hP f hf hσ hadm
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨p, hpfix⟩ := hP.nonempty_fixed_point_of_prime_not_dvd_card (Fin (n + 1))
+    (by simpa using hodd)
+  have hp : ∀ z, f z p = p := by
+    intro z
+    have := MulAction.mem_fixedPoints.mp hpfix ⟨f z, hf z⟩
+    simpa using this
+  have hcard : Fintype.card {v : Fin (n + 1) // v ≠ p} = Fintype.card (Fin n) := by
+    rw [Fintype.card_subtype_compl, Fintype.card_fin, Fintype.card_fin]
+    simp
+  have e : Fin n ≃ {v : Fin (n + 1) // v ≠ p} := (Fintype.equivOfCardEq hcard).symm
+  exact TGD_fixed_point (by simp; omega) p (TGD_congr e h) G K P hP f hf hσ hadm hp
+
+end fixedpoint
+
+end Recon.Scratch.R83TwoGroup
+
+#print axioms Recon.Scratch.R83TwoGroup.common_side
+#print axioms Recon.Scratch.R83TwoGroup.fixed_point_step
+#print axioms Recon.Scratch.R83TwoGroup.TGD_congr
+#print axioms Recon.Scratch.R83TwoGroup.TGD_fixed_point
+#print axioms Recon.Scratch.R83TwoGroup.two_group_odd_step

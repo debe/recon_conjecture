@@ -221,3 +221,9 @@ E-cyc. D-noH1 and E-noH1 stay parked until a new formal reduction is on the tabl
   no fundable idea. Coloured induction is equivalent to the conjecture (`rc_iff_colRC`) and helps
   only at a vertex or τ-orbit that every card map keeps; no leaf conjunct supplies one, and
   C19^5 − v satisfies the positive conjuncts without one.
+
+- Rounds 81–83 (local compiles, nothing checked): first graph with no tame vertex (G24, in checked
+  classes, not on a leaf); no graph known where one K ≇ G fits every card with walk ties (best 36 of 39,
+  51 of 78). Card maps of a counterexample are pairwise distinct and their relative maps generate a group of
+  order > n (`rev_hol_card`). `TwoGroupDead` (excludes 2-group systems, false for tournaments) is open.
+  No leaf conjunct meets any constraint on card-map systems.

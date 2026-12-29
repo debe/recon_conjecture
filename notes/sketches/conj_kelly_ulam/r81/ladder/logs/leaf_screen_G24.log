@@ -1,0 +1,29 @@
+  G P: in_class=True (0.0s) degree 11
+  G D: in_class=True (0.0s) u=0
+  G N: in_class=False (0.0s) degrees_narrow=True same_degree_same_card=True nonextending_card_iso=False
+  G GLUE: in_class=False (0.0s) 0 unique 2-cards, none factorises
+  G PP: in_class=True (0.0s) (u,v)=(0,3) |S1|=0 |S2|=72
+  G SW: in_class=True (0.0s) (u,v)=(0,1) |S1|=0 |S2|=72
+  G AB: in_class=False (0.0s) a=11 b=6 nonextending targets (u', a−deg u', nonsingular)=[]
+  G CR1: in_class=False (0.0s) rank H1 = 22 (walk+degree rank 2)
+  G WR: in_class=False (0.0s) every vertex has a nonzero admissible δ
+  G BS4: in_class=None (0.0s) |allowed|=276 of 276; no decision procedure (not SRG-derived or no mate list)
+  G TW: in_class=True (0.2s) (u,v,w)=(0, 1, 2) |T1|=0 |T2|=72
+  G PH: in_class=True (0.1s) 2-type of (0, 1) (class size 36): no K among 1 H1-candidates
+_aut -> 72
+C0 -> (True, 'diam=2 codiam=2')
+P -> (False, 'degree 11')
+D -> (False, 'u=0')
+N -> (True, 'degrees_narrow=True same_degree_same_card=True nonextending_card_iso=False')
+GLUE -> (True, '0 unique 2-cards, none factorises')
+PP -> (False, '(u,v)=(0,3) |S1|=0 |S2|=72')
+SW -> (False, '(u,v)=(0,1) |S1|=0 |S2|=72')
+AB -> (True, "a=11 b=6 nonextending targets (u', a−deg u', nonsingular)=[]")
+CR1 -> (True, 'rank H1 = 22 (walk+degree rank 2)')
+WR -> (True, 'every vertex has a nonzero admissible δ')
+BS4 -> (None, '|allowed|=276 of 276; no decision procedure (not SRG-derived or no mate list)')
+TW -> (False, '(u,v,w)=(0, 1, 2) |T1|=0 |T2|=72')
+PH -> (False, '2-type of (0, 1) (class size 36): no K among 1 H1-candidates')
+H1 -> (False, 'rank U = 2 < n/2: no involution can have Sym(τ) ⊆ U')
+_time -> 0.3
+({'D-noH1': 'no', 'D-cyc': 'no'}, ['P', 'D', 'PP', 'SW', 'TW', 'PH'], ['BS4'])

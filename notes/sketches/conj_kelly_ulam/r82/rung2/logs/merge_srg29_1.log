@@ -1,0 +1,9 @@
+classes 837; profile groups 1; groups with >= 2 classes 1
+n=28: ordered tied pairs by coverage (coverage: count): [(6, 48), (3, 960), (2, 1944), (1, 16028)]
+  best pair with two DIFFERENT ambient graphs (coverage >= 2): none
+  coverage 6 of 28  G=srg29:23-[19]  K=srg29:23-[15]  degrees 13..14
+  coverage 6 of 28  G=srg29:23-[19]  K=srg29:23-[6]  degrees 13..14
+  coverage 6 of 28  G=srg29:23-[19]  K=srg29:23-[2]  degrees 13..14
+  coverage 6 of 28  G=srg29:23-[19]  K=srg29:23-[1]  degrees 13..14
+  coverage 6 of 28  G=srg29:23-[15]  K=srg29:23-[6]  degrees 13..14
+  coverage 6 of 28  G=srg29:23-[15]  K=srg29:23-[2]  degrees 13..14

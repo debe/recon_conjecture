@@ -1,0 +1,20 @@
+== SRG(25,12,5,6) #0
+K4 through x: [12, 12, 12, 13, 13, 12, 13, 13, 12, 12, 12, 13, 13, 12, 12, 12, 13, 13, 13, 13, 13, 13, 12, 16, 12]
+vertices isolated by the K4 count: [23]
+vertices isolated by (K4 count, multiset over neighbours): [23]
+G = S - 23: graph6 W}rM\QTeLEuUlQY[I\IgtWfTxCrhEOZo{FfwEew`LXMdayf
+S graph6: X}rM\QTeLEuUlQY[I\IgtWfTxCrhEOZo{FfwEew`LXMbWp}JDtM
+== SRG(25,12,5,6) #6
+K4 through x: [14, 14, 14, 14, 14, 14, 15, 14, 14, 14, 15, 14, 14, 15, 15, 13, 14, 14, 14, 15, 15, 14, 15, 14, 14]
+vertices isolated by the K4 count: [15]
+vertices isolated by (K4 count, multiset over neighbours): [10, 15]
+G = S - 15: graph6 W}rU\adeSetTjKWNJEZqHYsPsJGVTWW}gqMuHseWzG}AulF
+G = S - 10: graph6 W}rU\adeTTTeWMULg{ZqRYs`sEGVJWW|gqLUHtMWzO}AvXF
+S graph6: X}rU\adeSetTjKWNJEYNR]PLjPBgUGVTkK^YKbipMcxbk`{DlXF
+== SRG(25,12,5,6) #12
+K4 through x: [15, 14, 15, 14, 14, 14, 14, 14, 14, 15, 14, 14, 15, 14, 14, 15, 14, 14, 13, 14, 14, 14, 15, 14, 15]
+vertices isolated by the K4 count: [18]
+vertices isolated by (K4 count, multiset over neighbours): [15, 18]
+G = S - 18: graph6 W}ve[IJd\FUImBSYmFJRIWfLLRWTlWuWoefQDerXYTMFeEN
+G = S - 15: graph6 W}ve[IJd\FUImBSYmFJCxRStVD_TlwuWgefEDeuXYT]FeCN
+S graph6: X}ve[IJd\FUImBSYmFJRIWfLLRYmJ?Tl[ZKYHhsokuXdhS{NKKN

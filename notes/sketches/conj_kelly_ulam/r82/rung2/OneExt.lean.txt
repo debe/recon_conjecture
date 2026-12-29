@@ -1,0 +1,203 @@
+import Mathlib
+
+/-!
+Round 82, line RUNG2 (scratch draft; nothing here is checked; not gate-shaped).
+
+One-extension obstruction, in its general form.  `S` is a graph on a finite type, `v` a vertex,
+`G = S − v`.  The role swap at `t` is `S − t` (with `v` in the role of `t`).  If every role swap
+has the degree tie (the deleted vertex has the same degree on both sides) and all role swaps are
+isomorphic to one graph `K`, then `K ≅ G`.  So no graph reaches rung 2 through re-attachments that
+all come from one common one-vertex extension.
+-/
+
+namespace Recon.Scratch.R82
+
+open SimpleGraph
+
+variable {V : Type*} [Finite V]
+
+omit [Finite V] in
+/-- Degree of `w` in the card `S − x`. -/
+lemma card_deg (S : SimpleGraph V) (x : V) (w : ({x}ᶜ : Set V)) :
+    ((S.induce ({x}ᶜ : Set V)).neighborSet w).ncard = (S.neighborSet w.1 \ {x}).ncard := by
+  rw [← Set.ncard_image_of_injective _ Subtype.val_injective]
+  congr 1
+  ext z
+  simp only [Set.mem_image, mem_neighborSet, comap_adj, Function.Embedding.subtype_apply,
+    Subtype.exists, Set.mem_compl_iff, Set.mem_singleton_iff, exists_and_right, exists_eq_right,
+    Set.mem_sdiff]
+  constructor
+  · rintro ⟨hz, h⟩
+    exact ⟨h, hz⟩
+  · rintro ⟨h, hz⟩
+    exact ⟨hz, h⟩
+
+lemma iso_deg {W W' : Type*} {A : SimpleGraph W} {B : SimpleGraph W'} (e : A ≃g B) (w : W) :
+    (B.neighborSet (e w)).ncard = (A.neighborSet w).ncard :=
+  (Set.ncard_congr' (e.mapNeighborSet w)).symm
+
+/-- In a graph with all degrees equal, a card isomorphism sees the deleted vertex. -/
+lemma card_iso_adj (S : SimpleGraph V) (hreg : ∀ a b, (S.neighborSet a).ncard = (S.neighborSet b).ncard)
+    (x y : V) (e : S.induce ({x}ᶜ : Set V) ≃g S.induce ({y}ᶜ : Set V)) (w : ({x}ᶜ : Set V)) :
+    S.Adj w.1 x ↔ S.Adj (e w).1 y := by
+  have h1 := iso_deg e w
+  rw [card_deg, card_deg] at h1
+  have hk := hreg (e w).1 w.1
+  by_cases a1 : S.Adj w.1 x <;> by_cases a2 : S.Adj (e w).1 y
+  · exact iff_of_true a1 a2
+  · exfalso
+    rw [Set.ncard_sdiff_singleton_of_mem (show x ∈ S.neighborSet w.1 from a1),
+      Set.sdiff_singleton_eq_self (show y ∉ S.neighborSet (e w).1 from a2)] at h1
+    have hpos : 0 < (S.neighborSet w.1).ncard := (Set.ncard_pos (Set.toFinite _)).mpr ⟨x, a1⟩
+    omega
+  · exfalso
+    rw [Set.ncard_sdiff_singleton_of_mem (show y ∈ S.neighborSet (e w).1 from a2),
+      Set.sdiff_singleton_eq_self (show x ∉ S.neighborSet w.1 from a1)] at h1
+    have hpos : 0 < (S.neighborSet (e w).1).ncard := (Set.ncard_pos (Set.toFinite _)).mpr ⟨y, a2⟩
+    omega
+  · exact iff_of_false a1 a2
+
+open Classical in
+/-- **Card isomorphisms of a regular graph extend.**  If all degrees of `S` are equal, an
+isomorphism `S − x ≅ S − y` extends to an automorphism of `S` carrying `x` to `y`. -/
+theorem card_iso_extends (S : SimpleGraph V)
+    (hreg : ∀ a b, (S.neighborSet a).ncard = (S.neighborSet b).ncard)
+    (x y : V) (e : S.induce ({x}ᶜ : Set V) ≃g S.induce ({y}ᶜ : Set V)) :
+    ∃ φ : S ≃g S, φ x = y := by
+  set Φ : V → V := fun w => if h : w = x then y else (e ⟨w, h⟩).1 with hΦ
+  have hΦx : Φ x = y := by simp [hΦ]
+  have hΦn : ∀ w (h : w ≠ x), Φ w = (e ⟨w, h⟩).1 := fun w h => by simp [hΦ, h]
+  have hne : ∀ w (h : w ≠ x), (e ⟨w, h⟩).1 ≠ y := fun w h => (e ⟨w, h⟩).2
+  have hinj : Function.Injective Φ := by
+    intro a b hab
+    by_cases ha : a = x <;> by_cases hb : b = x
+    · rw [ha, hb]
+    · rw [ha, hΦx, hΦn b hb] at hab
+      exact absurd hab.symm (hne b hb)
+    · rw [hb, hΦx, hΦn a ha] at hab
+      exact absurd hab (hne a ha)
+    · rw [hΦn a ha, hΦn b hb] at hab
+      have := e.injective (Subtype.ext hab)
+      exact congrArg Subtype.val this
+  have hadj : ∀ a b, S.Adj (Φ a) (Φ b) ↔ S.Adj a b := by
+    intro a b
+    by_cases ha : a = x <;> by_cases hb : b = x
+    · rw [ha, hb]; simp
+    · rw [ha, hΦx, hΦn b hb, S.adj_comm, ← card_iso_adj S hreg x y e ⟨b, hb⟩, S.adj_comm]
+    · rw [hb, hΦx, hΦn a ha, ← card_iso_adj S hreg x y e ⟨a, ha⟩]
+    · rw [hΦn a ha, hΦn b hb]
+      exact e.map_adj_iff (v := ⟨a, ha⟩) (w := ⟨b, hb⟩)
+  have := Fintype.ofFinite V
+  exact ⟨{ toEquiv := Equiv.ofBijective Φ ⟨hinj, Finite.injective_iff_surjective.mp hinj⟩
+           map_rel_iff' := fun {a b} => hadj a b }, hΦx⟩
+
+/-- Restriction of an automorphism to the cards. -/
+def cardIso (S : SimpleGraph V) (φ : S ≃g S) (x y : V) (h : φ x = y) :
+    S.induce ({x}ᶜ : Set V) ≃g S.induce ({y}ᶜ : Set V) where
+  toFun w := ⟨φ w.1, fun hw => w.2 (φ.injective (hw.trans h.symm))⟩
+  invFun w := ⟨φ.symm w.1, fun hw => w.2 (by
+    have : w.1 = φ x := by rw [← hw]; simp
+    exact this.trans h)⟩
+  left_inv w := by simp
+  right_inv w := by simp
+  map_rel_iff' := by
+    intro a b
+    simp only [comap_adj, Function.Embedding.subtype_apply, Equiv.coe_fn_mk]
+    exact φ.map_adj_iff
+
+/-- **One-extension obstruction (general form).**  `S` has all degrees equal; every card `S − t`
+with `t ≠ v` is isomorphic to one graph `K`.  Then the card `S − v` is isomorphic to `K` too. -/
+theorem one_extension_regular {W : Type*} (S : SimpleGraph V) (v : V) (K : SimpleGraph W)
+    (hreg : ∀ a b, (S.neighborSet a).ncard = (S.neighborSet b).ncard)
+    (hK : ∀ t, t ≠ v → Nonempty (S.induce ({t}ᶜ : Set V) ≃g K))
+    (hne : ∃ t, t ≠ v) :
+    Nonempty (S.induce ({v}ᶜ : Set V) ≃g K) := by
+  classical
+  obtain ⟨t0, ht0⟩ := hne
+  -- it suffices to find an automorphism moving `v`
+  suffices h : ∃ φ : S ≃g S, φ v ≠ v by
+    obtain ⟨φ, hφ⟩ := h
+    obtain ⟨e⟩ := hK (φ v) hφ
+    exact ⟨(cardIso S φ v (φ v) rfl).trans e⟩
+  by_cases hmix : ∃ a b, a ≠ v ∧ b ≠ v ∧ S.Adj v a ∧ ¬ S.Adj v b
+  · obtain ⟨a, b, ha, hb, hva, hvb⟩ := hmix
+    obtain ⟨ea⟩ := hK a ha
+    obtain ⟨eb⟩ := hK b hb
+    obtain ⟨φ, hφ⟩ := card_iso_extends S hreg a b (ea.trans eb.symm)
+    refine ⟨φ, fun hfix => hvb ?_⟩
+    have := φ.map_adj_iff.mpr hva
+    rwa [hfix, hφ] at this
+  · -- `v` is joined to all other vertices or to none; then `S` is complete or empty
+    push Not at hmix
+    have hall : ∀ a b : V, a ≠ b → (S.Adj a b ↔ S.Adj v t0) := by
+      by_cases hvt : S.Adj v t0
+      · -- `v` is adjacent to everything, so every vertex is
+        have hv : S.neighborSet v = {v}ᶜ := by
+          ext z
+          simp only [mem_neighborSet, Set.mem_compl_iff, Set.mem_singleton_iff]
+          exact ⟨fun h hz => S.loopless.irrefl v (hz ▸ h), fun hz => hmix t0 z ht0 hz hvt⟩
+        intro a b hab
+        refine iff_of_true ?_ hvt
+        have hsub : S.neighborSet a ⊆ ({a}ᶜ : Set V) := fun z hz hza =>
+          S.loopless.irrefl a (by rw [Set.mem_singleton_iff] at hza; rw [hza] at hz; exact hz)
+        have hcard : ({a}ᶜ : Set V).ncard ≤ (S.neighborSet a).ncard := by
+          rw [hreg a v, hv, Set.ncard_compl, Set.ncard_compl]
+          simp
+        have := Set.eq_of_subset_of_ncard_le hsub hcard
+        have hb : b ∈ S.neighborSet a := by
+          rw [this]; exact fun h => hab (Set.mem_singleton_iff.mp h).symm
+        exact hb
+      · have hv : S.neighborSet v = ∅ := by
+          ext z
+          simp only [mem_neighborSet, Set.mem_empty_iff_false, iff_false]
+          intro hz
+          have hzv : z ≠ v := fun h => S.loopless.irrefl v (h ▸ hz)
+          exact hvt (hmix z t0 hzv ht0 hz)
+        intro a b _
+        refine iff_of_false (fun hab' => ?_) hvt
+        have h0 : (S.neighborSet a).ncard = 0 := by rw [hreg a v, hv, Set.ncard_empty]
+        have : S.neighborSet a = ∅ := (Set.ncard_eq_zero).mp h0
+        have hb : b ∈ S.neighborSet a := hab'
+        rw [this] at hb
+        exact hb
+    refine ⟨{ toEquiv := Equiv.swap v t0, map_rel_iff' := ?_ }, by simpa using ht0⟩
+    intro a b
+    by_cases hab : a = b
+    · subst hab; simp
+    · have hab' : Equiv.swap v t0 a ≠ Equiv.swap v t0 b := fun h => hab ((Equiv.swap v t0).injective h)
+      exact (hall _ _ hab').trans (hall a b hab).symm
+
+/-- **No rung 2 from one common extension.**  The hypotheses are exactly: (tie) at every `t ≠ v`
+the role swap has the degree tie, i.e. `v` has in `S − t` the degree that `t` has in `S − v`;
+(one target) every role swap `S − t` is isomorphic to `K`.  Conclusion: `K ≅ S − v`. -/
+theorem one_extension_no_rung2 {W : Type*} (S : SimpleGraph V) (v : V) (K : SimpleGraph W)
+    (htie : ∀ t (h : t ≠ v),
+      ((S.induce ({t}ᶜ : Set V)).neighborSet ⟨v, fun hv => h hv.symm⟩).ncard
+        = ((S.induce ({v}ᶜ : Set V)).neighborSet ⟨t, h⟩).ncard)
+    (hK : ∀ t, t ≠ v → Nonempty (S.induce ({t}ᶜ : Set V) ≃g K))
+    (hne : ∃ t, t ≠ v) :
+    Nonempty (S.induce ({v}ᶜ : Set V) ≃g K) := by
+  classical
+  have hdeg : ∀ t, (S.neighborSet t).ncard = (S.neighborSet v).ncard := by
+    intro t
+    by_cases h : t = v
+    · rw [h]
+    · have := htie t h
+      rw [card_deg, card_deg] at this
+      simp only at this
+      by_cases hadj : S.Adj v t
+      · rw [Set.ncard_sdiff_singleton_of_mem (show t ∈ S.neighborSet v from hadj),
+          Set.ncard_sdiff_singleton_of_mem (show v ∈ S.neighborSet t from hadj.symm)] at this
+        have h1 : 0 < (S.neighborSet v).ncard := (Set.ncard_pos (Set.toFinite _)).mpr ⟨t, hadj⟩
+        have h2 : 0 < (S.neighborSet t).ncard := (Set.ncard_pos (Set.toFinite _)).mpr ⟨v, hadj.symm⟩
+        omega
+      · rw [Set.sdiff_singleton_eq_self (show t ∉ S.neighborSet v from hadj),
+          Set.sdiff_singleton_eq_self (show v ∉ S.neighborSet t from fun h' => hadj h'.symm)] at this
+        exact this.symm
+  exact one_extension_regular S v K (fun a b => (hdeg a).trans (hdeg b).symm) hK hne
+
+end Recon.Scratch.R82
+
+#print axioms Recon.Scratch.R82.card_iso_extends
+#print axioms Recon.Scratch.R82.one_extension_regular
+#print axioms Recon.Scratch.R82.one_extension_no_rung2

@@ -1,0 +1,9 @@
+n=4 mode B part 0/1:
+   ('some holes capable', 'colours>1', 'no shared map') 1024
+   ('tame', 'colours>1', 'no shared map') 63488
+   ('tame', 'colours>1', 'shared maps') 1024
+candidates: 0
+
+real	1m19,842s
+user	1m21,558s
+sys	0m0,054s

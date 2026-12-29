@@ -1,0 +1,19 @@
+PAIR scan, group cyc on 5 points, order 5; (G, K, z0) triples scanned: 3456
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:2768 2:688 3:0 4:0 5:0
+ALIVE PAIRS: 0
+PAIR scan, group cyc on 6 points, order 6; (G, K, z0) triples scanned: 225280
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:220160 2:5056 3:64 4:0 5:0 6:0
+ALIVE PAIRS: 0
+PAIR scan, group cyc on 7 points, order 7; (G, K, z0) triples scanned: 28180480
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:28150864 2:29616 3:0 4:0 5:0 6:0 7:0
+ALIVE PAIRS: 0
+PAIR scan, group mix6 on 6 points, order 6; (G, K, z0) triples scanned: 234064
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:220256 2:13472 3:336 4:0 5:0 6:0
+ALIVE PAIRS: 0
+PAIR scan, group mix7 on 7 points, order 6; (G, K, z0) triples scanned: 33566976
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:33112832 2:449536 3:4608 4:0 5:0 6:0 7:0
+ALIVE PAIRS: 0
+PAIR scan, group s3reg on 6 points, order 6; (G, K, z0) triples scanned: 225280
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:220032 2:5200 3:48 4:0 5:0 6:0
+ALIVE PAIRS: 0
+unknown group

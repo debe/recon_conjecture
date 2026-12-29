@@ -1,0 +1,92 @@
+group pairs8 on 8 points, order 384; graphs scanned: 134217728 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:71162688 1:49422080 2:12123264 3:1385088 4:123456 5:768 6:384 7:0 8:0
+ALIVE graphs: 0
+maximal capable sets (size 6): {012346} {012356} {012456} {013456} {023456} {123456} {012347} {012357} {012457} {013457} {023457} {123457} {012467} {013467} {023467} {123467} {012567} {013567} {023567} {123567} {024567} {124567} {034567} {134567}  [24 sets]
+group pairs7 on 7 points, order 48; graphs scanned: 1048576 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:440124 1:467428 2:119616 3:20544 4:864 5:0 6:0 7:0
+ALIVE graphs: 0
+maximal capable sets (size 4): {0124} {0134} {0234} {1234} {0125} {0135} {0235} {1235} {0245} {1245} {0345} {1345} {0126} {0136} {0236} {1236} {0146} {2346} {0156} {2356} {0456} {1456} {2456} {3456}  [24 sets]
+group triples6 on 6 points, order 72; graphs scanned: 16384 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:1840 1:4440 2:6684 3:2592 4:828 5:0 6:0
+ALIVE graphs: 0
+maximal capable sets (size 4): {0123} {0124} {0134} {0234} {1234} {0125} {0135} {0235} {1235} {0145} {0245} {1245} {0345} {1345} {2345}  [15 sets]
+group c3c3 on 6 points, order 9; graphs scanned: 16384 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:14776 1:1080 2:492 3:0 4:36 5:0 6:0
+ALIVE graphs: 0
+maximal capable sets (size 4): {0134} {0234} {1234} {0135} {0235} {1235} {0145} {0245} {1245}  [9 sets]
+group c4c4 on 8 points, order 16; graphs scanned: 134217728 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:131055232 1:3096576 2:65664 3:0 4:256 5:0 6:0 7:0 8:0
+ALIVE graphs: 0
+maximal capable sets (size 4): {0145} {1245} {0345} {2345} {0156} {1256} {0356} {2356} {0147} {1247} {0347} {2347} {0167} {1267} {0367} {2367}  [16 sets]
+group c2c4 on 6 points, order 48; graphs scanned: 16384 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:2464 1:2560 2:6416 3:4320 4:624 5:0 6:0
+ALIVE graphs: 0
+maximal capable sets (size 4): {0123} {0124} {0134} {0234} {1234} {0125} {0135} {0235} {1235} {0145} {0245} {1245} {0345} {1345} {2345}  [15 sets]
+group sym on 5 points, order 120; graphs scanned: 512 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:37 1:20 2:70 3:40 4:285 5:60
+ALIVE graphs: 60
+  alive example X = 0x000003a
+  alive example X = 0x000003c
+  alive example X = 0x0000056
+  alive example X = 0x000005c
+  alive example X = 0x0000066
+  alive example X = 0x000006a
+  alive example X = 0x000009c
+  alive example X = 0x00000aa
+maximal capable sets (size 5): {01234}  [1 sets]
+group sym on 6 points, order 720; graphs scanned: 16384 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:1084 1:630 2:1665 3:480 4:4725 5:4200 6:3600
+ALIVE graphs: 3600
+  alive example X = 0x0005824
+  alive example X = 0x0006026
+  alive example X = 0x0005026
+  alive example X = 0x000602a
+  alive example X = 0x0006826
+  alive example X = 0x000582e
+  alive example X = 0x000502e
+  alive example X = 0x0003828
+maximal capable sets (size 6): {012345}  [1 sets]
+group alt on 5 points, order 60; graphs scanned: 512 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:67 1:20 2:130 3:100 4:195 5:0
+ALIVE graphs: 0
+maximal capable sets (size 4): {0123} {0124} {0134} {0234} {1234}  [5 sets]
+group alt on 6 points, order 360; graphs scanned: 16384 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:1084 1:630 2:3825 3:1920 4:5445 5:2760 6:720
+ALIVE graphs: 720
+  alive example X = 0x0006826
+  alive example X = 0x0005026
+  alive example X = 0x0005824
+  alive example X = 0x000682a
+  alive example X = 0x0006026
+  alive example X = 0x000482c
+  alive example X = 0x000282c
+  alive example X = 0x000482e
+maximal capable sets (size 6): {012345}  [1 sets]
+group dih5 on 5 points, order 10; graphs scanned: 512 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:212 1:120 2:180 3:0 4:0 5:0
+ALIVE graphs: 0
+maximal capable sets (size 2): {01} {02} {12} {03} {13} {23} {04} {14} {24} {34}  [10 sets]
+group dih6 on 6 points, order 12; graphs scanned: 16384 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:12208 1:3648 2:528 3:0 4:0 5:0 6:0
+ALIVE graphs: 0
+maximal capable sets (size 2): {01} {02} {12} {13} {23} {04} {24} {34} {05} {15} {35} {45}  [12 sets]
+group dih7 on 7 points, order 14; graphs scanned: 1048576 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:952340 1:92120 2:4116 3:0 4:0 5:0 6:0 7:0
+ALIVE graphs: 0
+maximal capable sets (size 2): {01} {02} {12} {03} {13} {23} {04} {14} {24} {34} {05} {15} {25} {35} {45} {06} {16} {26} {36} {46} {56}  [21 sets]
+group dih8 on 8 points, order 16; graphs scanned: 134217728 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:132392704 1:1813504 2:11520 3:0 4:0 5:0 6:0 7:0 8:0
+ALIVE graphs: 0
+maximal capable sets (size 2): {01} {02} {12} {03} {13} {23} {14} {24} {34} {05} {25} {35} {45} {06} {16} {36} {46} {56} {07} {17} {27} {47} {57} {67}  [24 sets]
+group agl15 on 5 points, order 20; graphs scanned: 512 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:162 1:110 2:210 3:30 4:0 5:0
+ALIVE graphs: 0
+maximal capable sets (size 3): {012} {013} {023} {123} {014} {024} {124} {034} {134} {234}  [10 sets]
+group agl17 on 7 points, order 42; graphs scanned: 1048576 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:944234 1:96110 2:8022 3:210 4:0 5:0 6:0 7:0
+ALIVE graphs: 0
+maximal capable sets (size 3): {012} {013} {023} {123} {014} {024} {124} {034} {134} {234} {015} {025} {125} {035} {135} {235} {045} {145} {245} {345} {016} {026} {126} {036} {136} {236} {046} {146} {246} {346} {056} {156} {256} {356} {456}  [35 sets]
+group frob7_3 on 7 points, order 21; graphs scanned: 1048576 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:1038706 1:6636 2:3192 3:42 4:0 5:0 6:0 7:0
+ALIVE graphs: 0
+maximal capable sets (size 3): {013} {023} {124} {134} {015} {235} {045} {245} {026} {126} {046} {346} {156} {356}  [14 sets]

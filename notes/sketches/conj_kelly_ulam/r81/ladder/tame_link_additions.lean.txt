@@ -1,0 +1,752 @@
+/-! # ROUND 81 ADDITIONS (line LADDER): copy of r81_ladder/ladder.lean + the link to round 78 -/
+
+namespace Recon.Scratch.R81L
+
+open PowerSeries
+open Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degree_corank_one
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- The series of all walks from `x` (copy of the round 77 scratch definition). -/
+noncomputable def Ns (A : Matrix ι ι ℤ) (x : ι) : PowerSeries ℤ := ∑ b, ser A x b
+
+lemma coeff_Ns (A : Matrix ι ι ℤ) (x : ι) (k : ℕ) :
+    coeff k (Ns A x) = ∑ b, (A ^ k) x b := by
+  simp [Ns, map_sum, coeff_ser]
+
+lemma ser_symm (A : Matrix ι ι ℤ) (hA : A.IsSymm) (a b : ι) : ser A a b = ser A b a := by
+  ext k
+  rw [coeff_ser, coeff_ser]
+  exact (hA.pow k).apply b a
+
+omit [Fintype ι] in
+lemma Es_off (v a b : ι) (ha : a ≠ v) : (Es v a b : PowerSeries ℤ) = 0 := by
+  unfold Es
+  rw [Matrix.diagonal_apply]
+  by_cases hab : a = b
+  · simp [hab.symm, ha]
+  · simp [hab]
+
+lemma schur_entry (A : Matrix ι ι ℤ) (v a b : ι) (ha : a ≠ v) :
+    ser A v v * (ser A a b - ser (del A v) a b) = ser A a v * ser A v b := by
+  have h := congrFun (congrFun (alpha A v) a) b
+  rw [mul_Es_mul] at h
+  simpa [Matrix.smul_apply, Matrix.add_apply, Matrix.sub_apply, Es_off v a b ha] using h
+
+lemma schur_diag (A : Matrix ι ι ℤ) (hA : A.IsSymm) (v a : ι) (ha : a ≠ v) :
+    ser A v v * (ser A a a - ser (del A v) a a) = ser A a v ^ 2 := by
+  rw [schur_entry A v a a ha, ser_symm A hA v a]
+  ring
+
+lemma schur_row (A : Matrix ι ι ℤ) (v a : ι) (ha : a ≠ v) :
+    ser A v v * (Ns A a - Ns (del A v) a) = ser A a v * Ns A v := by
+  unfold Ns
+  rw [← Finset.sum_sub_distrib, Finset.mul_sum, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun b _ => schur_entry A v a b ha
+
+lemma ser_diag_ne_zero (A : Matrix ι ι ℤ) (v : ι) : ser A v v ≠ 0 := by
+  intro h
+  have := congrArg (coeff 0) h
+  simp [coeff_ser] at this
+
+/-- **Role swap, matrix form.**  `ρ` exchanges `v` and `t`, keeps the closed-walk and walk series
+of `A`, and carries the column `v` of the series matrix to the column `t`.  Then the vertex `w`
+of `A - v` and the vertex `ρ w` of `A - t` have the same closed-walk and walk series. -/
+theorem swap_ties (A : Matrix ι ι ℤ) (hA : A.IsSymm) (v t : ι) (ρ : Equiv.Perm ι)
+    (hρv : ρ v = t)
+    (hd : ∀ w, ser A (ρ w) (ρ w) = ser A w w) (hN : ∀ w, Ns A (ρ w) = Ns A w)
+    (hrow : ∀ w, ser A (ρ w) t = ser A w v) (w : ι) (hw : w ≠ v) :
+    ser (del A t) (ρ w) (ρ w) = ser (del A v) w w ∧ Ns (del A t) (ρ w) = Ns (del A v) w := by
+  have hw' : ρ w ≠ t := fun h => hw (ρ.injective (h.trans hρv.symm))
+  have htt : ser A t t = ser A v v := by rw [← hρv]; exact hd v
+  have hNt : Ns A t = Ns A v := by rw [← hρv]; exact hN v
+  have d1 := schur_diag A hA v w hw
+  have d2 := schur_diag A hA t (ρ w) hw'
+  have r1 := schur_row A v w hw
+  have r2 := schur_row A t (ρ w) hw'
+  rw [htt, hd w, hrow w] at d2
+  rw [htt, hN w, hrow w, hNt] at r2
+  constructor
+  · have : ser A v v * (ser (del A t) (ρ w) (ρ w) - ser (del A v) w w) = 0 := by
+      linear_combination d1 - d2
+    rcases mul_eq_zero.mp this with h | h
+    · exact absurd h (ser_diag_ne_zero A v)
+    · exact sub_eq_zero.mp h
+  · have : ser A v v * (Ns (del A t) (ρ w) - Ns (del A v) w) = 0 := by
+      linear_combination r1 - r2
+    rcases mul_eq_zero.mp this with h | h
+    · exact absurd h (ser_diag_ne_zero A v)
+    · exact sub_eq_zero.mp h
+
+/-- At the swapped vertex itself both sides are the isolated vertex. -/
+lemma del_pow_self (A : Matrix ι ι ℤ) (v : ι) (k : ℕ) (y : ι) :
+    ((del A v) ^ (k + 1)) v y = 0 := by
+  rw [pow_succ', Matrix.mul_apply]
+  exact Finset.sum_eq_zero fun c _ => by simp [del_apply]
+
+/-! ## Strongly regular matrices -/
+
+/-- The all-ones matrix. -/
+def Jm : Matrix ι ι ℤ := Matrix.of fun _ _ => 1
+
+/-- Powers of a strongly regular matrix stay in the span of `1`, `A`, `J`. -/
+lemma srg_pow (A : Matrix ι ι ℤ) (k l m : ℤ)
+    (h2 : A * A = k • (1 : Matrix ι ι ℤ) + l • A + m • (Jm - 1 - A))
+    (hJ : Jm * A = k • (Jm : Matrix ι ι ℤ)) (j : ℕ) :
+    ∃ a b c : ℤ, A ^ j = a • (1 : Matrix ι ι ℤ) + b • A + c • Jm := by
+  induction j with
+  | zero => exact ⟨1, 0, 0, by simp⟩
+  | succ j ih =>
+    obtain ⟨a, b, c, h⟩ := ih
+    refine ⟨b * (k - m), a + b * (l - m), b * m + c * k, ?_⟩
+    rw [pow_succ, h]
+    simp only [add_mul, smul_mul_assoc, one_mul, h2, hJ]
+    module
+
+lemma srg_ser (A : Matrix ι ι ℤ) (k l m : ℤ)
+    (h2 : A * A = k • (1 : Matrix ι ι ℤ) + l • A + m • (Jm - 1 - A))
+    (hJ : Jm * A = k • (Jm : Matrix ι ι ℤ)) (x y x' y' : ι)
+    (he : x = y ↔ x' = y') (ha : A x y = A x' y') : ser A x y = ser A x' y' := by
+  ext j
+  rw [coeff_ser, coeff_ser]
+  obtain ⟨a, b, c, h⟩ := srg_pow A k l m h2 hJ j
+  rw [h]
+  simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, Jm, Matrix.of_apply, ha]
+  by_cases hxy : x = y
+  · simp [hxy, he.mp hxy]
+  · have hx'y' : ¬ x' = y' := fun h => hxy (he.mpr h)
+    simp [hxy, hx'y']
+
+lemma srg_Ns (A : Matrix ι ι ℤ) (k l m : ℤ)
+    (h2 : A * A = k • (1 : Matrix ι ι ℤ) + l • A + m • (Jm - 1 - A))
+    (hJ : Jm * A = k • (Jm : Matrix ι ι ℤ)) (hr : ∀ x, ∑ y, A x y = k) (x x' : ι) :
+    Ns A x = Ns A x' := by
+  ext j
+  rw [coeff_Ns, coeff_Ns]
+  obtain ⟨a, b, c, h⟩ := srg_pow A k l m h2 hJ j
+  rw [h]
+  simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, Jm, Matrix.of_apply,
+    Finset.sum_add_distrib, ← Finset.mul_sum, smul_eq_mul, hr]
+  simp
+
+/-- **Role swap in a strongly regular graph.**  `A` symmetric with zero diagonal, row sums `k`
+and `A² = k + l A + m (J - 1 - A)`; `ρ` exchanges `v` and `t` and matches adjacency to `v` with
+adjacency to `t`.  Then `w` in `A - v` and `ρ w` in `A - t` have the same closed-walk and walk
+series, for every `w ≠ v`. -/
+theorem srg_swap_ties (A : Matrix ι ι ℤ) (hA : A.IsSymm) (h0 : ∀ x, A x x = 0) (k l m : ℤ)
+    (h2 : A * A = k • (1 : Matrix ι ι ℤ) + l • A + m • (Jm - 1 - A))
+    (hJ : Jm * A = k • (Jm : Matrix ι ι ℤ)) (hr : ∀ x, ∑ y, A x y = k)
+    (v t : ι) (ρ : Equiv.Perm ι) (hρv : ρ v = t)
+    (hρ : ∀ w, A (ρ w) t = A w v) (w : ι) (hw : w ≠ v) :
+    ser (del A t) (ρ w) (ρ w) = ser (del A v) w w ∧ Ns (del A t) (ρ w) = Ns (del A v) w := by
+  refine swap_ties A hA v t ρ hρv ?_ ?_ ?_ w hw
+  · intro u
+    exact srg_ser A k l m h2 hJ _ _ _ _ (by simp) (by rw [h0, h0])
+  · intro u
+    exact srg_Ns A k l m h2 hJ hr _ _
+  · intro u
+    refine srg_ser A k l m h2 hJ _ _ _ _ ?_ (hρ u)
+    constructor
+    · intro h; exact ρ.injective (h.trans hρv.symm)
+    · intro h; rw [h, hρv]
+
+
+/-! ## Pull back to graphs on `Fin n` -/
+
+section graphs
+
+open SimpleGraph
+
+variable {n : ℕ}
+
+lemma sum_reindex (f : Fin n → Fin (n + 1)) (hf : Function.Injective f) (u : Fin (n + 1))
+    (hu : ∀ a, f a ≠ u) (hs : ∀ x, x ≠ u → ∃ a, f a = x) (g : Fin (n + 1) → ℤ) (hg : g u = 0) :
+    ∑ x, g x = ∑ a, g (f a) := by
+  have himg : (Finset.univ.image f) = Finset.univ.erase u := by
+    ext x
+    simp only [Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_erase, and_true]
+    constructor
+    · rintro ⟨a, rfl⟩; exact hu a
+    · exact hs x
+  rw [← Finset.sum_erase Finset.univ hg, ← himg, Finset.sum_image (fun a _ b _ h => hf h)]
+
+lemma del_pow_col (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℤ) (u y : Fin (n + 1)) (hy : y ≠ u)
+    (k : ℕ) : ((del A u) ^ k) y u = 0 := by
+  rcases k with _ | k
+  · simp [hy]
+  · rw [pow_succ, Matrix.mul_apply]
+    exact Finset.sum_eq_zero fun c _ => by simp [del_apply]
+
+open Classical in
+/-- Walk numbers of the induced graph on the image of `f` (all vertices except `u`) are those of
+`del A u`. -/
+lemma comap_pow (S : SimpleGraph (Fin (n + 1))) (f : Fin n → Fin (n + 1))
+    (hf : Function.Injective f) (u : Fin (n + 1)) (hu : ∀ a, f a ≠ u)
+    (hs : ∀ x, x ≠ u → ∃ a, f a = x) (k : ℕ) (a b : Fin n) :
+    (((S.comap f).adjMatrix ℤ) ^ k) a b = ((del (S.adjMatrix ℤ) u) ^ k) (f a) (f b) := by
+  induction k generalizing b with
+  | zero =>
+    simp only [pow_zero, Matrix.one_apply, hf.eq_iff]
+  | succ k ih =>
+    rw [pow_succ, pow_succ, Matrix.mul_apply, Matrix.mul_apply]
+    rw [sum_reindex f hf u hu hs _ (by simp [del_apply])]
+    refine Finset.sum_congr rfl fun c _ => ?_
+    rw [ih c]
+    congr 1
+    simp [del_apply, hu, adjMatrix_apply]
+
+open Classical in
+lemma comap_row (S : SimpleGraph (Fin (n + 1))) (f : Fin n → Fin (n + 1))
+    (hf : Function.Injective f) (u : Fin (n + 1)) (hu : ∀ a, f a ≠ u)
+    (hs : ∀ x, x ≠ u → ∃ a, f a = x) (k : ℕ) (a : Fin n) :
+    ∑ b, (((S.comap f).adjMatrix ℤ) ^ k) a b = ∑ x, ((del (S.adjMatrix ℤ) u) ^ k) (f a) x := by
+  rw [sum_reindex f hf u hu hs _ (del_pow_col _ u (f a) (hu a) k)]
+  exact Finset.sum_congr rfl fun b _ => comap_pow S f hf u hu hs k a b
+
+/-- The embedding of `S - t'` on `Fin n` that agrees with `succAbove v` off `t`: the vertex `v`
+of `S` takes the name `t`. -/
+def swapEmb (v : Fin (n + 1)) (t : Fin n) (a : Fin n) : Fin (n + 1) :=
+  Equiv.swap v (v.succAbove t) (v.succAbove a)
+
+lemma swapEmb_inj (v : Fin (n + 1)) (t : Fin n) : Function.Injective (swapEmb v t) :=
+  fun _ _ h => Fin.succAbove_right_injective ((Equiv.swap v (v.succAbove t)).injective h)
+
+lemma swapEmb_ne (v : Fin (n + 1)) (t : Fin n) (a : Fin n) : swapEmb v t a ≠ v.succAbove t := by
+  unfold swapEmb
+  intro h
+  have : v.succAbove a = v := by
+    have := congrArg (Equiv.swap v (v.succAbove t)) h
+    simp at this
+  exact Fin.succAbove_ne v a this
+
+lemma swapEmb_surj (v : Fin (n + 1)) (t : Fin n) (x : Fin (n + 1)) (hx : x ≠ v.succAbove t) :
+    ∃ a, swapEmb v t a = x := by
+  have h : Equiv.swap v (v.succAbove t) x ≠ v := by
+    intro h
+    have := congrArg (Equiv.swap v (v.succAbove t)) h
+    simp at this
+    exact hx this
+  obtain ⟨a, ha⟩ := Fin.exists_succAbove_eq h
+  exact ⟨a, by simp [swapEmb, ha]⟩
+
+lemma swapEmb_off (v : Fin (n + 1)) (t a : Fin n) (ha : a ≠ t) :
+    swapEmb v t a = v.succAbove a := by
+  unfold swapEmb
+  exact Equiv.swap_apply_of_ne_of_ne (Fin.succAbove_ne v a)
+    (fun h => ha (Fin.succAbove_right_injective h))
+
+lemma swapEmb_self (v : Fin (n + 1)) (t : Fin n) : swapEmb v t t = v := by
+  simp [swapEmb]
+
+open Classical in
+/-- **The mate at `t`.**  `S` on `Fin (n+1)` with a strongly regular adjacency matrix, `v` a
+vertex, `G = S - v` on `Fin n` (through `succAbove`), `t` a vertex of `G`, `ρ` a permutation of
+`S` exchanging `v` and `t` and matching adjacency to `v` with adjacency to `t`.  Then
+`K = S - t` (with `v` renamed `t`) agrees with `G` off `t` and has, along a permutation fixing
+`t`, the closed-walk and walk numbers of `G`. -/
+theorem srg_mate (S : SimpleGraph (Fin (n + 1))) (k l m : ℤ)
+    (h2 : S.adjMatrix ℤ * S.adjMatrix ℤ
+      = k • (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℤ) + l • S.adjMatrix ℤ
+        + m • (Jm - 1 - S.adjMatrix ℤ))
+    (hJ : Jm * S.adjMatrix ℤ = k • (Jm : Matrix (Fin (n + 1)) (Fin (n + 1)) ℤ))
+    (hr : ∀ x, ∑ y, S.adjMatrix ℤ x y = k)
+    (v : Fin (n + 1)) (t : Fin n) (ρ : Equiv.Perm (Fin (n + 1)))
+    (hρv : ρ v = v.succAbove t) (hρt : ρ (v.succAbove t) = v)
+    (hρ : ∀ w, S.adjMatrix ℤ (ρ w) (v.succAbove t) = S.adjMatrix ℤ w v) :
+    (∀ a b, a ≠ t → b ≠ t →
+      ((S.comap (swapEmb v t)).Adj a b ↔ (S.comap v.succAbove).Adj a b)) ∧
+    ∃ π : Equiv.Perm (Fin n), π t = t ∧ ∀ j w,
+      (((S.comap (swapEmb v t)).adjMatrix ℤ) ^ j) (π w) (π w)
+        = (((S.comap v.succAbove).adjMatrix ℤ) ^ j) w w ∧
+      ∑ b, (((S.comap (swapEmb v t)).adjMatrix ℤ) ^ j) (π w) b
+        = ∑ b, (((S.comap v.succAbove).adjMatrix ℤ) ^ j) w b := by
+  constructor
+  · intro a b ha hb
+    simp only [comap_adj, swapEmb_off v t a ha, swapEmb_off v t b hb]
+  · set τ : Equiv.Perm (Fin (n + 1)) := ρ.trans (Equiv.swap v (v.succAbove t)) with hτ
+    have hτv : τ v = v := by simp [hτ, hρv]
+    have hτp : ∀ x, τ x ≠ v ↔ x ≠ v := by
+      intro x
+      constructor
+      · intro h hx; exact h (hx ▸ hτv)
+      · intro h hx; exact h (τ.injective (hx.trans hτv.symm))
+    set π : Equiv.Perm (Fin n) :=
+      (finSuccAboveEquiv v).trans ((τ.subtypePerm hτp).trans (finSuccAboveEquiv v).symm) with hπ
+    have hπa : ∀ w, v.succAbove (π w) = τ (v.succAbove w) := by
+      intro w
+      have : finSuccAboveEquiv v (π w) = (τ.subtypePerm hτp) (finSuccAboveEquiv v w) := by
+        simp [hπ]
+      have := congrArg Subtype.val this
+      simpa [finSuccAboveEquiv_apply] using this
+    have hemb : ∀ w, swapEmb v t (π w) = ρ (v.succAbove w) := by
+      intro w
+      unfold swapEmb
+      rw [hπa w]
+      simp [hτ]
+    refine ⟨π, ?_, ?_⟩
+    · apply Fin.succAbove_right_injective (p := v)
+      rw [hπa t]
+      simp [hτ, hρt]
+    · intro j w
+      have hA : (S.adjMatrix ℤ).IsSymm := S.isSymm_adjMatrix
+      have h0 : ∀ x, S.adjMatrix ℤ x x = 0 := fun x => by simp
+      obtain ⟨e1, e2⟩ := srg_swap_ties (S.adjMatrix ℤ) hA h0 k l m h2 hJ hr v (v.succAbove t) ρ hρv hρ
+        (v.succAbove w) (Fin.succAbove_ne v w)
+      have c1 := congrArg (coeff j) e1
+      have c2 := congrArg (coeff j) e2
+      rw [coeff_ser, coeff_ser] at c1
+      rw [coeff_Ns, coeff_Ns] at c2
+      have key1 := comap_pow S (swapEmb v t) (swapEmb_inj v t) (v.succAbove t) (swapEmb_ne v t)
+        (swapEmb_surj v t) j (π w) (π w)
+      have key2 := comap_pow S v.succAbove Fin.succAbove_right_injective v (Fin.succAbove_ne v)
+        (fun x hx => Fin.exists_succAbove_eq hx) j w w
+      have key3 := comap_row S (swapEmb v t) (swapEmb_inj v t) (v.succAbove t) (swapEmb_ne v t)
+        (swapEmb_surj v t) j (π w)
+      have key4 := comap_row S v.succAbove Fin.succAbove_right_injective v (Fin.succAbove_ne v)
+        (fun x hx => Fin.exists_succAbove_eq hx) j w
+      rw [hemb w] at key1 key3
+      constructor
+      · exact key1.trans (c1.trans key2.symm)
+      · exact key3.trans (c2.trans key4.symm)
+
+
+/-! ## The mate is not isomorphic to `G` when `v` is fixed by `Aut S` -/
+
+lemma del_row_sum (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℤ) (u y : Fin (n + 1)) (hy : y ≠ u) :
+    ∑ x, del A u y x = ∑ x, A y x - A y u := by
+  have h : ∀ x, del A u y x = A y x - if x = u then A y u else 0 := by
+    intro x
+    rw [del_apply]
+    by_cases hx : x = u <;> simp [hx, hy]
+  simp only [h, Finset.sum_sub_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+
+open Classical in
+lemma comap_deg (S : SimpleGraph (Fin (n + 1))) (f : Fin n → Fin (n + 1))
+    (hf : Function.Injective f) (u : Fin (n + 1)) (hu : ∀ a, f a ≠ u)
+    (hs : ∀ x, x ≠ u → ∃ a, f a = x) (k : ℤ) (hr : ∀ x, ∑ y, S.adjMatrix ℤ x y = k) (a : Fin n) :
+    ∑ b, (S.comap f).adjMatrix ℤ a b = k - S.adjMatrix ℤ (f a) u := by
+  have h := comap_row S f hf u hu hs 1 a
+  simp only [pow_one] at h
+  rw [h, del_row_sum _ u (f a) (hu a), hr]
+
+open Classical in
+lemma iso_deg (S : SimpleGraph (Fin (n + 1))) (f g : Fin n → Fin (n + 1))
+    (ψ : S.comap f ≃g S.comap g) (a : Fin n) :
+    ∑ b, (S.comap f).adjMatrix ℤ a b = ∑ b, (S.comap g).adjMatrix ℤ (ψ a) b := by
+  rw [← Equiv.sum_comp ψ.toEquiv (fun b => (S.comap g).adjMatrix ℤ (ψ a) b)]
+  refine Finset.sum_congr rfl fun b _ => ?_
+  have h := ψ.map_adj_iff (v := a) (w := b)
+  simp only [adjMatrix_apply, RelIso.coe_fn_toEquiv]
+  by_cases h1 : (S.comap f).Adj a b
+  · rw [if_pos h1, if_pos (h.mpr h1)]
+  · rw [if_neg h1, if_neg (fun h2 => h1 (h.mp h2))]
+
+open Classical in
+/-- **Non-isomorphism.**  `S` regular (row sums `k`) and `v` fixed by every automorphism of `S`.
+Then `S - v` is not isomorphic to `S - t` for any other vertex `t`: an isomorphism extends to
+an automorphism of `S` carrying `v` to `t`, because the deleted vertex is the one joined to the
+vertices that lost a degree. -/
+theorem srg_no_iso (S : SimpleGraph (Fin (n + 1))) (k : ℤ)
+    (hr : ∀ x, ∑ y, S.adjMatrix ℤ x y = k) (v : Fin (n + 1)) (t : Fin n)
+    (hfix : ∀ φ : S ≃g S, φ v = v) :
+    ¬ Nonempty (S.comap v.succAbove ≃g S.comap (swapEmb v t)) := by
+  rintro ⟨ψ⟩
+  set Φ : Fin (n + 1) → Fin (n + 1) := fun x =>
+    if h : x = v then v.succAbove t else swapEmb v t (ψ ((finSuccAboveEquiv v).symm ⟨x, h⟩))
+    with hΦ
+  have hΦv : Φ v = v.succAbove t := by simp [hΦ]
+  have hΦs : ∀ a, Φ (v.succAbove a) = swapEmb v t (ψ a) := by
+    intro a
+    have e : (finSuccAboveEquiv v).symm ⟨v.succAbove a, Fin.succAbove_ne v a⟩ = a := by
+      rw [← finSuccAboveEquiv_apply, Equiv.symm_apply_apply]
+    simp [hΦ, Fin.succAbove_ne, e]
+  have hdeg : ∀ b, S.Adj (v.succAbove b) v ↔ S.Adj (swapEmb v t (ψ b)) (v.succAbove t) := by
+    intro b
+    have d1 := comap_deg S v.succAbove Fin.succAbove_right_injective v (Fin.succAbove_ne v)
+      (fun x hx => Fin.exists_succAbove_eq hx) k hr b
+    have d2 := comap_deg S (swapEmb v t) (swapEmb_inj v t) (v.succAbove t) (swapEmb_ne v t)
+      (swapEmb_surj v t) k hr (ψ b)
+    have d3 := iso_deg S _ _ ψ b
+    have d4 : S.adjMatrix ℤ (v.succAbove b) v
+        = S.adjMatrix ℤ (swapEmb v t (ψ b)) (v.succAbove t) := by linarith
+    simp only [adjMatrix_apply] at d4
+    by_cases h1 : S.Adj (v.succAbove b) v <;>
+      by_cases h2 : S.Adj (swapEmb v t (ψ b)) (v.succAbove t) <;> simp_all
+  have hinj : Function.Injective Φ := by
+    intro x y hxy
+    rcases Fin.eq_self_or_eq_succAbove v x with hx | ⟨a, hx⟩ <;>
+      rcases Fin.eq_self_or_eq_succAbove v y with hy | ⟨b, hy⟩
+    · rw [hx, hy]
+    · rw [hx, hy, hΦv, hΦs] at hxy
+      exact absurd hxy.symm (swapEmb_ne v t _)
+    · rw [hx, hy, hΦv, hΦs] at hxy
+      exact absurd hxy (swapEmb_ne v t _)
+    · rw [hx, hy, hΦs, hΦs] at hxy
+      rw [hx, hy, ψ.injective (swapEmb_inj v t hxy)]
+  have hadj : ∀ x y, S.Adj (Φ x) (Φ y) ↔ S.Adj x y := by
+    intro x y
+    rcases Fin.eq_self_or_eq_succAbove v x with hx | ⟨a, hx⟩ <;>
+      rcases Fin.eq_self_or_eq_succAbove v y with hy | ⟨b, hy⟩
+    · rw [hx, hy]; simp
+    · rw [hx, hy, hΦv, hΦs, S.adj_comm, ← hdeg b, S.adj_comm]
+    · rw [hx, hy, hΦv, hΦs, ← hdeg a]
+    · rw [hx, hy, hΦs, hΦs]
+      exact ψ.map_adj_iff
+  let Φiso : S ≃g S :=
+    { toEquiv := Equiv.ofBijective Φ ⟨hinj, Finite.injective_iff_surjective.mp hinj⟩
+      map_rel_iff' := fun {a b} => hadj a b }
+  have h1 : Φ v = v := hfix Φiso
+  rw [hΦv] at h1
+  exact Fin.succAbove_ne v t h1
+
+
+/-! ## The matching permutation exists (regularity only) -/
+
+lemma exists_perm_of_fiber {α β : Type*} [Fintype α] [DecidableEq β] (f g : α → β)
+    (h : ∀ y, Fintype.card {x // f x = y} = Fintype.card {x // g x = y}) :
+    ∃ ρ : Equiv.Perm α, ∀ x, g (ρ x) = f x := by
+  classical
+  have e : ∀ y, {x // f x = y} ≃ {x // g x = y} := fun y => Fintype.equivOfCardEq (h y)
+  refine ⟨(Equiv.sigmaFiberEquiv f).symm.trans
+    ((Equiv.sigmaCongrRight e).trans (Equiv.sigmaFiberEquiv g)), fun x => ?_⟩
+  exact ((e (f x)) ⟨x, rfl⟩).2
+
+lemma exists_perm_of_card {α : Type*} [Fintype α] (p q : α → Prop) [DecidablePred p]
+    [DecidablePred q] (h : Fintype.card {x // p x} = Fintype.card {x // q x}) :
+    ∃ ρ : Equiv.Perm α, ∀ x, q (ρ x) ↔ p x := by
+  have hfib : ∀ y : Bool, Fintype.card {x // decide (p x) = y}
+      = Fintype.card {x // decide (q x) = y} := by
+    intro y
+    cases y
+    · have hp : Fintype.card {x // decide (p x) = false} = Fintype.card {x // ¬ p x} :=
+        Fintype.card_congr (Equiv.subtypeEquivRight (fun x => by simp))
+      have hq : Fintype.card {x // decide (q x) = false} = Fintype.card {x // ¬ q x} :=
+        Fintype.card_congr (Equiv.subtypeEquivRight (fun x => by simp))
+      rw [hp, hq, Fintype.card_subtype_compl, Fintype.card_subtype_compl, h]
+    · have hp : Fintype.card {x // decide (p x) = true} = Fintype.card {x // p x} :=
+        Fintype.card_congr (Equiv.subtypeEquivRight (fun x => by simp))
+      have hq : Fintype.card {x // decide (q x) = true} = Fintype.card {x // q x} :=
+        Fintype.card_congr (Equiv.subtypeEquivRight (fun x => by simp))
+      rw [hp, hq, h]
+  obtain ⟨ρ, hρ⟩ := exists_perm_of_fiber (fun x => decide (p x)) (fun x => decide (q x)) hfib
+  exact ⟨ρ, fun x => by simpa using hρ x⟩
+
+open Classical in
+lemma card_nbrs_off (S : SimpleGraph (Fin (n + 1))) (v t' : Fin (n + 1)) (hne : t' ≠ v) :
+    ((Finset.univ.filter (fun w => (w ≠ v ∧ w ≠ t') ∧ S.Adj w v)).card : ℤ)
+      = ∑ w, S.adjMatrix ℤ w v - S.adjMatrix ℤ t' v := by
+  have h : ∀ w, (if (w ≠ v ∧ w ≠ t') ∧ S.Adj w v then (1 : ℤ) else 0)
+      = S.adjMatrix ℤ w v - if w = t' then S.adjMatrix ℤ t' v else 0 := by
+    intro w
+    by_cases h1 : w = v
+    · subst h1; simp [Ne.symm hne]
+    · by_cases h2 : w = t'
+      · subst h2; simp
+      · simp [h1, h2, adjMatrix_apply]
+  rw [Finset.card_filter, Nat.cast_sum]
+  simp only [Nat.cast_ite, Nat.cast_one, Nat.cast_zero, h, Finset.sum_sub_distrib,
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+
+open Classical in
+/-- In a regular graph any two distinct vertices `v`, `t'` are exchanged by a permutation that
+matches adjacency to `v` with adjacency to `t'`. -/
+lemma exists_rho (S : SimpleGraph (Fin (n + 1))) (k : ℤ)
+    (hr : ∀ x, ∑ y, S.adjMatrix ℤ x y = k) (v t' : Fin (n + 1)) (hne : t' ≠ v) :
+    ∃ ρ : Equiv.Perm (Fin (n + 1)), ρ v = t' ∧ ρ t' = v ∧
+      ∀ w, S.adjMatrix ℤ (ρ w) t' = S.adjMatrix ℤ w v := by
+  have hsym : ∀ x y, S.adjMatrix ℤ x y = S.adjMatrix ℤ y x := fun x y => by
+    simp [adjMatrix_apply, S.adj_comm]
+  have hcol : ∀ x, ∑ w, S.adjMatrix ℤ w x = k := fun x => by
+    rw [← hr x]; exact Finset.sum_congr rfl fun w _ => hsym w x
+  have c1 := card_nbrs_off S v t' hne
+  have c2 := card_nbrs_off S t' v (Ne.symm hne)
+  rw [hcol] at c1 c2
+  have hcard : (Finset.univ.filter (fun w => (w ≠ v ∧ w ≠ t') ∧ S.Adj w v)).card
+      = (Finset.univ.filter (fun w => (w ≠ v ∧ w ≠ t') ∧ S.Adj w t')).card := by
+    have e : (Finset.univ.filter (fun w => (w ≠ t' ∧ w ≠ v) ∧ S.Adj w t'))
+        = (Finset.univ.filter (fun w => (w ≠ v ∧ w ≠ t') ∧ S.Adj w t')) := by
+      ext w; simp [and_comm]
+    rw [e] at c2
+    have : ((Finset.univ.filter (fun w => (w ≠ v ∧ w ≠ t') ∧ S.Adj w v)).card : ℤ)
+        = ((Finset.univ.filter (fun w => (w ≠ v ∧ w ≠ t') ∧ S.Adj w t')).card : ℤ) := by
+      rw [c1, c2, hsym t' v]
+    exact_mod_cast this
+  have hsub : Fintype.card {x : {w : Fin (n + 1) // w ≠ v ∧ w ≠ t'} // S.Adj x.1 v}
+      = Fintype.card {x : {w : Fin (n + 1) // w ≠ v ∧ w ≠ t'} // S.Adj x.1 t'} := by
+    have e1 : {x : {w : Fin (n + 1) // w ≠ v ∧ w ≠ t'} // S.Adj x.1 v}
+        ≃ {w : Fin (n + 1) // (w ≠ v ∧ w ≠ t') ∧ S.Adj w v} :=
+      Equiv.subtypeSubtypeEquivSubtypeInter (fun w => w ≠ v ∧ w ≠ t') (fun w => S.Adj w v)
+    have e2 : {x : {w : Fin (n + 1) // w ≠ v ∧ w ≠ t'} // S.Adj x.1 t'}
+        ≃ {w : Fin (n + 1) // (w ≠ v ∧ w ≠ t') ∧ S.Adj w t'} :=
+      Equiv.subtypeSubtypeEquivSubtypeInter (fun w => w ≠ v ∧ w ≠ t') (fun w => S.Adj w t')
+    rw [Fintype.card_congr e1, Fintype.card_congr e2, Fintype.card_subtype, Fintype.card_subtype]
+    exact hcard
+  obtain ⟨ρ', hρ'⟩ := exists_perm_of_card
+    (fun x : {w : Fin (n + 1) // w ≠ v ∧ w ≠ t'} => S.Adj x.1 v)
+    (fun x : {w : Fin (n + 1) // w ≠ v ∧ w ≠ t'} => S.Adj x.1 t') hsub
+  refine ⟨Equiv.swap v t' * Equiv.Perm.ofSubtype ρ', ?_, ?_, ?_⟩
+  · rw [Equiv.Perm.mul_apply, Equiv.Perm.ofSubtype_apply_of_not_mem ρ' (by simp)]
+    simp
+  · rw [Equiv.Perm.mul_apply, Equiv.Perm.ofSubtype_apply_of_not_mem ρ' (by simp)]
+    simp
+  · intro w
+    by_cases h1 : w = v
+    · subst h1
+      rw [Equiv.Perm.mul_apply, Equiv.Perm.ofSubtype_apply_of_not_mem ρ' (by simp)]
+      simp
+    · by_cases h2 : w = t'
+      · subst h2
+        rw [Equiv.Perm.mul_apply, Equiv.Perm.ofSubtype_apply_of_not_mem ρ' (by simp)]
+        simp [S.adj_comm]
+      · have hm : w ≠ v ∧ w ≠ t' := ⟨h1, h2⟩
+        rw [Equiv.Perm.mul_apply, Equiv.Perm.ofSubtype_apply_of_mem ρ' hm]
+        have hx := (ρ' ⟨w, hm⟩).2
+        rw [Equiv.swap_apply_of_ne_of_ne hx.1 hx.2]
+        have := hρ' ⟨w, hm⟩
+        simp only [adjMatrix_apply]
+        by_cases h3 : S.Adj w v
+        · rw [if_pos h3, if_pos (this.mpr h3)]
+        · rw [if_neg h3, if_neg (fun h4 => h3 (this.mp h4))]
+
+
+/-! ## Rung 1: `S - v` has no tame vertex -/
+
+open Classical in
+/-- Round 73's `ApexHagosDet`, copied verbatim from the round 78 scratch file (`ApexHagosDet'`
+there; `tame_iff_apexHagosDet : WholeMoveTame G ↔ ApexHagosDet' n G` is compiled there). -/
+def ApexHagosDet' (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  ∃ x : Fin n, ∀ K : SimpleGraph (Fin n),
+    (∀ a b, a ≠ x → b ≠ x → (K.Adj a b ↔ G.Adj a b)) →
+    (∃ π : Equiv.Perm (Fin n), π x = x ∧ ∀ k v,
+      (K.adjMatrix ℤ ^ k) (π v) (π v) = (G.adjMatrix ℤ ^ k) v v ∧
+      ∑ b, (K.adjMatrix ℤ ^ k) (π v) b = ∑ b, (G.adjMatrix ℤ ^ k) v b) → Nonempty (G ≃g K)
+
+open Classical in
+/-- **Rung 1, matrix hypotheses.**  `S` on `Fin (n+1)` with `A² = k + l A + m (J - 1 - A)`,
+`J A = k J`, row sums `k`, and a vertex `v` fixed by every automorphism of `S`.  Then `S - v` has
+no tame vertex: at every `t` the re-attachment `S - t` has the walk profile of `S - v` along a
+permutation fixing `t` and is not isomorphic to it. -/
+theorem srg_del_not_tame (S : SimpleGraph (Fin (n + 1))) (k l m : ℤ)
+    (h2 : S.adjMatrix ℤ * S.adjMatrix ℤ
+      = k • (1 : Matrix (Fin (n + 1)) (Fin (n + 1)) ℤ) + l • S.adjMatrix ℤ
+        + m • (Jm - 1 - S.adjMatrix ℤ))
+    (hJ : Jm * S.adjMatrix ℤ = k • (Jm : Matrix (Fin (n + 1)) (Fin (n + 1)) ℤ))
+    (hr : ∀ x, ∑ y, S.adjMatrix ℤ x y = k)
+    (v : Fin (n + 1)) (hfix : ∀ φ : S ≃g S, φ v = v) :
+    ¬ ApexHagosDet' n (S.comap v.succAbove) := by
+  rintro ⟨t, ht⟩
+  obtain ⟨ρ, hρv, hρt, hρ⟩ := exists_rho S k hr v (v.succAbove t) (Fin.succAbove_ne v t)
+  obtain ⟨hoff, π, hπ, hties⟩ := srg_mate S k l m h2 hJ hr v t ρ hρv hρt hρ
+  exact srg_no_iso S k hr v t hfix (ht (S.comap (swapEmb v t)) hoff ⟨π, hπ, hties⟩)
+
+open Classical in
+/-- **Rung 1, Mathlib's `IsSRGWith`.** -/
+theorem srg_del_not_tame' (S : SimpleGraph (Fin (n + 1))) (N k l m : ℕ)
+    (h : S.IsSRGWith N k l m) (v : Fin (n + 1)) (hfix : ∀ φ : S ≃g S, φ v = v) :
+    ¬ ApexHagosDet' n (S.comap v.succAbove) := by
+  have hr : ∀ x, ∑ y, S.adjMatrix ℤ x y = (k : ℤ) := by
+    intro x
+    have := adjMatrix_mulVec_const_apply_of_regular (α := ℤ) (a := 1) h.regular (v := x)
+    simpa [Matrix.mulVec, dotProduct] using this
+  have hJ : Jm * S.adjMatrix ℤ = (k : ℤ) • (Jm : Matrix (Fin (n + 1)) (Fin (n + 1)) ℤ) := by
+    ext x y
+    simp only [Jm, Matrix.mul_apply, Matrix.of_apply, one_mul, Matrix.smul_apply, smul_eq_mul,
+      mul_one]
+    rw [← hr y]
+    exact Finset.sum_congr rfl fun z _ => by simp [adjMatrix_apply, S.adj_comm]
+  have hc : Sᶜ.adjMatrix ℤ = Jm - 1 - S.adjMatrix ℤ := by
+    ext x y
+    by_cases hxy : x = y
+    · subst hxy; simp [Jm]
+    · by_cases ha : S.Adj x y <;> simp [Jm, adjMatrix_apply, Matrix.one_apply, hxy, ha]
+  have h2 := h.matrix_eq (α := ℤ)
+  rw [pow_two, hc] at h2
+  refine srg_del_not_tame S k l m ?_ hJ hr v hfix
+  rw [h2]
+  simp only [Nat.cast_smul_eq_nsmul]
+
+
+/-! ## The explicit witness: a candidate Prop (NOT proved here) and what it gives -/
+
+open Classical in
+/-- **Candidate Prop, not a theorem.**  A strongly regular graph on 25 vertices with a vertex
+fixed by every automorphism.  Script evidence: 14 of the 15 graphs `srg(25,12,5,6)` qualify;
+in graph 0 of McKay's list, vertex 23 is the only vertex on 16 four-cliques. -/
+def Srg25Witness : Prop :=
+  ∃ S : SimpleGraph (Fin 25), S.IsSRGWith 25 12 5 6 ∧ ∃ v : Fin 25, ∀ φ : S ≃g S, φ v = v
+
+open Classical in
+/-- **Conditional.**  From the witness, a graph on 24 vertices with no tame vertex. -/
+theorem not_all_tame_of_witness (h : Srg25Witness) :
+    ∃ G : SimpleGraph (Fin 24), ¬ ApexHagosDet' 24 G := by
+  obtain ⟨S, hS, v, hv⟩ := h
+  exact ⟨S.comap v.succAbove, srg_del_not_tame' S 25 12 5 6 hS v hv⟩
+
+end graphs
+
+
+open Classical in
+/-- **Link to round 78.**  `S - v` is outside `WholeMoveTame` (through the round 78 scratch
+theorem `tame_iff_apexHagosDet`; both copies of `ApexHagosDet'` are definitionally equal). -/
+theorem srg_del_not_wholeMoveTame {n : ℕ} (S : SimpleGraph (Fin (n + 1))) (N k l m : ℕ)
+    (h : S.IsSRGWith N k l m) (v : Fin (n + 1)) (hfix : ∀ φ : S ≃g S, φ v = v) :
+    ¬ Recon.Scratch.R78M.WholeMoveTame (S.comap v.succAbove) := fun ht =>
+  srg_del_not_tame' S N k l m h v hfix
+    ((Recon.Scratch.R78M.tame_iff_apexHagosDet (S.comap v.succAbove)).mp ht)
+
+open Classical in
+/-- **Conditional refutation of "every graph on at least 3 vertices has a tame vertex".** -/
+theorem not_forall_wholeMoveTame_of_witness (h : Srg25Witness) :
+    ¬ ∀ n, 3 ≤ n → ∀ G : SimpleGraph (Fin n), Recon.Scratch.R78M.WholeMoveTame G := by
+  obtain ⟨S, hS, v, hv⟩ := h
+  intro hall
+  exact srg_del_not_wholeMoveTame S 25 12 5 6 hS v hv (hall 24 (by norm_num) _)
+
+end Recon.Scratch.R81L
+
+
+/-! # The explicit strongly regular graph (kernel `decide`; graph 0 of McKay's list of
+srg(25,12,5,6), vertex 23 is the only vertex on 16 four-cliques) -/
+
+namespace Recon.Scratch.R81W
+
+def M : ℕ := 31199261984237988396164488347138232993352476789234462241787676162649944500726371544737535188837556153534807959927332932631705896884482190751895037315413417403061512778059246637916274827262
+
+def adjB (i j : Fin 25) : Bool := M.testBit (25 * i.val + j.val)
+
+theorem adj_symm : ∀ i j : Fin 25, adjB i j = adjB j i := by decide
+
+theorem adj_irrefl : ∀ i : Fin 25, adjB i i = false := by decide
+
+theorem cn : ∀ v w : Fin 25,
+    (Finset.univ.filter fun x => adjB v x = true ∧ adjB w x = true).card
+      = if v = w then 12 else if adjB v w then 5 else 6 := by decide
+
+
+/-- Number of ordered triangles in the neighbourhood of `x` (six times the number of 4-cliques
+through `x`), written so that inner sums are only evaluated under their guards. -/
+def J (x : Fin 25) : ℕ :=
+  ∑ a, if adjB x a then
+    (∑ b, if adjB x b && adjB a b then
+      (∑ c, if adjB x c && adjB a c && adjB b c then 1 else 0) else 0) else 0
+
+theorem J_unique : ∀ x : Fin 25, J x = J 23 → x = 23 := by decide
+
+/-- The graph. -/
+def S : SimpleGraph (Fin 25) where
+  Adj i j := adjB i j = true
+  symm := ⟨fun i j h => by rw [adj_symm] at h; exact h⟩
+  loopless := ⟨fun i h => by rw [adj_irrefl] at h; exact Bool.false_ne_true h⟩
+
+instance : DecidableRel S.Adj := fun i j => inferInstanceAs (Decidable (adjB i j = true))
+
+theorem J_iso (φ : S ≃g S) (x : Fin 25) : J (φ x) = J x := by
+  have h : ∀ a b : Fin 25, adjB (φ a) (φ b) = adjB a b := by
+    intro a b
+    have := φ.map_adj_iff (v := a) (w := b)
+    change (adjB (φ a) (φ b) = true ↔ adjB a b = true) at this
+    cases h1 : adjB (φ a) (φ b) <;> cases h2 : adjB a b <;> simp_all
+  unfold J
+  rw [← Equiv.sum_comp φ.toEquiv]
+  refine Finset.sum_congr rfl fun a _ => ?_
+  simp only [RelIso.coe_fn_toEquiv, h]
+  split_ifs
+  · rw [← Equiv.sum_comp φ.toEquiv]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    simp only [RelIso.coe_fn_toEquiv, h]
+    split_ifs
+    · rw [← Equiv.sum_comp φ.toEquiv]
+      refine Finset.sum_congr rfl fun c _ => ?_
+      simp only [RelIso.coe_fn_toEquiv, h]
+    · rfl
+  · rfl
+
+theorem S_fixed (φ : S ≃g S) : φ 23 = 23 :=
+  J_unique (φ 23) (J_iso φ 23)
+
+theorem S_srg : S.IsSRGWith 25 12 5 6 where
+  card := by simp
+  regular := by
+    intro v
+    have := cn v v
+    simp only [and_self, ite_true] at this
+    rw [← this, ← SimpleGraph.card_neighborFinset_eq_degree, SimpleGraph.neighborFinset_eq_filter]
+    rfl
+  of_adj := by
+    intro v w h
+    have hvw : v ≠ w := fun e => by subst e; exact S.loopless.irrefl v h
+    have := cn v w
+    have h' : adjB v w = true := h
+    rw [if_neg hvw, if_pos h'] at this
+    rw [← this, ← Set.toFinset_card]
+    congr 1
+    ext x
+    simp only [Set.mem_toFinset, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact Iff.rfl
+  of_not_adj := by
+    intro v w hvw h
+    have := cn v w
+    have h' : ¬ adjB v w = true := h
+    rw [if_neg hvw, if_neg h'] at this
+    rw [← this, ← Set.toFinset_card]
+    congr 1
+    ext x
+    simp only [Set.mem_toFinset, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact Iff.rfl
+
+end Recon.Scratch.R81W
+
+namespace Recon.Scratch.R81L
+
+open SimpleGraph
+
+/-- The candidate Prop holds: the explicit graph `R81W.S` with `v = 23`. -/
+theorem srg25Witness : Srg25Witness :=
+  ⟨Recon.Scratch.R81W.S, by convert Recon.Scratch.R81W.S_srg, 23, Recon.Scratch.R81W.S_fixed⟩
+
+/-- The rung-1 graph: `S - 23` on 24 vertices. -/
+def G24 : SimpleGraph (Fin 24) := Recon.Scratch.R81W.S.comap (Fin.succAbove 23)
+
+/-- **`G24` has no tame vertex** (`ApexHagosDet'` form). -/
+theorem g24_not_tame : ¬ ApexHagosDet' 24 G24 :=
+  srg_del_not_tame' Recon.Scratch.R81W.S 25 12 5 6 (by convert Recon.Scratch.R81W.S_srg) 23
+    Recon.Scratch.R81W.S_fixed
+
+end Recon.Scratch.R81L
+
+namespace Recon.Scratch.R81L
+
+open SimpleGraph
+
+/-- **`G24` is outside round 78's `WholeMoveTame`.** -/
+theorem g24_not_wholeMoveTame : ¬ Recon.Scratch.R78M.WholeMoveTame G24 :=
+  srg_del_not_wholeMoveTame Recon.Scratch.R81W.S 25 12 5 6 (by convert Recon.Scratch.R81W.S_srg) 23
+    Recon.Scratch.R81W.S_fixed
+
+/-- `G24` is outside the checked class `WR` (round 78 pin `wrc_pin`) and outside round 77's
+`WalkMoveFree`, by the round 78 inclusions. -/
+theorem g24_not_wrc : ¬ Recon.Scratch.R78M.WRC 24 G24 ∧ ¬ Recon.Scratch.R77D.WalkMoveFree G24 :=
+  Recon.Scratch.R78M.not_wrc_of_not_free G24
+    (fun h => g24_not_wholeMoveTame (Recon.Scratch.R78M.wholeMoveFree_sub_tame G24 h))
+
+
+/-- **Not every graph on at least 3 vertices has a tame vertex.** -/
+theorem not_forall_wholeMoveTame :
+    ¬ ∀ n, 3 ≤ n → ∀ G : SimpleGraph (Fin n), Recon.Scratch.R78M.WholeMoveTame G :=
+  not_forall_wholeMoveTame_of_witness srg25Witness
+
+end Recon.Scratch.R81L
+
+#print axioms Recon.Scratch.R81L.swap_ties
+#print axioms Recon.Scratch.R81L.srg_swap_ties
+#print axioms Recon.Scratch.R81L.srg_mate
+#print axioms Recon.Scratch.R81L.srg_no_iso
+#print axioms Recon.Scratch.R81L.exists_rho
+#print axioms Recon.Scratch.R81L.srg_del_not_tame
+#print axioms Recon.Scratch.R81L.srg_del_not_tame'
+#print axioms Recon.Scratch.R81L.not_all_tame_of_witness
+#print axioms Recon.Scratch.R81L.srg_del_not_wholeMoveTame
+#print axioms Recon.Scratch.R81L.g24_not_tame
+#print axioms Recon.Scratch.R81L.g24_not_wholeMoveTame
+#print axioms Recon.Scratch.R81L.not_forall_wholeMoveTame
+#print axioms Recon.Scratch.R81L.g24_not_wrc
