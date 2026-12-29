@@ -1,0 +1,2 @@
+G=shrikhande-[0, 2] K=shrikhande-[0, 6] n=14: isomorphic=False profile multisets equal (exact, lengths 0..28)=True coverage=10 of 14
+  covered t: [2, 3, 4, 5, 7, 9, 10, 11, 12, 13]

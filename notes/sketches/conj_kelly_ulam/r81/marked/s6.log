@@ -1,0 +1,29 @@
+N=8: 128 affine systems
+   ('tame', 'colours>1', 'alpha!=beta') 96
+   ('tame', 'colours>1', 'alpha=beta (one shared map)') 32
+candidates (every hole defect-capable, more than one colour class): [] 0
+N=9: 324 affine systems
+   ('tame', 'colours=1', 'alpha!=beta') 162
+   ('tame', 'colours>1', 'alpha!=beta') 108
+   ('tame', 'colours>1', 'alpha=beta (one shared map)') 54
+candidates (every hole defect-capable, more than one colour class): [] 0
+N=13: 1872 affine systems
+   ('tame', 'colours=1', 'alpha!=beta') 1716
+   ('tame', 'colours>1', 'alpha=beta (one shared map)') 156
+candidates (every hole defect-capable, more than one colour class): [] 0
+N=16: 1024 affine systems
+   ('tame', 'colours>1', 'alpha!=beta') 896
+   ('tame', 'colours>1', 'alpha=beta (one shared map)') 128
+candidates (every hole defect-capable, more than one colour class): [] 0
+N=17: 4352 affine systems
+   ('tame', 'colours=1', 'alpha!=beta') 4080
+   ('tame', 'colours>1', 'alpha=beta (one shared map)') 272
+candidates (every hole defect-capable, more than one colour class): [] 0
+N=32: 8192 affine systems
+   ('tame', 'colours>1', 'alpha!=beta') 7680
+   ('tame', 'colours>1', 'alpha=beta (one shared map)') 512
+candidates (every hole defect-capable, more than one colour class): [] 0
+
+real	0m15,506s
+user	0m18,034s
+sys	0m0,048s

@@ -1,0 +1,22 @@
+Recon/Scratch/r82_holonomy/core.lean:67:0: warning: automatically included section variable(s) unused in theorem `Recon.Scratch.R82Holonomy.degree_le_edges`:
+  [DecidableEq V]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [DecidableEq V] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+'Recon.Scratch.R82Holonomy.adm_edge_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.adm_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.few_maps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.equivariant_two_hole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.common_conjugate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.centraliser_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.partner_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.small_group_tame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.small_group_dead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.pinned_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.orbits_le_two_aligned' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.orbits_le_two_dead' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+'Recon.Scratch.R82Holonomy.p5_alive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R82Holonomy.tournament_three_alive' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0

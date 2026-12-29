@@ -1,0 +1,33 @@
+import Mathlib
+
+/-!
+Round 82, line RUNG2 (scratch; STATEMENT ONLY: these are candidate Props, not theorems).
+
+`SchurianNoRung2 r`: two `r`-sets `S`, `S'` in one ambient graph `H`; the degree sequences of
+`H − S` and `H − S'` agree; for every `t ∉ S` some automorphism of `H` carries `S ∪ {t}` onto a
+set containing `S'` (so the card `(H − S) − t` is a card of `H − S'`, and the card isomorphism is
+supplied by `Aut H`).  Conclusion: `H − S ≅ H − S'`.
+
+Status: `r = 1` is `one_extension_no_rung2` in `OneExt.lean` up to the bridge "equal degree
+sequences give `deg a = deg b`" (not compiled).  `r = 2` has a paper proof (rung2.md §3).
+`r ≥ 3` is open; by Hrushovski's extension theorem for partial isomorphisms the conjunction over
+all `r` is equivalent to "no pair on rung 2 at the level of degree sequences".
+-/
+
+namespace Recon.Scratch.R82
+
+open SimpleGraph
+
+def SchurianNoRung2 (r : ℕ) : Prop :=
+  ∀ (V : Type) [Fintype V] [DecidableEq V] (H : SimpleGraph V) (S S' : Finset V),
+    S.card = r → S'.card = r →
+    (∃ f : {x // x ∈ ((S : Set V)ᶜ)} ≃ {x // x ∈ ((S' : Set V)ᶜ)}, ∀ x,
+      ((H.induce ((S' : Set V)ᶜ)).neighborSet (f x)).ncard
+        = ((H.induce ((S : Set V)ᶜ)).neighborSet x).ncard) →
+    (∀ t, t ∉ S → ∃ φ : H ≃g H, ∀ x ∈ S', ∃ y, (y ∈ S ∨ y = t) ∧ φ y = x) →
+    Nonempty (H.induce ((S : Set V)ᶜ) ≃g H.induce ((S' : Set V)ᶜ))
+
+/-- The open instance (paper proof only for `r = 2`; nothing known for `r ≥ 3`). -/
+def SchurianNoRung2All : Prop := ∀ r, SchurianNoRung2 r
+
+end Recon.Scratch.R82

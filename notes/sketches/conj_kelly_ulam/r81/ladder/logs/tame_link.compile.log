@@ -1,0 +1,324 @@
+Recon/Scratch/r81_ladder/tame_link.lean:189:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Recon/Scratch/r81_ladder/tame_link.lean:199:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Recon/Scratch/r81_ladder/tame_link.lean:200:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Recon/Scratch/r81_ladder/tame_link.lean:367:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Recon/Scratch/r81_ladder/tame_link.lean:368:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Recon/Scratch/r81_ladder/tame_link.lean:369:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Recon/Scratch/r81_ladder/tame_link.lean:556:45: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/r81_ladder/tame_link.lean:560:45: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/r81_ladder/tame_link.lean:672:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Recon/Scratch/r81_ladder/tame_link.lean:680:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Recon/Scratch/r81_ladder/tame_link.lean:817:4: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Recon/Scratch/r81_ladder/tame_link.lean:898:12: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/r81_ladder/tame_link.lean:898:23: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/r81_ladder/tame_link.lean:901:12: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r81_ladder/tame_link.lean:901:23: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r81_ladder/tame_link.lean:2023:2: warning: Try this: 
+  haveI̵
+
+The goal is a proposition, so `have` is preferred over `haveI`.
+The difference between `have` and `haveI` is that `haveI` inlines the value.
+But this is not relevant for proofs because of proof irrelevance.
+
+Note: This linter can be disabled with `set_option linter.style.haveILetI false`
+Recon/Scratch/r81_ladder/tame_link.lean:3147:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+Recon/Scratch/r81_ladder/tame_link.lean:3383:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+Recon/Scratch/r81_ladder/tame_link.lean:3803:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r81_ladder/tame_link.lean:3836:29: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r81_ladder/tame_link.lean:3871:48: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r81_ladder/tame_link.lean:3944:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r81_ladder/tame_link.lean:3962:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r81_ladder/tame_link.lean:4041:32: warning: `if_false` has been deprecated: Use `ite_false` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+'Recon.Scratch.R72Rev.h1_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72Rev.tauRho_aut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R72Rev.hypo_h1_tauRho' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.papply_inv' depends on axioms: [Quot.sound]
+'Recon.Scratch.R77D.pinv_apply' depends on axioms: [Quot.sound]
+'Recon.Scratch.R77D.comp_apply' depends on axioms: [Quot.sound]
+'Recon.Scratch.R77D.comp_self' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.comp_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.comp_cocycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.comp_gauge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.src_self' depends on axioms: [Quot.sound]
+'Recon.Scratch.R77D.src_ne' depends on axioms: [Quot.sound]
+'Recon.Scratch.R77D.comp_hole' depends on axioms: [Quot.sound]
+'Recon.Scratch.R77D.comp_src' depends on axioms: [Quot.sound]
+'Recon.Scratch.R77D.comp_ne_tgt' depends on axioms: [Quot.sound]
+'Recon.Scratch.R77D.comp_two' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R77D.comp_trace_bridge' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R77D.cardmap_dg_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.deck_dg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.deck_dg_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.comp_trace_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.comp_aut_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.comp_exotic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.iso_iff_comp_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.realize_cardMap' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R77D.cocycle_of_deck' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.reconstructible_iff_cocycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.deck_h1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.dg_aut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.deck_iso_iff_deg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.deck_orbitwise_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.deck_iso_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.deck_iso_iff_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.gaugeTrivial_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.cardmap_dg_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.comp_hole_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.mul_first_hit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.del2_pow_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.odd_still_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.odd_still_of_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.oddSplit_of_walkStill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.coeff_Ns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.ser_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.Es_off' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.schur_entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.schur_diag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.schur_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.walk_move_mat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.aligned_ties' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.walk_move' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.deck_aligned' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R77D.deck_walk_move' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.walk_move_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.h1_walk_move_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.walkMove_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.walkMoveFree_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.walkMoveFree_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.walkMoveFree_card_aut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.everyVertexMoves_of_noniso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.oddSplitTarget_iff_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.mirrorSplitTarget_iff_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R77D.oddSplit_of_walkMoveFree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.ser_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.Ns_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.ser_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.fh_ser' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.fh_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.whole_mat_fwd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.whole_mat_rev' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.whole_mat_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.coeff_Sd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.Sd_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.Sd_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.sq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.del_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.ser_del_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.Sd_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.fr_ser' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.quad_of_lin_diag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.del_of_off' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.apex_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.col_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.wholeMove_of_apex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.apex_of_wholeMove' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.wholeMove_iff_apex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.comap_adjMatrix' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R78M.apex_of_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.wholeMove_of_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.wholeMove_of_cardAut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.deck_wholeMove' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.wholeMoveFree_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.wholeMoveFree_class' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.walkMoveFree_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.wholeMoveFree_card_aut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.apex_eq_wmGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.wholeMoveFree_iff_apexEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.tame_iff_apexHagosDet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.wholeMoveFree_sub_tame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.tame_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.walk_move_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.pair_mat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.ser_comap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.pair_apex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.walk_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.two_card_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.lin_sum_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.wrc_pin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.wr_test_of_wholeMove' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.wrc_sub_wholeMoveFree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.not_wrc_of_not_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.tame_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.two_card_pair_aut' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.cardAut_tame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R78M.whole_move_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+Recon/Scratch/r81_ladder/tame_link.lean:8230:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/r81_ladder/tame_link.lean:8230:19: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/r81_ladder/tame_link.lean:8231:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r81_ladder/tame_link.lean:8231:19: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r81_ladder/tame_link.lean:8397:14: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/r81_ladder/tame_link.lean:8397:25: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/r81_ladder/tame_link.lean:8398:14: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r81_ladder/tame_link.lean:8398:25: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r81_ladder/tame_link.lean:8450:61: warning: This simp argument is unused:
+  Matrix.one_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Jm, adjMatrix_apply, hxy, ha]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Recon/Scratch/r81_ladder/tame_link.lean:8569:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r81_ladder/tame_link.lean:8569:20: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/r81_ladder/tame_link.lean:8579:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r81_ladder/tame_link.lean:8579:20: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+'Recon.Scratch.R81L.swap_ties' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81L.srg_swap_ties' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81L.srg_mate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81L.srg_no_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81L.exists_rho' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81L.srg_del_not_tame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81L.srg_del_not_tame'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81L.not_all_tame_of_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81L.srg_del_not_wholeMoveTame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81L.g24_not_tame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81L.g24_not_wholeMoveTame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81L.not_forall_wholeMoveTame' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81L.g24_not_wrc' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,5 @@
+borg schedule: J2748 queued 2 CPU 1024 MiB
+borg schedule: J2748 running 2 CPU 1024 MiB backend="affinity"
+N=8 group 128 triples 484815744 all-capable 58 alive 0
+borg schedule: J2748 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J2748 finished status=0 wall_ms=112704

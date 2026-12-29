@@ -1,0 +1,5 @@
+|W| = 128
+graphs scanned: 134217728 (bit 0 = 0; complements omitted)
+graphs with every hole served by some defective tree card map: 0
+ALIVE graphs (defective tree card map at every hole, z -> g_z(z) bijective): 0
+histogram of the number of holes with a defective tree card map: 0:81187840 1:44528128 2:7861760 3:597504 4:42496 5:0 6:0 7:0 8:0

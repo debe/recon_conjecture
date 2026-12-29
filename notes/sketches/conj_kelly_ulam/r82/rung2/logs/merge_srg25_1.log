@@ -1,0 +1,9 @@
+classes 165; profile groups 1; groups with >= 2 classes 1
+n=24: ordered tied pairs by coverage (coverage: count): [(12, 8), (6, 52), (3, 218), (2, 574), (1, 1540)]
+  best pair with two DIFFERENT ambient graphs (coverage >= 2): none
+  coverage 12 of 24  G=srg25:2-[4]  K=srg25:2-[2]  degrees 11..12
+  coverage 12 of 24  G=srg25:2-[4]  K=srg25:2-[0]  degrees 11..12
+  coverage 12 of 24  G=srg25:2-[2]  K=srg25:2-[0]  degrees 11..12
+  coverage 12 of 24  G=srg25:2-[0]  K=srg25:2-[2]  degrees 11..12
+  coverage 12 of 24  G=srg25:0-[23]  K=srg25:0-[3]  degrees 11..12
+  coverage 12 of 24  G=srg25:0-[23]  K=srg25:0-[0]  degrees 11..12

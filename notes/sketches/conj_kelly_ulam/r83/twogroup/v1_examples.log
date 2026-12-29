@@ -1,0 +1,59 @@
+== partial deck: forest 8+4, holes only in the 4-tree (leaves 8..11)
+GRAPH graphs 1 depths [3, 2] holes 1 n 12 nobij False nonorm False cube '' opts --holes 1 -> SAT time 0.0s
+all maps are automorphisms of the forest [3, 2] : True
+holes [8, 9, 10, 11] sigma [8, 11, 10, 9] injective True onto the hole set True
+|E(G)| = 39 |E(K)| = 39
+card condition off every hole: True
+hole  8 ->  8  defect pairs (u, level, G(z,u)): [(2, 0, 1), (3, 0, 0), (6, 0, 1), (7, 0, 0)]
+hole  9 -> 11  defect pairs (u, level, G(z,u)): [(2, 0, 1), (3, 0, 0), (6, 0, 0), (7, 0, 1), (10, 2, 0), (11, 2, 1)]
+hole 10 -> 10  defect pairs (u, level, G(z,u)): [(0, 0, 1), (1, 0, 0), (4, 0, 0), (5, 0, 1)]
+hole 11 ->  9  defect pairs (u, level, G(z,u)): [(0, 0, 0), (1, 0, 1), (4, 0, 0), (5, 0, 1), (8, 2, 0), (9, 2, 1)]
+holes with a defect: 4 of 4
+
+== forest 4+4+2: the first 4-orbit fully defective (full deck)
+GRAPH graphs 1 depths [2, 2, 1] holes None n 10 nobij False nonorm False cube '' opts --defects 0 -> SAT time 0.0s
+all maps are automorphisms of the forest [2, 2, 1] : True
+holes [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] sigma [0, 1, 3, 2, 4, 5, 7, 6, 8, 9] injective True onto the hole set True
+|E(G)| = 31 |E(K)| = 31
+card condition off every hole: True
+hole  0 ->  0  defect pairs (u, level, G(z,u)): [(2, 2, 1), (3, 2, 0)]
+hole  1 ->  1  defect pairs (u, level, G(z,u)): [(8, 0, 1), (9, 0, 0)]
+hole  2 ->  3  defect pairs (u, level, G(z,u)): [(4, 0, 1), (5, 0, 0), (6, 0, 1), (7, 0, 0)]
+hole  3 ->  2  defect pairs (u, level, G(z,u)): [(4, 0, 1), (5, 0, 0), (6, 0, 0), (7, 0, 1)]
+hole  4 ->  4  defect pairs (u, level, G(z,u)): []
+hole  5 ->  5  defect pairs (u, level, G(z,u)): []
+hole  6 ->  7  defect pairs (u, level, G(z,u)): []
+hole  7 ->  6  defect pairs (u, level, G(z,u)): []
+hole  8 ->  8  defect pairs (u, level, G(z,u)): []
+hole  9 ->  9  defect pairs (u, level, G(z,u)): []
+holes with a defect: 4 of 10
+
+== 8 leaves, holes 0,2,4,6 defective
+all maps are automorphisms of the forest [3] : True
+holes [0, 1, 2, 3, 4, 5, 6, 7] sigma [0, 1, 4, 5, 3, 2, 6, 7] injective True onto the hole set True
+|E(G)| = 18 |E(K)| = 18
+card condition off every hole: True
+hole  0 ->  0  defect pairs (u, level, G(z,u)): [(2, 2, 0), (3, 2, 1)]
+hole  1 ->  1  defect pairs (u, level, G(z,u)): []
+hole  2 ->  4  defect pairs (u, level, G(z,u)): [(0, 2, 0), (1, 2, 1)]
+hole  3 ->  5  defect pairs (u, level, G(z,u)): []
+hole  4 ->  3  defect pairs (u, level, G(z,u)): [(6, 2, 0), (7, 2, 1)]
+hole  5 ->  2  defect pairs (u, level, G(z,u)): []
+hole  6 ->  6  defect pairs (u, level, G(z,u)): [(4, 2, 0), (5, 2, 1)]
+hole  7 ->  7  defect pairs (u, level, G(z,u)): []
+holes with a defect: 4 of 8
+
+== 8 leaves, holes 0,1,2 defective
+all maps are automorphisms of the forest [3] : True
+holes [0, 1, 2, 3, 4, 5, 6, 7] sigma [0, 1, 2, 3, 6, 7, 4, 5] injective True onto the hole set True
+|E(G)| = 9 |E(K)| = 9
+card condition off every hole: True
+hole  0 ->  0  defect pairs (u, level, G(z,u)): [(4, 3, 1), (5, 3, 0), (6, 3, 0), (7, 3, 1)]
+hole  1 ->  1  defect pairs (u, level, G(z,u)): [(2, 2, 1), (3, 2, 0)]
+hole  2 ->  2  defect pairs (u, level, G(z,u)): [(0, 2, 0), (1, 2, 1)]
+hole  3 ->  3  defect pairs (u, level, G(z,u)): []
+hole  4 ->  6  defect pairs (u, level, G(z,u)): []
+hole  5 ->  7  defect pairs (u, level, G(z,u)): []
+hole  6 ->  4  defect pairs (u, level, G(z,u)): []
+hole  7 ->  5  defect pairs (u, level, G(z,u)): []
+holes with a defect: 3 of 8

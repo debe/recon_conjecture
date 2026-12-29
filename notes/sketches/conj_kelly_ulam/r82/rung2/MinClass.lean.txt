@@ -1,0 +1,54 @@
+import Mathlib
+
+/-!
+Round 82, line RUNG2 (scratch draft; nothing here is checked; not gate-shaped).
+
+Weighted blow-ups: a twin-free quotient with class sizes `a : Ω → ℕ`.  A card obtained by deleting
+a vertex of class `i` has the sizes `a − e_i`.  `σ` stands for the action on classes of an
+isomorphism between two cards.  The lemma: a card at a class of MINIMUM size cannot be matched
+with a card of another member `b` of the family unless `σ` already carries `a` to `b`.  So in a
+blow-up family the minimum class of `G` is never covered by a non-isomorphic `K`.
+-/
+
+namespace Recon.Scratch.R82
+
+/-- **Minimum class.**  `a i` is the least class size, `b` has no smaller class, and `σ` matches
+the class sizes of the card of `a` at `i` with those of the card of `b` at `j`.  Then `σ` matches
+`a` with `b`, and it sends `j` to `i`. -/
+theorem min_class_card {Ω : Type*} [DecidableEq Ω] (a b : Ω → ℕ) (i j : Ω) (σ : Equiv.Perm Ω)
+    (hpos : 1 ≤ a i) (hb : ∀ l, a i ≤ b l)
+    (hσ : ∀ l, a (σ l) - (if σ l = i then 1 else 0) = b l - (if l = j then 1 else 0)) :
+    σ j = i ∧ ∀ l, a (σ l) = b l := by
+  have hj : σ.symm i = j := by
+    by_contra hne
+    have h := hσ (σ.symm i)
+    rw [Equiv.apply_symm_apply, if_pos rfl, if_neg hne] at h
+    have := hb (σ.symm i)
+    omega
+  have hji : σ j = i := by rw [← hj, Equiv.apply_symm_apply]
+  refine ⟨hji, fun l => ?_⟩
+  by_cases hl : l = j
+  · subst hl
+    have h := hσ l
+    rw [hji, if_pos rfl, if_pos rfl] at h
+    have := hb l
+    rw [hji]
+    omega
+  · have hne : σ l ≠ i := fun h => hl (σ.injective (h.trans hji.symm))
+    have h := hσ l
+    rwa [if_neg hne, if_neg hl, Nat.sub_zero, Nat.sub_zero] at h
+
+/-- The same for a family closed under a set `A` of class permutations (the port action of the
+automorphism group of the quotient): if `b` is not an `A`-image of `a`, no card of `a` at a
+minimum class is an `A`-image of a card of `b`. -/
+theorem min_class_not_covered {Ω : Type*} [DecidableEq Ω] (A : Set (Equiv.Perm Ω)) (a b : Ω → ℕ) (i : Ω)
+    (hpos : 1 ≤ a i) (hb : ∀ l, a i ≤ b l)
+    (hne : ¬ ∃ σ ∈ A, ∀ l, a (σ l) = b l) :
+    ¬ ∃ σ ∈ A, ∃ j, ∀ l, a (σ l) - (if σ l = i then 1 else 0) = b l - (if l = j then 1 else 0) := by
+  rintro ⟨σ, hσA, j, h⟩
+  exact hne ⟨σ, hσA, (min_class_card a b i j σ hpos hb h).2⟩
+
+end Recon.Scratch.R82
+
+#print axioms Recon.Scratch.R82.min_class_card
+#print axioms Recon.Scratch.R82.min_class_not_covered

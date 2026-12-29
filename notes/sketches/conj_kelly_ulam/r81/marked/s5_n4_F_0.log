@@ -1,0 +1,11 @@
+borg schedule: J2125 queued 1 CPU 1024 MiB
+borg schedule: J2125 running 1 CPU 8152 MiB backend="affinity"
+n=4 mode F part 0/8:
+   ('some holes capable', 'colours=1', 'no shared map') 672
+   ('some holes capable', 'colours>1', 'no shared map') 1376
+   ('tame', 'colours=1', 'no shared map') 18912
+   ('tame', 'colours>1', 'no shared map') 44448
+   ('tame', 'colours>1', 'shared maps') 128
+candidates: 0
+borg schedule: J2125 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J2125 finished status=0 wall_ms=49124

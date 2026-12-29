@@ -1,0 +1,7 @@
+n=3 mode F part 0/1:
+   ('some holes capable', 'colours=1', 'no shared map') 48
+   ('some holes capable', 'colours>1', 'no shared map') 80
+   ('tame', 'colours=1', 'no shared map') 624
+   ('tame', 'colours>1', 'no shared map') 1232
+   ('tame', 'colours>1', 'shared maps') 64
+candidates: 0

@@ -1,0 +1,16 @@
+group tree8 on 8 points, order 128; graphs scanned: 134217728 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:81187840 1:44528128 2:7861760 3:597504 4:42496 5:0 6:0 7:0 8:0
+ALIVE graphs: 0
+maximal capable sets (size 4): {0145} {0245} {1245} {0345} {1345} {2345} {0146} {0246} {1246} {0346} {1346} {2346} {0156} {0256} {1256} {0356} {1356} {2356} {0147} {0247} {1247} {0347} {1347} {2347} {0157} {0257} {1257} {0357} {1357} {2357} {0167} {0267} {1267} {0367} {1367} {2367}  [36 sets]
+group pairs4 on 4 points, order 8; graphs scanned: 32 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:16 1:0 2:16 3:0 4:0
+ALIVE graphs: 0
+maximal capable sets (size 2): {02} {12} {03} {13}  [4 sets]
+group pairs6 on 6 points, order 48; graphs scanned: 16384 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:4096 1:5616 2:4656 3:1680 4:336 5:0 6:0
+ALIVE graphs: 0
+maximal capable sets (size 4): {0124} {0134} {0234} {1234} {0125} {0135} {0235} {1235} {0245} {1245} {0345} {1345}  [12 sets]
+group orb2_8 on 8 points, order 16; graphs scanned: 134217728 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:86720512 1:41205760 2:5971968 3:294912 4:24576 5:0 6:0 7:0 8:0
+ALIVE graphs: 0
+maximal capable sets (size 4): {0246} {1246} {0346} {1346} {0256} {1256} {0356} {1356} {0247} {1247} {0347} {1347} {0257} {1257} {0357} {1357}  [16 sets]

@@ -1,0 +1,12 @@
+Stockmeyer system: pair orbits 2 defect-capable holes 0 colour classes 2
+n=2 part 0/1:
+   ('tame', 'colours>1') 8
+candidates (every hole defect-capable, more than one colour class): 0
+Stockmeyer system: pair orbits 3 defect-capable holes 0 colour classes 2
+n=3 part 0/1:
+   ('tame', 'colours>1') 64
+candidates (every hole defect-capable, more than one colour class): 0
+Stockmeyer system: pair orbits 4 defect-capable holes 0 colour classes 2
+n=4 part 0/1:
+   ('tame', 'colours>1') 1024
+candidates (every hole defect-capable, more than one colour class): 0

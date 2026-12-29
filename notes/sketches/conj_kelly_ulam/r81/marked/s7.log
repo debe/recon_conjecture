@@ -1,0 +1,6 @@
+m=2 n=3 (8 points): pairs of holes with the same card map: 4; tournament-type relation possible: True; holes that can carry a defect: ordered pairs 8/8, unordered pairs 0/8
+m=2 n=4 (16 points): pairs of holes with the same card map: 8; tournament-type relation possible: True; holes that can carry a defect: ordered pairs 16/16, unordered pairs 0/16
+m=3 n=2 (9 points): pairs of holes with the same card map: 9; tournament-type relation possible: True; holes that can carry a defect: ordered pairs 0/9, unordered pairs 0/9
+m=3 n=3 (27 points): pairs of holes with the same card map: 27; tournament-type relation possible: True; holes that can carry a defect: ordered pairs 0/27, unordered pairs 0/27
+m=4 n=2 (16 points): pairs of holes with the same card map: 24; tournament-type relation possible: False; holes that can carry a defect: ordered pairs 0/16, unordered pairs 0/16
+m=5 n=2 (25 points): pairs of holes with the same card map: 50; tournament-type relation possible: True; holes that can carry a defect: ordered pairs 0/25, unordered pairs 0/25

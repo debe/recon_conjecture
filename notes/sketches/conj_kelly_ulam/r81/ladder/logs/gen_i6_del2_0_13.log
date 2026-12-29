@@ -1,0 +1,25 @@
+data/sr251256.g6 #6 del2 [0, 13]: n=23 degrees=[10, 11, 12]
+  t=0 (S-vertex 1) deg=10 candidates=2475 mates=0 iso-to-G=0
+  t=1 (S-vertex 2) deg=10 candidates=2475 mates=0 iso-to-G=0
+  t=2 (S-vertex 3) deg=11 candidates=4704 mates=1 iso-to-G=0
+  t=3 (S-vertex 4) deg=11 candidates=4704 mates=1 iso-to-G=0
+  t=4 (S-vertex 5) deg=11 candidates=4950 mates=1 iso-to-G=0
+  t=5 (S-vertex 6) deg=11 candidates=4704 mates=1 iso-to-G=0
+  t=6 (S-vertex 7) deg=11 candidates=4950 mates=1 iso-to-G=0
+  t=7 (S-vertex 8) deg=10 candidates=2352 mates=0 iso-to-G=0
+  t=8 (S-vertex 9) deg=10 candidates=2475 mates=0 iso-to-G=0
+  t=9 (S-vertex 10) deg=10 candidates=2352 mates=0 iso-to-G=0
+  t=10 (S-vertex 11) deg=10 candidates=2475 mates=0 iso-to-G=0
+  t=11 (S-vertex 12) deg=11 candidates=4704 mates=1 iso-to-G=0
+  t=12 (S-vertex 14) deg=11 candidates=4704 mates=1 iso-to-G=0
+  t=13 (S-vertex 15) deg=11 candidates=4704 mates=1 iso-to-G=0
+  t=14 (S-vertex 16) deg=12 candidates=7056 mates=2 iso-to-G=0
+  t=15 (S-vertex 17) deg=11 candidates=4704 mates=1 iso-to-G=0
+  t=16 (S-vertex 18) deg=11 candidates=4704 mates=1 iso-to-G=0
+  t=17 (S-vertex 19) deg=12 candidates=7425 mates=2 iso-to-G=0
+  t=18 (S-vertex 20) deg=11 candidates=4704 mates=1 iso-to-G=0
+  t=19 (S-vertex 21) deg=12 candidates=7056 mates=2 iso-to-G=0
+  t=20 (S-vertex 22) deg=12 candidates=7425 mates=2 iso-to-G=0
+  t=21 (S-vertex 23) deg=12 candidates=7425 mates=2 iso-to-G=0
+  t=22 (S-vertex 24) deg=11 candidates=4704 mates=1 iso-to-G=0
+vertices with a non-isomorphic mate: 17 of 23 (undecided 0); non-isomorphic mate classes: 22, coverage largest first: [1, 1, 1, 1, 1, 1, 1, 1]

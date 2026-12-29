@@ -1,0 +1,9 @@
+borg schedule: J2129 queued 1 CPU 1024 MiB
+borg schedule: J2129 running 1 CPU 8152 MiB backend="affinity"
+n=4 mode F part 7/8:
+   ('tame', 'colours=1', 'no shared map') 19584
+   ('tame', 'colours>1', 'no shared map') 45824
+   ('tame', 'colours>1', 'shared maps') 128
+candidates: 0
+borg schedule: J2129 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J2129 finished status=0 wall_ms=79857

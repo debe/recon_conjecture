@@ -1,0 +1,62 @@
+GRAPH graphs 1 depths [2] holes None n 4 opts  -> UNSAT time 0.0s
+GRAPH graphs 1 depths [1, 0] holes None n 3 opts  -> UNSAT time 0.0s
+GRAPH graphs 1 depths [2, 1] holes None n 6 opts  -> UNSAT time 0.0s
+GRAPH graphs 1 depths [2, 0] holes None n 5 opts  -> UNSAT time 0.0s
+TOURNAMENT graphs 1 depths [1, 0] holes None n 3 opts --tournament -> SAT time 0.0s
+GRAPH graphs 1 depths [2, 1, 0] holes None n 7 opts  -> UNSAT time 0.0s
+GRAPH graphs 1 depths [2, 2] holes None n 8 opts  -> UNSAT time 0.1s
+TOURNAMENT graphs 1 depths [2, 0] holes None n 5 opts --tournament -> SAT time 0.0s
+GRAPH graphs 1 depths [3] holes None n 8 nobij True nonorm False cube '' opts --nobij -> SAT time 0.0s
+TOURNAMENT graphs 1 depths [3, 0] holes None n 9 opts --tournament -> SAT time 0.0s
+TOURNAMENT graphs 1 depths [3, 0] holes None n 9 opts --tournament --deg -> UNSAT time 0.0s
+TOURNAMENT graphs 1 depths [3, 0] holes None n 9 opts --tournament --xdeg -> SAT time 0.0s
+GRAPH graphs 1 depths [3, 0] holes None n 9 opts  -> UNSAT time 0.8s
+TOURNAMENT graphs 1 depths [3, 0] holes None n 9 opts --tournament --pin -> UNSAT time 0.1s
+GRAPH graphs 1 depths [2, 2] holes 1 n 8 opts --holes 1 -> UNSAT time 0.1s
+GRAPH graphs 1 depths [3] holes None n 8 opts  -> UNSAT time 1.2s
+GRAPH graphs 1 depths [3, 1] holes None n 10 opts  -> UNSAT time 1.3s
+GRAPH graphs 1 depths [3, 2] holes 1 n 12 opts --holes 1 -> SAT time 0.0s
+GRAPH graphs 1 depths [2, 1] holes None n 6 opts --defects 0 -> UNSAT time 0.0s
+GRAPH graphs 1 depths [2, 1] holes None n 6 opts --defects 1 -> SAT time 0.0s
+GRAPH graphs 1 depths [3, 1] holes None n 10 opts --defects 1 -> SAT time 0.0s
+GRAPH graphs 1 depths [2, 2, 2] holes None n 12 opts  -> UNSAT time 2.2s
+GRAPH graphs 1 depths [3, 2] holes None n 12 opts --defects 1 -> SAT time 0.1s
+GRAPH graphs 1 depths [3, 1, 0] holes None n 11 opts  -> UNSAT time 2.9s
+GRAPH graphs 1 depths [2, 2] holes None n 8 opts --defects 0 -> UNSAT time 0.1s
+GRAPH graphs 1 depths [2, 2, 1] holes None n 10 opts --defects 0 -> SAT time 0.0s
+GRAPH graphs 1 depths [2] holes None n 4 opts --mindef 2 -> SAT time 0.0s
+GRAPH graphs 1 depths [2] holes None n 4 opts --mindef 3 -> UNSAT time 0.0s
+GRAPH graphs 1 depths [3, 1] holes None n 10 opts --defects 0 -> UNSAT time 1.8s
+GRAPH graphs 1 depths [3] holes None n 8 opts --mindef 4 -> SAT time 0.1s
+GRAPH graphs 1 depths [2, 2] holes None n 8 opts --mindef 4 -> SAT time 0.1s
+GRAPH graphs 1 depths [3, 1] holes None n 10 opts --mindef 6 -> SAT time 1.0s
+GRAPH graphs 1 depths [2, 2] holes None n 8 opts --mindef 5 -> UNSAT time 3.4s
+GRAPH graphs 1 depths [4] holes None n 16 opts --mindef 8 -> SAT time 2.5s
+GRAPH graphs 2 depths [3] holes None n 8 opts --graphs 2 -> UNSAT time 12.9s
+GRAPH graphs 1 depths [4] holes None n 16 opts --defset 0,1,2,3 -> SAT time 2.5s
+GRAPH graphs 1 depths [2, 2] holes None n 8 opts --ea -> UNSAT time 0.0s
+GRAPH graphs 1 depths [2, 2, 2] holes None n 12 opts --ea -> UNSAT time 0.3s
+GRAPH graphs 1 depths [2, 2, 2, 2] holes None n 16 opts --ea -> UNSAT time 0.6s
+TOURNAMENT graphs 1 depths [4, 0] holes None n 17 opts --tournament -> SAT time 17.2s
+GRAPH graphs 1 depths [3, 2] holes None n 12 opts --ea -> UNSAT time 0.2s
+GRAPH graphs 1 depths [2, 2, 2, 2, 2] holes None n 20 opts --ea -> UNSAT time 2.5s
+GRAPH graphs 2 depths [3, 1] holes None n 10 opts --graphs 2 -> UNSAT time 23.6s
+GRAPH graphs 1 depths [3, 3] holes None n 16 opts --ea -> UNSAT time 2.6s
+GRAPH graphs 1 depths [3, 3, 1] holes None n 18 opts --ea -> UNSAT time 3.1s
+GRAPH graphs 1 depths [2, 3] holes 1 n 12 opts --holes 1 -> UNSAT time 49.5s
+GRAPH graphs 1 depths [3, 2, 0] holes None n 13 opts  -> UNSAT time 51.2s
+GRAPH graphs 3 depths [3] holes None n 8 opts --graphs 3 -> UNSAT time 54.4s
+GRAPH graphs 1 depths [3, 2] holes None n 12 opts  -> UNSAT time 58.5s
+TIMEOUT60 args: 3,2,1
+TIMEOUT60 args: 3,3
+TIMEOUT60 args: 2,2,2,2
+TIMEOUT60 args: 4
+TIMEOUT60 args: 3,2 --defects 0
+TIMEOUT60 args: 3 --mindef 5
+TIMEOUT60 args: 4 --mindef 9
+GRAPH graphs 1 depths [3, 3, 3, 2] holes None n 28 opts --ea -> UNSAT time 31.8s
+TIMEOUT60 args: 4 --defset 0,1,2,3,4,5,6,7
+GRAPH graphs 1 depths [4, 3] holes None n 24 opts --ea -> UNSAT time 9.9s
+GRAPH graphs 1 depths [3, 3, 2, 2] holes None n 24 opts --ea -> UNSAT time 45.7s
+GRAPH graphs 1 depths [3, 3, 3, 3] holes None n 32 opts --ea -> UNSAT time 38.1s
+TIMEOUT60 args: 4,4 --ea

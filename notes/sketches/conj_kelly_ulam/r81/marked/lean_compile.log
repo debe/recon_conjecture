@@ -1,0 +1,38 @@
+Recon/Scratch/r81_marked/tower.lean:317:36: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Recon/Scratch/r81_marked/tower.lean:336:36: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Recon/Scratch/r81_marked/tower.lean:317:36: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Recon/Scratch/r81_marked/tower.lean:336:36: warning: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Recon/Scratch/r81_marked/tower.lean:416:10: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/r81_marked/tower.lean:416:22: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/r81_marked/tower.lean:418:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r81_marked/tower.lean:418:22: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+'Recon.Scratch.R81Marked.stockmeyer_tame' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R81Marked.tR_admits' depends on axioms: [propext]
+'Recon.Scratch.R81Marked.tR_defect' depends on axioms: [propext]
+'Recon.Scratch.R81Marked.tR_tournament' depends on axioms: [propext]
+'Recon.Scratch.R81Marked.tR_two_hole_defect' depends on axioms: [propext]
+'Recon.Scratch.R81Marked.stockmeyer_no_graph_seed' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+'Recon.Scratch.R81Marked.two_hole' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R81Marked.ray_two_hole' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0

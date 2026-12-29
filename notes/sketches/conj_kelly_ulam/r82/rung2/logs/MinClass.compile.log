@@ -1,0 +1,5 @@
+'Recon.Scratch.R82.min_class_card' depends on axioms: [propext, Quot.sound]
+'Recon.Scratch.R82.min_class_not_covered' depends on axioms: [propext, Quot.sound]
+real	0m2,834s
+user	0m2,070s
+sys	0m0,820s

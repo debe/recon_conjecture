@@ -1,0 +1,2 @@
+G=srg28:1-[0] K=srg28:1-[1] n=27: isomorphic=False profile multisets equal (exact, lengths 0..54)=True coverage=24 of 27
+  covered t: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 18, 19, 20, 21, 23, 24, 25, 26]

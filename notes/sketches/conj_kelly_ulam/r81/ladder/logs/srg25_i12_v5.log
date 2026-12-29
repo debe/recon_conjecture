@@ -1,0 +1,28 @@
+S: index 12 N=25 degree set=[12] card classes (=vertex orbits): sizes [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+fixed vertices of Aut(S): [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+  v=5 t=0 (S-vertex 0) deg=11 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=1 (S-vertex 1) deg=11 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=2 (S-vertex 2) deg=11 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=3 (S-vertex 3) deg=12 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=4 (S-vertex 4) deg=12 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=5 (S-vertex 6) deg=11 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=6 (S-vertex 7) deg=11 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=7 (S-vertex 8) deg=12 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=8 (S-vertex 9) deg=11 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=9 (S-vertex 10) deg=12 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=10 (S-vertex 11) deg=12 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=11 (S-vertex 12) deg=12 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=12 (S-vertex 13) deg=12 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=13 (S-vertex 14) deg=12 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=14 (S-vertex 15) deg=12 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=15 (S-vertex 16) deg=12 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=16 (S-vertex 17) deg=11 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=17 (S-vertex 18) deg=11 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=18 (S-vertex 19) deg=12 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=19 (S-vertex 20) deg=12 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=20 (S-vertex 21) deg=11 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=21 (S-vertex 22) deg=11 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=22 (S-vertex 23) deg=11 candidates=924 mates=1 iso-to-G=0 role-swap=1
+  v=5 t=23 (S-vertex 24) deg=11 candidates=924 mates=1 iso-to-G=0 role-swap=1
+v=5: n=24 vertices with a non-isomorphic mate: 24 of 24  => rung 1 YES
+v=5: mate classes (canonical form): 24; vertices covered by one class, largest first: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]  => rung 2 no

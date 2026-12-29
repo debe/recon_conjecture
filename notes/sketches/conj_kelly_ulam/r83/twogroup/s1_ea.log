@@ -1,0 +1,14 @@
+GRAPH  depths [2, 1, 1, 1]  n 10 opts --ea -> UNSAT time 0.0s
+GRAPH  depths [2, 1, 1, 1, 1, 1]  n 14 opts --ea -> UNSAT time 0.1s
+GRAPH  depths [2, 2, 1, 1]  n 12 opts --ea -> UNSAT time 0.1s
+GRAPH  depths [2, 2, 2, 1, 1]  n 16 opts --ea -> UNSAT time 0.3s
+GRAPH  depths [2, 2, 2, 2, 2]  n 20 opts --ea -> UNSAT time 1.0s
+GRAPH  depths [3, 2, 1, 1, 1, 1]  n 20 opts --ea -> UNSAT time 1.0s
+GRAPH  depths [2, 2, 2, 2, 1, 1]  n 20 opts --ea -> UNSAT time 1.7s
+GRAPH  depths [3, 2, 2, 1, 1]  n 20 opts --ea -> UNSAT time 1.6s
+GRAPH  depths [3, 2, 2, 2, 2]  n 24 opts --ea -> UNSAT time 7.1s
+GRAPH  depths [3, 2, 2, 2, 1]  n 22 opts --ea -> UNSAT time 11.7s
+GRAPH  depths [3, 3, 3, 2]  n 28 opts --ea -> UNSAT time 11.4s
+GRAPH  depths [3, 3, 2, 1, 1]  n 24 opts --ea -> UNSAT time 20.2s
+GRAPH  depths [3, 3, 2, 2]  n 24 opts --ea -> UNSAT time 21.0s
+GRAPH  depths [3, 3, 3, 3]  n 32 opts --ea -> UNSAT time 23.5s

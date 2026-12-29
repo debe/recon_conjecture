@@ -1,0 +1,16 @@
+N=10 |P|=256 seed 3 iters 21567372 best matched capable holes 6 : 1ee 1cd 37b 337 2ec 2dd b7 73 f 3c
+N=12 |P|=1024 seed 4 iters 5792058 best matched capable holes 6 : c0 c8 d0 d2 fcc fc0 5bf 77f ef0 db0 bf0 730
+N=10 |P|=256 seed 2 iters 21604405 best matched capable holes 6 : 1fa 1fd 2fa 2f7 3af 3df 2af 27f 233 1fc
+N=10 |P|=256 seed 1 iters 21372667 best matched capable holes 6 : 2fa 2f1 3f8 3f5 12f 19f 38f 36f fc cf
+N=12 |P|=1024 seed 3 iters 5627013 best matched capable holes 6 : 23e 3d c0b c87 3 803 80 48 200 101 80c 42c
+N=12 |P|=1024 seed 1 iters 6596481 best matched capable holes 7 : a 1 108 105 820 850 aa0 a40 a0c 9c0 0 3f0
+N=8 |P|=128 seed 3 iters 30467690 best matched capable holes 4 : c 1c 3b b7 ce cc b0 78
+N=8 |P|=128 seed 1 iters 31971744 best matched capable holes 4 : 3c 34 3b 35 f 4f 20 0
+N=8 |P|=128 seed 2 iters 31003196 best matched capable holes 4 : f0 70 10 30 2f 1b 83 41
+N=10 |P|=256 seed 4 iters 21255993 best matched capable holes 6 : 108 100 300 301 220 290 380 360 cf fc
+N=8 |P|=128 seed 4 iters 33059386 best matched capable holes 4 : 2c 3c 73 33 ee df 34 30
+N=12 |P|=1024 seed 2 iters 6780052 best matched capable holes 6 : cc c4 83 81 100 300 383 b4f 2f0 1e0 800 480
+N=16 |P|=32768 seed 4 iters 27994 best matched capable holes 4 : 4980 49c0 79e0 78e0 fce0 cf1c 349e 345f 7a27 7520 92f0 713f cfdc cbdc bb3f 7430
+N=16 |P|=32768 seed 3 iters 27619 best matched capable holes 4 : 68 60 4018 4015 f0ac c53 f023 f910 b480 c800 c120 b2a0 a9d0 d9d0 26dc 3fd0
+N=16 |P|=32768 seed 2 iters 29050 best matched capable holes 4 : afc0 225c 3282 3082 c3c2 c3c0 2233 d13d 32b1 dd77 e201 f201 eb8c dd4f 3eb0 3eb1
+N=16 |P|=32768 seed 1 iters 28266 best matched capable holes 3 : 7410 7418 cb70 3462 7f47 cecc 70bc 7b60 4894 48b4 83b a7b4 c0db c8db b3f7 7824

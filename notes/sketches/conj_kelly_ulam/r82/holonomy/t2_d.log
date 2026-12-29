@@ -1,0 +1,8 @@
+group cent2 on 8 points, order 192; graphs scanned: 134217728 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:51161088 1:56165888 2:22270464 3:4078848 4:516096 5:21504 6:3840 7:0 8:0
+ALIVE graphs: 0
+maximal capable sets (size 6): {012456} {013456} {023456} {123456} {012457} {013457} {023457} {123457} {012467} {013467} {023467} {123467} {012567} {013567} {023567} {123567} {024567} {124567} {034567} {134567}  [20 sets]
+group cent3 on 8 points, order 96; graphs scanned: 134217728 (bit 0 = 0; complements omitted)
+histogram (#holes with a defective card map in the group : #graphs): 0:78539904 1:46012640 2:8869536 3:743424 4:52224 5:0 6:0 7:0 8:0
+ALIVE graphs: 0
+maximal capable sets (size 4): {0124} {0134} {0234} {1234} {0125} {0135} {0235} {1235} {0245} {1245} {0345} {1345} {0126} {0136} {0236} {1236} {0146} {0246} {1246} {0346} {1346} {2346} {0156} {0256} {1256} {0356} {1356} {2356} {0456} {1456} {2456} {3456} {0127} {0137} {0237} {1237} {0147} {0247} {1247} {0347}  [64 sets]

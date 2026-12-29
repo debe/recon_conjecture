@@ -1,0 +1,8 @@
+borg schedule: J2752 queued 1 CPU 1024 MiB
+borg schedule: J2752 running 1 CPU 1024 MiB backend="affinity"
+borg schedule: J2752 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J2752 finished status=124 wall_ms=60044
+
+real	1m0,075s
+user	0m59,855s
+sys	0m0,204s

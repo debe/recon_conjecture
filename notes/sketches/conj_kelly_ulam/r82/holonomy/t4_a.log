@@ -1,0 +1,63 @@
+PAIR scan, group pairs4 on 4 points, order 8; (G, K, z0) triples scanned: 56
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:16 2:34 3:4 4:2
+ALIVE PAIRS: 0
+PAIR scan, group sym on 4 points, order 24; (G, K, z0) triples scanned: 24
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:0 2:8 3:10 4:6
+ALIVE PAIRS: 2
+PAIR scan, group sym on 5 points, order 120; (G, K, z0) triples scanned: 260
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:60 2:64 3:64 4:58 5:14
+ALIVE PAIRS: 10
+PAIR scan, group alt on 5 points, order 60; (G, K, z0) triples scanned: 344
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:78 2:110 3:88 4:68 5:0
+ALIVE PAIRS: 0
+PAIR scan, group cent1 on 5 points, order 12; (G, K, z0) triples scanned: 1840
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:1332 2:436 3:72 4:0 5:0
+ALIVE PAIRS: 0
+PAIR scan, group cent2 on 5 points, order 8; (G, K, z0) triples scanned: 2484
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:2056 2:388 3:36 4:4 5:0
+ALIVE PAIRS: 0
+PAIR scan, group pairs6 on 6 points, order 48; (G, K, z0) triples scanned: 32304
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:25750 2:5682 3:722 4:138 5:0 6:12
+ALIVE PAIRS: 0
+PAIR scan, group cent1 on 6 points, order 48; (G, K, z0) triples scanned: 36696
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:27844 2:6912 3:1748 4:192 5:0 6:0
+ALIVE PAIRS: 0
+PAIR scan, group cent2 on 6 points, order 16; (G, K, z0) triples scanned: 95472
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:85304 2:9720 3:416 4:32 5:0 6:0
+ALIVE PAIRS: 0
+PAIR scan, group triples6 on 6 points, order 72; (G, K, z0) triples scanned: 23688
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:17220 2:5040 3:1236 4:176 5:8 6:8
+ALIVE PAIRS: 0
+PAIR scan, group c3c3 on 6 points, order 9; (G, K, z0) triples scanned: 150912
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:139936 2:10496 3:384 4:96 5:0 6:0
+ALIVE PAIRS: 0
+PAIR scan, group dih5 on 5 points, order 10; (G, K, z0) triples scanned: 1808
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:1392 2:392 3:24 4:0 5:0
+ALIVE PAIRS: 0
+PAIR scan, group dih6 on 6 points, order 12; (G, K, z0) triples scanned: 114048
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:107648 2:6200 3:168 4:32 5:0 6:0
+ALIVE PAIRS: 0
+PAIR scan, group agl15 on 5 points, order 20; (G, K, z0) triples scanned: 904
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:460 2:320 3:116 4:8 5:0
+ALIVE PAIRS: 0
+PAIR scan, group pairs7 on 7 points, order 48; (G, K, z0) triples scanned: 4416976
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:4214204 2:195464 3:6870 4:414 5:0 6:24 7:0
+ALIVE PAIRS: 0
+PAIR scan, group cent2 on 7 points, order 48; (G, K, z0) triples scanned: 4587376
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:4319432 2:253716 3:13404 4:784 5:40 6:0 7:0
+ALIVE PAIRS: 0
+PAIR scan, group cent1 on 7 points, order 240; (G, K, z0) triples scanned: 1043520
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:882912 2:131632 3:24488 4:4052 5:436 6:0 7:0
+ALIVE PAIRS: 0
+PAIR scan, group agl17 on 7 points, order 42; (G, K, z0) triples scanned: 4704320
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:4658718 2:44920 3:666 4:16 5:0 6:0 7:0
+ALIVE PAIRS: 0
+PAIR scan, group frob7_3 on 7 points, order 21; (G, K, z0) triples scanned: 9394304
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:9343952 2:50216 3:120 4:16 5:0 6:0 7:0
+ALIVE PAIRS: 0
+PAIR scan, group dih7 on 7 points, order 14; (G, K, z0) triples scanned: 14111744
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:14073080 2:38424 3:240 4:0 5:0 6:0 7:0
+ALIVE PAIRS: 0
+PAIR scan, group alt on 6 points, order 360; (G, K, z0) triples scanned: 4640
+histogram (#holes with a defective card map G-z -> K-y, hole z0 included : #triples): 0:0 1:1630 2:1490 3:830 4:488 5:156 6:46
+ALIVE PAIRS: 32

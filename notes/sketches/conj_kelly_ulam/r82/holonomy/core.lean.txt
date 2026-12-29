@@ -1,0 +1,790 @@
+import Mathlib
+
+/-!
+Round 82, line HOLONOMY.  Scratch draft: local compile only, nothing here is checked.
+
+Card systems as families of permutations, and death criteria that read only the structure of
+the family.  `f z` is the card map of the hole `z`, already extended by `z ↦ σ z`, so `f z` is a
+permutation of `V` and `σ z = f z z`.
+
+* `Adm G K f`              : every `f z` preserves adjacency on the pairs avoiding `z`.
+* `IsIso G K g`            : `g` preserves adjacency on all pairs (no defect).
+* `adm_del_card`, `adm_edge_card`, `adm_degree` : Kelly's edge count and degree for a system
+                             (uses `3 ≤ |V|` and bijectivity of `σ`).
+* `two_hole`               : round 81, restated: a permutation that is a card map at two holes.
+* `shared_map`, `few_maps` : two holes sharing a map; fewer than `|V|` distinct maps.
+* `equivariant_two_hole`   : a card map that intertwines an automorphism of `G` moving its hole
+                             with an automorphism of `K`.
+* `common_conjugate`       : five holes whose card maps conjugate an automorphism `α` of `G` to
+                             one common permutation `β`: then `β` is an automorphism of `K` and
+                             every such hole moved by `α` has no defect.
+* `centraliser_criterion`  : if every `(f w)⁻¹ ∘ f z` commutes with a non-trivial automorphism
+                             `α` of `G` (the holonomy group centralises `α`), every hole moved by
+                             `α` has no defect.
+* `small_group_tame`, `small_group_dead` : all card maps in a subgroup of order at most `|V|`.
+* `pinned_pair`           : round 14 Lemma N for systems.
+* `orbits_le_two_aligned`, `orbits_le_two_dead` : every card map fixes every block of a
+                             partition into blocks of size at most two.
+* `adm_inf`, `partner_pair`: restriction of a system to an invariant set of pairs; a pair that is
+                             alone in its invariant set at the hole never carries a defect.
+-/
+
+namespace Recon.Scratch.R82Holonomy
+
+open Finset
+
+/-- The pair `(G, K)` admits the card system `f`: `f z` preserves adjacency off the hole `z`. -/
+def Adm {V : Type*} (G K : SimpleGraph V) (f : V → Equiv.Perm V) : Prop :=
+  ∀ z u v, u ≠ z → v ≠ z → (G.Adj u v ↔ K.Adj (f z u) (f z v))
+
+/-- `g` has no defect: it preserves adjacency on all pairs. -/
+def IsIso {V : Type*} (G K : SimpleGraph V) (g : Equiv.Perm V) : Prop :=
+  ∀ u v, G.Adj u v ↔ K.Adj (g u) (g v)
+
+section kelly
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+/-- Deleting the hole on both sides leaves equally many edges. -/
+theorem adm_del_card (G K : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (g : Equiv.Perm V) (z : V)
+    (h : ∀ u v, u ≠ z → v ≠ z → (G.Adj u v ↔ K.Adj (g u) (g v))) :
+    (G.deleteIncidenceSet z).edgeFinset.card = (K.deleteIncidenceSet (g z)).edgeFinset.card := by
+  let e : G.deleteIncidenceSet z ≃g K.deleteIncidenceSet (g z) :=
+    { toEquiv := g
+      map_rel_iff' := by
+        intro a b
+        simp only [SimpleGraph.deleteIncidenceSet_adj]
+        constructor
+        · rintro ⟨hK, ha, hb⟩
+          have ha' : a ≠ z := fun e => ha (by rw [e])
+          have hb' : b ≠ z := fun e => hb (by rw [e])
+          exact ⟨(h a b ha' hb').mpr hK, ha', hb'⟩
+        · rintro ⟨hG, ha, hb⟩
+          exact ⟨(h a b ha hb).mp hG, fun e => ha (g.injective e), fun e => hb (g.injective e)⟩ }
+  exact e.card_edgeFinset_eq
+
+theorem degree_le_edges (G : SimpleGraph V) [DecidableRel G.Adj] (z : V) :
+    G.degree z ≤ G.edgeFinset.card := by
+  rw [← SimpleGraph.card_incidenceFinset_eq_degree]
+  exact Finset.card_le_card (G.incidenceFinset_subset z)
+
+/-- Kelly's edge count for a card system. -/
+theorem adm_edge_card (G K : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (f : V → Equiv.Perm V) (hσ : Function.Bijective (fun z => f z z))
+    (hn : 3 ≤ Fintype.card V) (h : Adm G K f) :
+    G.edgeFinset.card = K.edgeFinset.card := by
+  have h1 : ∀ z, G.edgeFinset.card - G.degree z = K.edgeFinset.card - K.degree (f z z) := by
+    intro z
+    rw [← SimpleGraph.card_edgeFinset_deleteIncidenceSet,
+      ← SimpleGraph.card_edgeFinset_deleteIncidenceSet]
+    exact adm_del_card G K (f z) z (h z)
+  have hG : ∑ z : V, (G.edgeFinset.card - G.degree z) + 2 * G.edgeFinset.card
+      = Fintype.card V * G.edgeFinset.card := by
+    rw [← G.sum_degrees_eq_twice_card_edges, ← Finset.sum_add_distrib]
+    rw [Finset.sum_congr rfl (fun z _ => Nat.sub_add_cancel (degree_le_edges G z))]
+    simp
+  have hK : ∑ z : V, (K.edgeFinset.card - K.degree z) + 2 * K.edgeFinset.card
+      = Fintype.card V * K.edgeFinset.card := by
+    rw [← K.sum_degrees_eq_twice_card_edges, ← Finset.sum_add_distrib]
+    rw [Finset.sum_congr rfl (fun z _ => Nat.sub_add_cancel (degree_le_edges K z))]
+    simp
+  have hsum : ∑ z : V, (G.edgeFinset.card - G.degree z)
+      = ∑ z : V, (K.edgeFinset.card - K.degree z) := by
+    rw [Finset.sum_congr rfl (fun z _ => h1 z)]
+    exact (Equiv.ofBijective _ hσ).sum_comp (fun y => K.edgeFinset.card - K.degree y)
+  obtain ⟨m, hm⟩ : ∃ m, Fintype.card V = m + 3 := ⟨Fintype.card V - 3, by omega⟩
+  rw [hm] at hG hK
+  have e1 : (m + 1) * G.edgeFinset.card = ∑ z : V, (G.edgeFinset.card - G.degree z) := by
+    nlinarith
+  have e2 : (m + 1) * K.edgeFinset.card = ∑ z : V, (K.edgeFinset.card - K.degree z) := by
+    nlinarith
+  have e3 : (m + 1) * G.edgeFinset.card = (m + 1) * K.edgeFinset.card := by
+    rw [e1, e2, hsum]
+  exact Nat.eq_of_mul_eq_mul_left (Nat.succ_pos m) e3
+
+/-- Kelly's degree lemma for a card system. -/
+theorem adm_degree (G K : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (f : V → Equiv.Perm V) (hσ : Function.Bijective (fun z => f z z))
+    (hn : 3 ≤ Fintype.card V) (h : Adm G K f) (z : V) :
+    G.degree z = K.degree (f z z) := by
+  have hE := adm_edge_card G K f hσ hn h
+  have h1 : G.edgeFinset.card - G.degree z = K.edgeFinset.card - K.degree (f z z) := by
+    rw [← SimpleGraph.card_edgeFinset_deleteIncidenceSet,
+      ← SimpleGraph.card_edgeFinset_deleteIncidenceSet]
+    exact adm_del_card G K (f z) z (h z)
+  have := degree_le_edges G z
+  have := degree_le_edges K (f z z)
+  omega
+
+end kelly
+
+section twohole
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+/-- **Two-hole lemma** (round 81, `r81_marked/two_hole.lean`, restated for `Equiv.Perm`). -/
+theorem two_hole (G K : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (hE : G.edgeFinset.card = K.edgeFinset.card) (g : Equiv.Perm V) (z y : V) (hzy : z ≠ y)
+    (hz : ∀ u v, u ≠ z → v ≠ z → (G.Adj u v ↔ K.Adj (g u) (g v)))
+    (hy : ∀ u v, u ≠ y → v ≠ y → (G.Adj u v ↔ K.Adj (g u) (g v))) :
+    IsIso G K g := by
+  classical
+  let K' : SimpleGraph V := K.comap g
+  have hoff : ∀ u v, ¬ (u = z ∧ v = y) → ¬ (u = y ∧ v = z) → (G.Adj u v ↔ K'.Adj u v) := by
+    intro u v h1 h2
+    by_cases huz : u = z
+    · by_cases hvz : v = z
+      · subst huz; subst hvz; simp
+      · exact hy u v (by rw [huz]; exact hzy) (fun hvy => h1 ⟨huz, hvy⟩)
+    · by_cases hvz : v = z
+      · exact hy u v (fun huy => h2 ⟨huy, hvz⟩) (by rw [hvz]; exact hzy)
+      · exact hz u v huz hvz
+  have hcard : G.edgeFinset.card = K'.edgeFinset.card := by
+    rw [hE]
+    exact ((SimpleGraph.Iso.comap g K).card_edgeFinset_eq).symm
+  have key : G.Adj z y ↔ K'.Adj z y := by
+    by_contra hne
+    by_cases hG : G.Adj z y
+    · have hnK : ¬ K'.Adj z y := fun h => hne ⟨fun _ => h, fun _ => hG⟩
+      have hle : K' ≤ G := by
+        intro u v h
+        by_cases h1 : u = z ∧ v = y
+        · exact absurd (h1.1 ▸ h1.2 ▸ h) hnK
+        · by_cases h2 : u = y ∧ v = z
+          · exact absurd (h2.1 ▸ h2.2 ▸ h).symm hnK
+          · exact (hoff u v h1 h2).mpr h
+      have hlt : K' < G := lt_of_le_of_ne hle (fun e => hnK (e ▸ hG))
+      have := Finset.card_lt_card (SimpleGraph.edgeFinset_ssubset_edgeFinset.mpr hlt)
+      omega
+    · have hK : K'.Adj z y := by
+        by_contra h
+        exact hne ⟨fun h' => absurd h' hG, fun h' => absurd h' h⟩
+      have hle : G ≤ K' := by
+        intro u v h
+        by_cases h1 : u = z ∧ v = y
+        · exact absurd (h1.1 ▸ h1.2 ▸ h) hG
+        · by_cases h2 : u = y ∧ v = z
+          · exact absurd (h2.1 ▸ h2.2 ▸ h).symm hG
+          · exact (hoff u v h1 h2).mp h
+      have hlt : G < K' := lt_of_le_of_ne hle (fun e => hG (e ▸ hK))
+      have := Finset.card_lt_card (SimpleGraph.edgeFinset_ssubset_edgeFinset.mpr hlt)
+      omega
+  intro u v
+  by_cases h1 : u = z ∧ v = y
+  · rw [h1.1, h1.2]; exact key
+  · by_cases h2 : u = y ∧ v = z
+    · rw [h2.1, h2.2, G.adj_comm, K.adj_comm]; exact key
+    · exact hoff u v h1 h2
+
+/-- Two holes sharing a card map: that map has no defect. -/
+theorem shared_map (G K : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (hE : G.edgeFinset.card = K.edgeFinset.card) (f : V → Equiv.Perm V) (h : Adm G K f)
+    (z y : V) (hzy : z ≠ y) (hf : f z = f y) : IsIso G K (f z) :=
+  two_hole G K hE (f z) z y hzy (h z) (by rw [hf]; exact h y)
+
+/-- Pigeonhole: a system with fewer than `|V|` distinct maps (for instance all maps in a coset
+of a group of order less than `|V|`) has a hole without defect. -/
+theorem few_maps (G K : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (hE : G.edgeFinset.card = K.edgeFinset.card) (f : V → Equiv.Perm V) (h : Adm G K f)
+    (A : Finset (Equiv.Perm V)) (hA : ∀ z, f z ∈ A) (hc : A.card < Fintype.card V) :
+    ∃ z, IsIso G K (f z) := by
+  obtain ⟨z, -, y, -, hzy, hf⟩ := Finset.exists_ne_map_eq_of_card_lt_of_maps_to
+    (s := (Finset.univ : Finset V)) (t := A) (by simpa using hc) (f := f) (fun z _ => hA z)
+  exact ⟨z, shared_map G K hE f h z y hzy hf⟩
+
+/-- **Equivariant two-hole lemma.**  `α` preserves `G`, `β` preserves `K`, the card map `g` of
+the hole `z` satisfies `g ∘ α = β ∘ g`, and `α` moves `z`.  Then `g` has no defect. -/
+theorem equivariant_two_hole (G K : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (hE : G.edgeFinset.card = K.edgeFinset.card) (g α β : Equiv.Perm V) (z : V)
+    (hα : ∀ u v, G.Adj (α u) (α v) ↔ G.Adj u v) (hβ : ∀ u v, K.Adj (β u) (β v) ↔ K.Adj u v)
+    (hz : ∀ u v, u ≠ z → v ≠ z → (G.Adj u v ↔ K.Adj (g u) (g v)))
+    (hcomm : ∀ u, g (α u) = β (g u)) (hmove : α z ≠ z) : IsIso G K g := by
+  refine two_hole G K hE g z (α.symm z) (fun e => hmove (by conv_lhs => rw [e]; simp)) hz ?_
+  intro u v hu hv
+  have hu' : α u ≠ z := fun e => hu (by rw [← e]; simp)
+  have hv' : α v ≠ z := fun e => hv (by rw [← e]; simp)
+  rw [← hα u v, hz (α u) (α v) hu' hv', hcomm, hcomm, hβ]
+
+/-- **Common conjugate.**  `α` preserves `G`.  A set `W` of at least five holes whose card maps
+all satisfy `f w ∘ α = β ∘ f w` for one permutation `β`.  Then `β` preserves `K`, and every
+hole of `W` that `α` moves has no defect. -/
+theorem common_conjugate (G K : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (hE : G.edgeFinset.card = K.edgeFinset.card) (f : V → Equiv.Perm V) (h : Adm G K f)
+    (hσ : Function.Injective (fun z => f z z)) (α β : Equiv.Perm V)
+    (hα : ∀ u v, G.Adj (α u) (α v) ↔ G.Adj u v)
+    (W : Finset V) (hW : 5 ≤ W.card) (hcomm : ∀ w ∈ W, ∀ u, f w (α u) = β (f w u)) :
+    (∀ a b, K.Adj (β a) (β b) ↔ K.Adj a b) ∧ ∀ z ∈ W, α z ≠ z → IsIso G K (f z) := by
+  have hβ : ∀ a b, K.Adj (β a) (β b) ↔ K.Adj a b := by
+    intro a b
+    -- a hole of `W` whose target avoids `a, b, β a, β b`
+    have hcard : ({a, b, β a, β b} : Finset V).card < (W.image (fun z => f z z)).card := by
+      rw [Finset.card_image_of_injective _ hσ]
+      have : ({a, b, β a, β b} : Finset V).card ≤ 4 := Finset.card_le_four
+      omega
+    obtain ⟨y, hyW, hyS⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
+    obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hyW
+    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hyS
+    obtain ⟨ha, hb, hβa, hβb⟩ := hyS
+    set u := (f w).symm a with hu
+    set v := (f w).symm b with hv
+    have hfu : f w u = a := by simp [hu]
+    have hfv : f w v = b := by simp [hv]
+    have hu1 : u ≠ w := fun e => ha (by rw [← hfu, e])
+    have hv1 : v ≠ w := fun e => hb (by rw [← hfv, e])
+    have hu2 : α u ≠ w := fun e => hβa (by rw [← hfu, ← hcomm w hw u, e])
+    have hv2 : α v ≠ w := fun e => hβb (by rw [← hfv, ← hcomm w hw v, e])
+    rw [← hfu, ← hfv, ← hcomm w hw u, ← hcomm w hw v, ← h w (α u) (α v) hu2 hv2,
+      ← h w u v hu1 hv1, hα]
+  exact ⟨hβ, fun z hz hmove =>
+    equivariant_two_hole G K hE (f z) α β z hα hβ (h z) (hcomm z hz) hmove⟩
+
+/-- **Centraliser criterion.**  `α` preserves `G`, and every relative map `(f w)⁻¹ ∘ f z`
+commutes with `α` (the group generated by them centralises `α`).  On at least five vertices,
+every hole that `α` moves has no defect. -/
+theorem centraliser_criterion (G K : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (hn : 5 ≤ Fintype.card V) (f : V → Equiv.Perm V) (h : Adm G K f)
+    (hσ : Function.Bijective (fun z => f z z)) (α : Equiv.Perm V)
+    (hα : ∀ u v, G.Adj (α u) (α v) ↔ G.Adj u v)
+    (hcomm : ∀ z w u, (f w).symm (f z (α u)) = α ((f w).symm (f z u)))
+    (z0 : V) (hmove : α z0 ≠ z0) : IsIso G K (f z0) := by
+  have hE := adm_edge_card G K f hσ (by omega) h
+  let β : Equiv.Perm V := (f z0).symm.trans (α.trans (f z0))
+  have hc : ∀ w ∈ (Finset.univ : Finset V), ∀ u, f w (α u) = β (f w u) := by
+    intro w _ u
+    have := hcomm w z0 u
+    show f w (α u) = f z0 (α ((f z0).symm (f w u)))
+    rw [← this]; simp
+  exact (common_conjugate G K hE f h hσ.injective α β hα Finset.univ
+    (by simpa using hn) hc).2 z0 (Finset.mem_univ _) hmove
+
+end twohole
+
+section orbital
+
+variable {V : Type*}
+
+/-- Restriction to an invariant set of pairs: if `R`, `R'` are graphs with `f z` carrying `R`
+to `R'` on all pairs, then `(G ⊓ R, K ⊓ R')` admits the system. -/
+theorem adm_inf (G K R R' : SimpleGraph V) (f : V → Equiv.Perm V) (h : Adm G K f)
+    (hR : ∀ z u v, R.Adj u v ↔ R'.Adj (f z u) (f z v)) : Adm (G ⊓ R) (K ⊓ R') f := by
+  intro z u v hu hv
+  simp only [SimpleGraph.inf_adj]
+  rw [h z u v hu hv, hR z u v]
+
+variable [Fintype V] [DecidableEq V]
+
+/-- **Partner pairs never carry a defect.**  `m`, `m'` are fixed-point-free involutions (the
+partner of a vertex) and every card map sends partners to partners.  Then the pair
+`{z, m z}` has the same adjacency as its image under `f z`.  This is the generic form of the
+level count for the deepest pair of a tree system, and of `{z, z̄}` in Stockmeyer's system. -/
+theorem partner_pair (G K : SimpleGraph V) (f : V → Equiv.Perm V)
+    (hσ : Function.Bijective (fun z => f z z)) (hn : 3 ≤ Fintype.card V) (h : Adm G K f)
+    (m m' : V → V) (hm : ∀ u, m (m u) = u) (hm' : ∀ u, m' (m' u) = u)
+    (hmf : ∀ z u, f z (m u) = m' (f z u)) (z : V) :
+    G.Adj z (m z) ↔ K.Adj (f z z) (m' (f z z)) := by
+  classical
+  let R : SimpleGraph V := SimpleGraph.fromRel (fun u v => v = m u)
+  let R' : SimpleGraph V := SimpleGraph.fromRel (fun u v => v = m' u)
+  have hRadj : ∀ u v, R.Adj u v ↔ u ≠ v ∧ v = m u := by
+    intro u v
+    simp only [R, SimpleGraph.fromRel_adj]
+    constructor
+    · rintro ⟨hne, h1 | h1⟩
+      · exact ⟨hne, h1⟩
+      · exact ⟨hne, by rw [h1, hm]⟩
+    · rintro ⟨hne, h1⟩
+      exact ⟨hne, Or.inl h1⟩
+  have hR'adj : ∀ u v, R'.Adj u v ↔ u ≠ v ∧ v = m' u := by
+    intro u v
+    simp only [R', SimpleGraph.fromRel_adj]
+    constructor
+    · rintro ⟨hne, h1 | h1⟩
+      · exact ⟨hne, h1⟩
+      · exact ⟨hne, by rw [h1, hm']⟩
+    · rintro ⟨hne, h1⟩
+      exact ⟨hne, Or.inl h1⟩
+  have hR : ∀ w u v, R.Adj u v ↔ R'.Adj (f w u) (f w v) := by
+    intro w u v
+    rw [hRadj, hR'adj, ← hmf w u]
+    constructor
+    · rintro ⟨hne, h1⟩
+      exact ⟨fun e => hne ((f w).injective e), by rw [h1]⟩
+    · rintro ⟨hne, h1⟩
+      exact ⟨fun e => hne (by rw [e]), (f w).injective h1⟩
+  have hadm := adm_inf G K R R' f h hR
+  have hdeg := adm_degree (G ⊓ R) (K ⊓ R') f hσ hn hadm z
+  have hnG : (G ⊓ R).neighborFinset z = if G.Adj z (m z) then {m z} else ∅ := by
+    ext v
+    simp only [SimpleGraph.mem_neighborFinset, SimpleGraph.inf_adj, hRadj]
+    split_ifs with hG
+    · simp only [Finset.mem_singleton]
+      constructor
+      · exact fun hh => hh.2.2
+      · rintro rfl
+        exact ⟨hG, G.ne_of_adj hG, rfl⟩
+    · simp only [Finset.notMem_empty, iff_false]
+      rintro ⟨h1, -, rfl⟩
+      exact hG h1
+  have hnK : (K ⊓ R').neighborFinset (f z z)
+      = if K.Adj (f z z) (m' (f z z)) then {m' (f z z)} else ∅ := by
+    ext v
+    simp only [SimpleGraph.mem_neighborFinset, SimpleGraph.inf_adj, hR'adj]
+    split_ifs with hG
+    · simp only [Finset.mem_singleton]
+      constructor
+      · exact fun hh => hh.2.2
+      · rintro rfl
+        exact ⟨hG, K.ne_of_adj hG, rfl⟩
+    · simp only [Finset.notMem_empty, iff_false]
+      rintro ⟨h1, -, rfl⟩
+      exact hG h1
+  rw [← SimpleGraph.card_neighborFinset_eq_degree, ← SimpleGraph.card_neighborFinset_eq_degree,
+    hnG, hnK] at hdeg
+  by_cases h1 : G.Adj z (m z) <;> by_cases h2 : K.Adj (f z z) (m' (f z z)) <;>
+    simp_all
+
+end orbital
+
+section smallgroup
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+/-- **Small holonomy is tame.**  The card maps are pairwise distinct and are exactly the
+elements of a subgroup `H` (so `|H| = |V|`).  On at least five vertices every card map has no
+defect.  No edge count is used: the statement is generic (it also holds for tournaments). -/
+theorem small_group_tame (G K : SimpleGraph V) (H : Subgroup (Equiv.Perm V))
+    (f : V → Equiv.Perm V) (hH : ∀ z, f z ∈ H) (hsurj : ∀ a ∈ H, ∃ z, f z = a)
+    (hinj : Function.Injective f) (hσ : Function.Surjective (fun z => f z z))
+    (hn : 5 ≤ Fintype.card V) (h : Adm G K f) : ∀ z, IsIso G K (f z) := by
+  have step1 : ∀ g ∈ H, ∀ u v, G.Adj u v ↔ G.Adj (g u) (g v) := by
+    intro g hg u v
+    obtain ⟨z1, hz1⟩ := hsurj (f (g u) * g) (H.mul_mem (hH _) hg)
+    obtain ⟨z2, hz2⟩ := hsurj (f (g v) * g) (H.mul_mem (hH _) hg)
+    have hcard : ({u, v, z1, z2} : Finset V).card < (Finset.univ : Finset V).card := by
+      have : ({u, v, z1, z2} : Finset V).card ≤ 4 := Finset.card_le_four
+      rw [Finset.card_univ]; omega
+    obtain ⟨z, -, hz⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
+    simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hz
+    obtain ⟨hzu, hzv, hzz1, hzz2⟩ := hz
+    obtain ⟨y, hy⟩ := hsurj (f z * g⁻¹) (H.mul_mem (hH _) (H.inv_mem hg))
+    have hfz : f z = f y * g := by rw [hy]; group
+    have hyu : g u ≠ y := by
+      intro e
+      exact hzz1 (hinj (by rw [hz1, hfz, e]))
+    have hyv : g v ≠ y := by
+      intro e
+      exact hzz2 (hinj (by rw [hz2, hfz, e]))
+    have e1 : f y (g u) = f z u := by rw [hfz]; simp
+    have e2 : f y (g v) = f z v := by rw [hfz]; simp
+    rw [h z u v (Ne.symm hzu) (Ne.symm hzv), h y (g u) (g v) hyu hyv, e1, e2]
+  intro z0 u v
+  have hcard : ({f z0 u, f z0 v} : Finset V).card < (Finset.univ : Finset V).card := by
+    have : ({f z0 u, f z0 v} : Finset V).card ≤ 2 := Finset.card_le_two
+    rw [Finset.card_univ]; omega
+  obtain ⟨t, -, ht⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
+  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ht
+  obtain ⟨y, hy⟩ := hσ t
+  simp only at hy
+  have hg : (f y)⁻¹ * f z0 ∈ H := H.mul_mem (H.inv_mem (hH _)) (hH _)
+  have e1 : ∀ w, f y (((f y)⁻¹ * f z0) w) = f z0 w := by intro w; simp
+  have hyu : ((f y)⁻¹ * f z0) u ≠ y := by
+    intro e
+    have := e1 u
+    rw [e, hy] at this
+    exact ht.1 this
+  have hyv : ((f y)⁻¹ * f z0) v ≠ y := by
+    intro e
+    have := e1 v
+    rw [e, hy] at this
+    exact ht.2 this
+  rw [step1 _ hg u v, h y _ _ hyu hyv, e1, e1]
+
+/-- **Holonomy of order at most `|V|` is dead** (five or more vertices): if all card maps lie
+in a subgroup with at most `|V|` elements, some hole has no defect.  Fewer than `|V|` distinct
+maps: `few_maps` (two-hole, graph-specific).  Exactly `|V|`: `small_group_tame`. -/
+theorem small_group_dead (G K : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (H : Subgroup (Equiv.Perm V)) (f : V → Equiv.Perm V) (hH : ∀ z, f z ∈ H)
+    (hc : Nat.card H ≤ Fintype.card V) (hσ : Function.Bijective (fun z => f z z))
+    (hn : 5 ≤ Fintype.card V) (h : Adm G K f) : ∃ z, IsIso G K (f z) := by
+  classical
+  have hE := adm_edge_card G K f hσ (by omega) h
+  by_cases hinj : Function.Injective f
+  · let F : V → H := fun z => ⟨f z, hH z⟩
+    have hFinj : Function.Injective F := fun a b e => hinj (congrArg Subtype.val e)
+    have hcard : Fintype.card V = Fintype.card H := by
+      have h1 : Fintype.card V ≤ Fintype.card H := Fintype.card_le_of_injective F hFinj
+      have h2 : Fintype.card H ≤ Fintype.card V := by rwa [Nat.card_eq_fintype_card] at hc
+      omega
+    have hFbij : Function.Bijective F :=
+      (Fintype.bijective_iff_injective_and_card F).mpr ⟨hFinj, hcard⟩
+    have hsurj : ∀ a ∈ H, ∃ z, f z = a := by
+      intro a ha
+      obtain ⟨z, hz⟩ := hFbij.2 ⟨a, ha⟩
+      exact ⟨z, congrArg Subtype.val hz⟩
+    obtain ⟨z⟩ : Nonempty V := Fintype.card_pos_iff.mp (by omega)
+    exact ⟨z, small_group_tame G K H f hH hsurj hinj hσ.2 hn h z⟩
+  · simp only [Function.Injective, not_forall] at hinj
+    obtain ⟨z, y, hf, hzy⟩ := hinj
+    exact ⟨z, shared_map G K hE f h z y hzy hf⟩
+
+end smallgroup
+
+section pinned
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+theorem deg_del (G : SimpleGraph V) [DecidableRel G.Adj] (x z : V) (hzx : z ≠ x) :
+    (G.deleteIncidenceSet x).degree z + (if G.Adj x z then 1 else 0) = G.degree z := by
+  have hN : (G.deleteIncidenceSet x).neighborFinset z = (G.neighborFinset z).erase x := by
+    ext v
+    simp only [SimpleGraph.mem_neighborFinset, SimpleGraph.deleteIncidenceSet_adj,
+      Finset.mem_erase]
+    tauto
+  rw [← SimpleGraph.card_neighborFinset_eq_degree, ← SimpleGraph.card_neighborFinset_eq_degree,
+    hN]
+  split_ifs with hadj
+  · have hmem : x ∈ G.neighborFinset z := by simpa using hadj.symm
+    rw [Finset.card_erase_of_mem hmem]
+    have : 0 < (G.neighborFinset z).card := Finset.card_pos.mpr ⟨x, hmem⟩
+    omega
+  · have hmem : x ∉ G.neighborFinset z := by simpa using fun h : G.Adj z x => hadj h.symm
+    rw [Finset.erase_eq_of_notMem hmem]
+    rfl
+
+/-- **Pinned pair** (Lemma N of round 14, for systems).  If the card map of the hole `x` agrees
+at `z` with the card map of the hole `z`, the pair `{x, z}` carries no defect of `f x`.
+Graph-specific: edge count and degrees. -/
+theorem pinned_pair (G K : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (f : V → Equiv.Perm V) (hσ : Function.Bijective (fun z => f z z))
+    (hn : 3 ≤ Fintype.card V) (h : Adm G K f) (x z : V) (hzx : z ≠ x)
+    (hpin : f x z = f z z) : G.Adj x z ↔ K.Adj (f x x) (f x z) := by
+  have hfz : f x z ≠ f x x := fun e => hzx ((f x).injective e)
+  have c1 := adm_del_card G K (f x) x (h x)
+  have c2 := adm_del_card (G.deleteIncidenceSet x) (K.deleteIncidenceSet (f x x)) (f x) z (by
+    intro u v _ _
+    simp only [SimpleGraph.deleteIncidenceSet_adj]
+    constructor
+    · rintro ⟨hG, hu, hv⟩
+      exact ⟨(h x u v hu hv).mp hG, fun e => hu ((f x).injective e),
+        fun e => hv ((f x).injective e)⟩
+    · rintro ⟨hK, hu, hv⟩
+      have hu' : u ≠ x := fun e => hu (by rw [e])
+      have hv' : v ≠ x := fun e => hv (by rw [e])
+      exact ⟨(h x u v hu' hv').mpr hK, hu', hv'⟩)
+  rw [SimpleGraph.card_edgeFinset_deleteIncidenceSet (G.deleteIncidenceSet x) z,
+    SimpleGraph.card_edgeFinset_deleteIncidenceSet (K.deleteIncidenceSet (f x x)) (f x z)] at c2
+  have b1 := degree_le_edges (G.deleteIncidenceSet x) z
+  have b2 := degree_le_edges (K.deleteIncidenceSet (f x x)) (f x z)
+  have e1 := deg_del G x z hzx
+  have e2 := deg_del K (f x x) (f x z) hfz
+  have hd := adm_degree G K f hσ hn h z
+  rw [← hpin] at hd
+  by_cases a : G.Adj x z <;> by_cases c : K.Adj (f x x) (f x z) <;>
+    simp only [a, c, ite_true, ite_false] at e1 e2 ⊢ <;> omega
+
+end pinned
+
+theorem prop_key (a a' c c' : Prop) (r1 : (a ∧ a') ↔ (c ∧ c')) (r2 : (a ∨ a') ↔ (c ∨ c'))
+    (hd : ¬(a ↔ c')) : (a ↔ c) ∧ (a' ↔ c') ∧ ¬(a ↔ a') := by
+  by_cases ha : a <;> by_cases ha' : a' <;> by_cases hc : c <;> by_cases hc' : c' <;> simp_all
+
+theorem prop_sib (p p' q q' m m' n n' : Prop) (d1 : p ↔ q) (r1 : (p ∧ p') ↔ (q ∧ q'))
+    (r2 : (p ∨ p') ↔ (q ∨ q')) (d2 : m ↔ n) (r3 : (m ∧ m') ↔ (n ∧ n'))
+    (r4 : (m ∨ m') ↔ (n ∨ n')) (a1 : p' ↔ n') : p' ↔ m' := by
+  by_cases hp : p <;> by_cases hp' : p' <;> by_cases hq' : q' <;> by_cases hm : m <;>
+    by_cases hm' : m' <;> by_cases hn' : n' <;> simp_all
+
+theorem prop_trans (A A' M M' N N' : Prop) (a1 : A ↔ N) (a2 : A' ↔ N')
+    (r1 : (M ∧ M') ↔ (N ∧ N')) (r2 : (M ∨ M') ↔ (N ∨ N')) (hodd : ¬(A ↔ A')) :
+    ¬(M ↔ M') := by
+  by_cases hA : A <;> by_cases hA' : A' <;> by_cases hM : M <;> by_cases hM' : M' <;> simp_all
+
+section orbits
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+/-- Row sums towards a block are the same in `G` and `H` (Kelly's degree lemma on the set of
+pairs with exactly one end in the block). -/
+theorem row_sum (G H : SimpleGraph V) (b : V → V) (hb : ∀ x, b (b x) = x)
+    (θ : V → Equiv.Perm V) (hθ : ∀ z x, θ z x = x ∨ θ z x = b x) (hfix : ∀ z, θ z z = z)
+    (hn : 3 ≤ Fintype.card V) (h : Adm G H θ) (w u : V) (hbu : b u ≠ u) (hwu : w ≠ u)
+    (hwbu : w ≠ b u) :
+    ((G.Adj w u ∧ G.Adj w (b u)) ↔ (H.Adj w u ∧ H.Adj w (b u))) ∧
+    ((G.Adj w u ∨ G.Adj w (b u)) ↔ (H.Adj w u ∨ H.Adj w (b u))) := by
+  classical
+  have hσ : Function.Bijective (fun z => θ z z) := by
+    have : (fun z => θ z z) = id := funext hfix
+    rw [this]; exact Function.bijective_id
+  let R : SimpleGraph V :=
+    SimpleGraph.fromRel (fun a c => (c = u ∨ c = b u) ∧ a ≠ u ∧ a ≠ b u)
+  have hRadj : ∀ a c, R.Adj a c ↔
+      ((c = u ∨ c = b u) ∧ a ≠ u ∧ a ≠ b u) ∨ ((a = u ∨ a = b u) ∧ c ≠ u ∧ c ≠ b u) := by
+    intro a c
+    simp only [R, SimpleGraph.fromRel_adj]
+    constructor
+    · rintro ⟨-, h1⟩; exact h1
+    · intro h1
+      refine ⟨?_, h1⟩
+      rintro rfl
+      tauto
+  have hQ : ∀ z a, (θ z a = u ∨ θ z a = b u) ↔ (a = u ∨ a = b u) := by
+    intro z a
+    constructor
+    · intro h1
+      rcases hθ z a with e | e <;> rw [e] at h1
+      · exact h1
+      · rcases h1 with h1 | h1
+        · right; rw [← h1, hb]
+        · left
+          have := congrArg b h1
+          rwa [hb, hb] at this
+    · rintro (rfl | rfl)
+      · exact hθ z a
+      · rcases hθ z (b u) with e | e
+        · right; exact e
+        · left; rw [e, hb]
+  have hR : ∀ z a c, R.Adj a c ↔ R.Adj (θ z a) (θ z c) := by
+    intro z a c
+    have q1 := hQ z a
+    have q2 := hQ z c
+    rw [hRadj, hRadj]
+    tauto
+  have hadm := adm_inf G H R R θ h hR
+  have hdeg := adm_degree (G ⊓ R) (H ⊓ R) θ hσ hn hadm w
+  rw [hfix] at hdeg
+  have hnG : ∀ X : SimpleGraph V, (X ⊓ R).neighborFinset w
+      = ({u, b u} : Finset V).filter (fun c => X.Adj w c) := by
+    intro X
+    ext c
+    simp only [SimpleGraph.mem_neighborFinset, SimpleGraph.inf_adj, hRadj, Finset.mem_filter,
+      Finset.mem_insert, Finset.mem_singleton]
+    tauto
+  have hcd : ∀ X : SimpleGraph V, (X ⊓ R).degree w
+      = (({u, b u} : Finset V).filter (fun c => X.Adj w c)).card := by
+    intro X
+    rw [← SimpleGraph.card_neighborFinset_eq_degree, hnG X]
+  have hdeg' : (({u, b u} : Finset V).filter (fun c => G.Adj w c)).card
+      = (({u, b u} : Finset V).filter (fun c => H.Adj w c)).card := by
+    rw [← hcd G, ← hcd H]
+    convert hdeg
+  rw [Finset.filter_insert, Finset.filter_singleton, Finset.filter_insert,
+    Finset.filter_singleton] at hdeg'
+  have hub : u ≠ b u := fun e => hbu e.symm
+  by_cases a1 : G.Adj w u <;> by_cases a2 : G.Adj w (b u) <;> by_cases a3 : H.Adj w u <;>
+    by_cases a4 : H.Adj w (b u) <;> simp [a1, a2, a3, a4, hub] at hdeg' ⊢
+
+
+set_option maxHeartbeats 800000 in
+/-- **Blocks of size at most two, fixed by every card map (aligned form).**  `b` exchanges the
+two points of a block.  Every card map sends each vertex to itself or to its block mate and
+fixes its own hole.  Then some card map has no defect.  This is the first open case of round 14
+(`t1.md` section 4.3): the holonomy of a pair without an extending card map has an orbit with at
+least three points. -/
+theorem orbits_le_two_aligned (G H : SimpleGraph V) (b : V → V) (hb : ∀ x, b (b x) = x)
+    (θ : V → Equiv.Perm V) (hθ : ∀ z x, θ z x = x ∨ θ z x = b x) (hfix : ∀ z, θ z z = z)
+    (hn : 3 ≤ Fintype.card V) (h : Adm G H θ) : ∃ z, IsIso G H (θ z) := by
+  classical
+  by_contra hne
+  simp only [not_exists] at hne
+  have hσ : Function.Bijective (fun z => θ z z) := by
+    have : (fun z => θ z z) = id := funext hfix
+    rw [this]; exact Function.bijective_id
+  have hcomm : ∀ z u, θ z (b u) = b (θ z u) := by
+    intro z u
+    rcases hθ z u with e | e
+    · rw [e]
+      rcases hθ z (b u) with e' | e'
+      · exact e'
+      · rw [hb] at e'
+        have : b u = u := (θ z).injective (by rw [e', e])
+        rw [this, e]
+    · rw [e, hb]
+      rcases hθ z (b u) with e' | e'
+      · have : b u = u := (θ z).injective (by rw [e', e])
+        rw [this] at e' ⊢; rw [e'] 
+      · rw [hb] at e'; exact e'
+  have pin : ∀ x z, z ≠ x → θ x z = z → (G.Adj x z ↔ H.Adj x z) := by
+    intro x z hzx hz
+    have := pinned_pair G H θ hσ hn h x z hzx (by rw [hz, hfix])
+    rwa [hfix, hz] at this
+  have row : ∀ w u, b u ≠ u → w ≠ u → w ≠ b u →
+      ((G.Adj w u ∧ G.Adj w (b u)) ↔ (H.Adj w u ∧ H.Adj w (b u))) ∧
+      ((G.Adj w u ∨ G.Adj w (b u)) ↔ (H.Adj w u ∨ H.Adj w (b u))) :=
+    fun w u => row_sum G H b hb θ hθ hfix hn h w u
+  -- every hole has a defect on a star pair
+  have defect : ∀ x, ∃ u, u ≠ x ∧ ¬(G.Adj x u ↔ H.Adj x (θ x u)) := by
+    intro x
+    have hx := hne x
+    simp only [IsIso, not_forall] at hx
+    obtain ⟨u, v, huv⟩ := hx
+    by_cases hu : u = x
+    · rw [hu, hfix] at huv
+      refine ⟨v, ?_, huv⟩
+      intro e
+      apply huv
+      rw [e, hfix]
+      simp
+    · by_cases hv : v = x
+      · rw [hv, hfix] at huv
+        refine ⟨u, hu, ?_⟩
+        rw [G.adj_comm, H.adj_comm]
+        exact huv
+      · exact absurd (h x u v hu hv) huv
+  -- the shape of a defect
+  have key : ∀ x u, u ≠ x → ¬(G.Adj x u ↔ H.Adj x (θ x u)) →
+      θ x u = b u ∧ b u ≠ u ∧ (G.Adj x u ↔ H.Adj x u) ∧ (G.Adj x (b u) ↔ H.Adj x (b u)) ∧
+      ¬(G.Adj x u ↔ G.Adj x (b u)) ∧ x ≠ b u ∧ u ≠ b x := by
+    intro x u hux hdef
+    have e : θ x u = b u := by
+      rcases hθ x u with e | e
+      · exact absurd (by rw [e]; exact pin x u hux e) hdef
+      · exact e
+    have hbu : b u ≠ u := by
+      intro e'
+      rw [e'] at e
+      exact absurd (by rw [e]; exact pin x u hux e) hdef
+    rw [e] at hdef
+    have hxbu : x ≠ b u := by
+      intro e'
+      have := hcomm x u
+      rw [e, hb, ← e', hfix] at this
+      exact hux this.symm
+    have hubx : u ≠ b x := by
+      intro e'
+      have := hcomm x x
+      rw [hfix, ← e', e] at this
+      exact hbu this
+    obtain ⟨r1, r2⟩ := row x u hbu (Ne.symm hux) hxbu
+    obtain ⟨k1, k2, k3⟩ := prop_key _ _ _ _ r1 r2 hdef
+    exact ⟨e, hbu, k1, k2, k3, hxbu, hubx⟩
+  -- the block mate of the hole is constant on the block of the defect
+  have sib : ∀ x u, u ≠ x → ¬(G.Adj x u ↔ H.Adj x (θ x u)) → b x ≠ x →
+      (G.Adj (b x) u ↔ G.Adj (b x) (b u)) := by
+    intro x u hux hdef hbx
+    obtain ⟨e, hbu, d1, d2, -, hxbu, hubx⟩ := key x u hux hdef
+    have hfx : θ x (b x) = b x := by rw [hcomm, hfix]
+    have h2 : b x ≠ b u := by
+      intro e'
+      have := congrArg b e'
+      rw [hb, hb] at this
+      exact hux this.symm
+    have a1 := h x (b x) u hbx hux
+    rw [hfx, e] at a1
+    obtain ⟨r1, r2⟩ := row u x hbx hux hubx
+    obtain ⟨r3, r4⟩ := row (b u) x hbx (Ne.symm hxbu) (Ne.symm h2)
+    rw [G.adj_comm x u, H.adj_comm x u] at d1
+    rw [G.adj_comm x (b u), H.adj_comm x (b u)] at d2
+    rw [G.adj_comm (b x) u, G.adj_comm (b x) (b u)]
+    rw [G.adj_comm (b x) u, H.adj_comm (b x) (b u)] at a1
+    exact prop_sib _ _ _ _ _ _ _ _ d1 r1 r2 d2 r3 r4 a1
+  -- a card map that exchanges `u` and `b u` carries an odd row of `u` to an odd row of `b u`
+  have trans : ∀ x u, u ≠ x → θ x u = b u → ∀ t, t ≠ x → b t ≠ x → b t ≠ t → t ≠ u →
+      t ≠ b u → ¬(G.Adj u t ↔ G.Adj u (b t)) → ¬(G.Adj (b u) t ↔ G.Adj (b u) (b t)) := by
+    intro x u hux e t htx hbtx hbt htu htbu hodd
+    have a1 := h x u t hux htx
+    have a2 := h x u (b t) hux hbtx
+    rw [e] at a1
+    rw [e, hcomm] at a2
+    have hne2 : b u ≠ b t := by
+      intro e'
+      have := congrArg b e'
+      rw [hb, hb] at this
+      exact htu this.symm
+    obtain ⟨r1, r2⟩ := row (b u) t hbt (Ne.symm htbu) hne2
+    rcases hθ x t with e2 | e2 <;> rw [e2] at a1 a2
+    · exact prop_trans _ _ _ _ _ _ a1 a2 r1 r2 hodd
+    · rw [hb] at a2
+      exact prop_trans _ _ _ _ _ _ a2 a1 r1 r2 (fun hh => hodd hh.symm)
+  -- endgame
+  obtain ⟨z⟩ : Nonempty V := Fintype.card_pos_iff.mp (by omega)
+  obtain ⟨u, hux, hdef⟩ := defect z
+  obtain ⟨e, hbu, -, -, -, hzbu, -⟩ := key z u hux hdef
+  obtain ⟨t, htu, hdt⟩ := defect u
+  obtain ⟨s, hsu, hds⟩ := defect (b u)
+  obtain ⟨-, hbt, -, -, oddt, -, htbu⟩ := key u t htu hdt
+  obtain ⟨-, hbs, -, -, odds, -, hsbbu⟩ := key (b u) s hsu hds
+  rw [hb] at hsbbu
+  have constt := sib u t htu hdt hbu
+  have consts := sib (b u) s hsu hds (by rw [hb]; exact hbu.symm)
+  rw [hb] at consts
+  by_cases hT : t ≠ z ∧ b t ≠ z
+  · exact trans z u hux e t hT.1 hT.2 hbt htu htbu oddt constt
+  · have hS : s ≠ z ∧ b s ≠ z := by
+      by_contra hS
+      have hst : s = t ∨ s = b t := by
+        have hT' : t = z ∨ b t = z := (not_and_or.mp hT).imp not_not.mp not_not.mp
+        have hS' : s = z ∨ b s = z := (not_and_or.mp hS).imp not_not.mp not_not.mp
+        rcases hT' with e1 | e1 <;> rcases hS' with e2 | e2
+        · left; rw [e1, e2]
+        · right; rw [e1, ← e2, hb]
+        · right; rw [e1, e2]
+        · left
+          have := congrArg b (e2.trans e1.symm)
+          rwa [hb, hb] at this
+      rcases hst with e1 | e1
+      · rw [e1] at consts; exact oddt consts
+      · rw [e1, hb] at consts; exact oddt consts.symm
+    have e' : θ z (b u) = b (b u) := by rw [hcomm, e]
+    have := trans z (b u) (Ne.symm hzbu) e' s hS.1 hS.2 hbs hsu (by rw [hb]; exact hsbbu) odds
+    rw [hb] at this
+    exact this consts
+
+/-- **Blocks of size at most two, fixed by every card map.**  General form: targets need not
+equal the holes. -/
+theorem orbits_le_two_dead (G K : SimpleGraph V) (b : V → V) (hb : ∀ x, b (b x) = x)
+    (f : V → Equiv.Perm V) (hf : ∀ z x, f z x = x ∨ f z x = b x)
+    (hσ : Function.Bijective (fun z => f z z)) (hn : 3 ≤ Fintype.card V) (h : Adm G K f) :
+    ∃ z, IsIso G K (f z) := by
+  let σ : Equiv.Perm V := Equiv.ofBijective _ hσ
+  have hσz : ∀ z, σ z = f z z := fun z => rfl
+  have hσinv : ∀ y, σ.symm y = y ∨ σ.symm y = b y := by
+    intro y
+    have h1 : σ (σ.symm y) = y := σ.apply_symm_apply y
+    rw [hσz] at h1
+    rcases hf (σ.symm y) (σ.symm y) with e | e
+    · left; rw [e] at h1; exact h1
+    · right
+      rw [e] at h1
+      have := congrArg b h1
+      rwa [hb] at this
+  let θ : V → Equiv.Perm V := fun z => (f z).trans σ.symm
+  have hθ : ∀ z x, θ z x = x ∨ θ z x = b x := by
+    intro z x
+    show σ.symm (f z x) = x ∨ σ.symm (f z x) = b x
+    rcases hf z x with e | e <;> rw [e]
+    · exact hσinv x
+    · rcases hσinv (b x) with e' | e'
+      · right; exact e'
+      · left; rw [e', hb]
+  have hfix : ∀ z, θ z z = z := by
+    intro z
+    show σ.symm (f z z) = z
+    rw [← hσz]; simp
+  have hadm : Adm G (K.comap σ) θ := by
+    intro z u v hu hv
+    show G.Adj u v ↔ K.Adj (σ (σ.symm (f z u))) (σ (σ.symm (f z v)))
+    rw [σ.apply_symm_apply, σ.apply_symm_apply]
+    exact h z u v hu hv
+  obtain ⟨z, hz⟩ := orbits_le_two_aligned G (K.comap σ) b hb θ hθ hfix hn hadm
+  refine ⟨z, fun u v => ?_⟩
+  have := hz u v
+  change G.Adj u v ↔ K.Adj (σ (σ.symm (f z u))) (σ (σ.symm (f z v))) at this
+  rwa [σ.apply_symm_apply, σ.apply_symm_apply] at this
+
+end orbits
+
+end Recon.Scratch.R82Holonomy
+
+#print axioms Recon.Scratch.R82Holonomy.adm_edge_card
+#print axioms Recon.Scratch.R82Holonomy.adm_degree
+#print axioms Recon.Scratch.R82Holonomy.few_maps
+#print axioms Recon.Scratch.R82Holonomy.equivariant_two_hole
+#print axioms Recon.Scratch.R82Holonomy.common_conjugate
+#print axioms Recon.Scratch.R82Holonomy.centraliser_criterion
+#print axioms Recon.Scratch.R82Holonomy.partner_pair
+#print axioms Recon.Scratch.R82Holonomy.small_group_tame
+#print axioms Recon.Scratch.R82Holonomy.small_group_dead
+#print axioms Recon.Scratch.R82Holonomy.pinned_pair
+#print axioms Recon.Scratch.R82Holonomy.orbits_le_two_aligned
+#print axioms Recon.Scratch.R82Holonomy.orbits_le_two_dead

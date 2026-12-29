@@ -1,0 +1,2 @@
+G=paley:29-[0, 1, 4] K=paley:29-[0, 1, 9] n=26: isomorphic=False profile multisets equal (exact, lengths 0..52)=True coverage=9 of 26
+  covered t: [4, 5, 6, 7, 10, 14, 18, 20, 23]

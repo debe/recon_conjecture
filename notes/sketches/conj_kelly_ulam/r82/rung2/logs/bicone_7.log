@@ -1,0 +1,16 @@
+m=7 DA=() DB=() DX=(0, 1, 2, 3, 4, 5) k=7 n=15: coverage of S-v by S-a0: None; by S-b0: None
+m=7 DA=(1,) DB=(1,) DX=(0, 1, 2, 3) k=7 n=15: coverage of S-v by S-a0: untied; by S-b0: untied
+m=7 DA=(1,) DB=(1,) DX=(0, 1, 2, 4) k=7 n=15: coverage of S-v by S-a0: untied; by S-b0: untied
+m=7 DA=(1,) DB=(1,) DX=(0, 1, 3, 4) k=7 n=15: coverage of S-v by S-a0: untied; by S-b0: untied
+m=7 DA=(1,) DB=(1,) DX=(0, 1, 3, 5) k=7 n=15: coverage of S-v by S-a0: untied; by S-b0: untied
+m=7 DA=(1,) DB=(2,) DX=(0, 1, 2, 3) k=7 n=15: coverage of S-v by S-a0: untied; by S-b0: untied
+m=7 DA=(1,) DB=(2,) DX=(0, 1, 2, 4) k=7 n=15: coverage of S-v by S-a0: untied; by S-b0: untied
+m=7 DA=(1,) DB=(2,) DX=(0, 1, 3, 4) k=7 n=15: coverage of S-v by S-a0: untied; by S-b0: untied
+m=7 DA=(1,) DB=(2,) DX=(0, 1, 3, 5) k=7 n=15: coverage of S-v by S-a0: untied; by S-b0: untied
+m=7 DA=(1, 2) DB=(1, 2) DX=(0, 1) k=7 n=15: coverage of S-v by S-a0: untied; by S-b0: untied
+m=7 DA=(1, 2) DB=(1, 2) DX=(0, 2) k=7 n=15: coverage of S-v by S-a0: untied; by S-b0: untied
+m=7 DA=(1, 2) DB=(1, 2) DX=(0, 3) k=7 n=15: coverage of S-v by S-a0: untied; by S-b0: untied
+m=7 DA=(1, 2) DB=(1, 3) DX=(0, 1) k=7 n=15: coverage of S-v by S-a0: untied; by S-b0: untied
+m=7 DA=(1, 2) DB=(1, 3) DX=(0, 2) k=7 n=15: coverage of S-v by S-a0: untied; by S-b0: untied
+m=7 DA=(1, 2) DB=(1, 3) DX=(0, 3) k=7 n=15: coverage of S-v by S-a0: untied; by S-b0: untied
+regular members (up to isomorphism): 15  (None = isomorphic, i.e. v similar to that vertex)

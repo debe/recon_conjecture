@@ -1,0 +1,47 @@
+
+-- r82 review: both paper steps of holonomy.md section 3 (normal form; orbits without round 14 Lemma 2.4)
+namespace Recon.Scratch.R82Holonomy
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+theorem rev_adm (G K : SimpleGraph V) (f : V → Equiv.Perm V) (h : Adm G K f) (g : Equiv.Perm V) :
+    Adm G (K.comap g) (fun z => g⁻¹ * f z) := by
+  intro z u v hu hv
+  show G.Adj u v ↔ K.Adj (g (g⁻¹ (f z u))) (g (g⁻¹ (f z v)))
+  simpa using h z u v hu hv
+
+theorem rev_iso (G K : SimpleGraph V) (g p : Equiv.Perm V) (h : IsIso G (K.comap g) (g⁻¹ * p)) :
+    IsIso G K p := by
+  intro u v
+  have := h u v
+  change G.Adj u v ↔ K.Adj (g (g⁻¹ (p u))) (g (g⁻¹ (p v))) at this
+  simpa using this
+
+theorem rev_bij (f : V → Equiv.Perm V) (hσ : Function.Bijective (fun z => f z z)) (g : Equiv.Perm V) :
+    Function.Bijective (fun z => (g⁻¹ * f z) z) := (g⁻¹ : Equiv.Perm V).bijective.comp hσ
+
+/-- The relative maps generate a group with more than `|V|` elements. -/
+theorem rev_hol_card (G K : SimpleGraph V) (f : V → Equiv.Perm V) (h : Adm G K f)
+    (hσ : Function.Bijective (fun z => f z z)) (hn : 5 ≤ Fintype.card V) (hd : ∀ z, ¬ IsIso G K (f z)) :
+    Fintype.card V <
+      Nat.card (Subgroup.closure {p : Equiv.Perm V | ∃ w z, p = (f w)⁻¹ * f z}) := by
+  classical
+  by_contra hc
+  obtain ⟨z0⟩ : Nonempty V := Fintype.card_pos_iff.mp (by omega)
+  obtain ⟨z, hz⟩ := small_group_dead G (K.comap (f z0))
+    (Subgroup.closure {p : Equiv.Perm V | ∃ w z, p = (f w)⁻¹ * f z}) (fun z => (f z0)⁻¹ * f z)
+    (fun z => Subgroup.subset_closure ⟨z0, z, rfl⟩) (not_lt.mp hc) (rev_bij f hσ (f z0)) hn (rev_adm G K f h (f z0))
+  exact hd z (rev_iso G K _ _ hz)
+
+/-- The relative maps do not all fix the blocks of a partition into blocks of size at most two. -/
+theorem rev_hol_orbit (G K : SimpleGraph V) (f : V → Equiv.Perm V) (h : Adm G K f)
+    (hσ : Function.Bijective (fun z => f z z)) (hn : 3 ≤ Fintype.card V) (hd : ∀ z, ¬ IsIso G K (f z))
+    (b : V → V) (hb : ∀ x, b (b x) = x) (z0 : V) :
+    ∃ z x, ((f z0)⁻¹ * f z) x ≠ x ∧ ((f z0)⁻¹ * f z) x ≠ b x := by
+  by_contra hc
+  push Not at hc
+  obtain ⟨z, hz⟩ := orbits_le_two_dead G (K.comap (f z0)) b hb (fun z => (f z0)⁻¹ * f z)
+    (fun z x => or_iff_not_imp_left.mpr (hc z x)) (rev_bij f hσ (f z0)) hn (rev_adm G K f h (f z0))
+  exact hd z (rev_iso G K _ _ hz)
+end Recon.Scratch.R82Holonomy
+#print axioms Recon.Scratch.R82Holonomy.rev_hol_card
+#print axioms Recon.Scratch.R82Holonomy.rev_hol_orbit

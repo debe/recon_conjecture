@@ -1,0 +1,9 @@
+G=S([2, 3, 4, 5, 6, 7]) K=S([3, 2, 4, 5, 6, 7]) n=102 isomorphic=False degree sequences equal=True profile multisets equal=True
+  port class 0 (size 2): 2 vertices, card is a card of K: 0, at a profile-equal vertex: 0
+  port class 1 (size 3): 3 vertices, card is a card of K: 3, at a profile-equal vertex: 3
+  port class 2 (size 4): 4 vertices, card is a card of K: 4, at a profile-equal vertex: 4
+  port class 3 (size 5): 5 vertices, card is a card of K: 5, at a profile-equal vertex: 5
+  port class 4 (size 6): 6 vertices, card is a card of K: 6, at a profile-equal vertex: 6
+  port class 5 (size 7): 7 vertices, card is a card of K: 7, at a profile-equal vertex: 7
+  pair/selector vertex: 75 vertices, card is a card of K: 0, at a profile-equal vertex: 0
+  coverage with profile ties: 25 of 102; without ties: 25 of 102
