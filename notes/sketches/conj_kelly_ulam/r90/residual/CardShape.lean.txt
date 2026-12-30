@@ -1,0 +1,299 @@
+import Mathlib
+import Recon.Basic
+import Recon.Scratch.r89_noh1.CorankTwo
+import Recon.Scratch.r90_corank.build.NormalForm
+import Recon.Scratch.r90_corank.close.Close
+
+/-!
+Round 90, line RESIDUAL.  Scratch; not gate-shaped; depends on the unreviewed local files
+`r89_noh1/CorankTwo.lean`, `r90_corank/build/NormalForm.lean`, `r90_corank/close/Close.lean`.
+
+Shape of a card map at a vertex of `A` when `|B⁺| = 2` (`TwoTwoCardMaps` of `Close.lean`).
+-/
+
+namespace Recon.Scratch.R90R
+
+open SimpleGraph Matrix Recon.Scratch.R89N Recon.Scratch.R90B Recon.Scratch.R90C
+
+/-- Symmetry of `Pᵀ U_b` for a card map at a vertex of `A` (the first half of BUILD's `card_maps`,
+which does not use `3 ≤ |B⁺|`). -/
+theorem card_symm {n : ℕ} (G K : SimpleGraph (Fin n)) (a b : Fin n → ℤ) (hc : CorankTwo n G)
+    (hs : BiSwitch G K a b) (hne : K ≠ G) (ha : WalkOrth G (fun v => (a v : ℚ)))
+    (hb : WalkOrth G (fun v => (b v : ℚ))) (x : Fin n) (hx : a x ≠ 0)
+    (f : Equiv.Perm (Fin n)) (hf : IsCardMap G K x f) (i j : Fin n) :
+    R90B.refl b (f i) j = R90B.refl b (f j) i := by
+  have hbx : b x = 0 := (hs.2.2.1 x).resolve_left hx
+  have h0 := walk_sum hb
+  have hfx : ∀ v, f v = x ↔ v = x := fun v => by
+    constructor
+    · intro h; exact f.injective (h.trans hf.1.symm)
+    · intro h; rw [h, hf.1]
+  obtain ⟨hU, hU1, -⟩ := reflection_step G K a b hc hs hne ha hb x hx
+  have hUU := refl_sq hs.2.1 h0 (biSwitch_ne hs hne).2
+  have hUT : refl b * cardMat G x = cardMat K x * refl b := by
+    rw [← hU, Matrix.mul_assoc _ (refl b) (refl b), hUU, Matrix.mul_one]
+  let C : Matrix (Fin n) (Fin n) ℚ := Matrix.of fun i j => refl b (f i) j
+  have hCv : ∀ y : Fin n → ℚ, ∀ i, C.mulVec y i = (refl b).mulVec y (f i) := fun y i => rfl
+  have hCsymm : C.transpose = C := by
+    refine commutant_involution_two (cardMat G x) C (fun _ => 1) (Pi.single x 1)
+      ((adjQ G).mulVec (Pi.single x 1)) (cardMat_symm G x) ?_ ?_ ?_ ?_
+      (card_cyclic hc hs hne ha hb hx)
+    · ext i j
+      have e := congrFun (congrFun hUT (f i)) j
+      rw [Matrix.mul_apply, Matrix.mul_apply, ← Equiv.sum_comp f (fun k => cardMat K x (f i) k * _)] at e
+      rw [Matrix.mul_apply, Matrix.mul_apply]
+      simp only [cardMat_map hf] at e
+      exact e
+    · ext i j
+      have e := congrFun (congrFun hUU i) j
+      rw [Matrix.mul_apply, ← Equiv.sum_comp f (fun k => refl b i k * _)] at e
+      rw [Matrix.mul_apply, ← e]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      have := congrFun (congrFun (refl_symm b) i) (f k)
+      rw [Matrix.transpose_apply] at this
+      rw [Matrix.transpose_apply, ← this]
+      rfl
+    · ext i; rw [hCv, hU1]
+    · ext i
+      rw [hCv, refl_mulVec]
+      simp [Pi.single_apply, hbx, hfx]
+  have e := congrFun (congrFun hCsymm i) j
+  simp only [C, Matrix.transpose_apply, Matrix.of_apply] at e
+  exact e.symm
+
+/-- The integer form of `card_symm`. -/
+theorem card_symm_int {n : ℕ} (G K : SimpleGraph (Fin n)) (a b : Fin n → ℤ) (hc : CorankTwo n G)
+    (hs : BiSwitch G K a b) (hne : K ≠ G) (ha : WalkOrth G (fun v => (a v : ℚ)))
+    (hb : WalkOrth G (fun v => (b v : ℚ))) (x : Fin n) (hx : a x ≠ 0)
+    (f : Equiv.Perm (Fin n)) (hf : IsCardMap G K x f) (i j : Fin n) :
+    (half b : ℤ) * ((if f i = j then 1 else 0) - (if f j = i then 1 else 0))
+      = b (f i) * b j - b (f j) * b i := by
+  have hq := (half_pos hs.2.1 (walk_sum hb) (biSwitch_ne hs hne).2).ne'
+  have e := card_symm G K a b hc hs hne ha hb x hx f hf i j
+  simp only [R90B.refl, Matrix.of_apply] at e
+  have e2 : (half b : ℚ) * ((if f i = j then 1 else 0) - (if f j = i then 1 else 0))
+      = b (f i) * b j - b (f j) * b i := by
+    field_simp at e
+    linear_combination e
+  exact_mod_cast e2
+
+/-- INTEGRALITY STEP for `q = 2` (pure).  If `2 (P - Pᵀ) = (P b) bᵀ - b (P b)ᵀ` then either `P` is an
+involution keeping `b` up to one global sign, or `P²` is the identity off the support of `b` and
+`P` keeps the support of `b` with `b ∘ P² = - b` there. -/
+theorem shape_of_symm {V : Type*} [DecidableEq V] (f : Equiv.Perm V) (b : V → ℤ)
+    (hb : ∀ v, b v = 0 ∨ b v = 1 ∨ b v = -1)
+    (h : ∀ i j, (2 : ℤ) * ((if f i = j then 1 else 0) - (if f j = i then 1 else 0))
+      = b (f i) * b j - b (f j) * b i) :
+    ((∀ i, f (f i) = i) ∧ ((∀ i, b (f i) = b i) ∨ (∀ i, b (f i) = - b i))) ∨
+    ((∀ v, b v = 0 → f (f v) = v) ∧ (∀ v, b v ≠ 0 → b (f v) ≠ 0 ∧ b (f (f v)) = - b v)) := by
+  -- a point moved by `f²` lies in the support, with its image, and `f²` flips its sign
+  have key : ∀ i, f (f i) ≠ i → b i ≠ 0 ∧ b (f i) ≠ 0 ∧ b (f (f i)) = - b i := by
+    intro i hne
+    have := h i (f i)
+    rw [if_pos rfl, if_neg hne] at this
+    rcases hb i with e1 | e1 | e1 <;> rcases hb (f i) with e2 | e2 | e2 <;>
+      rcases hb (f (f i)) with e3 | e3 | e3 <;> rw [e1, e2, e3] at this ⊢ <;> omega
+  by_cases hinv : ∀ i, f (f i) = i
+  · left
+    refine ⟨hinv, ?_⟩
+    have h2 : ∀ i j, b (f i) * b j = b (f j) * b i := by
+      intro i j
+      have := h i j
+      have e : (f j = i) ↔ (f i = j) := by
+        constructor
+        · intro e; rw [← e, hinv]
+        · intro e; rw [← e, hinv]
+      simp only [e, sub_self, mul_zero] at this
+      linarith
+    by_cases h0 : ∀ i, b i = 0
+    · left; intro i; rw [h0, h0]
+    · push Not at h0
+      obtain ⟨i, hi⟩ := h0
+      have hii := h2 i (f i)
+      rw [hinv] at hii
+      rcases hb i with e | e | e
+      · exact absurd e hi
+      · rcases hb (f i) with e' | e' | e'
+        · rw [e, e'] at hii; norm_num at hii
+        · left; intro j; have := h2 i j; rw [e, e'] at this; linarith
+        · right; intro j; have := h2 i j; rw [e, e'] at this; linarith
+      · rcases hb (f i) with e' | e' | e'
+        · rw [e, e'] at hii; norm_num at hii
+        · right; intro j; have := h2 i j; rw [e, e'] at this; linarith
+        · left; intro j; have := h2 i j; rw [e, e'] at this; linarith
+  · right
+    push Not at hinv
+    obtain ⟨i0, hi0⟩ := hinv
+    obtain ⟨k1, k2, k3⟩ := key i0 hi0
+    refine ⟨fun v hv => ?_, fun v hv => ?_⟩
+    · by_contra hne
+      exact (key v hne).1 hv
+    · have hmov : f (f v) ≠ v := by
+        intro hfix
+        have e : ∀ w, (f w = v) ↔ (f v = w) := by
+          intro w
+          constructor
+          · intro e; exact f.injective (hfix.trans e.symm)
+          · intro e; rw [← e, hfix]
+        have t1 := h v i0
+        have t2 := h v (f i0)
+        simp only [e, sub_self, mul_zero] at t1 t2
+        rw [k3] at t2
+        rcases hb i0 with e1 | e1 | e1 <;> rcases hb (f i0) with e2 | e2 | e2 <;>
+          rcases hb v with e3 | e3 | e3 <;> rcases hb (f v) with e4 | e4 | e4 <;>
+          rw [e1, e2, e3, e4] at t1 t2 <;> first | omega | exact hv e3 | exact k1 e1 | exact k2 e2
+      obtain ⟨-, m2, m3⟩ := key v hmov
+      exact ⟨m2, m3⟩
+
+/-- TRANSPORT of `b` through a card map at `x ∈ A`: the `b ∘ f`-weighted neighbourhood sum in `G`
+at `v ≠ x` is `q a(f v) + μ b(f v)`, with `μ` the constant of `switch_eigen`. -/
+theorem transport_b {n : ℕ} (G K : SimpleGraph (Fin n)) (a b : Fin n → ℤ)
+    (hs : BiSwitch G K a b) (hb : WalkOrth G (fun v => (b v : ℚ))) (x : Fin n) (hx : a x ≠ 0)
+    (f : Equiv.Perm (Fin n)) (hf : IsCardMap G K x f) (μ : ℚ)
+    (hμ : ∀ w, (adjQ G).mulVec (fun v => (b v : ℚ)) w = - half b * a w + μ * b w)
+    (v : Fin n) (hv : v ≠ x) :
+    (adjQ G).mulVec (fun w => (b (f w) : ℚ)) v = half b * a (f v) + μ * b (f v) := by
+  have hbx : b x = 0 := (hs.2.2.1 x).resolve_left hx
+  have h0 := walk_sum hb
+  have hsq := sum_sq hs.2.1 h0
+  have hfx : f v ≠ x := fun c => hv (f.injective (c.trans hf.1.symm))
+  have hab : ∑ w, (a w : ℚ) * b w = 0 := Finset.sum_eq_zero fun w _ => by
+    rcases hs.2.2.1 w with h | h <;> simp [h]
+  have hK : (cardMat K x).mulVec (fun v => (b v : ℚ)) (f v) = half b * a (f v) + μ * b (f v) := by
+    rw [cardMat_mulVec K x _ (by simp [hbx]), ite_eq_right hfx]
+    have : (adjQ K).mulVec (fun v => (b v : ℚ)) (f v) = (adjQ G).mulVec (fun v => (b v : ℚ)) (f v)
+        + a (f v) * (∑ w, (b w : ℚ) * b w) + b (f v) * (∑ w, (a w : ℚ) * b w) := by
+      simp only [Matrix.mulVec, dotProduct, Finset.mul_sum, ← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun w _ => by rw [biSwitch_mat hs (f v) w]; ring
+    rw [this, hμ, hsq, hab]; ring
+  have hKf : (cardMat K x).mulVec (fun v => (b v : ℚ)) (f v)
+      = (cardMat G x).mulVec (fun v => (b (f v) : ℚ)) v := by
+    simp only [Matrix.mulVec, dotProduct]
+    rw [← Equiv.sum_comp f]
+    exact Finset.sum_congr rfl fun w _ => by rw [cardMat_map hf]
+  rw [← hK, hKf, cardMat_mulVec G x _ (by simp [hf.1, hbx]), ite_eq_right hv]
+
+/-- The obligation `TwoTwoCardMaps` of `Close.lean`, together with the transport identity. -/
+theorem twoTwo_shape {n : ℕ} (G K : SimpleGraph (Fin n)) (a b : Fin n → ℤ) (hc : CorankTwo n G)
+    (hs : BiSwitch G K a b) (hne : K ≠ G) (ha : WalkOrth G (fun v => (a v : ℚ)))
+    (hb : WalkOrth G (fun v => (b v : ℚ))) (h2a : 2 ≤ {v | a v = 1}.ncard)
+    (h2b : {v | b v = 1}.ncard = 2) (x : Fin n) (hx : a x ≠ 0)
+    (f : Equiv.Perm (Fin n)) (hf : IsCardMap G K x f) :
+    (∀ v, b v = 0 → f (f v) = v) ∧ (∀ v, b v ≠ 0 → b (f v) ≠ 0 ∧ b (f (f v)) = - b v) ∧
+      (∀ v, v ≠ x → a v ≠ 0 → a (f v) = 0 ∧ b (f v) = 0) := by
+  classical
+  have hbx : b x = 0 := (hs.2.2.1 x).resolve_left hx
+  have h0 := walk_sum hb
+  have hq := (half_pos hs.2.1 h0 (biSwitch_ne hs hne).2).ne'
+  have hhalf : (half b : ℤ) = 2 := by unfold half; rw [h2b]; rfl
+  have hhalfQ : (half b : ℚ) = 2 := by unfold half; rw [h2b]; rfl
+  obtain ⟨μ, hμ⟩ := switch_eigen hc hs hne ha hb
+  have htr := transport_b G K a b hs hb x hx f hf μ hμ
+  have hsym : ∀ i j, (2 : ℤ) * ((if f i = j then 1 else 0) - (if f j = i then 1 else 0))
+      = b (f i) * b j - b (f j) * b i := by
+    intro i j
+    rw [← hhalf]
+    exact card_symm_int G K a b hc hs hne ha hb x hx f hf i j
+  rcases shape_of_symm f b hs.2.1 hsym with ⟨hff, hsign⟩ | ⟨s1, s2⟩
+  · exfalso
+    rcases hsign with h | h
+    · have key : ∀ v, v ≠ x → (a (f v) : ℚ) = - a v := by
+        intro v hv
+        have e := htr v hv
+        simp only [h] at e
+        rw [hμ v] at e
+        have : (half b : ℚ) * (a (f v) + a v) = 0 := by linear_combination -e
+        have := (mul_eq_zero.mp this).resolve_left hq
+        linarith
+      have s0 := walk_sum ha
+      have s1 : ∑ v, (a (f v) : ℚ) = 0 := by
+        rw [Equiv.sum_comp f (fun v => (a v : ℚ))]; exact s0
+      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ x)] at s0 s1
+      rw [Finset.sum_congr rfl fun v hv => key v (Finset.ne_of_mem_erase hv),
+        Finset.sum_neg_distrib, hf.1] at s1
+      apply hx
+      have : (a x : ℚ) = 0 := by linarith
+      exact_mod_cast this
+    · have hkeep : ∀ v, v ≠ x → a (f v) = a v := by
+        intro v hv
+        have e := htr v hv
+        have hneg : (fun v => (b (f v) : ℚ)) = - (fun v => (b v : ℚ)) := by
+          ext v; simp [h]
+        rw [hneg, Matrix.mulVec_neg, Pi.neg_apply, hμ v, h] at e
+        push_cast at e
+        have : (half b : ℚ) * (a (f v) - a v) = 0 := by linear_combination -e
+        have := (mul_eq_zero.mp this).resolve_left hq
+        have : (a (f v) : ℚ) = a v := by linarith
+        exact_mod_cast this
+      exact not_iso_of_two_two G K a b hc hs hne ha hb h2a (by omega)
+        (iso_of_card_map G K a b hc hs hne ha hb x hx f hf h hkeep)
+  · refine ⟨s1, s2, fun v hv hav => ?_⟩
+    have hbv : b v = 0 := (hs.2.2.1 v).resolve_left hav
+    -- the support of `b` is kept in both directions
+    have hsupp : ∀ w, b w = 0 → b (f w) = 0 := by
+      intro w hw
+      by_contra hne'
+      have := (s2 (f w) hne').1
+      rw [s1 w hw] at this
+      exact this hw
+    have hbf : b (f v) = 0 := hsupp v hbv
+    refine ⟨?_, hbf⟩
+    -- the two sums of `b ∘ f` over the classes of `b` vanish
+    have hS : ∑ w, (b w : ℚ) * b (f w) = 0 := by
+      have e1 : ∑ w, (b (f w) : ℚ) * b (f (f w)) = ∑ w, (b w : ℚ) * b (f w) :=
+        Equiv.sum_comp f (fun w => (b w : ℚ) * b (f w))
+      have e2 : ∑ w, (b (f w) : ℚ) * b (f (f w)) = - ∑ w, (b w : ℚ) * b (f w) := by
+        rw [← Finset.sum_neg_distrib]
+        refine Finset.sum_congr rfl fun w _ => ?_
+        by_cases hw : b w = 0
+        · rw [hsupp w hw, hw]; simp
+        · rw [(s2 w hw).2]; push_cast; ring
+      linarith
+    have hT : ∑ w, (b (f w) : ℚ) = 0 := by
+      rw [Equiv.sum_comp f (fun w => (b w : ℚ))]; exact h0
+    have e := htr v hv
+    have hterm : ∀ w, adjQ G v w * (b (f w) : ℚ)
+        = (1 / 2) * (b (f w) : ℚ) - (a v : ℚ) / 2 * ((b w : ℚ) * b (f w)) := by
+      intro w
+      by_cases hw : b w = 0
+      · rw [hsupp w hw, hw]; simp
+      · have hne0 : a v * b w + b v * a w ≠ 0 := by
+          rw [hbv, zero_mul, add_zero]; exact mul_ne_zero hav hw
+        have h45 := (hs.2.2.2.2 v w hne0).1
+        rw [hbv, zero_mul, add_zero] at h45
+        have hadj : adjQ G v w = (1 - (a v : ℚ) * b w) / 2 := by
+          by_cases hG : G.Adj v w
+          · rw [adjQ_one hG]
+            have := h45.mp hG
+            have : (a v : ℚ) * b w = -1 := by exact_mod_cast this
+            rw [this]; norm_num
+          · rw [adjQ_zero hG]
+            have : a v * b w = 1 := by
+              rcases hs.1 v with h' | h' | h' <;> rcases hs.2.1 w with h'' | h'' | h'' <;>
+                rw [h', h''] at h45 hne0 ⊢ <;> simp_all
+            have : (a v : ℚ) * b w = 1 := by exact_mod_cast this
+            rw [this]; norm_num
+        rw [hadj]
+        have hbb : (b w : ℚ) * b w = 1 := by
+          rcases hs.2.1 w with h'' | h'' | h'' <;> rw [h''] <;> simp_all
+        ring
+    have hzero : (adjQ G).mulVec (fun w => (b (f w) : ℚ)) v = 0 := by
+      simp only [Matrix.mulVec, dotProduct]
+      rw [Finset.sum_congr rfl fun w _ => hterm w, Finset.sum_sub_distrib, ← Finset.mul_sum,
+        ← Finset.mul_sum, hS, hT]
+      ring
+    rw [hzero, hbf] at e
+    have : (half b : ℚ) * (a (f v)) = 0 := by push_cast at e; linarith
+    have := (mul_eq_zero.mp this).resolve_left hq
+    exact_mod_cast this
+
+/-- `TwoTwoCardMaps` holds. -/
+theorem twoTwoCardMaps : TwoTwoCardMaps := by
+  intro n G K a b hc hs hne ha hb h2a h2b x hx f hf
+  exact twoTwo_shape G K a b hc hs hne ha hb h2a h2b x hx f hf
+
+end Recon.Scratch.R90R
+
+#print axioms Recon.Scratch.R90R.card_symm_int
+#print axioms Recon.Scratch.R90R.shape_of_symm
+#print axioms Recon.Scratch.R90R.twoTwoCardMaps

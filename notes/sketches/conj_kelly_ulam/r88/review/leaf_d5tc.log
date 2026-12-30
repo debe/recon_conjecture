@@ -1,0 +1,30 @@
+borg schedule: J3082 queued 2 CPU 1024 MiB
+borg schedule: J3082 running 2 CPU 1024 MiB backend="affinity"
+pair cards 465 types 208
+half-pure conjunct violated at degrees [8, 9, 10, 13, 14, 15, 20, 24] (class True => off leaf)
+PR form1 pair ('ta', 'x0') form2 ('ta', 'tc')
+moved part tau-rigid True M connected False fixed 5 moved 26
+quotient rigid after deleting orbit: ['ta', 'tc', 'x0', 'x1', 'x2', 'y0', 'y1', 'y2', 'w', 'v', 'qal', 'qbe', 'qga', 'fp', 'f', 'z', 'e0', 'e1']
+  hole ta widow removal-unique True odd inverted kappa 3 only id False parity ok False 
+  hole tc widow removal-unique True odd inverted kappa 3 only id False parity ok False 
+  hole x0 widow removal-unique True odd inverted kappa 1 only id True parity ok True -> pinned class
+  hole x1 widow removal-unique True odd inverted kappa 1 only id True parity ok True -> pinned class
+  hole x2 widow removal-unique True odd inverted kappa 1 only id True parity ok True -> pinned class
+  hole y0 widow removal-unique True odd inverted kappa 1 only id True parity ok True -> pinned class
+  hole y1 widow removal-unique True odd inverted kappa 1 only id True parity ok True -> pinned class
+  hole y2 widow removal-unique True odd inverted kappa 1 only id True parity ok True -> pinned class
+  hole w widow removal-unique True odd inverted kappa 1 only id True parity ok True -> pinned class
+  hole v widow removal-unique True odd inverted kappa 1 only id True parity ok True -> pinned class
+  hole qal widow removal-unique True odd inverted kappa 1 only id True parity ok True -> pinned class
+  hole qbe widow removal-unique True odd inverted kappa 1 only id True parity ok True -> pinned class
+  hole qga widow removal-unique False odd inverted kappa 1 only id True parity ok True 
+  q-class: fixed fp -> off leaf
+  q-class: fixed f -> off leaf
+  q-class: fixed z -> off leaf
+  q-class: fixed e0 -> off leaf
+  q-class: fixed e1 -> off leaf
+edges of M 19 tied noncut Q 0 of them fractionally blind everywhere 0
+witness Q: cards NOT fractionally isomorphic at ['x0', 'tx0', 'x1', 'tx1', 'x2', 'tx2', 'y0', 'ty0', 'y1', 'ty1', 'y2', 'ty2', 'w', 'tw', 'v', 'tv']
+M: pairs 13 edges 19 cycles 209 Q-odd cycles (len,sign): {(6, 1): 4, (8, -1): 20, (7, -1): 17, (7, 1): 17, (5, -1): 4, (8, 1): 20, (5, 1): 4, (9, -1): 6, (6, -1): 4, (9, 1): 6}
+borg schedule: J3082 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J3082 finished status=0 wall_ms=6112

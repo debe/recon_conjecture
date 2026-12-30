@@ -1,0 +1,15 @@
+n = 26  edges = 134  pairs = 12  fixed = 2  deg min/max = 5/18  window [2, n-3]: True
+diam G = 2  diam complement = 2  (None = disconnected)
+tau-orbits: 14  rank of walk + degree-class span: 14  H1: True
+M: 12 pairs, 8 edges: [('a', 'r1'), ('a', 'r2'), ('a', 'r3'), ('a', 'r4'), ('b', 'r1'), ('b', 'r2'), ('b', 'r3'), ('b', 'r4')]
+Q = [('a', 'r1'), ('a', 'r2')]  Q is a cut: False
+walk ties (diag B^k = diag (B^Q)^k, k <= pairs + 1): hold
+blind holes (8 of 26, beta = 0.3077): ['y1al', "y1al'", 'y1be', "y1be'", 'y2al', "y2al'", 'y2be', "y2be'"]
+   fixed blind: []  pair-vertex blind: ['y1al', "y1al'", 'y1be', "y1be'", 'y2al', "y2al'", 'y2be', "y2be'"]
+K iso G: False
+Q-odd cycles of M up to length 8: 4;  M-pairs with both vertices blind: []
+   best blind share on a Q-odd cycle: 0 on ['a', 'r1', 'b', 'r3']
+
+real	0m0,137s
+user	0m0,127s
+sys	0m0,012s

@@ -1,0 +1,6 @@
+types of c0 (at z): 42  types of c2 (at i): 16
+closed tables tested after pruning: 2048  consistent: 0
+
+real	1m15,861s
+user	1m15,842s
+sys	0m0,010s

@@ -1,0 +1,13 @@
+Recon/Scratch/r89_noh1/CorankTwo.lean:60:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/r89_noh1/CorankTwo.lean:60:20: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+'Recon.Scratch.R89N.iso_of_rigid_hub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R89N.involution_of_reflection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R89N.split_corankTwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R89N.commutant_involution' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0

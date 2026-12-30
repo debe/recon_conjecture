@@ -1,0 +1,188 @@
+import Mathlib
+import Recon.Basic
+import Recon.Scratch.r89_noh1.CorankTwo
+import Recon.Scratch.r90_corank.build.NormalForm
+
+/-! r90 REVIEW (scratch). Helpers copied from `close/Close.lean`; `iso_of_card_map` keeps the map.
+New: `no_card_map`, `sizes_le_two`. -/
+
+namespace Recon.Scratch.R90V
+open SimpleGraph Matrix Recon.Scratch.R89N Recon.Scratch.R90B
+
+/-- `A_K a = p b + μ a` once `A_G a = - p b + μ a`. -/
+lemma eigen_K {n : ℕ} {G K : SimpleGraph (Fin n)} {a b : Fin n → ℤ} (hs : BiSwitch G K a b)
+    (ha : WalkOrth G (fun v => (a v : ℚ))) (μ : ℚ)
+    (hμ : ∀ w, (adjQ G).mulVec (fun v => (a v : ℚ)) w = - half a * b w + μ * a w) (w : Fin n) :
+    (adjQ K).mulVec (fun v => (a v : ℚ)) w = half a * b w + μ * a w := by
+  have hsq := sum_sq hs.1 (walk_sum ha)
+  have hab : ∀ u, (b u : ℚ) * a u = 0 := by
+    intro u
+    rcases hs.2.2.1 u with h | h <;> rw [h] <;> simp
+  have e : (adjQ K).mulVec (fun v => (a v : ℚ)) w
+      = (adjQ G).mulVec (fun v => (a v : ℚ)) w + (a w : ℚ) * ∑ u, (b u : ℚ) * a u
+        + (b w : ℚ) * ∑ u, (a u : ℚ) * a u := by
+    simp only [Matrix.mulVec, dotProduct]
+    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun u _ => ?_
+    rw [biSwitch_mat hs]
+    ring
+  rw [e, hμ w, hsq, Finset.sum_congr rfl fun u _ => hab u]
+  simp
+  ring
+
+lemma adjQ_eq_iff {n : ℕ} {G K : SimpleGraph (Fin n)} {v w v' w' : Fin n} :
+    adjQ K v' w' = adjQ G v w ↔ (K.Adj v' w' ↔ G.Adj v w) := by
+  by_cases hG : G.Adj v w <;> by_cases hK : K.Adj v' w'
+  · simp [adjQ_one hG, adjQ_one hK, hG, hK]
+  · simp [adjQ_one hG, adjQ_zero hK, hG, hK]
+  · simp [adjQ_zero hG, adjQ_one hK, hG, hK]
+  · simp [adjQ_zero hG, adjQ_zero hK, hG, hK]
+
+/-- CLOSING STEP.  A card map at `x ∈ supp a` that flips `b` and keeps `a` off `x` extends, by
+`x ↦ x`, to an isomorphism `G ≃g K`. -/
+theorem iso_of_card_map {n : ℕ} (G K : SimpleGraph (Fin n)) (a b : Fin n → ℤ) (hc : CorankTwo n G)
+    (hs : BiSwitch G K a b) (hne : K ≠ G) (ha : WalkOrth G (fun v => (a v : ℚ)))
+    (hb : WalkOrth G (fun v => (b v : ℚ))) (x : Fin n) (hx : a x ≠ 0) (f : Equiv.Perm (Fin n))
+    (hf : IsCardMap G K x f) (hflip : ∀ v, b (f v) = - b v)
+    (hkeep : ∀ v, v ≠ x → a (f v) = a v) : ∃ φ : G ≃g K, ∀ v, φ v = f v := by
+  obtain ⟨μ, hμ⟩ := switch_eigen hc (biSwitch_symm hs) hne hb ha
+  have hK := eigen_K hs ha μ hμ
+  have key : ∀ v, v ≠ x → adjQ K (f v) x = adjQ G v x := by
+    intro v hv
+    have h1 := hK (f v)
+    have h2 := hμ v
+    have e : (adjQ K).mulVec (fun v => (a v : ℚ)) (f v)
+        = (adjQ G).mulVec (fun v => (a v : ℚ)) v + (adjQ K (f v) x - adjQ G v x) * a x := by
+      simp only [Matrix.mulVec, dotProduct]
+      rw [← Equiv.sum_comp f (fun u => adjQ K (f v) u * (a u : ℚ))]
+      have t : ∀ u, adjQ K (f v) (f u) * (a (f u) : ℚ)
+          = adjQ G v u * (a u : ℚ) + (if u = x then (adjQ K (f v) x - adjQ G v x) * a x else 0) := by
+        intro u
+        by_cases hu : u = x
+        · subst hu; rw [hf.1]; simp only [ite_true]; ring
+        · simp only [hu, ite_false, add_zero]; rw [hkeep u hu, adjQ_eq_iff.mpr (hf.2 v u hv hu)]
+      rw [Finset.sum_congr rfl fun u _ => t u, Finset.sum_add_distrib, Finset.sum_ite_eq']
+      simp
+    rw [e, h2, hflip v, hkeep v hv] at h1
+    have hx' : (a x : ℚ) ≠ 0 := by exact_mod_cast hx
+    have h3 : (adjQ K (f v) x - adjQ G v x) * a x = 0 := by push_cast at h1; linarith
+    have h4 := (mul_eq_zero.mp h3).resolve_right hx'
+    linarith
+  have sG : ∀ v w, adjQ G v w = adjQ G w v := fun v w => (congrFun (congrFun (adjQ_symm G) v) w).symm
+  have sK : ∀ v w, adjQ K v w = adjQ K w v := fun v w => (congrFun (congrFun (adjQ_symm K) v) w).symm
+  refine ⟨⟨f, ?_⟩, fun _ => rfl⟩
+  intro v w
+  change K.Adj (f v) (f w) ↔ G.Adj v w
+  by_cases hv : v = x
+  · by_cases hw : w = x
+    · rw [hv, hw]; simp
+    · rw [hv, hf.1, ← adjQ_eq_iff, sK, sG]; exact key w hw
+  · by_cases hw : w = x
+    · rw [hw, hf.1, ← adjQ_eq_iff]; exact key v hv
+    · exact hf.2 v w hv hw
+
+/-- `A_K y = A_G y` for `y` orthogonal to both switch vectors. -/
+lemma mulVec_K {n : ℕ} {G K : SimpleGraph (Fin n)} {a b : Fin n → ℤ} (hs : BiSwitch G K a b)
+    (y : Fin n → ℚ) (h1 : ∑ u, (a u : ℚ) * y u = 0) (h2 : ∑ u, (b u : ℚ) * y u = 0) :
+    (adjQ K).mulVec y = (adjQ G).mulVec y := by
+  ext v
+  have e : (adjQ K).mulVec y v
+      = (adjQ G).mulVec y v + (a v : ℚ) * ∑ u, (b u : ℚ) * y u + (b v : ℚ) * ∑ u, (a u : ℚ) * y u := by
+    simp only [Matrix.mulVec, dotProduct]
+    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun u _ => ?_
+    rw [biSwitch_mat hs]
+    ring
+  rw [e, h1, h2]; simp
+
+/-- The two graphs have the same walk vectors. -/
+lemma walk_K {n : ℕ} {G K : SimpleGraph (Fin n)} {a b : Fin n → ℤ} (hs : BiSwitch G K a b)
+    (ha : WalkOrth G (fun v => (a v : ℚ))) (hb : WalkOrth G (fun v => (b v : ℚ))) (k : ℕ) :
+    (adjQ K ^ k).mulVec (fun _ => (1 : ℚ)) = (adjQ G ^ k).mulVec (fun _ => 1) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [pow_succ', ← Matrix.mulVec_mulVec, ih, pow_succ', ← Matrix.mulVec_mulVec]
+    exact mulVec_K hs _ (ha k) (hb k)
+
+/-- An isomorphism carries walk vectors to walk vectors. -/
+lemma walk_iso {n : ℕ} {G K : SimpleGraph (Fin n)} (φ : G ≃g K) (k : ℕ) (v : Fin n) :
+    (adjQ K ^ k).mulVec (fun _ => (1 : ℚ)) (φ v) = (adjQ G ^ k).mulVec (fun _ => 1) v := by
+  induction k generalizing v with
+  | zero => simp
+  | succ k ih =>
+    rw [pow_succ', ← Matrix.mulVec_mulVec, pow_succ', ← Matrix.mulVec_mulVec]
+    simp only [Matrix.mulVec, dotProduct]
+    rw [← Equiv.sum_comp φ.toEquiv]
+    refine Finset.sum_congr rfl fun u _ => ?_
+    have h1 : adjQ K (φ v) (φ.toEquiv u) = adjQ G v u := adjQ_eq_iff.mpr φ.map_rel_iff'
+    have h2 := ih u
+    simp only [Matrix.mulVec, dotProduct] at h2
+    rw [h1]
+    congr 1
+
+/-- A card isomorphism gives a card map. -/
+lemma exists_cardMap {n : ℕ} (G K : SimpleGraph (Fin n)) (x : Fin n)
+    (g : Recon.card G x ≃g Recon.card K x) : ∃ f : Equiv.Perm (Fin n), IsCardMap G K x f := by
+  classical
+  let e : Equiv.Perm {v : Fin n // v ∈ ({x}ᶜ : Set (Fin n))} := g.toEquiv
+  refine ⟨Equiv.Perm.ofSubtype e, ?_, ?_⟩
+  · exact Equiv.Perm.ofSubtype_apply_of_not_mem e (by simp)
+  · intro v w hv hw
+    have mv : v ∈ ({x}ᶜ : Set (Fin n)) := by simpa using hv
+    have mw : w ∈ ({x}ᶜ : Set (Fin n)) := by simpa using hw
+    rw [Equiv.Perm.ofSubtype_apply_of_mem e mv, Equiv.Perm.ofSubtype_apply_of_mem e mw]
+    exact g.map_rel_iff' (a := ⟨v, mv⟩) (b := ⟨w, mw⟩)
+
+
+/-- For `|B⁺| ≥ 3` there is no card map at any vertex of `A`, whatever `|A⁺|` is. -/
+theorem no_card_map {n : ℕ} (G K : SimpleGraph (Fin n)) (a b : Fin n → ℤ) (hc : CorankTwo n G)
+    (hs : BiSwitch G K a b) (hne : K ≠ G) (ha : WalkOrth G (fun v => (a v : ℚ)))
+    (hb : WalkOrth G (fun v => (b v : ℚ))) (h3b : 3 ≤ {v | b v = 1}.ncard) (x : Fin n)
+    (hx : a x ≠ 0) (f : Equiv.Perm (Fin n)) (hf : IsCardMap G K x f) : False := by
+  obtain ⟨-, hflip, hkeep⟩ := card_maps G K a b hc hs hne ha hb x hx h3b f hf
+  obtain ⟨φ, hφ⟩ := iso_of_card_map G K a b hc hs hne ha hb x hx f hf hflip hkeep
+  obtain ⟨w1, w2, w3, m1, m2, m3, h12, h13, h23⟩ :=
+    (Set.two_lt_ncard_iff (Set.toFinite _)).mp (by omega : 2 < {w | b w = 1}.ncard)
+  have b1 : b w1 = 1 := m1
+  have b2 : b w2 = 1 := m2
+  have hd : WalkOrth G (fun w => (if w = φ w1 then (1 : ℚ) else 0) - (if w = w1 then 1 else 0)) := by
+    intro k
+    have e : (fun w => (if w = φ w1 then (1 : ℚ) else 0) - (if w = w1 then 1 else 0)) ⬝ᵥ
+        (adjQ G ^ k).mulVec (fun _ => 1)
+        = (adjQ G ^ k).mulVec (fun _ => (1 : ℚ)) (φ w1) - (adjQ G ^ k).mulVec (fun _ => 1) w1 := by
+      simp only [dotProduct, sub_mul, ite_mul, one_mul, zero_mul, Finset.sum_sub_distrib,
+        Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    rw [e, ← walk_K hs ha hb k, walk_iso φ k w1, walk_K hs ha hb k, sub_self]
+  obtain ⟨α, β, e⟩ := switch_span hc hs hne ha hb hd
+  have ne1 : w1 ≠ φ w1 := by
+    intro h; have := hflip w1; rw [← hφ, ← h, b1] at this; norm_num at this
+  have ne2 : w2 ≠ φ w1 := by
+    intro h; have := hflip w1; rw [← hφ, ← h, b1, b2] at this; norm_num at this
+  have a1 : a w1 = 0 := (hs.2.2.1 w1).resolve_right (by rw [b1]; norm_num)
+  have a2 : a w2 = 0 := (hs.2.2.1 w2).resolve_right (by rw [b2]; norm_num)
+  have e1 := e w1
+  have e2 := e w2
+  simp [ne1, a1, b1] at e1
+  simp [ne2, h12.symm, a2, b2] at e2
+  rw [← e2] at e1
+  norm_num at e1
+
+/-- An aligned pair with `K ≠ G` in walk corank two has both switched classes of size at most two. -/
+theorem sizes_le_two {n : ℕ} (G K : SimpleGraph (Fin n)) (a b : Fin n → ℤ) (hc : CorankTwo n G)
+    (hg : ∀ x, Nonempty (Recon.card G x ≃g Recon.card K x))
+    (hs : BiSwitch G K a b) (hne : K ≠ G) (ha : WalkOrth G (fun v => (a v : ℚ)))
+    (hb : WalkOrth G (fun v => (b v : ℚ))) :
+    {v | a v = 1}.ncard ≤ 2 ∧ {v | b v = 1}.ncard ≤ 2 := by
+  obtain ⟨⟨x, hx⟩, y, hy⟩ := biSwitch_ne hs hne
+  constructor
+  · by_contra h
+    obtain ⟨f, hf⟩ := exists_cardMap G K y (hg y).some
+    exact no_card_map G K b a hc (biSwitch_symm hs) hne hb ha (by omega) y hy f hf
+  · by_contra h
+    obtain ⟨f, hf⟩ := exists_cardMap G K x (hg x).some
+    exact no_card_map G K a b hc hs hne ha hb (by omega) x hx f hf
+
+end Recon.Scratch.R90V
+
+#print axioms Recon.Scratch.R90V.sizes_le_two

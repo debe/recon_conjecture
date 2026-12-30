@@ -1,0 +1,4 @@
+('phi', 'psi', 'chi') consistent (i under chi, j under chi, z under phi): [('Lb+', 'Lb+', 'La+')]
+('phi', 'chi') consistent (i under chi, j under chi, z under phi): [('La+', 'Lb+', 'La+'), ('Lb+', 'Lb+', 'La+')]
+('psi', 'chi') consistent (i under chi, j under chi, z under phi): [('Lb+', 'La+', 'La+'), ('Lb+', 'La+', 'La-'), ('Lb+', 'Lb+', 'La+'), ('Lb+', 'Lb+', 'La-')]
+('phi', 'psi') consistent (i under chi, j under chi, z under phi): [('La+', 'La+', 'La+'), ('La+', 'La+', 'La-'), ('La+', 'Lb+', 'La+'), ('La+', 'Lb+', 'La-'), ('La-', 'La+', 'La+'), ('La-', 'La+', 'La-'), ('La-', 'Lb+', 'La+'), ('La-', 'Lb+', 'La-'), ('Lb+', 'La+', 'La+'), ('Lb+', 'La+', 'La-'), ('Lb+', 'Lb+', 'La+'), ('Lb+', 'Lb+', 'La-'), ('Lb-', 'La+', 'La+'), ('Lb-', 'La+', 'La-'), ('Lb-', 'Lb+', 'La+'), ('Lb-', 'Lb+', 'La-')]

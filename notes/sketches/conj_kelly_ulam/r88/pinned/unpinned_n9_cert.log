@@ -1,0 +1,7 @@
+f : K - u -> G - u isomorphism: True
+f : G - u -> K - u isomorphism: False
+hole 6 widow 5 image b = 7 (tau b = 8 ) c = 8  pinned: False
+a, b twins in G - u: False
+matching neighbours of the hole pair: [1, 3, 7, 8]
+tears off {u, a, c, tau c}: [1, 2, 3, 4]
+K == G as labelled graphs: False

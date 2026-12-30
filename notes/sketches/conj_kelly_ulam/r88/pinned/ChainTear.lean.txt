@@ -1,0 +1,426 @@
+import Mathlib
+
+/-!
+Round 88, line PINNED.  Local compiler artifact; NOT a checked result.
+
+**Chain tear.**  `τ` is an involution preserving `G` and `K`, `K` is a local twist of `G` along
+`τ`, `u` is a moved hole with widow `a = τ u`, and `f : K - u → G - u` is ONE card map.  Put
+`b = f a` (the image of the widow) and `c = f⁻¹ a`.  A card map can commute with `τ` at most off
+the four points `u, a, c, τ c`; if it does, and `f (τ c) = τ b` (which is automatic when `b` is
+moved by `τ`, see `chain_shape`), then `swap a b ∘ f` is an isomorphism `K → G`
+(`chain_core`, `chain_tear_iso`).
+
+Contrapositive (`unpinned_tear`): if `K ≇ G`, every card map at a moved hole whose widow image is
+moved by `τ` fails to commute with `τ` at some point off `{u, a, c, τ c}`.  For a pinned map
+(`c = a`) this is round 84's `one_card_tear`; for an unpinned map round 84's statement is empty
+(the point `c` is a tear for free), and this is the statement with content.
+
+No H1, no deck, no matching neighbour, no finiteness beyond `Fintype` (one degree count at the
+widow).  The hypothesis that the widow image is moved by `τ` is essential: it fails at every
+blind hole of round 88's `tc_witness` (line MOSTBLIND), where the widow goes to a `τ`-fixed vertex.
+-/
+
+namespace Recon.Scratch.R88Pinned
+
+open SimpleGraph
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+/-- `K` is a local twist of `G` along `τ` (round 41; verbatim from rounds 84 and 87, any vertex
+type). -/
+def LocalTwist (G K : SimpleGraph V) (τ : Equiv.Perm V) : Prop :=
+  ∀ a b, ((K.Adj a b ↔ G.Adj a b) ∧ (K.Adj a (τ b) ↔ G.Adj a (τ b))) ∨
+    ((K.Adj a b ↔ G.Adj a (τ b)) ∧ (K.Adj a (τ b) ↔ G.Adj a b))
+
+open Classical in
+/-- Indicator of a proposition, as an integer. -/
+noncomputable def ind (P : Prop) : ℤ := if P then 1 else 0
+
+lemma ind_congr {P Q : Prop} (h : P ↔ Q) : ind P = ind Q := by
+  have e : P = Q := propext h
+  subst e; rfl
+
+lemma ind_inj {P Q : Prop} (h : ind P = ind Q) : (P ↔ Q) := by
+  unfold ind at h
+  by_cases hP : P <;> by_cases hQ : Q <;> simp_all
+
+lemma ind_false {P : Prop} (h : ¬ P) : ind P = 0 := by
+  unfold ind; simp [h]
+
+omit [DecidableEq V] in
+/-- A local twist has the degrees of `G`. -/
+lemma twist_deg (G K : SimpleGraph V) (τ : Equiv.Perm V) (hLT : LocalTwist G K τ) (a : V) :
+    ∑ z, ind (K.Adj a z) = ∑ z, ind (G.Adj a z) := by
+  have h2 : ∀ H : SimpleGraph V, 2 * ∑ z, ind (H.Adj a z) =
+      ∑ z, (ind (H.Adj a z) + ind (H.Adj a (τ z))) := by
+    intro H
+    rw [Finset.sum_add_distrib, Equiv.sum_comp τ (fun z => ind (H.Adj a z))]
+    ring
+  have h : ∑ z, (ind (K.Adj a z) + ind (K.Adj a (τ z))) =
+      ∑ z, (ind (G.Adj a z) + ind (G.Adj a (τ z))) := by
+    refine Finset.sum_congr rfl (fun z _ => ?_)
+    rcases hLT a z with ⟨k1, k2⟩ | ⟨k1, k2⟩
+    · rw [ind_congr k1, ind_congr k2]
+    · rw [ind_congr k1, ind_congr k2, add_comm]
+  have hK := h2 K
+  have hG := h2 G
+  linarith
+
+omit [Fintype V] in
+/-- Two vertices with the same neighbours off a hole `u` can be swapped in `G - u`. -/
+lemma swap_twins (G : SimpleGraph V) (a b u : V)
+    (T : ∀ z, z ≠ a → z ≠ b → z ≠ u → (G.Adj a z ↔ G.Adj b z)) (p q : V)
+    (hp : p ≠ u) (hq : q ≠ u) :
+    G.Adj (Equiv.swap a b p) (Equiv.swap a b q) ↔ G.Adj p q := by
+  by_cases hpa : p = a
+  · rw [hpa, Equiv.swap_apply_left]
+    by_cases hqa : q = a
+    · rw [hqa, Equiv.swap_apply_left]; simp
+    by_cases hqb : q = b
+    · rw [hqb, Equiv.swap_apply_right]; exact G.adj_comm _ _
+    rw [Equiv.swap_apply_of_ne_of_ne hqa hqb]; exact (T q hqa hqb hq).symm
+  by_cases hpb : p = b
+  · rw [hpb, Equiv.swap_apply_right]
+    by_cases hqa : q = a
+    · rw [hqa, Equiv.swap_apply_left]; exact G.adj_comm _ _
+    by_cases hqb : q = b
+    · rw [hqb, Equiv.swap_apply_right]; simp
+    rw [Equiv.swap_apply_of_ne_of_ne hqa hqb]; exact T q hqa hqb hq
+  rw [Equiv.swap_apply_of_ne_of_ne hpa hpb]
+  by_cases hqa : q = a
+  · rw [hqa, Equiv.swap_apply_left, G.adj_comm p b, G.adj_comm p a]
+    exact (T p hpa hpb hp).symm
+  by_cases hqb : q = b
+  · rw [hqb, Equiv.swap_apply_right, G.adj_comm p a, G.adj_comm p b]
+    exact T p hpa hpb hp
+  rw [Equiv.swap_apply_of_ne_of_ne hqa hqb]
+
+omit [Fintype V] [DecidableEq V] in
+/-- A map fixing the widow, commuting with `τ` off the hole pair and an isomorphism off the hole
+is an isomorphism (the second half of round 84's `one_card_c22`). -/
+lemma extend_hole (G K : SimpleGraph V) (τ : Equiv.Perm V) (hτ : ∀ v, τ (τ v) = v)
+    (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) (hK : ∀ x y, K.Adj (τ x) (τ y) ↔ K.Adj x y)
+    (u a : V) (ha : τ u = a) (hau : a ≠ u) (hua : K.Adj u a ↔ G.Adj u a)
+    (F : V → V) (hFu : F u = u) (hFa : F a = a)
+    (hFc : ∀ y, y ≠ u → y ≠ a → F (τ y) = τ (F y))
+    (hF : ∀ x y, x ≠ u → y ≠ u → (G.Adj (F x) (F y) ↔ K.Adj x y)) :
+    ∀ x y, G.Adj (F x) (F y) ↔ K.Adj x y := by
+  have hN : ∀ y, G.Adj u (F y) ↔ K.Adj u y := by
+    intro y
+    by_cases hy : y = u
+    · rw [hy, hFu]; simp
+    by_cases hy' : y = a
+    · rw [hy', hFa]; exact hua.symm
+    have hτy : τ y ≠ u := fun e => hy' (by rw [← ha, ← e, hτ])
+    have h1 := hF a (τ y) hau hτy
+    rw [hFa, hFc y hy hy'] at h1
+    have h2 := hG u (F y)
+    have h3 := hK u y
+    rw [ha] at h2 h3
+    exact h2.symm.trans (h1.trans h3)
+  intro x y
+  by_cases hx : x = u
+  · rw [hx, hFu]; exact hN y
+  by_cases hy : y = u
+  · rw [hy, hFu, G.adj_comm, K.adj_comm]; exact hN x
+  exact hF x y hx hy
+
+/-- **Chain tear, explicit points.**  `a = τ u` the widow, `b = f a`, `f c = a`, `f (τ c) = τ b`,
+and `f` commutes with `τ` off `u, a, c, τ c`.  Then `swap a b ∘ f : K → G` is an isomorphism.
+(The pinned case `b = a` is included.) -/
+theorem chain_core (G K : SimpleGraph V) (τ : Equiv.Perm V) (hτ : ∀ v, τ (τ v) = v)
+    (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) (hK : ∀ x y, K.Adj (τ x) (τ y) ↔ K.Adj x y)
+    (hLT : LocalTwist G K τ) (u a b c : V) (ha : τ u = a) (hau : a ≠ u)
+    (f : Equiv.Perm V) (hfu : f u = u)
+    (hf : ∀ x y, x ≠ u → y ≠ u → (G.Adj (f x) (f y) ↔ K.Adj x y))
+    (hb : f a = b) (hca : f c = a) (hch : f (τ c) = τ b)
+    (hc : ∀ z, z ≠ u → z ≠ a → z ≠ c → z ≠ τ c → f (τ z) = τ (f z)) :
+    ∀ x y, G.Adj (Equiv.swap a b (f x)) (Equiv.swap a b (f y)) ↔ K.Adj x y := by
+  have hτa : τ a = u := by rw [← ha, hτ]
+  have hua : K.Adj u a ↔ G.Adj u a := by
+    have h := hLT u u
+    rw [ha] at h
+    rcases h with ⟨_, h2⟩ | ⟨h1, h2⟩
+    · exact h2
+    · constructor
+      · intro h; exact absurd (h2.mp h) G.irrefl
+      · intro h; exact absurd (h1.mpr h) K.irrefl
+  have hbu : b ≠ u := by
+    intro e
+    apply hau
+    apply f.injective
+    rw [hb, hfu, e]
+  have hcu : c ≠ u := by
+    intro e
+    apply hau
+    rw [← hca, e, hfu]
+  by_cases hab : b = a
+  · -- pinned: `c = a`, the swap is trivial
+    have hcA : c = a := f.injective (by rw [hca, hb, hab])
+    have hsw : ∀ x, Equiv.swap a b (f x) = f x := by
+      intro x; rw [hab, Equiv.swap_self]; rfl
+    intro x y
+    rw [hsw, hsw]
+    refine extend_hole G K τ hτ hG hK u a ha hau hua f hfu (by rw [hb, hab]) ?_ hf x y
+    intro y hy hy'
+    exact hc y hy hy' (by rw [hcA]; exact hy') (by rw [hcA, hτa]; exact hy)
+  · -- unpinned
+    have hcA : c ≠ a := fun e => hab (hb.symm.trans ((congrArg f e.symm).trans hca))
+    have hτcu : τ c ≠ u := fun e => hcA (by rw [← ha, ← e, hτ])
+    have hτbu : τ b ≠ u := fun e => hab (by rw [← ha, ← e, hτ])
+    have hτba : τ b ≠ a := fun e => hbu (by rw [← hτa, ← e, hτ])
+    have hτbb : τ b ≠ b := by
+      intro e
+      have h1 : f (τ c) = f a := by rw [hch, e, hb]
+      have h2 : τ c = a := f.injective h1
+      exact hcu (by rw [← hτa, ← h2, hτ])
+    -- `a` and `b` have the same neighbours off `u, a, b, τ b`: transport through `f` and `τ`
+    have T' : ∀ z, z ≠ a → z ≠ b → z ≠ u → z ≠ τ b → (G.Adj a z ↔ G.Adj b z) := by
+      intro z hza hzb hzu hzτb
+      obtain ⟨y, rfl⟩ : ∃ y, f y = z := ⟨f.symm z, f.apply_symm_apply z⟩
+      have hyu : y ≠ u := fun e => hzu (by rw [e, hfu])
+      have hya : y ≠ a := fun e => hzb (by rw [e, hb])
+      have hyc : y ≠ c := fun e => hza (by rw [e, hca])
+      have hyτc : y ≠ τ c := fun e => hzτb (by rw [e, hch])
+      have hτyu : τ y ≠ u := fun e => hya (by rw [← ha, ← e, hτ])
+      have h1 := hf c y hcu hyu
+      rw [hca] at h1
+      have h2 := hf (τ c) (τ y) hτcu hτyu
+      rw [hch, hc y hyu hya hyc hyτc] at h2
+      exact h1.trans ((hK c y).symm.trans (h2.symm.trans (hG b (f y))))
+    -- the remaining neighbour `τ b`: one degree count at the widow
+    have hdeg : ind (G.Adj a (τ b)) = ind (G.Adj b (τ b)) := by
+      have S1 : ∑ z, (ind (G.Adj a z) - ind (G.Adj b z)) =
+          (ind (G.Adj a u) - ind (G.Adj b u)) + (ind (G.Adj a (τ b)) - ind (G.Adj b (τ b))) := by
+        have hsub : ∑ z ∈ ({a, b, u, τ b} : Finset V), (ind (G.Adj a z) - ind (G.Adj b z)) =
+            ∑ z, (ind (G.Adj a z) - ind (G.Adj b z)) := by
+          apply Finset.sum_subset (Finset.subset_univ _)
+          intro z _ hz
+          simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hz
+          rw [ind_congr (T' z hz.1 hz.2.1 hz.2.2.1 hz.2.2.2), sub_self]
+        rw [← hsub, Finset.sum_insert, Finset.sum_insert, Finset.sum_insert,
+          Finset.sum_singleton]
+        · rw [ind_false (G.irrefl : ¬ G.Adj a a), ind_false (G.irrefl : ¬ G.Adj b b),
+            ind_congr (G.adj_comm b a)]
+          ring
+        · simp only [Finset.mem_singleton]
+          exact Ne.symm hτbu
+        · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+          exact ⟨hbu, Ne.symm hτbb⟩
+        · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+          exact ⟨Ne.symm hab, hau, Ne.symm hτba⟩
+      have S2 : ∑ z, ind (G.Adj b z) =
+          ∑ y, ind (K.Adj a y) + (ind (G.Adj b u) - ind (K.Adj a u)) := by
+        rw [← Equiv.sum_comp f (fun z => ind (G.Adj b z))]
+        have hterm : ∀ y, ind (G.Adj b (f y)) = ind (K.Adj a y) +
+            (if y = u then ind (G.Adj b u) - ind (K.Adj a u) else 0) := by
+          intro y
+          by_cases hy : y = u
+          · rw [hy, hfu]; simp
+          · simp only [hy, ite_false, add_zero]
+            have h := hf a y hau hy
+            rw [hb] at h
+            exact ind_congr h
+        rw [Finset.sum_congr rfl (fun y _ => hterm y), Finset.sum_add_distrib]
+        simp
+      have S3 := twist_deg G K τ hLT a
+      have S4 : ind (K.Adj a u) = ind (G.Adj a u) :=
+        ind_congr (by rw [K.adj_comm, G.adj_comm]; exact hua)
+      have S5 : ind (G.Adj b u) = ind (G.Adj a (τ b)) := by
+        have h := hG b u
+        rw [ha] at h
+        exact ind_congr (h.symm.trans (G.adj_comm _ _))
+      have S6 : ∑ z, (ind (G.Adj a z) - ind (G.Adj b z)) =
+          ∑ z, ind (G.Adj a z) - ∑ z, ind (G.Adj b z) := Finset.sum_sub_distrib _ _
+      linarith
+    have T : ∀ z, z ≠ a → z ≠ b → z ≠ u → (G.Adj a z ↔ G.Adj b z) := by
+      intro z hza hzb hzu
+      by_cases hz : z = τ b
+      · rw [hz]; exact ind_inj hdeg
+      · exact T' z hza hzb hzu hz
+    have hfne : ∀ x, x ≠ u → f x ≠ u := fun x hx e => hx (f.injective (e.trans hfu.symm))
+    refine extend_hole G K τ hτ hG hK u a ha hau hua (fun x => Equiv.swap a b (f x)) ?_ ?_ ?_ ?_
+    · show Equiv.swap a b (f u) = u
+      rw [hfu]; exact Equiv.swap_apply_of_ne_of_ne (Ne.symm hau) (Ne.symm hbu)
+    · show Equiv.swap a b (f a) = a
+      rw [hb]; exact Equiv.swap_apply_right a b
+    · intro y hy hya
+      show Equiv.swap a b (f (τ y)) = τ (Equiv.swap a b (f y))
+      by_cases hyc : y = c
+      · rw [hyc, hch, hca, Equiv.swap_apply_left, Equiv.swap_apply_of_ne_of_ne hτba hτbb]
+      by_cases hyτc : y = τ c
+      · rw [hyτc, hτ, hca, hch, Equiv.swap_apply_left,
+          Equiv.swap_apply_of_ne_of_ne hτba hτbb, hτ]
+      rw [hc y hy hya hyc hyτc]
+      have h1 : f y ≠ a := fun e => hyc (f.injective (e.trans hca.symm))
+      have h2 : f y ≠ b := fun e => hya (f.injective (e.trans hb.symm))
+      have h3 : τ (f y) ≠ a := fun e => hfne y hy (by rw [← hτa, ← e, hτ])
+      have h4 : τ (f y) ≠ b := by
+        intro e
+        have e' : f y = f (τ c) := by rw [hch, ← e, hτ]
+        exact hyτc (f.injective e')
+      rw [Equiv.swap_apply_of_ne_of_ne h1 h2, Equiv.swap_apply_of_ne_of_ne h3 h4]
+    · intro x y hx hy
+      exact (swap_twins G a b u T (f x) (f y) (hfne x hx) (hfne y hy)).trans (hf x y hx hy)
+
+omit [Fintype V] in
+/-- **Chain shape.**  If a card map commutes with `τ` off `u, τ u, c, τ c` (`c = f⁻¹ (τ u)`) and
+the widow image `f (τ u)` is moved by `τ`, then `f (τ c) = τ (f (τ u))`. -/
+theorem chain_shape (τ : Equiv.Perm V) (hτ : ∀ v, τ (τ v) = v) (u : V)
+    (f : Equiv.Perm V) (hfu : f u = u) (hbm : τ (f (τ u)) ≠ f (τ u))
+    (hc : ∀ z, z ≠ u → z ≠ τ u → z ≠ f.symm (τ u) → z ≠ τ (f.symm (τ u)) → f (τ z) = τ (f z)) :
+    f (τ (f.symm (τ u))) = τ (f (τ u)) := by
+  by_contra hne
+  have hx : f (f.symm (τ (f (τ u)))) = τ (f (τ u)) := f.apply_symm_apply _
+  have x1 : f.symm (τ (f (τ u))) ≠ u := by
+    intro e
+    rw [e, hfu] at hx
+    -- `u = τ (f (τ u))`, so `f (τ u) = τ u`, and then the conclusion holds
+    have hpin : f (τ u) = τ u := by
+      have := congrArg τ hx
+      rw [hτ] at this
+      exact this.symm
+    apply hne
+    have hcs : f.symm (τ u) = τ u := by
+      rw [Equiv.symm_apply_eq]; exact hpin.symm
+    rw [hcs, hτ, hfu, hpin, hτ]
+  have x2 : f.symm (τ (f (τ u))) ≠ τ u := by
+    intro e
+    rw [e] at hx
+    exact hbm hx.symm
+  have x3 : f.symm (τ (f (τ u))) ≠ f.symm (τ u) := by
+    intro e
+    have e' : τ (f (τ u)) = τ u := f.symm.injective e
+    have e'' : f (τ u) = u := τ.injective e'
+    have e3 : τ u = u := f.injective (e''.trans hfu.symm)
+    apply x1
+    rw [Equiv.symm_apply_eq, hfu, e'', e3]
+  have x4 : f.symm (τ (f (τ u))) ≠ τ (f.symm (τ u)) := by
+    intro e
+    apply hne
+    rw [← e, hx]
+  have h := hc _ x1 x2 x3 x4
+  rw [hx, hτ] at h
+  -- `f (τ x) = f (τ u)`, so `x = u`
+  have h' : τ (f.symm (τ (f (τ u)))) = τ u := f.injective h
+  exact x1 (τ.injective h')
+
+/-- **Chain tear.**  One card map `f : K - u → G - u` at a moved hole which commutes with `τ`
+wherever a card map with widow image `f (τ u)` can (off `u, τ u, c, τ c`, and
+`f (τ c) = τ (f (τ u))`) gives `K ≅ G`. -/
+theorem chain_tear_iso (G K : SimpleGraph V) (τ : Equiv.Perm V) (hτ : ∀ v, τ (τ v) = v)
+    (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) (hK : ∀ x y, K.Adj (τ x) (τ y) ↔ K.Adj x y)
+    (hLT : LocalTwist G K τ) (u : V) (hu : τ u ≠ u)
+    (f : Equiv.Perm V) (hfu : f u = u)
+    (hf : ∀ x y, x ≠ u → y ≠ u → (G.Adj (f x) (f y) ↔ K.Adj x y))
+    (hch : f (τ (f.symm (τ u))) = τ (f (τ u)))
+    (hc : ∀ z, z ≠ u → z ≠ τ u → z ≠ f.symm (τ u) → z ≠ τ (f.symm (τ u)) → f (τ z) = τ (f z)) :
+    Nonempty (K ≃g G) := by
+  have h := chain_core G K τ hτ hG hK hLT u (τ u) (f (τ u)) (f.symm (τ u)) rfl hu f hfu hf rfl
+    (f.apply_symm_apply _) hch hc
+  exact ⟨{ toEquiv := f.trans (Equiv.swap (τ u) (f (τ u))), map_rel_iff' := fun {x y} => h x y }⟩
+
+/-- **The tear of an unpinned card map.**  `K ≇ G`, `f : K - u → G - u` a card map at a moved
+hole whose widow image is moved by `τ`.  Then `f` fails to commute with `τ` at some point off
+`u, τ u, c, τ c`, where `c = f⁻¹ (τ u)`. -/
+theorem unpinned_tear (G K : SimpleGraph V) (τ : Equiv.Perm V) (hτ : ∀ v, τ (τ v) = v)
+    (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) (hK : ∀ x y, K.Adj (τ x) (τ y) ↔ K.Adj x y)
+    (hLT : LocalTwist G K τ) (hno : ¬ Nonempty (K ≃g G)) (u : V) (hu : τ u ≠ u)
+    (f : Equiv.Perm V) (hfu : f u = u)
+    (hf : ∀ x y, x ≠ u → y ≠ u → (G.Adj (f x) (f y) ↔ K.Adj x y))
+    (hbm : τ (f (τ u)) ≠ f (τ u)) :
+    ∃ z, z ≠ u ∧ z ≠ τ u ∧ z ≠ f.symm (τ u) ∧ z ≠ τ (f.symm (τ u)) ∧ f (τ z) ≠ τ (f z) := by
+  by_contra hcon
+  push Not at hcon
+  exact hno (chain_tear_iso G K τ hτ hG hK hLT u hu f hfu hf
+    (chain_shape τ hτ u f hfu hbm hcon) hcon)
+
+/-- **Fixed widow image.**  If a card map commutes with `τ` off `u, τ u, c, τ c` and sends the
+widow to a `τ`-fixed vertex, then `c = f⁻¹ (τ u)` is `τ`-fixed (count the fixed points). -/
+theorem fixed_image_c (τ : Equiv.Perm V) (hτ : ∀ v, τ (τ v) = v) (u : V) (hu : τ u ≠ u)
+    (f : Equiv.Perm V) (hbf : τ (f (τ u)) = f (τ u))
+    (hc : ∀ z, z ≠ u → z ≠ τ u → z ≠ f.symm (τ u) → z ≠ τ (f.symm (τ u)) → f (τ z) = τ (f z)) :
+    τ (f.symm (τ u)) = f.symm (τ u) := by
+  by_contra hcm
+  have hfix : ∀ y, τ y = y → τ (f y) = f y := by
+    intro y hy
+    have h := hc y (fun e => hu (by rw [← e]; exact hy))
+      (fun e => hu (by rw [e, hτ] at hy; exact hy.symm))
+      (fun e => hcm (by rw [← e]; exact hy))
+      (fun e => hcm (by rw [e, hτ] at hy; exact hy.symm))
+    rw [hy] at h
+    exact h.symm
+  have hsub : Finset.image f (Finset.univ.filter (fun y => τ y = y)) ⊆
+      Finset.univ.filter (fun y => τ y = y) := by
+    intro z hz
+    obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hz
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hy ⊢
+    exact hfix y hy
+  have heq := Finset.eq_of_subset_of_card_le hsub
+    (le_of_eq (Finset.card_image_of_injective _ f.injective).symm)
+  have hb : f (τ u) ∈ Finset.image f (Finset.univ.filter (fun y => τ y = y)) := by
+    rw [heq]; simp only [Finset.mem_filter, Finset.mem_univ, true_and]; exact hbf
+  obtain ⟨y, hy, hyb⟩ := Finset.mem_image.mp hb
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hy
+  have e : y = τ u := f.injective hyb
+  rw [e, hτ] at hy
+  exact hu hy.symm
+
+/-- **Dichotomy for a card map commuting with `τ` off its chain.**  Either `K ≅ G`, or the widow
+goes to a `τ`-fixed vertex, `c` is `τ`-fixed, and the hole pair has no matching neighbour (the
+mechanism M2 of round 88, line MOSTBLIND: `tc_witness`). -/
+theorem comm_dichotomy (G K : SimpleGraph V) (τ : Equiv.Perm V) (hτ : ∀ v, τ (τ v) = v)
+    (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) (hK : ∀ x y, K.Adj (τ x) (τ y) ↔ K.Adj x y)
+    (hLT : LocalTwist G K τ) (u : V) (hu : τ u ≠ u)
+    (f : Equiv.Perm V) (hfu : f u = u)
+    (hf : ∀ x y, x ≠ u → y ≠ u → (G.Adj (f x) (f y) ↔ K.Adj x y))
+    (hc : ∀ z, z ≠ u → z ≠ τ u → z ≠ f.symm (τ u) → z ≠ τ (f.symm (τ u)) → f (τ z) = τ (f z)) :
+    Nonempty (K ≃g G) ∨
+      (τ (f (τ u)) = f (τ u) ∧ τ (f.symm (τ u)) = f.symm (τ u) ∧
+        ∀ j, j ≠ u → j ≠ τ u → (G.Adj (τ u) j ↔ G.Adj (τ u) (τ j))) := by
+  by_cases hbm : τ (f (τ u)) = f (τ u)
+  · right
+    have hcf := fixed_image_c τ hτ u hu f hbm hc
+    refine ⟨hbm, hcf, fun j hj hj' => ?_⟩
+    by_cases hjc : j = f.symm (τ u)
+    · rw [hjc, hcf]
+    have hcomm := hc j hj hj' hjc (by rw [hcf]; exact hjc)
+    have hτj : τ j ≠ u := fun e => hj' (by rw [← e, hτ])
+    have h1 := hf (τ u) j hu hj
+    have h2 := hf (τ u) (τ j) hu hτj
+    rw [hcomm] at h2
+    have h3 := hG (f (τ u)) (f j)
+    rw [hbm] at h3
+    have hKK : K.Adj (τ u) j ↔ K.Adj (τ u) (τ j) := h1.symm.trans (h3.symm.trans h2)
+    rcases hLT (τ u) j with ⟨k1, k2⟩ | ⟨k1, k2⟩
+    · exact k1.symm.trans (hKK.trans k2)
+    · exact k2.symm.trans (hKK.symm.trans k1)
+  · left
+    exact chain_tear_iso G K τ hτ hG hK hLT u hu f hfu hf (chain_shape τ hτ u f hfu hbm hc) hc
+
+/-- **The tear at a blind hole with a matching neighbour.**  `K ≇ G`, `u` a moved hole whose pair
+has a matching block to the pair of some `j`, `f : K - u → G - u` ANY card map (pinned or not).
+Then `f` fails to commute with `τ` at some point off `u, τ u, c, τ c`, `c = f⁻¹ (τ u)`.
+For pinned `f` this is round 84's `one_card_tear`. -/
+theorem match_tear (G K : SimpleGraph V) (τ : Equiv.Perm V) (hτ : ∀ v, τ (τ v) = v)
+    (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) (hK : ∀ x y, K.Adj (τ x) (τ y) ↔ K.Adj x y)
+    (hLT : LocalTwist G K τ) (hno : ¬ Nonempty (K ≃g G)) (u : V) (hu : τ u ≠ u)
+    (j : V) (hj : j ≠ u) (hj' : j ≠ τ u) (hm : ¬ (G.Adj (τ u) j ↔ G.Adj (τ u) (τ j)))
+    (f : Equiv.Perm V) (hfu : f u = u)
+    (hf : ∀ x y, x ≠ u → y ≠ u → (G.Adj (f x) (f y) ↔ K.Adj x y)) :
+    ∃ z, z ≠ u ∧ z ≠ τ u ∧ z ≠ f.symm (τ u) ∧ z ≠ τ (f.symm (τ u)) ∧ f (τ z) ≠ τ (f z) := by
+  by_contra hcon
+  push Not at hcon
+  rcases comm_dichotomy G K τ hτ hG hK hLT u hu f hfu hf hcon with h | ⟨-, -, h⟩
+  · exact hno h
+  · exact hm (h j hj hj')
+
+end Recon.Scratch.R88Pinned
+
+#print axioms Recon.Scratch.R88Pinned.chain_core
+#print axioms Recon.Scratch.R88Pinned.chain_shape
+#print axioms Recon.Scratch.R88Pinned.chain_tear_iso
+#print axioms Recon.Scratch.R88Pinned.unpinned_tear
+#print axioms Recon.Scratch.R88Pinned.fixed_image_c
+#print axioms Recon.Scratch.R88Pinned.comm_dichotomy
+#print axioms Recon.Scratch.R88Pinned.match_tear

@@ -1,0 +1,21 @@
+borg schedule: J3077 queued 2 CPU 1024 MiB
+borg schedule: J3077 running 2 CPU 1024 MiB backend="affinity"
+involution True aut G True aut K True
+orbits 18 exact rank 18 diam2 G, co-G True True
+Q in M True cut False ties to 2p+1 (Cayley-Hamilton: all k) True
+K iso G False
+blind ta maps 8 matching nbr True {('pinned', 'b moved', 'c moved', 9): 8}
+blind a maps 8 matching nbr True {('pinned', 'b moved', 'c moved', 9): 8}
+blind tc maps 8 matching nbr True {('pinned', 'b moved', 'c moved', 9): 8}
+blind c maps 8 matching nbr True {('pinned', 'b moved', 'c moved', 9): 8}
+blind qal maps 8 matching nbr False {('b=c', 'b fixed', 'c fixed', 0): 8}
+blind qal' maps 8 matching nbr False {('b=c', 'b fixed', 'c fixed', 0): 8}
+blind qbe maps 8 matching nbr False {('b=c', 'b fixed', 'c fixed', 0): 8}
+blind qbe' maps 8 matching nbr False {('b=c', 'b fixed', 'c fixed', 0): 8}
+blind count 8 ['ta', 'a', 'tc', 'c', 'qal', "qal'", 'qbe', "qbe'"]
+layerTwo l= 3 nonzero False [((0, 1), 0), ((0, 2), 0), ((1, 1), 0), ((1, 2), 0), ((2, 1), 0), ((2, 2), 0)]
+layerTwo l= 4 nonzero False [((0, 1), 0), ((0, 2), 0), ((1, 1), 0), ((1, 2), 0), ((2, 1), 0), ((2, 2), 0)]
+layerTwo l= 5 nonzero False [((0, 1), 0), ((0, 2), 0), ((1, 1), 0), ((1, 2), 0), ((2, 1), 0), ((2, 2), 0)]
+layerTwo l= 6 nonzero False [((0, 1), 0), ((0, 2), 0), ((1, 1), 0), ((1, 2), 0), ((2, 1), 0), ((2, 2), 0)]
+borg schedule: J3077 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J3077 finished status=0 wall_ms=701

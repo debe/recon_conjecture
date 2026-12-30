@@ -1,0 +1,184 @@
+import Mathlib
+
+/-! Round 89 DESIGN. Local draft, nothing checked. Ports with internal edges, and the exponential
+candidate for whole systems. `two_hole` is copied from r81_marked/two_hole.lean. -/
+
+namespace Recon.Scratch.R89
+
+theorem two_hole {V : Type*} [Fintype V] [DecidableEq V] (G K : SimpleGraph V)
+    [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (hE : G.edgeFinset.card = K.edgeFinset.card) (g : V ≃ V) (z y : V) (hzy : z ≠ y)
+    (hz : ∀ u v, u ≠ z → v ≠ z → (G.Adj u v ↔ K.Adj (g u) (g v)))
+    (hy : ∀ u v, u ≠ y → v ≠ y → (G.Adj u v ↔ K.Adj (g u) (g v))) :
+    ∀ u v, G.Adj u v ↔ K.Adj (g u) (g v) := by
+  classical
+  let K' : SimpleGraph V := K.comap g
+  have hK' : ∀ u v, K'.Adj u v ↔ K.Adj (g u) (g v) := fun u v => Iff.rfl
+  -- all pairs except {z, y}
+  have hoff : ∀ u v, ¬ (u = z ∧ v = y) → ¬ (u = y ∧ v = z) → (G.Adj u v ↔ K'.Adj u v) := by
+    intro u v h1 h2
+    by_cases huz : u = z
+    · by_cases hvz : v = z
+      · subst huz; subst hvz; simp
+      · exact hy u v (by rw [huz]; exact hzy) (fun hvy => h1 ⟨huz, hvy⟩)
+    · by_cases hvz : v = z
+      · exact hy u v (fun huy => h2 ⟨huy, hvz⟩) (by rw [hvz]; exact hzy)
+      · exact hz u v huz hvz
+  have hcard : G.edgeFinset.card = K'.edgeFinset.card := by
+    rw [hE]
+    exact ((SimpleGraph.Iso.comap g K).card_edgeFinset_eq).symm
+  have key : G.Adj z y ↔ K'.Adj z y := by
+    by_contra hne
+    by_cases hG : G.Adj z y
+    · have hnK : ¬ K'.Adj z y := fun h => hne ⟨fun _ => h, fun _ => hG⟩
+      have hle : K' ≤ G := by
+        intro u v h
+        by_cases h1 : u = z ∧ v = y
+        · exact absurd (h1.1 ▸ h1.2 ▸ h) hnK
+        · by_cases h2 : u = y ∧ v = z
+          · exact absurd (h2.1 ▸ h2.2 ▸ h).symm hnK
+          · exact (hoff u v h1 h2).mpr h
+      have hlt : K' < G := lt_of_le_of_ne hle (fun e => hnK (e ▸ hG))
+      have := Finset.card_lt_card (SimpleGraph.edgeFinset_ssubset_edgeFinset.mpr hlt)
+      omega
+    · have hK : K'.Adj z y := by
+        by_contra h
+        exact hne ⟨fun h' => absurd h' hG, fun h' => absurd h' h⟩
+      have hle : G ≤ K' := by
+        intro u v h
+        by_cases h1 : u = z ∧ v = y
+        · exact absurd (h1.1 ▸ h1.2 ▸ h) hG
+        · by_cases h2 : u = y ∧ v = z
+          · exact absurd (h2.1 ▸ h2.2 ▸ h).symm hG
+          · exact (hoff u v h1 h2).mp h
+      have hlt : G < K' := lt_of_le_of_ne hle (fun e => hG (e ▸ hK))
+      have := Finset.card_lt_card (SimpleGraph.edgeFinset_ssubset_edgeFinset.mpr hlt)
+      omega
+  intro u v
+  by_cases h1 : u = z ∧ v = y
+  · rw [h1.1, h1.2]; exact key
+  · by_cases h2 : u = y ∧ v = z
+    · rw [h2.1, h2.2, G.adj_comm, K.adj_comm]; exact key
+    · exact hoff u v h1 h2
+
+open Sum
+
+/-- **Ports with arbitrary internal edges.** Fewer core automorphisms than ports, equal edge counts,
+ports told apart by their core neighbourhoods, every port hole covered by a card map keeping core and
+ports apart: then `G ≅ K`. -/
+theorem port_edges_bound {Z W : Type*} [Fintype Z] [DecidableEq Z] [Fintype W] [DecidableEq W]
+    (G K : SimpleGraph (Z ⊕ W)) [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (hE : G.edgeFinset.card = K.edgeFinset.card)
+    (hcore : ∀ x y, G.Adj (inl x) (inl y) ↔ K.Adj (inl x) (inl y))
+    (hGi : ∀ a b, (∀ z, G.Adj (inl z) (inr a) ↔ G.Adj (inl z) (inr b)) → a = b)
+    (hKi : ∀ a b, (∀ z, K.Adj (inl z) (inr a) ↔ K.Adj (inl z) (inr b)) → a = b)
+    (α : W → Equiv.Perm Z) (β : W → Equiv.Perm W)
+    (hcov : ∀ w x y, x ≠ inr w → y ≠ inr w →
+        (G.Adj x y ↔ K.Adj (Equiv.sumCongr (α w) (β w) x) (Equiv.sumCongr (α w) (β w) y)))
+    (hno : ¬ Nonempty (G ≃g K)) :
+    Fintype.card W ≤
+      Nat.card {a : Equiv.Perm Z // ∀ x y, G.Adj (inl (a x)) (inl (a y)) ↔ G.Adj (inl x) (inl y)} := by
+  classical
+  have hα : ∀ w x y, G.Adj (inl (α w x)) (inl (α w y)) ↔ G.Adj (inl x) (inl y) := by
+    intro w x y
+    rw [hcore]
+    exact (hcov w (inl x) (inl y) (by simp) (by simp)).symm
+  have hnb : ∀ w w', w' ≠ w → ∀ z, K.Adj (inl (α w z)) (inr (β w w')) ↔ G.Adj (inl z) (inr w') :=
+    fun w w' h z => (hcov w (inl z) (inr w') (by simp) (by simpa using h)).symm
+  rw [← Nat.card_eq_fintype_card]
+  refine Nat.card_le_card_of_injective (fun w => ⟨α w, hα w⟩) ?_
+  intro w u hwu
+  have ha : α w = α u := congrArg Subtype.val hwu
+  by_contra hne
+  apply hno
+  -- both partial matchings read the same neighbourhoods
+  have hmatch : ∀ a b, a ≠ w → b ≠ u → β w a = β u b → a = b := by
+    intro a b haw hbu h
+    apply hGi
+    intro z
+    rw [← hnb w a haw z, ← hnb u b hbu z, h, ha]
+  have hcross : ∀ a b, a ≠ w → b ≠ u → a = b → β w a = β u b := by
+    intro a b haw hbu h
+    subst h
+    apply hKi
+    intro z
+    have h1 := hnb w a haw ((α w).symm z)
+    have h2 := hnb u a hbu ((α u).symm z)
+    rw [Equiv.apply_symm_apply] at h1 h2
+    rw [h1, h2, ha]
+  have hu : β w u = β u u := by
+    obtain ⟨v, hv⟩ := (β u).surjective (β w u)
+    by_cases hvu : v = u
+    · rw [← hv, hvu]
+    · exact absurd (hmatch u v (Ne.symm hne) hvu hv.symm).symm hvu
+  have hww : β w w = β u w := by
+    obtain ⟨v, hv⟩ := (β w).surjective (β u w)
+    by_cases hvw : v = w
+    · rw [← hv, hvw]
+    · exact absurd (hmatch v w hvw hne hv) hvw
+  have hβ : β w = β u := by
+    ext x
+    by_cases hxw : x = w
+    · rw [hxw, hww]
+    · by_cases hxu : x = u
+      · rw [hxu, hu]
+      · rw [hcross x x hxw hxu rfl]
+  have key := two_hole G K hE (Equiv.sumCongr (α w) (β w)) (inr w) (inr u) (by simpa using hne)
+    (hcov w) (by rw [ha, hβ]; exact hcov u)
+  exact ⟨⟨Equiv.sumCongr (α w) (β w), fun {a b} => (key a b).symm⟩⟩
+
+/-- `f z` is a card map at every hole `z`. -/
+def Adm {V : Type*} (G K : SimpleGraph V) (f : V → Equiv.Perm V) : Prop :=
+  ∀ z u v, u ≠ z → v ≠ z → (G.Adj u v ↔ K.Adj (f z u) (f z v))
+
+def IsIso {V : Type*} (G K : SimpleGraph V) (g : Equiv.Perm V) : Prop :=
+  ∀ u v, G.Adj u v ↔ K.Adj (g u) (g v)
+
+/-- CANDIDATE, truth unknown: a defect at every hole needs an exponentially large group. -/
+def HolExp : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ (G K : SimpleGraph (Fin n)) (P : Subgroup (Equiv.Perm (Fin n)))
+    (f : Fin n → Equiv.Perm (Fin n)), (∀ z, f z ∈ P) → Function.Bijective (fun z => f z z) →
+    Adm G K f → (∀ z, ¬ IsIso G K (f z)) → 2 ^ n ≤ Nat.card P
+
+/-- CANDIDATE, truth unknown: `port_bound` with internal edges among the ports. -/
+def PortEdgesExp : Prop :=
+  ∀ (m k : ℕ) (G K : SimpleGraph (Fin m ⊕ Fin k)), G.edgeSet.ncard = K.edgeSet.ncard →
+    (∀ x y, G.Adj (inl x) (inl y) ↔ K.Adj (inl x) (inl y)) →
+    (∀ a b, (∀ z, G.Adj (inl z) (inr a) ↔ G.Adj (inl z) (inr b)) → a = b) →
+    (∀ a b, (∀ z, K.Adj (inl z) (inr a) ↔ K.Adj (inl z) (inr b)) → a = b) →
+    ∀ (α : Fin k → Equiv.Perm (Fin m)) (β : Fin k → Equiv.Perm (Fin k)),
+    Function.Bijective (fun w => β w w) →
+    (∀ w x y, x ≠ inr w → y ≠ inr w →
+        (G.Adj x y ↔ K.Adj (Equiv.sumCongr (α w) (β w) x) (Equiv.sumCongr (α w) (β w) y))) →
+    ¬ Nonempty (G ≃g K) →
+    2 ^ (k - 1) ≤ Nat.card {a : Equiv.Perm (Fin m) //
+      ∀ x y, G.Adj (inl (a x)) (inl (a y)) ↔ G.Adj (inl x) (inl y)}
+
+/-- `TwoGroupDead` of round 82, same statement. -/
+def TwoGroupDead : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ (G K : SimpleGraph (Fin n)) (P : Subgroup (Equiv.Perm (Fin n))),
+    IsPGroup 2 P → ∀ f : Fin n → Equiv.Perm (Fin n), (∀ z, f z ∈ P) →
+    Function.Bijective (fun z => f z z) → Adm G K f → ∃ z, IsIso G K (f z)
+
+/-- Consumer: a 2-group on `n` points has order below `2 ^ n` (Legendre). -/
+theorem twoGroupDead_of_holExp (h : HolExp) : TwoGroupDead := by
+  intro n hn G K P hP f hf hσ hA
+  by_contra hno
+  push Not at hno
+  have h1 := h n hn G K P f hf hσ hA hno
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hP
+  rw [hk] at h1
+  have hnk : n ≤ k := (Nat.pow_le_pow_iff_right (by norm_num)).mp h1
+  have hdvd : 2 ^ k ∣ n.factorial := by
+    have := Subgroup.card_subgroup_dvd_card P
+    rwa [hk, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin] at this
+  have h2 := Nat.emultiplicity_two_factorial_lt (n := n) (by omega)
+  have h3 : (k : ℕ∞) ≤ emultiplicity 2 n.factorial := le_emultiplicity_of_pow_dvd hdvd
+  have h4 : (k : ℕ∞) < n := lt_of_le_of_lt h3 h2
+  have : k < n := by exact_mod_cast h4
+  omega
+
+end Recon.Scratch.R89
+
+#print axioms Recon.Scratch.R89.port_edges_bound
+#print axioms Recon.Scratch.R89.twoGroupDead_of_holExp

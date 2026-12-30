@@ -1,0 +1,16 @@
+hole ta matching neighbours of the pair: ['tc', 'c', 'x1', 'tx1', 'x2', 'tx2']  card maps seen: 8
+     8 ('a', 'b moved', 'a', 'c moved', 'pinned', 'tears off chain: 9')
+hole a matching neighbours of the pair: ['tc', 'c', 'x1', 'tx1', 'x2', 'tx2']  card maps seen: 8
+     8 ('ta', 'b moved', 'ta', 'c moved', 'pinned', 'tears off chain: 9')
+hole tc matching neighbours of the pair: ['ta', 'a', 'y0', 'ty0', 'y1', 'ty1']  card maps seen: 8
+     8 ('c', 'b moved', 'c', 'c moved', 'pinned', 'tears off chain: 9')
+hole c matching neighbours of the pair: ['ta', 'a', 'y0', 'ty0', 'y1', 'ty1']  card maps seen: 8
+     8 ('tc', 'b moved', 'tc', 'c moved', 'pinned', 'tears off chain: 9')
+hole qal matching neighbours of the pair: []  card maps seen: 8
+     8 ('z', 'b fixed', 'z', 'c fixed', 'unpinned', 'tears off chain: 0')
+hole qal' matching neighbours of the pair: []  card maps seen: 8
+     8 ('z', 'b fixed', 'z', 'c fixed', 'unpinned', 'tears off chain: 0')
+hole qbe matching neighbours of the pair: []  card maps seen: 8
+     8 ('z', 'b fixed', 'z', 'c fixed', 'unpinned', 'tears off chain: 0')
+hole qbe' matching neighbours of the pair: []  card maps seen: 8
+     8 ('z', 'b fixed', 'z', 'c fixed', 'unpinned', 'tears off chain: 0')

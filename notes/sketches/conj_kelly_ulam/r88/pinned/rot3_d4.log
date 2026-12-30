@@ -1,0 +1,312 @@
+ord 12 g (1, 3, 2, 0) t (3, 2, 1, 0) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (1, 3, 2, 0) t (3, 2, 1, 0) ord 12 p n 8
+ord 12 g (1, 3, 2, 0) t (3, 2, 1, 0) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (1, 3, 2, 0) t (3, 2, 1, 0) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (1, 3, 2, 0) t (3, 2, 1, 0) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (1, 3, 2, 0) t (3, 2, 1, 0) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (1, 3, 2, 0) t (3, 2, 1, 0) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (1, 3, 2, 0) t (3, 2, 1, 0) ord 12 p,p,p n 16
+ord 12 g (1, 3, 2, 0) t (3, 2, 1, 0) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 12 g (2, 0, 1, 3) t (2, 3, 0, 1) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (2, 0, 1, 3) t (2, 3, 0, 1) ord 12 p n 8
+ord 12 g (2, 0, 1, 3) t (2, 3, 0, 1) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (2, 0, 1, 3) t (2, 3, 0, 1) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (2, 0, 1, 3) t (2, 3, 0, 1) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (2, 0, 1, 3) t (2, 3, 0, 1) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (2, 0, 1, 3) t (2, 3, 0, 1) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (2, 0, 1, 3) t (2, 3, 0, 1) ord 12 p,p,p n 16
+ord 12 g (2, 0, 1, 3) t (2, 3, 0, 1) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 24 g (0, 3, 1, 2) t (1, 0, 2, 3) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (0, 3, 1, 2) t (1, 0, 2, 3) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (0, 3, 1, 2) t (1, 0, 2, 3) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (0, 3, 1, 2) t (1, 0, 2, 3) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 12 g (3, 0, 2, 1) t (2, 3, 0, 1) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (3, 0, 2, 1) t (2, 3, 0, 1) ord 12 p n 8
+ord 12 g (3, 0, 2, 1) t (2, 3, 0, 1) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (3, 0, 2, 1) t (2, 3, 0, 1) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (3, 0, 2, 1) t (2, 3, 0, 1) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (3, 0, 2, 1) t (2, 3, 0, 1) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (3, 0, 2, 1) t (2, 3, 0, 1) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (3, 0, 2, 1) t (2, 3, 0, 1) ord 12 p,p,p n 16
+ord 12 g (3, 0, 2, 1) t (2, 3, 0, 1) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 12 g (1, 2, 0, 3) t (2, 3, 0, 1) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (1, 2, 0, 3) t (2, 3, 0, 1) ord 12 p n 8
+ord 12 g (1, 2, 0, 3) t (2, 3, 0, 1) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (1, 2, 0, 3) t (2, 3, 0, 1) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (1, 2, 0, 3) t (2, 3, 0, 1) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (1, 2, 0, 3) t (2, 3, 0, 1) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (1, 2, 0, 3) t (2, 3, 0, 1) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (1, 2, 0, 3) t (2, 3, 0, 1) ord 12 p,p,p n 16
+ord 12 g (1, 2, 0, 3) t (2, 3, 0, 1) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 12 g (1, 2, 0, 3) t (3, 2, 1, 0) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (1, 2, 0, 3) t (3, 2, 1, 0) ord 12 p n 8
+ord 12 g (1, 2, 0, 3) t (3, 2, 1, 0) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (1, 2, 0, 3) t (3, 2, 1, 0) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (1, 2, 0, 3) t (3, 2, 1, 0) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (1, 2, 0, 3) t (3, 2, 1, 0) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (1, 2, 0, 3) t (3, 2, 1, 0) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (1, 2, 0, 3) t (3, 2, 1, 0) ord 12 p,p,p n 16
+ord 12 g (1, 2, 0, 3) t (3, 2, 1, 0) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 24 g (1, 3, 2, 0) t (0, 2, 1, 3) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (1, 3, 2, 0) t (0, 2, 1, 3) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (1, 3, 2, 0) t (0, 2, 1, 3) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (1, 3, 2, 0) t (0, 2, 1, 3) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 24 g (3, 0, 2, 1) t (2, 1, 0, 3) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (3, 0, 2, 1) t (2, 1, 0, 3) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (3, 0, 2, 1) t (2, 1, 0, 3) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (3, 0, 2, 1) t (2, 1, 0, 3) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 12 g (3, 1, 0, 2) t (2, 3, 0, 1) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (3, 1, 0, 2) t (2, 3, 0, 1) ord 12 p n 8
+ord 12 g (3, 1, 0, 2) t (2, 3, 0, 1) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (3, 1, 0, 2) t (2, 3, 0, 1) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (3, 1, 0, 2) t (2, 3, 0, 1) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (3, 1, 0, 2) t (2, 3, 0, 1) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (3, 1, 0, 2) t (2, 3, 0, 1) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (3, 1, 0, 2) t (2, 3, 0, 1) ord 12 p,p,p n 16
+ord 12 g (3, 1, 0, 2) t (2, 3, 0, 1) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 24 g (2, 1, 3, 0) t (1, 0, 2, 3) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (2, 1, 3, 0) t (1, 0, 2, 3) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (2, 1, 3, 0) t (1, 0, 2, 3) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (2, 1, 3, 0) t (1, 0, 2, 3) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 12 g (0, 2, 3, 1) t (3, 2, 1, 0) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (0, 2, 3, 1) t (3, 2, 1, 0) ord 12 p n 8
+ord 12 g (0, 2, 3, 1) t (3, 2, 1, 0) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (0, 2, 3, 1) t (3, 2, 1, 0) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (0, 2, 3, 1) t (3, 2, 1, 0) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (0, 2, 3, 1) t (3, 2, 1, 0) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (0, 2, 3, 1) t (3, 2, 1, 0) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (0, 2, 3, 1) t (3, 2, 1, 0) ord 12 p,p,p n 16
+ord 12 g (0, 2, 3, 1) t (3, 2, 1, 0) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 24 g (0, 2, 3, 1) t (3, 1, 2, 0) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (0, 2, 3, 1) t (3, 1, 2, 0) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (0, 2, 3, 1) t (3, 1, 2, 0) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (0, 2, 3, 1) t (3, 1, 2, 0) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 12 g (3, 0, 2, 1) t (1, 0, 3, 2) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (3, 0, 2, 1) t (1, 0, 3, 2) ord 12 p n 8
+ord 12 g (3, 0, 2, 1) t (1, 0, 3, 2) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (3, 0, 2, 1) t (1, 0, 3, 2) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (3, 0, 2, 1) t (1, 0, 3, 2) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (3, 0, 2, 1) t (1, 0, 3, 2) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (3, 0, 2, 1) t (1, 0, 3, 2) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (3, 0, 2, 1) t (1, 0, 3, 2) ord 12 p,p,p n 16
+ord 12 g (3, 0, 2, 1) t (1, 0, 3, 2) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 12 g (2, 1, 3, 0) t (1, 0, 3, 2) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (2, 1, 3, 0) t (1, 0, 3, 2) ord 12 p n 8
+ord 12 g (2, 1, 3, 0) t (1, 0, 3, 2) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (2, 1, 3, 0) t (1, 0, 3, 2) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (2, 1, 3, 0) t (1, 0, 3, 2) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (2, 1, 3, 0) t (1, 0, 3, 2) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (2, 1, 3, 0) t (1, 0, 3, 2) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (2, 1, 3, 0) t (1, 0, 3, 2) ord 12 p,p,p n 16
+ord 12 g (2, 1, 3, 0) t (1, 0, 3, 2) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 12 g (0, 3, 1, 2) t (1, 0, 3, 2) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (0, 3, 1, 2) t (1, 0, 3, 2) ord 12 p n 8
+ord 12 g (0, 3, 1, 2) t (1, 0, 3, 2) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (0, 3, 1, 2) t (1, 0, 3, 2) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (0, 3, 1, 2) t (1, 0, 3, 2) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (0, 3, 1, 2) t (1, 0, 3, 2) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (0, 3, 1, 2) t (1, 0, 3, 2) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (0, 3, 1, 2) t (1, 0, 3, 2) ord 12 p,p,p n 16
+ord 12 g (0, 3, 1, 2) t (1, 0, 3, 2) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 12 g (2, 0, 1, 3) t (1, 0, 3, 2) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (2, 0, 1, 3) t (1, 0, 3, 2) ord 12 p n 8
+ord 12 g (2, 0, 1, 3) t (1, 0, 3, 2) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (2, 0, 1, 3) t (1, 0, 3, 2) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (2, 0, 1, 3) t (1, 0, 3, 2) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (2, 0, 1, 3) t (1, 0, 3, 2) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (2, 0, 1, 3) t (1, 0, 3, 2) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (2, 0, 1, 3) t (1, 0, 3, 2) ord 12 p,p,p n 16
+ord 12 g (2, 0, 1, 3) t (1, 0, 3, 2) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 12 g (2, 1, 3, 0) t (2, 3, 0, 1) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (2, 1, 3, 0) t (2, 3, 0, 1) ord 12 p n 8
+ord 12 g (2, 1, 3, 0) t (2, 3, 0, 1) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (2, 1, 3, 0) t (2, 3, 0, 1) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (2, 1, 3, 0) t (2, 3, 0, 1) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (2, 1, 3, 0) t (2, 3, 0, 1) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (2, 1, 3, 0) t (2, 3, 0, 1) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (2, 1, 3, 0) t (2, 3, 0, 1) ord 12 p,p,p n 16
+ord 12 g (2, 1, 3, 0) t (2, 3, 0, 1) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 12 g (0, 3, 1, 2) t (3, 2, 1, 0) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (0, 3, 1, 2) t (3, 2, 1, 0) ord 12 p n 8
+ord 12 g (0, 3, 1, 2) t (3, 2, 1, 0) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (0, 3, 1, 2) t (3, 2, 1, 0) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (0, 3, 1, 2) t (3, 2, 1, 0) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (0, 3, 1, 2) t (3, 2, 1, 0) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (0, 3, 1, 2) t (3, 2, 1, 0) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (0, 3, 1, 2) t (3, 2, 1, 0) ord 12 p,p,p n 16
+ord 12 g (0, 3, 1, 2) t (3, 2, 1, 0) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 24 g (3, 0, 2, 1) t (0, 2, 1, 3) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (3, 0, 2, 1) t (0, 2, 1, 3) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (3, 0, 2, 1) t (0, 2, 1, 3) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (3, 0, 2, 1) t (0, 2, 1, 3) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 12 g (1, 3, 2, 0) t (1, 0, 3, 2) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (1, 3, 2, 0) t (1, 0, 3, 2) ord 12 p n 8
+ord 12 g (1, 3, 2, 0) t (1, 0, 3, 2) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (1, 3, 2, 0) t (1, 0, 3, 2) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (1, 3, 2, 0) t (1, 0, 3, 2) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (1, 3, 2, 0) t (1, 0, 3, 2) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (1, 3, 2, 0) t (1, 0, 3, 2) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (1, 3, 2, 0) t (1, 0, 3, 2) ord 12 p,p,p n 16
+ord 12 g (1, 3, 2, 0) t (1, 0, 3, 2) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 12 g (3, 1, 0, 2) t (3, 2, 1, 0) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (3, 1, 0, 2) t (3, 2, 1, 0) ord 12 p n 8
+ord 12 g (3, 1, 0, 2) t (3, 2, 1, 0) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (3, 1, 0, 2) t (3, 2, 1, 0) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (3, 1, 0, 2) t (3, 2, 1, 0) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (3, 1, 0, 2) t (3, 2, 1, 0) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (3, 1, 0, 2) t (3, 2, 1, 0) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (3, 1, 0, 2) t (3, 2, 1, 0) ord 12 p,p,p n 16
+ord 12 g (3, 1, 0, 2) t (3, 2, 1, 0) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 12 g (2, 0, 1, 3) t (3, 2, 1, 0) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (2, 0, 1, 3) t (3, 2, 1, 0) ord 12 p n 8
+ord 12 g (2, 0, 1, 3) t (3, 2, 1, 0) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (2, 0, 1, 3) t (3, 2, 1, 0) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (2, 0, 1, 3) t (3, 2, 1, 0) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (2, 0, 1, 3) t (3, 2, 1, 0) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (2, 0, 1, 3) t (3, 2, 1, 0) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (2, 0, 1, 3) t (3, 2, 1, 0) ord 12 p,p,p n 16
+ord 12 g (2, 0, 1, 3) t (3, 2, 1, 0) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 12 g (0, 2, 3, 1) t (2, 3, 0, 1) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (0, 2, 3, 1) t (2, 3, 0, 1) ord 12 p n 8
+ord 12 g (0, 2, 3, 1) t (2, 3, 0, 1) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (0, 2, 3, 1) t (2, 3, 0, 1) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (0, 2, 3, 1) t (2, 3, 0, 1) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (0, 2, 3, 1) t (2, 3, 0, 1) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (0, 2, 3, 1) t (2, 3, 0, 1) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (0, 2, 3, 1) t (2, 3, 0, 1) ord 12 p,p,p n 16
+ord 12 g (0, 2, 3, 1) t (2, 3, 0, 1) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 12 g (0, 3, 1, 2) t (2, 3, 0, 1) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (0, 3, 1, 2) t (2, 3, 0, 1) ord 12 p n 8
+ord 12 g (0, 3, 1, 2) t (2, 3, 0, 1) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (0, 3, 1, 2) t (2, 3, 0, 1) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (0, 3, 1, 2) t (2, 3, 0, 1) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (0, 3, 1, 2) t (2, 3, 0, 1) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (0, 3, 1, 2) t (2, 3, 0, 1) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (0, 3, 1, 2) t (2, 3, 0, 1) ord 12 p,p,p n 16
+ord 12 g (0, 3, 1, 2) t (2, 3, 0, 1) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 24 g (1, 2, 0, 3) t (3, 1, 2, 0) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (1, 2, 0, 3) t (3, 1, 2, 0) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (1, 2, 0, 3) t (3, 1, 2, 0) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (1, 2, 0, 3) t (3, 1, 2, 0) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 24 g (1, 2, 0, 3) t (0, 1, 3, 2) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (1, 2, 0, 3) t (0, 1, 3, 2) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (1, 2, 0, 3) t (0, 1, 3, 2) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (1, 2, 0, 3) t (0, 1, 3, 2) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 12 g (2, 1, 3, 0) t (3, 2, 1, 0) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (2, 1, 3, 0) t (3, 2, 1, 0) ord 12 p n 8
+ord 12 g (2, 1, 3, 0) t (3, 2, 1, 0) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (2, 1, 3, 0) t (3, 2, 1, 0) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (2, 1, 3, 0) t (3, 2, 1, 0) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (2, 1, 3, 0) t (3, 2, 1, 0) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (2, 1, 3, 0) t (3, 2, 1, 0) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (2, 1, 3, 0) t (3, 2, 1, 0) ord 12 p,p,p n 16
+ord 12 g (2, 1, 3, 0) t (3, 2, 1, 0) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 24 g (0, 3, 1, 2) t (2, 1, 0, 3) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (0, 3, 1, 2) t (2, 1, 0, 3) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (0, 3, 1, 2) t (2, 1, 0, 3) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (0, 3, 1, 2) t (2, 1, 0, 3) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 12 g (3, 0, 2, 1) t (3, 2, 1, 0) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (3, 0, 2, 1) t (3, 2, 1, 0) ord 12 p n 8
+ord 12 g (3, 0, 2, 1) t (3, 2, 1, 0) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (3, 0, 2, 1) t (3, 2, 1, 0) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (3, 0, 2, 1) t (3, 2, 1, 0) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (3, 0, 2, 1) t (3, 2, 1, 0) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (3, 0, 2, 1) t (3, 2, 1, 0) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (3, 0, 2, 1) t (3, 2, 1, 0) ord 12 p,p,p n 16
+ord 12 g (3, 0, 2, 1) t (3, 2, 1, 0) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 24 g (1, 3, 2, 0) t (0, 1, 3, 2) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (1, 3, 2, 0) t (0, 1, 3, 2) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (1, 3, 2, 0) t (0, 1, 3, 2) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (1, 3, 2, 0) t (0, 1, 3, 2) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 24 g (1, 2, 0, 3) t (0, 3, 2, 1) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (1, 2, 0, 3) t (0, 3, 2, 1) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (1, 2, 0, 3) t (0, 3, 2, 1) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (1, 2, 0, 3) t (0, 3, 2, 1) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 12 g (0, 2, 3, 1) t (1, 0, 3, 2) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (0, 2, 3, 1) t (1, 0, 3, 2) ord 12 p n 8
+ord 12 g (0, 2, 3, 1) t (1, 0, 3, 2) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (0, 2, 3, 1) t (1, 0, 3, 2) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (0, 2, 3, 1) t (1, 0, 3, 2) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (0, 2, 3, 1) t (1, 0, 3, 2) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (0, 2, 3, 1) t (1, 0, 3, 2) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (0, 2, 3, 1) t (1, 0, 3, 2) ord 12 p,p,p n 16
+ord 12 g (0, 2, 3, 1) t (1, 0, 3, 2) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 24 g (2, 0, 1, 3) t (0, 3, 2, 1) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (2, 0, 1, 3) t (0, 3, 2, 1) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (2, 0, 1, 3) t (0, 3, 2, 1) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (2, 0, 1, 3) t (0, 3, 2, 1) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 24 g (0, 2, 3, 1) t (2, 1, 0, 3) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (0, 2, 3, 1) t (2, 1, 0, 3) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (0, 2, 3, 1) t (2, 1, 0, 3) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (0, 2, 3, 1) t (2, 1, 0, 3) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 24 g (1, 3, 2, 0) t (2, 1, 0, 3) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (1, 3, 2, 0) t (2, 1, 0, 3) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (1, 3, 2, 0) t (2, 1, 0, 3) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (1, 3, 2, 0) t (2, 1, 0, 3) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 24 g (3, 1, 0, 2) t (1, 0, 2, 3) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (3, 1, 0, 2) t (1, 0, 2, 3) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (3, 1, 0, 2) t (1, 0, 2, 3) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (3, 1, 0, 2) t (1, 0, 2, 3) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 12 g (1, 2, 0, 3) t (1, 0, 3, 2) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (1, 2, 0, 3) t (1, 0, 3, 2) ord 12 p n 8
+ord 12 g (1, 2, 0, 3) t (1, 0, 3, 2) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (1, 2, 0, 3) t (1, 0, 3, 2) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (1, 2, 0, 3) t (1, 0, 3, 2) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (1, 2, 0, 3) t (1, 0, 3, 2) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (1, 2, 0, 3) t (1, 0, 3, 2) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (1, 2, 0, 3) t (1, 0, 3, 2) ord 12 p,p,p n 16
+ord 12 g (1, 2, 0, 3) t (1, 0, 3, 2) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 12 g (1, 3, 2, 0) t (2, 3, 0, 1) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (1, 3, 2, 0) t (2, 3, 0, 1) ord 12 p n 8
+ord 12 g (1, 3, 2, 0) t (2, 3, 0, 1) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (1, 3, 2, 0) t (2, 3, 0, 1) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (1, 3, 2, 0) t (2, 3, 0, 1) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (1, 3, 2, 0) t (2, 3, 0, 1) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (1, 3, 2, 0) t (2, 3, 0, 1) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (1, 3, 2, 0) t (2, 3, 0, 1) ord 12 p,p,p n 16
+ord 12 g (1, 3, 2, 0) t (2, 3, 0, 1) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 24 g (2, 1, 3, 0) t (0, 2, 1, 3) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (2, 1, 3, 0) t (0, 2, 1, 3) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (2, 1, 3, 0) t (0, 2, 1, 3) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (2, 1, 3, 0) t (0, 2, 1, 3) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 24 g (2, 0, 1, 3) t (0, 1, 3, 2) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (2, 0, 1, 3) t (0, 1, 3, 2) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (2, 0, 1, 3) t (0, 1, 3, 2) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (2, 0, 1, 3) t (0, 1, 3, 2) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 24 g (0, 3, 1, 2) t (3, 1, 2, 0) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (0, 3, 1, 2) t (3, 1, 2, 0) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (0, 3, 1, 2) t (3, 1, 2, 0) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (0, 3, 1, 2) t (3, 1, 2, 0) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 12 g (3, 1, 0, 2) t (1, 0, 3, 2) r nW 12 Horb 4 eorb 7 min defect 2
+HIT g (3, 1, 0, 2) t (1, 0, 3, 2) ord 12 p n 8
+ord 12 g (3, 1, 0, 2) t (1, 0, 3, 2) p nW 4 Horb 2 eorb 1 min defect 0
+ord 12 g (3, 1, 0, 2) t (1, 0, 3, 2) q nW 12 Horb 4 eorb 7 min defect 2
+ord 12 g (3, 1, 0, 2) t (1, 0, 3, 2) s nW 6 Horb 2 eorb 2 min defect 2
+ord 12 g (3, 1, 0, 2) t (1, 0, 3, 2) r,p nW 16 Horb 6 eorb 12 min defect 2
+ord 12 g (3, 1, 0, 2) t (1, 0, 3, 2) r,r nW 24 Horb 8 eorb 26 min defect 4
+HIT g (3, 1, 0, 2) t (1, 0, 3, 2) ord 12 p,p,p n 16
+ord 12 g (3, 1, 0, 2) t (1, 0, 3, 2) p,p,p nW 12 Horb 6 eorb 9 min defect 0
+ord 24 g (2, 1, 3, 0) t (0, 3, 2, 1) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (2, 1, 3, 0) t (0, 3, 2, 1) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (2, 1, 3, 0) t (0, 3, 2, 1) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (2, 1, 3, 0) t (0, 3, 2, 1) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 24 g (0, 2, 3, 1) t (1, 0, 2, 3) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (0, 2, 3, 1) t (1, 0, 2, 3) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (0, 2, 3, 1) t (1, 0, 2, 3) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (0, 2, 3, 1) t (1, 0, 2, 3) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 24 g (3, 1, 0, 2) t (0, 2, 1, 3) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (3, 1, 0, 2) t (0, 2, 1, 3) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (3, 1, 0, 2) t (0, 2, 1, 3) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (3, 1, 0, 2) t (0, 2, 1, 3) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 24 g (2, 0, 1, 3) t (3, 1, 2, 0) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (2, 0, 1, 3) t (3, 1, 2, 0) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (2, 0, 1, 3) t (3, 1, 2, 0) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (2, 0, 1, 3) t (3, 1, 2, 0) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 24 g (3, 0, 2, 1) t (0, 1, 3, 2) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (3, 0, 2, 1) t (0, 1, 3, 2) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (3, 0, 2, 1) t (0, 1, 3, 2) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (3, 0, 2, 1) t (0, 1, 3, 2) r,r nW 48 Horb 12 eorb 56 min defect 10
+ord 24 g (3, 1, 0, 2) t (0, 3, 2, 1) r nW 24 Horb 6 eorb 16 min defect 5
+ord 24 g (3, 1, 0, 2) t (0, 3, 2, 1) q nW 12 Horb 3 eorb 5 min defect 3
+ord 24 g (3, 1, 0, 2) t (0, 3, 2, 1) r,p nW 28 Horb 7 eorb 21 min defect 7
+ord 24 g (3, 1, 0, 2) t (0, 3, 2, 1) r,r nW 48 Horb 12 eorb 56 min defect 10

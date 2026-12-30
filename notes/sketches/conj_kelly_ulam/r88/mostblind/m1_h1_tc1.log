@@ -1,0 +1,7 @@
+  fixed   y1al: blind=True   H1 of G with it isolated: rank 10 of 12 -> False
+  fixed   y1be: blind=True   H1 of G with it isolated: rank 10 of 12 -> False
+  fixed   y1ga: blind=False  H1 of G with it isolated: rank 11 of 12 -> False
+  fixed   y2al: blind=True   H1 of G with it isolated: rank 10 of 12 -> False
+  fixed   y2be: blind=True   H1 of G with it isolated: rank 10 of 12 -> False
+  fixed   y2ga: blind=False  H1 of G with it isolated: rank 11 of 12 -> False
+violations of the lemma: 0

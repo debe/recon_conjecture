@@ -1,0 +1,21 @@
+borg schedule: J3076 queued 2 CPU 1024 MiB
+borg schedule: J3076 running 2 CPU 1024 MiB backend="affinity"
+involution True aut G True aut K True
+orbits 14 exact rank 14 diam2 G, co-G True True
+Q in M True cut False ties to 2p+1 (Cayley-Hamilton: all k) True
+K iso G False
+blind y1al maps 64 matching nbr False {('b=c', 'b fixed', 'c fixed', 0): 64}
+blind y1al' maps 64 matching nbr False {('b=c', 'b fixed', 'c fixed', 0): 64}
+blind y1be maps 64 matching nbr False {('b=c', 'b fixed', 'c fixed', 0): 64}
+blind y1be' maps 64 matching nbr False {('b=c', 'b fixed', 'c fixed', 0): 64}
+blind y2al maps 64 matching nbr False {('b=c', 'b fixed', 'c fixed', 0): 64}
+blind y2al' maps 64 matching nbr False {('b=c', 'b fixed', 'c fixed', 0): 64}
+blind y2be maps 64 matching nbr False {('b=c', 'b fixed', 'c fixed', 0): 64}
+blind y2be' maps 64 matching nbr False {('b=c', 'b fixed', 'c fixed', 0): 64}
+blind count 8 ['y1al', "y1al'", 'y1be', "y1be'", 'y2al', "y2al'", 'y2be', "y2be'"]
+layerTwo l= 3 nonzero False [((0, 1), 0), ((0, 2), 0), ((1, 1), 0), ((1, 2), 0), ((2, 1), 0), ((2, 2), 0)]
+layerTwo l= 4 nonzero True [((0, 1), 0), ((0, 2), 0), ((1, 1), -16), ((1, 2), -288), ((2, 1), -112), ((2, 2), -2032)]
+layerTwo l= 5 nonzero True [((0, 1), 0), ((0, 2), 0), ((1, 1), 64), ((1, 2), 1152), ((2, 1), 448), ((2, 2), 8128)]
+layerTwo l= 6 nonzero True [((0, 1), 0), ((0, 2), 0), ((1, 1), -288), ((1, 2), -5184), ((2, 1), -2016), ((2, 2), -36576)]
+borg schedule: J3076 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J3076 finished status=0 wall_ms=1603

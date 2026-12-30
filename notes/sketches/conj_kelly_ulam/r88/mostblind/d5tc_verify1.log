@@ -1,0 +1,11 @@
+n=31 edges=229 orbits=18 rank=18 H1=True metric(G conn, Gc conn, diam, diam c)=(True, True, 2, 2)
+Q cut: False  K iso G: False
+blind holes (8 of 31): ['ta', 'a', 'tc', 'c', 'qal', "qal'", 'qbe', "qbe'"]
+   hole ta: 8 card map(s) (limit 20); widow fixed in 8; widow image(s): ['a']
+   hole a: 8 card map(s) (limit 20); widow fixed in 8; widow image(s): ['ta']
+   hole tc: 8 card map(s) (limit 20); widow fixed in 8; widow image(s): ['c']
+   hole c: 8 card map(s) (limit 20); widow fixed in 8; widow image(s): ['tc']
+   hole qal: 8 card map(s) (limit 20); widow fixed in 0; widow image(s): ['z']
+   hole qal': 8 card map(s) (limit 20); widow fixed in 0; widow image(s): ['z']
+   hole qbe: 8 card map(s) (limit 20); widow fixed in 0; widow image(s): ['z']
+   hole qbe': 8 card map(s) (limit 20); widow fixed in 0; widow image(s): ['z']

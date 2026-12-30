@@ -240,3 +240,9 @@ hold. So `pinned_tie` adds nothing on the leaf; new is that one pinned card give
 the leaf's twists have a Q-odd cycle each of whose vertices lies on two Q-odd cycles of opposite sign, so the
 twists that `CycleWall` excludes appear to be ones the checked class already covers [derived, unreviewed].
 Do not fund `CycleWallAt k`, k ≥ 3, as leaf progress.
+
+
+### Correction to the note above (r88/review.md)
+`tie_dichotomy` is not enough for the claim; cite `least_bad_shape`. The claim is about twists, not graphs: with H1 and a
+full deck a twist excluded by `CycleWallAt` is never deck-aligned [paper], but its graph may carry another tied twist.
+`flow_anti_family` needs `hfix` (every changed vertex is fixed by some map of the family); never quote it without that.

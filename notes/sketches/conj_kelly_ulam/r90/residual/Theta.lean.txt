@@ -1,0 +1,173 @@
+import Mathlib
+import Recon.Basic
+import Recon.Scratch.r89_noh1.CorankTwo
+import Recon.Scratch.r90_corank.build.NormalForm
+import Recon.Scratch.r90_corank.close.Close
+import Recon.Scratch.r90_corank.residual.CardShape
+
+/-!
+Round 90, line RESIDUAL, second file.  Scratch; not gate-shaped; depends on unreviewed local files.
+
+* `aut_trivial`: with both switched classes of size at least two, `G` has no automorphism but the identity.
+* `residual_of_theta`: the residual follows from the existence of a non-trivial automorphism
+  (`ThetaExists`, statement only; paper construction in `r90/residual.md`).
+* `hub_transport`, `hub_image_iff`: the first two steps of that construction.
+-/
+
+namespace Recon.Scratch.R90R
+
+open SimpleGraph Matrix Recon.Scratch.R89N Recon.Scratch.R90B Recon.Scratch.R90C
+
+/-- ASYMMETRY.  With both switched classes of size at least two, every automorphism of `G` is the
+identity (the profile argument of `not_iso_of_two_two`, for `G` itself). -/
+theorem aut_trivial {n : ℕ} (G K : SimpleGraph (Fin n)) (a b : Fin n → ℤ)
+    (hc : CorankTwo n G) (hs : BiSwitch G K a b) (hne : K ≠ G)
+    (ha : WalkOrth G (fun v => (a v : ℚ))) (hb : WalkOrth G (fun v => (b v : ℚ)))
+    (h2a : 2 ≤ {v | a v = 1}.ncard) (h2b : 2 ≤ {v | b v = 1}.ncard)
+    (θ : Equiv.Perm (Fin n)) (hθ : ∀ v w, G.Adj (θ v) (θ w) ↔ G.Adj v w) : θ = 1 := by
+  let φ : G ≃g G := ⟨θ, fun {v w} => hθ v w⟩
+  ext v
+  by_contra hv
+  have hv' : φ v ≠ v := fun e => hv (by simpa [φ] using congrArg Fin.val e)
+  let d : Fin n → ℚ := fun w => (if w = φ v then 1 else 0) - (if w = v then 1 else 0)
+  have hd : WalkOrth G d := by
+    intro k
+    have e : d ⬝ᵥ (adjQ G ^ k).mulVec (fun _ => 1)
+        = (adjQ G ^ k).mulVec (fun _ => (1 : ℚ)) (φ v) - (adjQ G ^ k).mulVec (fun _ => 1) v := by
+      simp only [dotProduct, d, sub_mul, ite_mul, one_mul, zero_mul, Finset.sum_sub_distrib,
+        Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    rw [e, walk_iso φ k v, sub_self]
+  obtain ⟨α, β, e⟩ := switch_span hc hs hne ha hb hd
+  have dv : d v = -1 := by simp [d, Ne.symm hv']
+  have dφ : d (φ v) = 1 := by simp [d, hv']
+  have d0 : ∀ w, w ≠ v → w ≠ φ v → d w = 0 := by intro w h h'; simp [d, h, h']
+  have zero_of : ∀ (c : Fin n → ℤ) (γ : ℚ), (∀ w, c w = 1 → d w = γ) → 2 ≤ {w | c w = 1}.ncard →
+      γ = 0 := by
+    intro c γ hγ h2
+    obtain ⟨w1, w2, m1, m2, h12⟩ := (Set.one_lt_ncard_iff).mp (by omega : 1 < {w | c w = 1}.ncard)
+    have g1 := hγ w1 m1
+    have g2 := hγ w2 m2
+    by_contra hne0
+    have n1 : d w1 ≠ 0 := by rw [g1]; exact hne0
+    have n2 : d w2 ≠ 0 := by rw [g2]; exact hne0
+    have c1 : w1 = v ∨ w1 = φ v := by
+      by_contra h; push Not at h; exact n1 (d0 w1 h.1 h.2)
+    have c2 : w2 = v ∨ w2 = φ v := by
+      by_contra h; push Not at h; exact n2 (d0 w2 h.1 h.2)
+    rcases c1 with r1 | r1 <;> rcases c2 with r2 | r2
+    · exact h12 (r1.trans r2.symm)
+    · rw [r1, dv] at g1; rw [r2, dφ] at g2; linarith
+    · rw [r1, dφ] at g1; rw [r2, dv] at g2; linarith
+    · exact h12 (r1.trans r2.symm)
+  have hα : α = 0 := by
+    apply zero_of a α _ h2a
+    intro w hw
+    have hw' : a w = 1 := hw
+    have bw : b w = 0 := (hs.2.2.1 w).resolve_left (by rw [hw']; norm_num)
+    rw [e w, hw', bw]; simp
+  have hβ : β = 0 := by
+    apply zero_of b β _ h2b
+    intro w hw
+    have hw' : b w = 1 := hw
+    have aw : a w = 0 := (hs.2.2.1 w).resolve_right (by rw [hw']; norm_num)
+    rw [e w, hw', aw]; simp
+  have := e v
+  rw [dv, hα, hβ] at this
+  norm_num at this
+
+/-- NEXT OBLIGATION (statement only).  In the residual there is a non-trivial automorphism of `G`.
+Paper construction (`r90/residual.md`): the flip of `A` and the flip of `B` that are not squares of
+card-map rotations, the identity on the common image `F` of the card maps, and
+`f_{x₂} f_{x₁} h_{y₂} h_{y₁}` on the rest of the hub.  As a bare proposition this is equivalent to
+`ResidualTwoTwoFalse` (see `residual_of_theta`); it is not a smaller statement, it only fixes the
+form of the contradiction. -/
+def ThetaExists : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ G K : SimpleGraph (Fin n), CorankTwo n G →
+    (∀ x, Nonempty (Recon.card G x ≃g Recon.card K x)) → K ≠ G →
+    ∀ a b : Fin n → ℤ, BiSwitch G K a b → WalkOrth G (fun v => (a v : ℚ)) →
+      WalkOrth G (fun v => (b v : ℚ)) → {v | a v = 1}.ncard = 2 → {v | b v = 1}.ncard = 2 →
+      ∃ θ : Equiv.Perm (Fin n), θ ≠ 1 ∧ ∀ v w, G.Adj (θ v) (θ w) ↔ G.Adj v w
+
+/-- The residual follows from a non-trivial automorphism. -/
+theorem residual_of_theta (h : ThetaExists) : ResidualTwoTwoFalse := by
+  intro n hn G K hc hg hne a b hs ha hb h1 h2
+  obtain ⟨θ, hθ, hadj⟩ := h n hn G K hc hg hne a b hs ha hb h1 h2
+  exact hθ (aut_trivial G K a b hc hs hne ha hb (by omega) (by omega) θ hadj)
+
+/-- A card map at `x ∈ A` keeps the support of `b` in both directions (`q = 2`). -/
+theorem supp_iff {n : ℕ} (G K : SimpleGraph (Fin n)) (a b : Fin n → ℤ) (hc : CorankTwo n G)
+    (hs : BiSwitch G K a b) (hne : K ≠ G) (ha : WalkOrth G (fun v => (a v : ℚ)))
+    (hb : WalkOrth G (fun v => (b v : ℚ))) (h2a : 2 ≤ {v | a v = 1}.ncard)
+    (h2b : {v | b v = 1}.ncard = 2) (x : Fin n) (hx : a x ≠ 0)
+    (f : Equiv.Perm (Fin n)) (hf : IsCardMap G K x f) (w : Fin n) : b (f w) = 0 ↔ b w = 0 := by
+  obtain ⟨s1, s2, -⟩ := twoTwo_shape G K a b hc hs hne ha hb h2a h2b x hx f hf
+  constructor
+  · intro h
+    by_contra hw
+    exact (s2 w hw).1 h
+  · intro hw
+    by_contra hne'
+    have := (s2 (f w) hne').1
+    rw [s1 w hw] at this
+    exact this hw
+
+/-- HUB TRANSPORT.  For a card map `f` at `x ∈ A` and a hub vertex `r`: the sum of `b ∘ f` over the
+neighbours of `r` is `2 a(f r)`. -/
+theorem hub_transport {n : ℕ} (G K : SimpleGraph (Fin n)) (a b : Fin n → ℤ) (hc : CorankTwo n G)
+    (hs : BiSwitch G K a b) (hne : K ≠ G) (ha : WalkOrth G (fun v => (a v : ℚ)))
+    (hb : WalkOrth G (fun v => (b v : ℚ))) (h2a : 2 ≤ {v | a v = 1}.ncard)
+    (h2b : {v | b v = 1}.ncard = 2) (x : Fin n) (hx : a x ≠ 0)
+    (f : Equiv.Perm (Fin n)) (hf : IsCardMap G K x f) (r : Fin n) (har : a r = 0) (hbr : b r = 0) :
+    (adjQ G).mulVec (fun w => (b (f w) : ℚ)) r = 2 * a (f r) := by
+  obtain ⟨μ, hμ⟩ := switch_eigen hc hs hne ha hb
+  have hrx : r ≠ x := fun e => hx (e ▸ har)
+  have h := transport_b G K a b hs hb x hx f hf μ hμ r hrx
+  have hb0 : b (f r) = 0 := (supp_iff G K a b hc hs hne ha hb h2a h2b x hx f hf r).mpr hbr
+  have hhalf : (half b : ℚ) = 2 := by unfold half; rw [h2b]; rfl
+  rw [h, hb0, hhalf]; simp
+
+/-- The hub vertices sent into `A` by a card map at `x ∈ A` are exactly the images of `A - x`. -/
+theorem hub_image_iff {n : ℕ} (G K : SimpleGraph (Fin n)) (a b : Fin n → ℤ) (hc : CorankTwo n G)
+    (hs : BiSwitch G K a b) (hne : K ≠ G) (ha : WalkOrth G (fun v => (a v : ℚ)))
+    (hb : WalkOrth G (fun v => (b v : ℚ))) (h2a : 2 ≤ {v | a v = 1}.ncard)
+    (h2b : {v | b v = 1}.ncard = 2) (x : Fin n) (hx : a x ≠ 0)
+    (f : Equiv.Perm (Fin n)) (hf : IsCardMap G K x f) (r : Fin n) (har : a r = 0) (hbr : b r = 0) :
+    a (f r) ≠ 0 ↔ ∃ v, v ≠ x ∧ a v ≠ 0 ∧ f v = r := by
+  obtain ⟨s1, -, -⟩ := twoTwo_shape G K a b hc hs hne ha hb h2a h2b x hx f hf
+  constructor
+  · intro h
+    refine ⟨f r, ?_, h, s1 r hbr⟩
+    intro e
+    have : r = x := f.injective (e.trans hf.1.symm)
+    exact hx (this ▸ har)
+  · rintro ⟨v, -, hv, rfl⟩
+    have hbv : b v = 0 := (hs.2.2.1 v).resolve_left hv
+    rw [s1 v hbv]; exact hv
+
+/-- EDGE TRANSFER.  A card map at `x` carries adjacency in `G` to adjacency in `G` for every pair
+off `x` whose images are not split between the two switched classes. -/
+theorem adj_transfer {n : ℕ} (G K : SimpleGraph (Fin n)) (a b : Fin n → ℤ) (hs : BiSwitch G K a b)
+    (x : Fin n) (f : Equiv.Perm (Fin n)) (hf : IsCardMap G K x f) (v w : Fin n) (hv : v ≠ x)
+    (hw : w ≠ x) (h : a (f v) * b (f w) + b (f v) * a (f w) = 0) :
+    G.Adj (f v) (f w) ↔ G.Adj v w := by
+  rw [← hf.2 v w hv hw]
+  exact (hs.2.2.2.1 (f v) (f w) h).symm
+
+/-- FIRST UNFORMALIZED STEP of the construction (statement only; `r90/residual.md`, step 3).  Card
+maps at two vertices of `A` of equal sign agree on `B`; at two vertices of opposite sign they are
+inverse to each other on `B`. -/
+def SameRotation : Prop :=
+  ∀ (n : ℕ) (G K : SimpleGraph (Fin n)) (a b : Fin n → ℤ), CorankTwo n G → BiSwitch G K a b →
+    K ≠ G → WalkOrth G (fun v => (a v : ℚ)) → WalkOrth G (fun v => (b v : ℚ)) →
+    {v | a v = 1}.ncard = 2 → {v | b v = 1}.ncard = 2 →
+    ∀ x x', a x ≠ 0 → a x' ≠ 0 → ∀ f f' : Equiv.Perm (Fin n), IsCardMap G K x f →
+      IsCardMap G K x' f' → ∀ y, b y ≠ 0 →
+        (a x' = a x → f' y = f y) ∧ (a x' = - a x → f' (f y) = y)
+
+end Recon.Scratch.R90R
+
+#print axioms Recon.Scratch.R90R.aut_trivial
+#print axioms Recon.Scratch.R90R.residual_of_theta
+#print axioms Recon.Scratch.R90R.hub_transport
+#print axioms Recon.Scratch.R90R.hub_image_iff
+#print axioms Recon.Scratch.R90R.adj_transfer

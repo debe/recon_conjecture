@@ -1,0 +1,20 @@
+== tc
+pairs 12 odd even-sets 256
+hole y1al maps 64 pinned 0 odd sets through z 128 kept 0 smallest not kept ['a', 'b', 'r1', 'r3', 'y1al']
+hole y1al' maps 64 pinned 0 odd sets through z 128 kept 0 smallest not kept ['a', 'b', 'r1', 'r3', 'y1al']
+hole y1be maps 64 pinned 0 odd sets through z 128 kept 0 smallest not kept ['a', 'b', 'r1', 'r3', 'y1be']
+hole y1be' maps 64 pinned 0 odd sets through z 128 kept 0 smallest not kept ['a', 'b', 'r1', 'r3', 'y1be']
+hole y2al maps 64 pinned 0 odd sets through z 128 kept 0 smallest not kept ['a', 'b', 'r1', 'r3', 'y2al']
+hole y2al' maps 64 pinned 0 odd sets through z 128 kept 0 smallest not kept ['a', 'b', 'r1', 'r3', 'y2al']
+hole y2be maps 64 pinned 0 odd sets through z 128 kept 0 smallest not kept ['a', 'b', 'r1', 'r3', 'y2be']
+hole y2be' maps 64 pinned 0 odd sets through z 128 kept 0 smallest not kept ['a', 'b', 'r1', 'r3', 'y2be']
+== d5tc
+pairs 13 odd even-sets 64
+hole ta maps 8 pinned 8 odd sets through z 64 kept 0 smallest not kept ['ta', 'tc', 'x1', 'y0', 'w']
+hole a maps 8 pinned 8 odd sets through z 64 kept 0 smallest not kept ['ta', 'tc', 'x1', 'y0', 'w']
+hole tc maps 8 pinned 8 odd sets through z 64 kept 0 smallest not kept ['ta', 'tc', 'x1', 'y0', 'w']
+hole c maps 8 pinned 8 odd sets through z 64 kept 0 smallest not kept ['ta', 'tc', 'x1', 'y0', 'w']
+hole qal maps 8 pinned 0 odd sets through z 32 kept 0 smallest not kept ['ta', 'tc', 'x1', 'y0', 'w', 'qal']
+hole qal' maps 8 pinned 0 odd sets through z 32 kept 0 smallest not kept ['ta', 'tc', 'x1', 'y0', 'w', 'qal']
+hole qbe maps 8 pinned 0 odd sets through z 32 kept 0 smallest not kept ['ta', 'tc', 'x1', 'y0', 'w', 'qbe']
+hole qbe' maps 8 pinned 0 odd sets through z 32 kept 0 smallest not kept ['ta', 'tc', 'x1', 'y0', 'w', 'qbe']

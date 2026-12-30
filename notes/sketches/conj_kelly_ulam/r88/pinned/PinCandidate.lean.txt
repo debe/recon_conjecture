@@ -1,0 +1,75 @@
+import Mathlib
+import Recon.Basic
+
+/-!
+Round 88, line PINNED.  STATEMENT PROBE ONLY: candidate Props, truth unknown, nothing here is a
+theorem about them except the two one-line consumers at the end.
+
+`PinAtMatch`: under integral H1, a blind moved hole whose pair has a matching neighbour has a
+card map fixing the widow.  This is O4 of the `pinned_pair_sep` notebook restricted to holes
+with a matching neighbour (the unrestricted form is contradicted by round 88's `tc_witness`,
+script evidence).  `ExoticDead` is the same statement read on the leaf: a hole at which every
+card map is unpinned forces `K ≅ G`.
+-/
+
+namespace Recon.Scratch.R88PinCandidate
+
+open SimpleGraph
+
+/-- Integral H1 for the involution `τ` (verbatim from round 84 / the leaf statement). -/
+abbrev H1 {m : ℕ} (G : SimpleGraph (Fin m)) (τ : Fin m ≃ Fin m) : Prop :=
+  (∀ x : Fin m, τ (τ x) = x) ∧ (∀ x y : Fin m, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin m → ℤ, (∀ x : Fin m, w 0 x = 1) → (∀ (k : ℕ) (x : Fin m), w (k + 1) x = ∑ y : Fin m, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin m → ℤ, (∀ k : ℕ, ∑ x : Fin m, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin m, Set.indicator {y : Fin m | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin m, f (τ x) = -f x)
+
+/-- `K` is a local twist of `G` along `τ` (verbatim from rounds 84 and 87). -/
+abbrev LocalTwist {m : ℕ} (G K : SimpleGraph (Fin m)) (τ : Fin m ≃ Fin m) : Prop :=
+  ∀ a b, ((K.Adj a b ↔ G.Adj a b) ∧ (K.Adj a (τ b) ↔ G.Adj a (τ b))) ∨
+    ((K.Adj a b ↔ G.Adj a (τ b)) ∧ (K.Adj a (τ b) ↔ G.Adj a b))
+
+/-- The pair of `x` and the pair of `y` span a perfect matching (verbatim from round 84). -/
+def MatchBlock {n : ℕ} (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (x y : Fin n) : Prop :=
+  τ x ≠ x ∧ τ y ≠ y ∧ y ≠ x ∧ y ≠ τ x ∧ ¬ (G.Adj x y ↔ G.Adj x (τ y))
+
+/-- `f` fixes `u` and is an isomorphism `K - u → G - u`. -/
+def CardMap {n : ℕ} (K G : SimpleGraph (Fin n)) (u : Fin n) (f : Equiv.Perm (Fin n)) : Prop :=
+  f u = u ∧ ∀ x y, x ≠ u → y ≠ u → (G.Adj (f x) (f y) ↔ K.Adj x y)
+
+/-- CANDIDATE (truth unknown).  One card: under H1, a blind moved hole with a matching neighbour
+has a pinned card map. -/
+def PinAtMatch : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G K : SimpleGraph (Fin n), ∀ τ : Fin n ≃ Fin n, H1 G τ →
+    (∀ x y, K.Adj (τ x) (τ y) ↔ K.Adj x y) → LocalTwist G K τ →
+    ∀ u j : Fin n, MatchBlock G τ u j →
+      Nonempty (Recon.card K u ≃g Recon.card G u) →
+      ∃ f : Equiv.Perm (Fin n), CardMap K G u f ∧ f (τ u) = τ u
+
+/-- CANDIDATE (truth unknown).  Full deck: the same with `K` hypomorphic to `G`. -/
+def PinAtMatchDeck : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G K : SimpleGraph (Fin n), ∀ τ : Fin n ≃ Fin n, H1 G τ →
+    (∀ x y, K.Adj (τ x) (τ y) ↔ K.Adj x y) → LocalTwist G K τ →
+    (∀ v, Nonempty (Recon.card K v ≃g Recon.card G v)) →
+    ∀ u j : Fin n, MatchBlock G τ u j →
+      ∃ f : Equiv.Perm (Fin n), CardMap K G u f ∧ f (τ u) = τ u
+
+/-- CANDIDATE (truth unknown).  The exotic hole is dead: if every card map at a blind moved hole
+with a matching neighbour moves the widow, then `K ≅ G`. -/
+def ExoticDead : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G K : SimpleGraph (Fin n), ∀ τ : Fin n ≃ Fin n, H1 G τ →
+    (∀ x y, K.Adj (τ x) (τ y) ↔ K.Adj x y) → LocalTwist G K τ →
+    ∀ u j : Fin n, MatchBlock G τ u j →
+      Nonempty (Recon.card K u ≃g Recon.card G u) →
+      (∀ f : Equiv.Perm (Fin n), CardMap K G u f → f (τ u) ≠ τ u) → Nonempty (K ≃g G)
+
+/-- The one-card candidate gives the deck candidate. -/
+theorem deck_of_one (h : PinAtMatch) : PinAtMatchDeck :=
+  fun n hn G K τ h1 hK hLT hdeck u j hm => h n hn G K τ h1 hK hLT u j hm (hdeck u)
+
+/-- The one-card candidate gives the exotic-hole statement (vacuously: no exotic hole). -/
+theorem exoticDead_of_pin (h : PinAtMatch) : ExoticDead := by
+  intro n hn G K τ h1 hK hLT u j hm hcard hall
+  obtain ⟨f, hf, hpin⟩ := h n hn G K τ h1 hK hLT u j hm hcard
+  exact absurd hpin (hall f hf)
+
+end Recon.Scratch.R88PinCandidate
+
+#print axioms Recon.Scratch.R88PinCandidate.deck_of_one
+#print axioms Recon.Scratch.R88PinCandidate.exoticDead_of_pin

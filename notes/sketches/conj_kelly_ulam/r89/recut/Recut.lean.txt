@@ -1,0 +1,125 @@
+import Mathlib
+import Recon.Basic
+
+/-! Round 89 RECUT. Statements (`def … : Prop`) are open unless a theorem below proves them. -/
+
+namespace R89Recut
+open SimpleGraph Recon
+
+/-! ### A. Two compiled limits on padding -/
+
+/-- Any padding `P`, `Q` of non-isomorphic partners that adds a vertex outside a copy of `G`
+and stays hypomorphic must hide a copy of `G` inside the padding of the partner. -/
+theorem padding_embeds {U V W : Type*} (G : SimpleGraph U) (P : SimpleGraph V)
+    (Q : SimpleGraph W) (h : Hypomorphic P Q) (i : G ↪g P) (x : V) (hx : ∀ u, i u ≠ x) :
+    Nonempty (G ↪g Q) := by
+  obtain ⟨σ, hσ⟩ := h
+  obtain ⟨e⟩ := hσ x
+  refine ⟨{ toFun := fun u => (e ⟨i u, by simpa using hx u⟩).1, inj' := ?_, map_rel_iff' := ?_ }⟩
+  · intro a b hab
+    have h1 := e.injective (Subtype.ext hab)
+    exact i.injective (congrArg Subtype.val h1)
+  · intro a b
+    exact (e.map_rel_iff (a := ⟨i a, by simpa using hx a⟩)
+      (b := ⟨i b, by simpa using hx b⟩)).trans i.map_rel_iff
+
+/-- Substituting partners into the blocks of a fixed pattern cannot amplify a counterexample:
+if two block labellings have the same label counts and agree off one block along `g`,
+they agree everywhere along `g`. -/
+theorem erasure_no_amplify {I C : Type*} [Fintype I] [DecidableEq I] [DecidableEq C]
+    (c c' : I → C) (g : Equiv.Perm I) (i : I)
+    (hcount : ∀ a, (Finset.univ.filter fun j => c j = a).card =
+      (Finset.univ.filter fun j => c' j = a).card)
+    (hoff : ∀ j, j ≠ i → c' (g j) = c j) : ∀ j, c' (g j) = c j := by
+  have h2 : ∀ a, (Finset.univ.filter fun j => c' (g j) = a).card =
+      (Finset.univ.filter fun j => c' j = a).card := fun a =>
+    Finset.card_bij (fun j _ => g j) (by simp) (fun _ _ _ _ h => g.injective h)
+      (fun b hb => ⟨g.symm b, by simpa using hb, by simp⟩)
+  intro j
+  by_cases hj : j = i
+  · subst hj
+    by_contra hne
+    have hlt : (Finset.univ.filter fun k => c' (g k) = c j).card <
+        (Finset.univ.filter fun k => c k = c j).card := by
+      apply Finset.card_lt_card
+      refine ⟨fun k hk => ?_, fun hsub => ?_⟩
+      · have hk' : c' (g k) = c j := by simpa using hk
+        have hkj : k ≠ j := fun h => hne (by rw [← h]; rw [← h] at hk'; exact hk')
+        simpa [← hoff k hkj] using hk'
+      · exact hne (by simpa using hsub (show j ∈ _ by simp))
+    rw [h2, ← hcount] at hlt
+    exact lt_irrefl _ hlt
+  · exact hoff j hj
+
+/-! ### B. The cut by the number of edges of a spanning pattern -/
+
+/-- Copies of the spanning pattern `F`, counted as injective homomorphisms. -/
+noncomputable def inj {n : ℕ} (F G : SimpleGraph (Fin n)) : ℕ :=
+  Nat.card {f : F →g G // Function.Injective f}
+
+/-- Layer `j`: hypomorphic graphs agree on every connected spanning pattern with `j` edges. -/
+def LayerTie (n j : ℕ) : Prop :=
+  ∀ G K : SimpleGraph (Fin n), Hypomorphic G K →
+    ∀ F : SimpleGraph (Fin n), F.Connected → F.edgeSet.ncard = j → inj F G = inj F K
+
+/-- Sparse patterns decide isomorphism (derived on paper, not compiled). -/
+def SparseDecides : Prop :=
+  ∀ n J : ℕ, 2 * n.factorial < 2 ^ (J + 1) → ∀ G K : SimpleGraph (Fin n),
+    G.edgeSet.ncard = K.edgeSet.ncard →
+    (∀ F : SimpleGraph (Fin n), F.edgeSet.ncard ≤ J → inj F G = inj F K) → Nonempty (G ≃g K)
+
+/-- The bottom layer. Kocay 1982, Conj. 5.1 (via arXiv:2503.17853). First obligation. -/
+def TreeLayer : Prop := ∀ n : ℕ, 3 ≤ n → LayerTie n (n - 1)
+
+/-- The same statement on trees only. -/
+def TreeTie : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G K : SimpleGraph (Fin n), Hypomorphic G K →
+    ∀ T : SimpleGraph (Fin n), T.IsTree → inj T G = inj T K
+
+theorem treeTie_of_treeLayer (h : TreeLayer) : TreeTie := by
+  intro n hn G K hGK T hT
+  refine h n hn G K hGK T hT.connected ?_
+  classical
+  have h1 := hT.card_edgeFinset
+  rw [Fintype.card_fin] at h1
+  rw [← SimpleGraph.coe_edgeFinset, Set.ncard_coe_finset]
+  omega
+
+/-- Graphs determined, among graphs on the same vertex set, by their spanning-tree types. -/
+def TreeDet (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  ∀ K : SimpleGraph (Fin n),
+    (∀ T : SimpleGraph (Fin n), T.IsTree → inj T G = inj T K) → Nonempty (G ≃g K)
+
+/-- Consumer: the bottom layer reconstructs a G-only class. -/
+theorem treeDet_reconstructible (h : TreeTie) : ClassReconstructible TreeDet :=
+  fun n hn G hG K hGK => hG K (h n hn G K hGK)
+
+/-- Consumer on a leaf: it leaves only the members with a spanning-tree mate. -/
+theorem leaf_of_treeTie (h : TreeTie) (C : (n : ℕ) → SimpleGraph (Fin n) → Prop)
+    (hr : ClassReconstructible fun n G => C n G ∧ ¬ TreeDet n G) : ClassReconstructible C := by
+  intro n hn G hG
+  by_cases ht : TreeDet n G
+  · exact treeDet_reconstructible h n hn G ht
+  · exact hr n hn G ⟨hG, ht⟩
+
+/-! ### C. The linear core of a layer (contradicted at n = 12, j = 11 by a script witness) -/
+
+open Classical in
+/-- `d` is killed by every two-block edge partition. -/
+def TwoBlockFree (n : ℕ) (d : SimpleGraph (Fin n) → ℤ) : Prop :=
+  ∀ A B : SimpleGraph (Fin n), A ≠ ⊥ → B ≠ ⊥ →
+    ∑ X : SimpleGraph (Fin n), d X * (Nat.card {S : SimpleGraph (Fin n) //
+      S ≤ X ∧ Nonempty (S ≃g A) ∧ Nonempty ((X \ S) ≃g B)} : ℤ) = 0
+
+/-- No non-zero invariant functional on connected spanning graphs with `j` edges is
+killed by every two-block partition. -/
+def LayerRigid (n j : ℕ) : Prop :=
+  ∀ d : SimpleGraph (Fin n) → ℤ, (∀ X Y, Nonempty (X ≃g Y) → d X = d Y) →
+    (∀ X, d X ≠ 0 → X.Connected ∧ X.edgeSet.ncard = j) → TwoBlockFree n d → ∀ X, d X = 0
+
+end R89Recut
+
+#print axioms R89Recut.padding_embeds
+#print axioms R89Recut.erasure_no_amplify
+#print axioms R89Recut.leaf_of_treeTie
+#print axioms R89Recut.treeTie_of_treeLayer

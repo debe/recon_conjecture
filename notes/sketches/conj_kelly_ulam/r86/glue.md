@@ -188,3 +188,10 @@ other uses of `hf`, the ring budget chain for F ≠ ∅. `weightSliceFixed_of_fr
 fixed-point-free case.
 
 For item 3 no smaller lemma is known: the blocker is `SideSectorsUpTo 2`, which is a restatement.
+
+
+## Correction after review (r88/review.md)
+- §1 "the connected ones are the tree-like assemblies" holds only when the total is n + parts - 1.
+- "+1 and nothing else" describes the identities written down; it is not a derived upper bound.
+- `general_twist_glue` at p = 0 is not new (round 56 tie); it is new only at equality with p >= 1.
+- "Second layer not controlled" is argued only for theta and unicyclic patterns with two factors. Completeness is modulo Kelly.

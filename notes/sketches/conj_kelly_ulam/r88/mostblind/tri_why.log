@@ -1,0 +1,40 @@
+c0 = t:Ea+/S+/S+  c1 = t:S+/Ea+/Eb+
+   holes ('phi',)  minimal inconsistent matching sets: none (consistent)
+   holes ('psi',)  minimal inconsistent matching sets: none (consistent)
+   holes ('chi',)  minimal inconsistent matching sets: none (consistent)
+   holes ('phi', 'psi')  minimal inconsistent matching sets: none (consistent)
+   holes ('phi', 'chi')  minimal inconsistent matching sets: none (consistent)
+   holes ('psi', 'chi')  minimal inconsistent matching sets: [(('c00', 'c10'),)]
+   holes ('phi', 'psi', 'chi')  minimal inconsistent matching sets: [(('c00', 'c10'),)]
+c0 = t:Ea+/F/F  c1 = t:S+/Ea+/Eb+
+   holes ('phi',)  minimal inconsistent matching sets: none (consistent)
+   holes ('psi',)  minimal inconsistent matching sets: [(('c00', 'c10'),)]
+   holes ('chi',)  minimal inconsistent matching sets: [(('c00', 'c10'),)]
+   holes ('phi', 'psi')  minimal inconsistent matching sets: [(('c00', 'c10'),)]
+   holes ('phi', 'chi')  minimal inconsistent matching sets: [(('c00', 'c10'),)]
+   holes ('psi', 'chi')  minimal inconsistent matching sets: [(('c00', 'c10'),)]
+   holes ('phi', 'psi', 'chi')  minimal inconsistent matching sets: [(('c00', 'c10'),)]
+c0 = t:S+/F/F  c1 = t:S+/Ea+/Eb+
+   holes ('phi',)  minimal inconsistent matching sets: none (consistent)
+   holes ('psi',)  minimal inconsistent matching sets: [(('c00', 'c10'),)]
+   holes ('chi',)  minimal inconsistent matching sets: [(('c00', 'c10'),)]
+   holes ('phi', 'psi')  minimal inconsistent matching sets: [(('c00', 'c10'),)]
+   holes ('phi', 'chi')  minimal inconsistent matching sets: [(('c00', 'c10'),)]
+   holes ('psi', 'chi')  minimal inconsistent matching sets: [(('c00', 'c10'),)]
+   holes ('phi', 'psi', 'chi')  minimal inconsistent matching sets: [(('c00', 'c10'),)]
+c0 = t:Ea+/S+/S-  c1 = t:S-/Ea+/Eb+
+   holes ('phi',)  minimal inconsistent matching sets: none (consistent)
+   holes ('psi',)  minimal inconsistent matching sets: none (consistent)
+   holes ('chi',)  minimal inconsistent matching sets: none (consistent)
+   holes ('phi', 'psi')  minimal inconsistent matching sets: none (consistent)
+   holes ('phi', 'chi')  minimal inconsistent matching sets: none (consistent)
+   holes ('psi', 'chi')  minimal inconsistent matching sets: [(('c00', 'c10'),)]
+   holes ('phi', 'psi', 'chi')  minimal inconsistent matching sets: [(('c00', 'c10'),)]
+c0 = s:La+/F/F  c1 = t:F/Ea+/Eb+
+   holes ('phi',)  minimal inconsistent matching sets: [(('c0', 'c10'),)]
+   holes ('psi',)  minimal inconsistent matching sets: [(('c0', 'c10'),)]
+   holes ('chi',)  minimal inconsistent matching sets: [(('c0', 'c10'),)]
+   holes ('phi', 'psi')  minimal inconsistent matching sets: [(('c0', 'c10'),)]
+   holes ('phi', 'chi')  minimal inconsistent matching sets: [(('c0', 'c10'),)]
+   holes ('psi', 'chi')  minimal inconsistent matching sets: [(('c0', 'c10'),)]
+   holes ('phi', 'psi', 'chi')  minimal inconsistent matching sets: [(('c0', 'c10'),)]
