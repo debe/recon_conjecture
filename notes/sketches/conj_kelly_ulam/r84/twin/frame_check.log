@@ -1,0 +1,47 @@
+-- degree window [2, n-3] for G16: min 2, max 8, n-3 = 13: inside
+== G16: n=16 N=9 |I|=7 |F|=2 edges=38 graph6=O@hSbA_SC_K?{K{KX_@e@
+   diam(G)=3 diam(G^c)=2  prime=False  (non-trivial modules found: 1)
+   walk rank r=9  degrees D=7  dim U=9  H1=YES
+   stable classes=9 (orbits 9)
+   dim P_k, k=0..: [1, 2, 4, 8, 9]   excess dim P_k-(k+1): [0, 0, 1, 4, 4]
+   twins A=(R0,R0'): tree depth k=3  walk depth kappa=3  deg 3,3
+   twins C=(R1,R1'): tree depth k=1  walk depth kappa=1  deg 4,2
+== sub(G16): n=24 N=17 |I|=7 |F|=10 edges=116 graph6=W@hSbA_SC_K?{K{KX_@e@~~~~~~~~f~~s??K???g??S??@\
+   diam(G)=2 diam(G^c)=2  prime=False  (non-trivial modules found: 2)
+   walk rank r=17  degrees D=15  dim U=17  H1=YES
+   stable classes=17 (orbits 17)
+   dim P_k, k=0..: [1, 2, 4, 8, 17]   excess dim P_k-(k+1): [0, 0, 1, 4, 12]
+   twins A=(R0,R0'): tree depth k=3  walk depth kappa=3  deg 7,7
+   twins C=(R1,R1'): tree depth k=1  walk depth kappa=1  deg 8,6
+   dim P_k(sub) - dim P_k: [0, 0, 0, 0, 8]   (compiled bound: at most 8)
+   card at frame vertex 5: old-vertex degrees in [6, 12], frame-vertex degrees [3, 3, 5, 18, 19, 19, 21]  -> disjoint: True
+-- degree window [2, n-3] for T22: min 4, max 15, n-3 = 19: inside
+== T22: n=22 N=12 |I|=10 |F|=2 edges=95 graph6=U?}z~JayEdzItWN~d~w~~_?I??S?AA??l?@IO?J?
+   diam(G)=3 diam(G^c)=2  prime=True  (non-trivial modules found: 0)
+   walk rank r=12  degrees D=7  dim U=12  H1=YES
+   stable classes=12 (orbits 12)
+   dim P_k, k=0..: [1, 2, 4, 8, 12]   excess dim P_k-(k+1): [0, 0, 1, 4, 7]
+== sub(T22): n=30 N=20 |I|=10 |F|=10 edges=197 graph6=]?}z~JayEdzItWN~d~w~~_?I??S?AA??l?@IO?JF~~~~~~~~~~{~~~}_??@_???D???A_???Jg
+   diam(G)=2 diam(G^c)=2  prime=False  (non-trivial modules found: 1)
+   walk rank r=20  degrees D=15  dim U=20  H1=YES
+   stable classes=20 (orbits 20)
+   dim P_k, k=0..: [1, 2, 4, 8, 17, 20]   excess dim P_k-(k+1): [0, 0, 1, 4, 12, 14]
+   dim P_k(sub) - dim P_k: [0, 0, 0, 0, 5, 8]   (compiled bound: at most 8)
+   card at frame vertex 5: old-vertex degrees in [8, 19], frame-vertex degrees [3, 3, 5, 24, 25, 25, 27]  -> disjoint: True
+-- degree window [2, n-3] for W2(14): min 3, max 16, n-3 = 17: inside
+== W2(14): n=20 N=10 |I|=10 |F|=0 edges=51 graph6=ShCGGC@?G?_@?@??~~w?@??F~~K?@_?A[
+   diam(G)=2 diam(G^c)=2  prime=True  (non-trivial modules found: 0)
+   walk rank r=10  degrees D=3  dim U=10  H1=YES
+   stable classes=10 (orbits 10)
+   dim P_k, k=0..: [1, 2, 4, 5, 6, 7, 8, 9, 10]   excess dim P_k-(k+1): [0, 0, 1, 1, 1, 1, 1, 1, 1]
+   twins x_c|x_c-1: tree depth k=8  walk depth kappa=8  deg 4,4
+   twins x_c-1|x_c-2: tree depth k=7  walk depth kappa=7  deg 4,4
+== sub(W2(14)): n=28 N=18 |I|=10 |F|=8 edges=145 graph6=[hCGGC@?G?_@?@??~~w?@??F~~K?@_?A^~~~~~~~~~}^~~|???K???A_??D???@\
+   diam(G)=2 diam(G^c)=2  prime=False  (non-trivial modules found: 1)
+   walk rank r=18  degrees D=11  dim U=18  H1=YES
+   stable classes=18 (orbits 18)
+   dim P_k, k=0..: [1, 2, 4, 8, 14, 15, 16, 17, 18]   excess dim P_k-(k+1): [0, 0, 1, 4, 9, 9, 9, 9, 9]
+   twins x_c|x_c-1: tree depth k=8  walk depth kappa=8  deg 8,8
+   twins x_c-1|x_c-2: tree depth k=7  walk depth kappa=7  deg 8,8
+   dim P_k(sub) - dim P_k: [0, 0, 0, 3, 8, 8, 8, 8, 8]   (compiled bound: at most 8)
+   card at frame vertex 5: old-vertex degrees in [7, 20], frame-vertex degrees [3, 3, 5, 22, 23, 23, 25]  -> disjoint: True

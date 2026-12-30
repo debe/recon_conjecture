@@ -1,0 +1,1011 @@
+import Mathlib
+import Recon.Basic
+
+/-!
+# Round 85, line EXTREMAL: Kocay's lemma for two glued patterns (order `n`)
+
+Compiler artifact only; nothing here is a gate verdict or a checked result.
+
+Patterns are relations `R₁` on `U₁`, `R₂` on `U₂`; an `R`-hom into `Y` is a function `f` with
+`R a b → Y.Adj (f a) (f b)`.  `glueCount R₁ R₂ Y` is the number of `(f₁, f₂, u, v)` with
+`f₁ u = f₂ v`, i.e. the sum over all gluings `u = v` of the hom counts of the glued pattern.
+`glue_count_eq`: for graphs with aligned cards and `|U₁| + |U₂| ≤ n + 1`, `|U₁|, |U₂| < n`, the
+glued count is the same.  For `|U₁| + |U₂| = n + 1` the glued patterns have exactly `n` vertices,
+so this is deck information of order `n` (Kocay 1981; proof: a pair with spanning joint image
+and a collision is a pair of injective maps meeting in one vertex).
+-/
+
+namespace Recon.Scratch.R85Glue
+
+open Classical
+noncomputable section
+
+variable {n : ℕ} {U₁ U₂ : Type} [Fintype U₁] [Fintype U₂]
+
+/-- `R`-homs as a predicate on functions. -/
+def IsHomR {U : Type} (R : U → U → Prop) (Y : SimpleGraph (Fin n)) (f : U → Fin n) : Prop :=
+  ∀ a b, R a b → Y.Adj (f a) (f b)
+
+/-- Image of a map, as a finset. -/
+def im {U α : Type} [Fintype U] (f : U → α) : Finset α := Finset.univ.image f
+
+lemma mem_im {U α : Type} [Fintype U] (f : U → α) (y : α) : y ∈ im f ↔ ∃ u, f u = y := by
+  simp [im]
+
+lemma im_card_le {U α : Type} [Fintype U] (f : U → α) : (im f).card ≤ Fintype.card U := by
+  simpa [im] using Finset.card_image_le (s := Finset.univ) (f := f)
+
+lemma im_card_of_inj {U α : Type} [Fintype U] (f : U → α) (h : Function.Injective f) :
+    (im f).card = Fintype.card U := by
+  rw [im, Finset.card_image_of_injective _ h, Finset.card_univ]
+
+lemma inj_of_im_card {U α : Type} [Fintype U] (f : U → α) (h : (im f).card = Fintype.card U) :
+    Function.Injective f := by
+  rw [im, ← Finset.card_univ] at h
+  exact fun a b hab => Finset.card_image_iff.mp h (by simp) (by simp) hab
+
+/-- The colliding pairs. -/
+def collSet {α : Type} (f₁ : U₁ → α) (f₂ : U₂ → α) : Finset (U₁ × U₂) :=
+  Finset.univ.filter (fun p : U₁ × U₂ => f₁ p.1 = f₂ p.2)
+
+lemma mem_collSet {α : Type} (f₁ : U₁ → α) (f₂ : U₂ → α) (p : U₁ × U₂) :
+    p ∈ collSet f₁ f₂ ↔ f₁ p.1 = f₂ p.2 := by simp [collSet]
+
+/-- Number of cross collisions. -/
+def coll {α : Type} (f₁ : U₁ → α) (f₂ : U₂ → α) : ℕ := (collSet f₁ f₂).card
+
+/-- Joint image. -/
+def joint {α : Type} (f₁ : U₁ → α) (f₂ : U₂ → α) : Finset α := im f₁ ∪ im f₂
+
+/-- Common image. -/
+def meet {α : Type} (f₁ : U₁ → α) (f₂ : U₂ → α) : Finset α := im f₁ ∩ im f₂
+
+lemma mem_joint {α : Type} (f₁ : U₁ → α) (f₂ : U₂ → α) (y : α) :
+    y ∈ joint f₁ f₂ ↔ y ∈ im f₁ ∨ y ∈ im f₂ := by simp [joint]
+
+lemma mem_meet {α : Type} (f₁ : U₁ → α) (f₂ : U₂ → α) (y : α) :
+    y ∈ meet f₁ f₂ ↔ y ∈ im f₁ ∧ y ∈ im f₂ := by simp [meet]
+
+lemma joint_add_meet {α : Type} (f₁ : U₁ → α) (f₂ : U₂ → α) :
+    (joint f₁ f₂).card + (meet f₁ f₂).card = (im f₁).card + (im f₂).card :=
+  Finset.card_union_add_card_inter _ _
+
+/-- The glued count. -/
+def glueCount (R₁ : U₁ → U₁ → Prop) (R₂ : U₂ → U₂ → Prop) (Y : SimpleGraph (Fin n)) : ℝ :=
+  ∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+    if IsHomR R₁ Y f₁ ∧ IsHomR R₂ Y f₂ then (coll f₁ f₂ : ℝ) else 0
+
+lemma coll_comp {α β : Type} (g : α → β) (hg : Function.Injective g) (f₁ : U₁ → α) (f₂ : U₂ → α) :
+    coll (g ∘ f₁) (g ∘ f₂) = coll f₁ f₂ := by
+  simp only [coll, collSet, Function.comp_apply, hg.eq_iff]
+
+lemma joint_comp {α β : Type} (g : α → β) (hg : Function.Injective g) (f₁ : U₁ → α) (f₂ : U₂ → α) :
+    (joint (g ∘ f₁) (g ∘ f₂)).card = (joint f₁ f₂).card := by
+  have : joint (g ∘ f₁) (g ∘ f₂) = (joint f₁ f₂).image g := by
+    simp only [joint, im, Finset.image_union, Finset.image_image]
+  rw [this, Finset.card_image_of_injective _ hg]
+
+lemma mem_joint_comp {α : Type} (g : Equiv.Perm α) (f₁ : U₁ → α) (f₂ : U₂ → α) (z : α)
+    (hz : g z = z) : z ∈ joint (g ∘ f₁) (g ∘ f₂) ↔ z ∈ joint f₁ f₂ := by
+  simp only [mem_joint, mem_im, Function.comp_apply]
+  constructor
+  · rintro (⟨u, hu⟩ | ⟨u, hu⟩)
+    · exact Or.inl ⟨u, g.injective (hu.trans hz.symm)⟩
+    · exact Or.inr ⟨u, g.injective (hu.trans hz.symm)⟩
+  · rintro (⟨u, hu⟩ | ⟨u, hu⟩)
+    · exact Or.inl ⟨u, by rw [hu, hz]⟩
+    · exact Or.inr ⟨u, by rw [hu, hz]⟩
+
+/-- A card isomorphism at `z` as a permutation of the vertices fixing `z`. -/
+lemma perm_of_card (G K : SimpleGraph (Fin n)) (z : Fin n)
+    (e : Recon.card G z ≃g Recon.card K z) :
+    ∃ σ : Equiv.Perm (Fin n), σ z = z ∧
+      ∀ v w, v ≠ z → w ≠ z → (K.Adj (σ v) (σ w) ↔ G.Adj v w) := by
+  let p : Fin n → Prop := fun a => a ∈ ({z}ᶜ : Set (Fin n))
+  let σ : Equiv.Perm (Fin n) :=
+    Equiv.Perm.subtypeCongr (p := p) e.toEquiv (Equiv.refl {a // ¬ p a})
+  have hz : ¬ p z := by simp [p]
+  have hne : ∀ v, v ≠ z → p v := fun v hv => by simpa [p] using hv
+  refine ⟨σ, ?_, ?_⟩
+  · have := Equiv.Perm.subtypeCongr.right_apply (p := p) e.toEquiv (Equiv.refl {a // ¬ p a}) hz
+    simpa [σ] using this
+  · intro v w hv hw
+    have e1 : σ v = (e ⟨v, hne v hv⟩ : Fin n) :=
+      Equiv.Perm.subtypeCongr.left_apply (p := p) e.toEquiv (Equiv.refl {a // ¬ p a}) (hne v hv)
+    have e2 : σ w = (e ⟨w, hne w hw⟩ : Fin n) :=
+      Equiv.Perm.subtypeCongr.left_apply (p := p) e.toEquiv (Equiv.refl {a // ¬ p a}) (hne w hw)
+    rw [e1, e2]
+    exact e.map_rel_iff (a := ⟨v, hne v hv⟩) (b := ⟨w, hne w hw⟩)
+
+lemma isHomR_comp {U : Type} [Fintype U] (R : U → U → Prop) (G K : SimpleGraph (Fin n)) (z : Fin n)
+    (σ : Equiv.Perm (Fin n))
+    (hσ : ∀ v w, v ≠ z → w ≠ z → (K.Adj (σ v) (σ w) ↔ G.Adj v w))
+    (f : U → Fin n) (hf : ∀ u, f u ≠ z) : IsHomR R K (σ ∘ f) ↔ IsHomR R G f := by
+  constructor
+  · intro h a b hab; exact (hσ _ _ (hf a) (hf b)).mp (h a b hab)
+  · intro h a b hab; exact (hσ _ _ (hf a) (hf b)).mpr (h a b hab)
+
+/-- Transport of a sum over pairs of homs that avoid `z`. -/
+lemma avoid_sum_eq (R₁ : U₁ → U₁ → Prop) (R₂ : U₂ → U₂ → Prop) (G K : SimpleGraph (Fin n))
+    (z : Fin n) (e : Recon.card G z ≃g Recon.card K z)
+    (h : (U₁ → Fin n) → (U₂ → Fin n) → ℝ)
+    (hinv : ∀ (σ : Equiv.Perm (Fin n)) f₁ f₂, h (σ ∘ f₁) (σ ∘ f₂) = h f₁ f₂) :
+    (∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+      if IsHomR R₁ G f₁ ∧ IsHomR R₂ G f₂ ∧ z ∉ joint f₁ f₂ then h f₁ f₂ else 0) =
+    ∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+      if IsHomR R₁ K f₁ ∧ IsHomR R₂ K f₂ ∧ z ∉ joint f₁ f₂ then h f₁ f₂ else 0 := by
+  obtain ⟨σ, hz, hσ⟩ := perm_of_card G K z e
+  let E₁ : (U₁ → Fin n) ≃ (U₁ → Fin n) := Equiv.arrowCongr (Equiv.refl U₁) σ
+  let E₂ : (U₂ → Fin n) ≃ (U₂ → Fin n) := Equiv.arrowCongr (Equiv.refl U₂) σ
+  rw [← Equiv.sum_comp E₁ (fun f₁ => ∑ f₂ : U₂ → Fin n,
+      if IsHomR R₁ K f₁ ∧ IsHomR R₂ K f₂ ∧ z ∉ joint f₁ f₂ then h f₁ f₂ else 0)]
+  apply Finset.sum_congr rfl; intro f₁ _
+  rw [← Equiv.sum_comp E₂ (fun f₂ =>
+      if IsHomR R₁ K (E₁ f₁) ∧ IsHomR R₂ K f₂ ∧ z ∉ joint (E₁ f₁) f₂ then h (E₁ f₁) f₂ else 0)]
+  apply Finset.sum_congr rfl; intro f₂ _
+  have e1 : E₁ f₁ = σ ∘ f₁ := by funext u; simp [E₁, Equiv.arrowCongr]
+  have e2 : E₂ f₂ = σ ∘ f₂ := by funext u; simp [E₂, Equiv.arrowCongr]
+  rw [e1, e2, hinv]
+  have hj := mem_joint_comp σ f₁ f₂ z hz
+  by_cases hzj : z ∈ joint f₁ f₂
+  · have : z ∈ joint (σ ∘ f₁) (σ ∘ f₂) := hj.mpr hzj
+    simp [hzj, this]
+  · have hzj' : z ∉ joint (σ ∘ f₁) (σ ∘ f₂) := fun hc => hzj (hj.mp hc)
+    have a1 : ∀ u, f₁ u ≠ z := fun u hu =>
+      hzj ((mem_joint f₁ f₂ z).mpr (Or.inl ((mem_im f₁ z).mpr ⟨u, hu⟩)))
+    have a2 : ∀ u, f₂ u ≠ z := fun u hu =>
+      hzj ((mem_joint f₁ f₂ z).mpr (Or.inr ((mem_im f₂ z).mpr ⟨u, hu⟩)))
+    simp only [isHomR_comp R₁ G K z σ hσ f₁ a1, isHomR_comp R₂ G K z σ hσ f₂ a2, hzj, hzj',
+      not_false_eq_true, and_true]
+
+lemma count_avoid (S : Finset (Fin n)) :
+    (∑ z : Fin n, if z ∉ S then (1 : ℝ) else 0) = (n : ℝ) - S.card := by
+  rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul, mul_one,
+    Finset.filter_not, Finset.card_sdiff_of_subset (Finset.filter_subset _ _)]
+  simp only [Finset.filter_mem_eq_inter, Finset.univ_inter, Finset.card_univ, Fintype.card_fin]
+  rw [Nat.cast_sub]
+  simpa using Finset.card_le_univ S
+
+/-- Double counting over the avoided vertex. -/
+lemma weighted_sum_eq (R₁ : U₁ → U₁ → Prop) (R₂ : U₂ → U₂ → Prop) (G K : SimpleGraph (Fin n))
+    (hc : ∀ z, Nonempty (Recon.card G z ≃g Recon.card K z))
+    (h : (U₁ → Fin n) → (U₂ → Fin n) → ℝ)
+    (hinv : ∀ (σ : Equiv.Perm (Fin n)) f₁ f₂, h (σ ∘ f₁) (σ ∘ f₂) = h f₁ f₂) :
+    (∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+      if IsHomR R₁ G f₁ ∧ IsHomR R₂ G f₂ then h f₁ f₂ * ((n : ℝ) - (joint f₁ f₂).card) else 0) =
+    ∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+      if IsHomR R₁ K f₁ ∧ IsHomR R₂ K f₂ then h f₁ f₂ * ((n : ℝ) - (joint f₁ f₂).card) else 0 := by
+  have key : ∀ Y : SimpleGraph (Fin n),
+      (∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+        if IsHomR R₁ Y f₁ ∧ IsHomR R₂ Y f₂ then h f₁ f₂ * ((n : ℝ) - (joint f₁ f₂).card) else 0) =
+      ∑ z : Fin n, ∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+        if IsHomR R₁ Y f₁ ∧ IsHomR R₂ Y f₂ ∧ z ∉ joint f₁ f₂ then h f₁ f₂ else 0 := by
+    intro Y
+    symm
+    calc _ = ∑ f₁ : U₁ → Fin n, ∑ z : Fin n, ∑ f₂ : U₂ → Fin n,
+              if IsHomR R₁ Y f₁ ∧ IsHomR R₂ Y f₂ ∧ z ∉ joint f₁ f₂ then h f₁ f₂ else 0 :=
+            Finset.sum_comm
+      _ = ∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n, ∑ z : Fin n,
+              if IsHomR R₁ Y f₁ ∧ IsHomR R₂ Y f₂ ∧ z ∉ joint f₁ f₂ then h f₁ f₂ else 0 :=
+            Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+      _ = _ := by
+        apply Finset.sum_congr rfl; intro f₁ _
+        apply Finset.sum_congr rfl; intro f₂ _
+        by_cases hh : IsHomR R₁ Y f₁ ∧ IsHomR R₂ Y f₂
+        · rw [if_pos hh, ← count_avoid (joint f₁ f₂), Finset.mul_sum]
+          apply Finset.sum_congr rfl; intro z _
+          by_cases hz : z ∈ joint f₁ f₂ <;> simp [hh.1, hh.2, hz]
+        · rw [if_neg hh]
+          apply Finset.sum_eq_zero; intro z _
+          rw [if_neg]
+          rintro ⟨a, b, -⟩
+          exact hh ⟨a, b⟩
+  rw [key G, key K]
+  apply Finset.sum_congr rfl; intro z _
+  exact avoid_sum_eq R₁ R₂ G K z (hc z).some h hinv
+
+/-! ### One pattern -/
+
+lemma avoid_sum_eq₁ (R : U₁ → U₁ → Prop) (G K : SimpleGraph (Fin n))
+    (z : Fin n) (e : Recon.card G z ≃g Recon.card K z)
+    (h : (U₁ → Fin n) → ℝ) (hinv : ∀ (σ : Equiv.Perm (Fin n)) f, h (σ ∘ f) = h f) :
+    (∑ f : U₁ → Fin n, if IsHomR R G f ∧ z ∉ im f then h f else 0) =
+    ∑ f : U₁ → Fin n, if IsHomR R K f ∧ z ∉ im f then h f else 0 := by
+  obtain ⟨σ, hz, hσ⟩ := perm_of_card G K z e
+  let E : (U₁ → Fin n) ≃ (U₁ → Fin n) := Equiv.arrowCongr (Equiv.refl U₁) σ
+  rw [← Equiv.sum_comp E (fun f => if IsHomR R K f ∧ z ∉ im f then h f else 0)]
+  apply Finset.sum_congr rfl; intro f _
+  have e1 : E f = σ ∘ f := by funext u; simp [E, Equiv.arrowCongr]
+  rw [e1, hinv]
+  have hj : z ∈ im (σ ∘ f) ↔ z ∈ im f := by
+    simp only [mem_im, Function.comp_apply]
+    constructor
+    · rintro ⟨u, hu⟩; exact ⟨u, σ.injective (hu.trans hz.symm)⟩
+    · rintro ⟨u, hu⟩; exact ⟨u, by rw [hu, hz]⟩
+  by_cases hzj : z ∈ im f
+  · have := hj.mpr hzj; simp only [hzj, this, not_true_eq_false, and_false, if_false]
+  · have hzj' : z ∉ im (σ ∘ f) := fun hc => hzj (hj.mp hc)
+    have a1 : ∀ u, f u ≠ z := fun u hu => hzj ((mem_im f z).mpr ⟨u, hu⟩)
+    simp only [isHomR_comp R G K z σ hσ f a1, hzj, hzj', not_false_eq_true, and_true]
+
+/-- Injective homs. -/
+def injCount (R : U₁ → U₁ → Prop) (Y : SimpleGraph (Fin n)) : ℝ :=
+  ∑ f : U₁ → Fin n, if IsHomR R Y f ∧ Function.Injective f then 1 else 0
+
+/-- Injective homs through `y`. -/
+def through (R : U₁ → U₁ → Prop) (Y : SimpleGraph (Fin n)) (y : Fin n) : ℝ :=
+  ∑ f : U₁ → Fin n,
+    if IsHomR R Y f ∧ Function.Injective f ∧ y ∈ im f then 1 else 0
+
+lemma through_eq (R : U₁ → U₁ → Prop) (G K : SimpleGraph (Fin n))
+    (hc : ∀ z, Nonempty (Recon.card G z ≃g Recon.card K z)) (hk : Fintype.card U₁ < n)
+    (y : Fin n) : through R G y = through R K y := by
+  let h : (U₁ → Fin n) → ℝ := fun f => if Function.Injective f then 1 else 0
+  have hinv : ∀ (σ : Equiv.Perm (Fin n)) f, h (σ ∘ f) = h f := by
+    intro σ f; simp only [h, Function.Injective.of_comp_iff σ.injective]
+  have hav := fun z => avoid_sum_eq₁ R G K z (hc z).some h hinv
+  have tot : ∀ Y : SimpleGraph (Fin n), ((n : ℝ) - Fintype.card U₁) * injCount R Y =
+      ∑ z : Fin n, ∑ f : U₁ → Fin n,
+        if IsHomR R Y f ∧ z ∉ im f then h f else 0 := by
+    intro Y
+    rw [Finset.sum_comm, injCount, Finset.mul_sum]
+    apply Finset.sum_congr rfl; intro f _
+    by_cases hh : IsHomR R Y f
+    · by_cases hi : Function.Injective f
+      · have hcard : (im f).card = Fintype.card U₁ := im_card_of_inj f hi
+        rw [← hcard, ← count_avoid (im f)]
+        simp only [hh, hi, and_self, if_true, mul_one, true_and, h]
+      · simp [hh, hi, h]
+    · simp [hh]
+  have htot : injCount R G = injCount R K := by
+    have h1 : ((n : ℝ) - Fintype.card U₁) * injCount R G =
+        ((n : ℝ) - Fintype.card U₁) * injCount R K := by
+      rw [tot G, tot K]; exact Finset.sum_congr rfl fun z _ => hav z
+    have hne : ((n : ℝ) - Fintype.card U₁) ≠ 0 := by
+      have : (Fintype.card U₁ : ℝ) < n := by exact_mod_cast hk
+      linarith
+    exact mul_left_cancel₀ hne h1
+  have dec : ∀ Y : SimpleGraph (Fin n), through R Y y = injCount R Y -
+      ∑ f : U₁ → Fin n, if IsHomR R Y f ∧ y ∉ im f then h f else 0 := by
+    intro Y
+    rw [through, injCount, ← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl; intro f _
+    by_cases hh : IsHomR R Y f <;> by_cases hi : Function.Injective f <;>
+      by_cases hy : y ∈ im f <;> simp only [hh, hi, hy, h] <;> simp
+  rw [dec G, dec K, htot, hav y]
+
+/-! ### Spanning pairs with a collision -/
+
+lemma span_inj (f₁ : U₁ → Fin n) (f₂ : U₂ → Fin n) (hj : (joint f₁ f₂).card = n)
+    (hc : coll f₁ f₂ ≠ 0) (h12 : Fintype.card U₁ + Fintype.card U₂ ≤ n + 1) :
+    Function.Injective f₁ ∧ Function.Injective f₂ := by
+  obtain ⟨⟨u, v⟩, huv⟩ := Finset.card_pos.mp (Nat.pos_of_ne_zero hc)
+  have huv' : f₁ u = f₂ v := (mem_collSet f₁ f₂ (u, v)).mp huv
+  have hint : 0 < (meet f₁ f₂).card :=
+    Finset.card_pos.mpr ⟨f₁ u, (mem_meet f₁ f₂ _).mpr
+      ⟨(mem_im f₁ _).mpr ⟨u, rfl⟩, (mem_im f₂ _).mpr ⟨v, huv'.symm⟩⟩⟩
+  have hui := joint_add_meet f₁ f₂
+  have l1 := im_card_le f₁
+  have l2 := im_card_le f₂
+  exact ⟨inj_of_im_card f₁ (by omega), inj_of_im_card f₂ (by omega)⟩
+
+lemma coll_inj (f₁ : U₁ → Fin n) (f₂ : U₂ → Fin n) (h1 : Function.Injective f₁)
+    (h2 : Function.Injective f₂) :
+    (coll f₁ f₂ : ℝ) = ∑ y : Fin n, (if y ∈ im f₁ then (1 : ℝ) else 0) *
+      (if y ∈ im f₂ then 1 else 0) := by
+  have hcard : coll f₁ f₂ = (meet f₁ f₂).card := by
+    apply Finset.card_bij (fun p _ => f₁ p.1)
+    · intro p hp
+      have hp' : f₁ p.1 = f₂ p.2 := (mem_collSet f₁ f₂ p).mp hp
+      exact (mem_meet f₁ f₂ _).mpr ⟨(mem_im f₁ _).mpr ⟨p.1, rfl⟩, (mem_im f₂ _).mpr ⟨p.2, hp'.symm⟩⟩
+    · intro p hp p' hp' he
+      have a := (mem_collSet f₁ f₂ p).mp hp
+      have a' := (mem_collSet f₁ f₂ p').mp hp'
+      exact Prod.ext (h1 he) (h2 (a.symm.trans (he.trans a')))
+    · intro y hy
+      obtain ⟨hy1, hy2⟩ := (mem_meet f₁ f₂ y).mp hy
+      obtain ⟨u, hu⟩ := (mem_im f₁ y).mp hy1
+      obtain ⟨v, hv⟩ := (mem_im f₂ y).mp hy2
+      exact ⟨(u, v), (mem_collSet f₁ f₂ (u, v)).mpr (hu.trans hv.symm), hu⟩
+  rw [hcard]
+  have : ∀ y : Fin n, (if y ∈ im f₁ then (1 : ℝ) else 0) * (if y ∈ im f₂ then 1 else 0) =
+      if y ∈ meet f₁ f₂ then 1 else 0 := by
+    intro y
+    by_cases a : y ∈ im f₁ <;> by_cases b : y ∈ im f₂ <;>
+      simp only [mem_meet, a, b] <;> simp
+  simp only [this, Finset.sum_boole, Finset.filter_mem_eq_inter, Finset.univ_inter]
+
+lemma inj_pairs (R₁ : U₁ → U₁ → Prop) (R₂ : U₂ → U₂ → Prop) (Y : SimpleGraph (Fin n)) :
+    (∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+      if IsHomR R₁ Y f₁ ∧ IsHomR R₂ Y f₂ then
+        (if Function.Injective f₁ ∧ Function.Injective f₂ then (coll f₁ f₂ : ℝ) else 0) else 0) =
+    ∑ y : Fin n, through R₁ Y y * through R₂ Y y := by
+  symm
+  calc ∑ y : Fin n, through R₁ Y y * through R₂ Y y
+      = ∑ y : Fin n, ∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+          (if IsHomR R₁ Y f₁ ∧ Function.Injective f₁ ∧ y ∈ im f₁ then (1 : ℝ) else 0) *
+          (if IsHomR R₂ Y f₂ ∧ Function.Injective f₂ ∧ y ∈ im f₂ then 1 else 0) := by
+        simp only [through, Finset.sum_mul_sum]
+    _ = ∑ f₁ : U₁ → Fin n, ∑ y : Fin n, ∑ f₂ : U₂ → Fin n,
+          (if IsHomR R₁ Y f₁ ∧ Function.Injective f₁ ∧ y ∈ im f₁ then (1 : ℝ) else 0) *
+          (if IsHomR R₂ Y f₂ ∧ Function.Injective f₂ ∧ y ∈ im f₂ then 1 else 0) :=
+        Finset.sum_comm
+    _ = ∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n, ∑ y : Fin n,
+          (if IsHomR R₁ Y f₁ ∧ Function.Injective f₁ ∧ y ∈ im f₁ then (1 : ℝ) else 0) *
+          (if IsHomR R₂ Y f₂ ∧ Function.Injective f₂ ∧ y ∈ im f₂ then 1 else 0) :=
+        Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+    _ = _ := by
+        apply Finset.sum_congr rfl; intro f₁ _
+        apply Finset.sum_congr rfl; intro f₂ _
+        by_cases H : (IsHomR R₁ Y f₁ ∧ Function.Injective f₁) ∧
+            (IsHomR R₂ Y f₂ ∧ Function.Injective f₂)
+        · obtain ⟨⟨a, b⟩, c, d⟩ := H
+          simp only [a, b, c, d, true_and, and_self, if_true]
+          exact (coll_inj f₁ f₂ b d).symm
+        · have hz : ∀ y : Fin n,
+              (if IsHomR R₁ Y f₁ ∧ Function.Injective f₁ ∧ y ∈ im f₁
+                then (1 : ℝ) else 0) *
+              (if IsHomR R₂ Y f₂ ∧ Function.Injective f₂ ∧ y ∈ im f₂
+                then 1 else 0) = 0 := by
+            intro y
+            by_cases a : IsHomR R₁ Y f₁ ∧ Function.Injective f₁
+            · have c : ¬ (IsHomR R₂ Y f₂ ∧ Function.Injective f₂) := fun c => H ⟨a, c⟩
+              have c' : ¬ (IsHomR R₂ Y f₂ ∧ Function.Injective f₂ ∧ y ∈ im f₂) :=
+                fun hc => c ⟨hc.1, hc.2.1⟩
+              rw [if_neg c', mul_zero]
+            · have a' : ¬ (IsHomR R₁ Y f₁ ∧ Function.Injective f₁ ∧ y ∈ im f₁) :=
+                fun hc => a ⟨hc.1, hc.2.1⟩
+              rw [if_neg a', zero_mul]
+          rw [Finset.sum_eq_zero fun y _ => hz y]
+          by_cases a : IsHomR R₁ Y f₁ ∧ IsHomR R₂ Y f₂
+          · rw [if_pos a, if_neg (fun hc => H ⟨⟨a.1, hc.1⟩, a.2, hc.2⟩)]
+          · rw [if_neg a]
+
+/-- **Kocay's lemma for two patterns, order `n` included.**  For graphs with aligned cards and
+patterns with `|U₁| + |U₂| ≤ n + 1`, `|U₁| < n`, `|U₂| < n`, the glued count agrees. -/
+theorem glue_count_eq (R₁ : U₁ → U₁ → Prop) (R₂ : U₂ → U₂ → Prop) (G K : SimpleGraph (Fin n))
+    (hc : ∀ z, Nonempty (Recon.card G z ≃g Recon.card K z))
+    (h12 : Fintype.card U₁ + Fintype.card U₂ ≤ n + 1)
+    (h1 : Fintype.card U₁ < n) (h2 : Fintype.card U₂ < n) :
+    glueCount R₁ R₂ G = glueCount R₁ R₂ K := by
+  let J : (U₁ → Fin n) → (U₂ → Fin n) → ℝ := fun f₁ f₂ =>
+    if Function.Injective f₁ ∧ Function.Injective f₂ then (coll f₁ f₂ : ℝ) else 0
+  let h : (U₁ → Fin n) → (U₂ → Fin n) → ℝ := fun f₁ f₂ =>
+    if (joint f₁ f₂).card < n then
+      ((coll f₁ f₂ : ℝ) - J f₁ f₂) / ((n : ℝ) - (joint f₁ f₂).card) else 0
+  have hinv : ∀ (σ : Equiv.Perm (Fin n)) f₁ f₂, h (σ ∘ f₁) (σ ∘ f₂) = h f₁ f₂ := by
+    intro σ f₁ f₂
+    simp only [h, J, joint_comp σ σ.injective, coll_comp σ σ.injective,
+      Function.Injective.of_comp_iff σ.injective]
+  have P1 : ∀ (f₁ : U₁ → Fin n) (f₂ : U₂ → Fin n),
+      (coll f₁ f₂ : ℝ) = h f₁ f₂ * ((n : ℝ) - (joint f₁ f₂).card) + J f₁ f₂ := by
+    intro f₁ f₂
+    have hle : (joint f₁ f₂).card ≤ n := by simpa using Finset.card_le_univ (joint f₁ f₂)
+    by_cases hlt : (joint f₁ f₂).card < n
+    · have hne : ((n : ℝ) - (joint f₁ f₂).card) ≠ 0 := by
+        have : ((joint f₁ f₂).card : ℝ) < n := by exact_mod_cast hlt
+        linarith
+      simp only [h, if_pos hlt]
+      rw [div_mul_cancel₀ _ hne]; ring
+    · have heq : (joint f₁ f₂).card = n := by omega
+      simp only [h, if_neg hlt, zero_mul, zero_add, J]
+      by_cases hc0 : coll f₁ f₂ = 0
+      · simp [hc0]
+      · rw [if_pos (span_inj f₁ f₂ heq hc0 h12)]
+  have split : ∀ Y : SimpleGraph (Fin n), glueCount R₁ R₂ Y =
+      (∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+        if IsHomR R₁ Y f₁ ∧ IsHomR R₂ Y f₂ then
+          h f₁ f₂ * ((n : ℝ) - (joint f₁ f₂).card) else 0) +
+      ∑ y : Fin n, through R₁ Y y * through R₂ Y y := by
+    intro Y
+    rw [← inj_pairs R₁ R₂ Y, ← Finset.sum_add_distrib, glueCount]
+    apply Finset.sum_congr rfl; intro f₁ _
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl; intro f₂ _
+    by_cases hh : IsHomR R₁ Y f₁ ∧ IsHomR R₂ Y f₂
+    · simp only [if_pos hh]; exact P1 f₁ f₂
+    · simp only [if_neg hh, add_zero]
+  rw [split G, split K, weighted_sum_eq R₁ R₂ G K hc h hinv]
+  congr 1
+  apply Finset.sum_congr rfl; intro y _
+  rw [through_eq R₁ G K hc h1 y, through_eq R₂ G K hc h2 y]
+
+end
+end Recon.Scratch.R85Glue
+
+/- ===== Round 86 additions (line GLUE) ===== -/
+
+/-!
+# Round 86, line GLUE: Kocay's lemma for two patterns glued along `c` points, any `c`
+
+Compiler artifact only; nothing here is a gate verdict or a checked result.
+
+* `vanish_sum_eq`, `class_pair_eq`: a class function on pairs of maps whose values on pairs with
+  spanning joint image are those of a second class function `J` with deck-determined sum has a
+  deck-determined sum over pairs of homs.  (All Kocay-type statements for two factors are
+  instances; the only deck input is one aligned card per vertex.)
+* `class_sum_eq`: the same for one pattern on an arbitrary finite type (so for any number of
+  factors, as a pattern on a sum or sigma type).
+* `glue_match_count_eq`: for `|U₁| + |U₂| ≤ n + c`, both `< n`, the number of
+  `(f₁, f₂, S)`, `S` a set of `c` pairwise disjoint collisions, agrees.  `c = 1` is round 85
+  `glue_count_eq`; `c = 2` is the two-common-points statement (round 85 N3, with the proof the
+  review asked for: totals of injective homs, no pointwise count at two vertices).
+* `glued_sum_eq`: the same as a sum of hom counts of the patterns glued along a `c`-matching.
+* `glueCount_eq_rooted`: the one-point glued count is `∑ y, root₁ y * root₂ y`.
+-/
+
+namespace Recon.Scratch.R86Glue
+
+open Classical Recon.Scratch.R85Glue
+noncomputable section
+
+variable {n : ℕ} {U₁ U₂ : Type} [Fintype U₁] [Fintype U₂]
+
+/-! ### Class functions vanishing on spanning pairs -/
+
+/-- Lemma A for two patterns: a class function that vanishes on pairs with spanning joint image
+has the same sum over pairs of homs. -/
+theorem vanish_sum_eq (R₁ : U₁ → U₁ → Prop) (R₂ : U₂ → U₂ → Prop) (G K : SimpleGraph (Fin n))
+    (hc : ∀ z, Nonempty (Recon.card G z ≃g Recon.card K z))
+    (w : (U₁ → Fin n) → (U₂ → Fin n) → ℝ)
+    (hinv : ∀ (σ : Equiv.Perm (Fin n)) f₁ f₂, w (σ ∘ f₁) (σ ∘ f₂) = w f₁ f₂)
+    (hspan : ∀ f₁ f₂, (joint f₁ f₂).card = n → w f₁ f₂ = 0) :
+    (∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+      if IsHomR R₁ G f₁ ∧ IsHomR R₂ G f₂ then w f₁ f₂ else 0) =
+    ∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+      if IsHomR R₁ K f₁ ∧ IsHomR R₂ K f₂ then w f₁ f₂ else 0 := by
+  let h : (U₁ → Fin n) → (U₂ → Fin n) → ℝ := fun f₁ f₂ =>
+    if (joint f₁ f₂).card < n then w f₁ f₂ / ((n : ℝ) - (joint f₁ f₂).card) else 0
+  have hinv' : ∀ (σ : Equiv.Perm (Fin n)) f₁ f₂, h (σ ∘ f₁) (σ ∘ f₂) = h f₁ f₂ := by
+    intro σ f₁ f₂
+    simp only [h, joint_comp σ σ.injective, hinv]
+  have P1 : ∀ (f₁ : U₁ → Fin n) (f₂ : U₂ → Fin n),
+      w f₁ f₂ = h f₁ f₂ * ((n : ℝ) - (joint f₁ f₂).card) := by
+    intro f₁ f₂
+    have hle : (joint f₁ f₂).card ≤ n := by simpa using Finset.card_le_univ (joint f₁ f₂)
+    by_cases hlt : (joint f₁ f₂).card < n
+    · have hne : ((n : ℝ) - (joint f₁ f₂).card) ≠ 0 := by
+        have : ((joint f₁ f₂).card : ℝ) < n := by exact_mod_cast hlt
+        linarith
+      simp only [h, if_pos hlt]
+      rw [div_mul_cancel₀ _ hne]
+    · have heq : (joint f₁ f₂).card = n := by omega
+      simp only [h, if_neg hlt, zero_mul]
+      exact hspan f₁ f₂ heq
+  have key := weighted_sum_eq R₁ R₂ G K hc h hinv'
+  simp only [← P1] at key
+  exact key
+
+/-- **Two-factor Kocay, class-function form.**  If `w` and `J` are class functions that agree on
+pairs with spanning joint image and the `J`-sum over pairs of homs is the same for `G` and `K`,
+then so is the `w`-sum. -/
+theorem class_pair_eq (R₁ : U₁ → U₁ → Prop) (R₂ : U₂ → U₂ → Prop) (G K : SimpleGraph (Fin n))
+    (hc : ∀ z, Nonempty (Recon.card G z ≃g Recon.card K z))
+    (w J : (U₁ → Fin n) → (U₂ → Fin n) → ℝ)
+    (hw : ∀ (σ : Equiv.Perm (Fin n)) f₁ f₂, w (σ ∘ f₁) (σ ∘ f₂) = w f₁ f₂)
+    (hJ : ∀ (σ : Equiv.Perm (Fin n)) f₁ f₂, J (σ ∘ f₁) (σ ∘ f₂) = J f₁ f₂)
+    (hspan : ∀ f₁ f₂, (joint f₁ f₂).card = n → w f₁ f₂ = J f₁ f₂)
+    (hJsum : (∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+        if IsHomR R₁ G f₁ ∧ IsHomR R₂ G f₂ then J f₁ f₂ else 0) =
+      ∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+        if IsHomR R₁ K f₁ ∧ IsHomR R₂ K f₂ then J f₁ f₂ else 0) :
+    (∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+      if IsHomR R₁ G f₁ ∧ IsHomR R₂ G f₂ then w f₁ f₂ else 0) =
+    ∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+      if IsHomR R₁ K f₁ ∧ IsHomR R₂ K f₂ then w f₁ f₂ else 0 := by
+  have hv := vanish_sum_eq R₁ R₂ G K hc (fun f₁ f₂ => w f₁ f₂ - J f₁ f₂)
+    (fun σ f₁ f₂ => by simp only [hw, hJ]) (fun f₁ f₂ h => by simp only [hspan f₁ f₂ h, sub_self])
+  have split : ∀ Y : SimpleGraph (Fin n),
+      (∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+        if IsHomR R₁ Y f₁ ∧ IsHomR R₂ Y f₂ then w f₁ f₂ else 0) =
+      (∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+        if IsHomR R₁ Y f₁ ∧ IsHomR R₂ Y f₂ then w f₁ f₂ - J f₁ f₂ else 0) +
+      ∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+        if IsHomR R₁ Y f₁ ∧ IsHomR R₂ Y f₂ then J f₁ f₂ else 0 := by
+    intro Y
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl; intro f₁ _
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl; intro f₂ _
+    by_cases hh : IsHomR R₁ Y f₁ ∧ IsHomR R₂ Y f₂
+    · simp only [if_pos hh]; ring
+    · simp only [if_neg hh, add_zero]
+  rw [split G, split K, hv, hJsum]
+
+/-! ### One pattern on an arbitrary finite type -/
+
+/-- Lemma A for one pattern: a class function that vanishes on surjective maps has the same sum
+over homs. -/
+theorem vanish_sum_eq₁ (R : U₁ → U₁ → Prop) (G K : SimpleGraph (Fin n))
+    (hc : ∀ z, Nonempty (Recon.card G z ≃g Recon.card K z))
+    (w : (U₁ → Fin n) → ℝ) (hinv : ∀ (σ : Equiv.Perm (Fin n)) f, w (σ ∘ f) = w f)
+    (hspan : ∀ f, (im f).card = n → w f = 0) :
+    (∑ f : U₁ → Fin n, if IsHomR R G f then w f else 0) =
+    ∑ f : U₁ → Fin n, if IsHomR R K f then w f else 0 := by
+  let h : (U₁ → Fin n) → ℝ := fun f =>
+    if (im f).card < n then w f / ((n : ℝ) - (im f).card) else 0
+  have im_comp : ∀ (σ : Equiv.Perm (Fin n)) (f : U₁ → Fin n), (im (σ ∘ f)).card = (im f).card := by
+    intro σ f
+    have : im (σ ∘ f) = (im f).image σ := by
+      ext y; simp [im]
+    rw [this, Finset.card_image_of_injective _ σ.injective]
+  have hinv' : ∀ (σ : Equiv.Perm (Fin n)) f, h (σ ∘ f) = h f := by
+    intro σ f; simp only [h, im_comp, hinv]
+  have tot : ∀ Y : SimpleGraph (Fin n),
+      (∑ f : U₁ → Fin n, if IsHomR R Y f then w f else 0) =
+      ∑ z : Fin n, ∑ f : U₁ → Fin n, if IsHomR R Y f ∧ z ∉ im f then h f else 0 := by
+    intro Y
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl; intro f _
+    have hle : (im f).card ≤ n := by simpa using Finset.card_le_univ (im f)
+    by_cases hh : IsHomR R Y f
+    · have e1 : (∑ z : Fin n, if IsHomR R Y f ∧ z ∉ im f then h f else 0) =
+          h f * ∑ z : Fin n, if z ∉ im f then (1 : ℝ) else 0 := by
+        rw [Finset.mul_sum]
+        apply Finset.sum_congr rfl; intro z _
+        by_cases hz : z ∈ im f <;> simp [hh, hz]
+      rw [if_pos hh, e1, count_avoid]
+      by_cases hlt : (im f).card < n
+      · have hne : ((n : ℝ) - (im f).card) ≠ 0 := by
+          have : ((im f).card : ℝ) < n := by exact_mod_cast hlt
+          linarith
+        simp only [h, if_pos hlt]
+        rw [div_mul_cancel₀ _ hne]
+      · have heq : (im f).card = n := by omega
+        simp only [h, if_neg hlt, zero_mul]
+        exact hspan f heq
+    · simp [hh]
+  rw [tot G, tot K]
+  apply Finset.sum_congr rfl; intro z _
+  exact avoid_sum_eq₁ R G K z (hc z).some h hinv'
+
+/-- **Kocay, class-function form, one pattern on any finite type** (hence any number of factors:
+take the pattern on a sum or sigma type).  `w`, `J` class functions that agree on surjective
+maps; if the `J`-sum over homs is deck-determined, so is the `w`-sum. -/
+theorem class_sum_eq (R : U₁ → U₁ → Prop) (G K : SimpleGraph (Fin n))
+    (hc : ∀ z, Nonempty (Recon.card G z ≃g Recon.card K z))
+    (w J : (U₁ → Fin n) → ℝ)
+    (hw : ∀ (σ : Equiv.Perm (Fin n)) f, w (σ ∘ f) = w f)
+    (hJ : ∀ (σ : Equiv.Perm (Fin n)) f, J (σ ∘ f) = J f)
+    (hspan : ∀ f, Function.Surjective f → w f = J f)
+    (hJsum : (∑ f : U₁ → Fin n, if IsHomR R G f then J f else 0) =
+      ∑ f : U₁ → Fin n, if IsHomR R K f then J f else 0) :
+    (∑ f : U₁ → Fin n, if IsHomR R G f then w f else 0) =
+    ∑ f : U₁ → Fin n, if IsHomR R K f then w f else 0 := by
+  have hsurj : ∀ f : U₁ → Fin n, (im f).card = n → Function.Surjective f := by
+    intro f hf y
+    have : im f = Finset.univ := Finset.eq_univ_of_card _ (by simpa using hf)
+    have hy : y ∈ im f := by rw [this]; exact Finset.mem_univ y
+    exact (mem_im f y).mp hy
+  have hv := vanish_sum_eq₁ R G K hc (fun f => w f - J f)
+    (fun σ f => by simp only [hw, hJ])
+    (fun f h => by simp only [hspan f (hsurj f h), sub_self])
+  have split : ∀ Y : SimpleGraph (Fin n),
+      (∑ f : U₁ → Fin n, if IsHomR R Y f then w f else 0) =
+      (∑ f : U₁ → Fin n, if IsHomR R Y f then w f - J f else 0) +
+      ∑ f : U₁ → Fin n, if IsHomR R Y f then J f else 0 := by
+    intro Y
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl; intro f _
+    by_cases hh : IsHomR R Y f
+    · simp only [if_pos hh]; ring
+    · simp only [if_neg hh, add_zero]
+  rw [split G, split K, hv, hJsum]
+
+/-- Kelly for all homs of a pattern on fewer than `n` vertices (instance of `vanish_sum_eq₁`). -/
+theorem homCount_eq (R : U₁ → U₁ → Prop) (G K : SimpleGraph (Fin n))
+    (hc : ∀ z, Nonempty (Recon.card G z ≃g Recon.card K z)) (hk : Fintype.card U₁ < n) :
+    (∑ f : U₁ → Fin n, if IsHomR R G f then (1 : ℝ) else 0) =
+    ∑ f : U₁ → Fin n, if IsHomR R K f then (1 : ℝ) else 0 := by
+  apply vanish_sum_eq₁ R G K hc (fun _ => 1) (fun _ _ => rfl)
+  intro f hf
+  have := im_card_le f
+  omega
+
+/-- Kelly for injective homs of a pattern on fewer than `n` vertices. -/
+theorem injCount_eq (R : U₁ → U₁ → Prop) (G K : SimpleGraph (Fin n))
+    (hc : ∀ z, Nonempty (Recon.card G z ≃g Recon.card K z)) (hk : Fintype.card U₁ < n) :
+    injCount R G = injCount R K := by
+  have key := vanish_sum_eq₁ R G K hc (fun f => if Function.Injective f then (1 : ℝ) else 0)
+    (fun σ f => by simp only [Function.Injective.of_comp_iff σ.injective])
+    (fun f hf => by have := im_card_le f; omega)
+  have conv : ∀ Y : SimpleGraph (Fin n), injCount R Y =
+      ∑ f : U₁ → Fin n, if IsHomR R Y f then (if Function.Injective f then (1 : ℝ) else 0)
+        else 0 := by
+    intro Y
+    rw [injCount]
+    apply Finset.sum_congr rfl; intro f _
+    by_cases hh : IsHomR R Y f <;> by_cases hi : Function.Injective f <;> simp [hh, hi]
+  rw [conv G, conv K, key]
+
+/-- Pairs of injective homs: the product of the two injective counts. -/
+lemma inj_pair_sum (R₁ : U₁ → U₁ → Prop) (R₂ : U₂ → U₂ → Prop) (Y : SimpleGraph (Fin n)) :
+    (∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+      if IsHomR R₁ Y f₁ ∧ IsHomR R₂ Y f₂ then
+        (if Function.Injective f₁ ∧ Function.Injective f₂ then (1 : ℝ) else 0) else 0) =
+    injCount R₁ Y * injCount R₂ Y := by
+  rw [injCount, injCount, Finset.sum_mul_sum]
+  apply Finset.sum_congr rfl; intro f₁ _
+  apply Finset.sum_congr rfl; intro f₂ _
+  by_cases a : IsHomR R₁ Y f₁ <;> by_cases b : Function.Injective f₁ <;>
+    by_cases c : IsHomR R₂ Y f₂ <;> by_cases d : Function.Injective f₂ <;> simp [a, b, c, d]
+
+/-! ### Gluing along `c` points -/
+
+/-- A set of pairs that is a partial matching between `U₁` and `U₂`. -/
+def IsMatch (S : Finset (U₁ × U₂)) : Prop :=
+  (∀ p ∈ S, ∀ p' ∈ S, p.1 = p'.1 → p = p') ∧ (∀ p ∈ S, ∀ p' ∈ S, p.2 = p'.2 → p = p')
+
+/-- Number of sets of `c` pairwise disjoint collisions of `(f₁, f₂)`. -/
+def matchCount {α : Type} (c : ℕ) (f₁ : U₁ → α) (f₂ : U₂ → α) : ℕ :=
+  (((collSet f₁ f₂).powersetCard c).filter IsMatch).card
+
+lemma collSet_comp {α β : Type} (g : α → β) (hg : Function.Injective g) (f₁ : U₁ → α)
+    (f₂ : U₂ → α) : collSet (g ∘ f₁) (g ∘ f₂) = collSet f₁ f₂ := by
+  simp only [collSet, Function.comp_apply, hg.eq_iff]
+
+lemma matchCount_comp {α β : Type} (c : ℕ) (g : α → β) (hg : Function.Injective g)
+    (f₁ : U₁ → α) (f₂ : U₂ → α) : matchCount c (g ∘ f₁) (g ∘ f₂) = matchCount c f₁ f₂ := by
+  simp only [matchCount, collSet_comp g hg]
+
+/-- A pair with `c` disjoint collisions, spanning joint image and at most `n + c` pattern
+vertices consists of two injective maps, and the patterns have exactly `n + c` vertices. -/
+lemma match_span_inj (c : ℕ) (f₁ : U₁ → Fin n) (f₂ : U₂ → Fin n) (S : Finset (U₁ × U₂))
+    (hS : S ⊆ collSet f₁ f₂) (hm : IsMatch S) (hcard : S.card = c)
+    (hj : (joint f₁ f₂).card = n) (h12 : Fintype.card U₁ + Fintype.card U₂ ≤ n + c) :
+    Function.Injective f₁ ∧ Function.Injective f₂ ∧
+      Fintype.card U₁ + Fintype.card U₂ = n + c := by
+  -- the matched vertices on each side
+  have hP : (S.image Prod.fst).card = c := by
+    rw [Finset.card_image_of_injOn, hcard]
+    intro p hp p' hp' h
+    exact hm.1 p hp p' hp' h
+  have hQ : (S.image Prod.snd).card = c := by
+    rw [Finset.card_image_of_injOn, hcard]
+    intro p hp p' hp' h
+    exact hm.2 p hp p' hp' h
+  -- joint image ⊆ im f₁ ∪ f₂ (unmatched), and symmetrically
+  have sub1 : joint f₁ f₂ ⊆ im f₁ ∪ ((S.image Prod.snd)ᶜ).image f₂ := by
+    intro y hy
+    rcases (mem_joint f₁ f₂ y).mp hy with h | h
+    · exact Finset.mem_union_left _ h
+    · obtain ⟨v, hv⟩ := (mem_im f₂ y).mp h
+      by_cases hvQ : v ∈ S.image Prod.snd
+      · obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hvQ
+        have := (mem_collSet f₁ f₂ p).mp (hS hp)
+        exact Finset.mem_union_left _ ((mem_im f₁ y).mpr ⟨p.1, this.trans hv⟩)
+      · exact Finset.mem_union_right _
+          (Finset.mem_image.mpr ⟨v, Finset.mem_compl.mpr hvQ, hv⟩)
+  have sub2 : joint f₁ f₂ ⊆ im f₂ ∪ ((S.image Prod.fst)ᶜ).image f₁ := by
+    intro y hy
+    rcases (mem_joint f₁ f₂ y).mp hy with h | h
+    · obtain ⟨u, hu⟩ := (mem_im f₁ y).mp h
+      by_cases huP : u ∈ S.image Prod.fst
+      · obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp huP
+        have := (mem_collSet f₁ f₂ p).mp (hS hp)
+        exact Finset.mem_union_left _ ((mem_im f₂ y).mpr ⟨p.2, this.symm.trans hu⟩)
+      · exact Finset.mem_union_right _
+          (Finset.mem_image.mpr ⟨u, Finset.mem_compl.mpr huP, hu⟩)
+    · exact Finset.mem_union_left _ h
+  have c1 := (Finset.card_le_card sub1).trans (Finset.card_union_le _ _)
+  have c2 := (Finset.card_le_card sub2).trans (Finset.card_union_le _ _)
+  have i1 : (((S.image Prod.snd)ᶜ).image f₂).card ≤ Fintype.card U₂ - c := by
+    refine Finset.card_image_le.trans ?_
+    rw [Finset.card_compl, hQ]
+  have i2 : (((S.image Prod.fst)ᶜ).image f₁).card ≤ Fintype.card U₁ - c := by
+    refine Finset.card_image_le.trans ?_
+    rw [Finset.card_compl, hP]
+  have l1 := im_card_le f₁
+  have l2 := im_card_le f₂
+  have hcU₁ : c ≤ Fintype.card U₁ := by
+    rw [← hP, ← Finset.card_univ]; exact Finset.card_le_card (Finset.subset_univ _)
+  have hcU₂ : c ≤ Fintype.card U₂ := by
+    rw [← hQ, ← Finset.card_univ]; exact Finset.card_le_card (Finset.subset_univ _)
+  exact ⟨inj_of_im_card f₁ (by omega), inj_of_im_card f₂ (by omega), by omega⟩
+
+/-- For injective maps the collisions are the common image points. -/
+lemma collSet_card_inj (f₁ : U₁ → Fin n) (f₂ : U₂ → Fin n) (h1 : Function.Injective f₁)
+    (h2 : Function.Injective f₂) : (collSet f₁ f₂).card = (meet f₁ f₂).card := by
+  apply Finset.card_bij (fun p _ => f₁ p.1)
+  · intro p hp
+    have hp' : f₁ p.1 = f₂ p.2 := (mem_collSet f₁ f₂ p).mp hp
+    exact (mem_meet f₁ f₂ _).mpr ⟨(mem_im f₁ _).mpr ⟨p.1, rfl⟩, (mem_im f₂ _).mpr ⟨p.2, hp'.symm⟩⟩
+  · intro p hp p' hp' he
+    have a := (mem_collSet f₁ f₂ p).mp hp
+    have a' := (mem_collSet f₁ f₂ p').mp hp'
+    exact Prod.ext (h1 he) (h2 (a.symm.trans (he.trans a')))
+  · intro y hy
+    obtain ⟨hy1, hy2⟩ := (mem_meet f₁ f₂ y).mp hy
+    obtain ⟨u, hu⟩ := (mem_im f₁ y).mp hy1
+    obtain ⟨v, hv⟩ := (mem_im f₂ y).mp hy2
+    exact ⟨(u, v), (mem_collSet f₁ f₂ (u, v)).mpr (hu.trans hv.symm), hu⟩
+
+lemma collSet_isMatch_inj (f₁ : U₁ → Fin n) (f₂ : U₂ → Fin n) (h1 : Function.Injective f₁)
+    (h2 : Function.Injective f₂) : IsMatch (collSet f₁ f₂) := by
+  constructor
+  · intro p hp p' hp' h
+    have a := (mem_collSet f₁ f₂ p).mp hp
+    have a' := (mem_collSet f₁ f₂ p').mp hp'
+    exact Prod.ext h (h2 (a.symm.trans ((congrArg f₁ h).trans a')))
+  · intro p hp p' hp' h
+    have a := (mem_collSet f₁ f₂ p).mp hp
+    have a' := (mem_collSet f₁ f₂ p').mp hp'
+    exact Prod.ext (h1 (a.trans ((congrArg f₂ h).trans a'.symm))) h
+
+/-- Two injective maps with spanning joint image and `n + c` pattern vertices have exactly one
+set of `c` disjoint collisions. -/
+lemma matchCount_inj_span (c : ℕ) (f₁ : U₁ → Fin n) (f₂ : U₂ → Fin n)
+    (h1 : Function.Injective f₁) (h2 : Function.Injective f₂)
+    (hj : (joint f₁ f₂).card = n) (h12 : Fintype.card U₁ + Fintype.card U₂ = n + c) :
+    matchCount c f₁ f₂ = 1 := by
+  have hui := joint_add_meet f₁ f₂
+  rw [im_card_of_inj f₁ h1, im_card_of_inj f₂ h2] at hui
+  have hc : (collSet f₁ f₂).card = c := by
+    rw [collSet_card_inj f₁ f₂ h1 h2]; omega
+  have hps : (collSet f₁ f₂).powersetCard c = {collSet f₁ f₂} := by
+    rw [← hc]; exact Finset.powersetCard_self _
+  rw [matchCount, hps, Finset.filter_singleton, if_pos (collSet_isMatch_inj f₁ f₂ h1 h2),
+    Finset.card_singleton]
+
+/-- **Kocay's lemma for two patterns glued along `c` points.**  For graphs with aligned cards
+and patterns with `|U₁| + |U₂| ≤ n + c`, `|U₁| < n`, `|U₂| < n`, the number of triples
+`(f₁, f₂, S)` — two homs and a set `S` of `c` pairwise disjoint collisions — agrees.  For
+`|U₁| + |U₂| = n + c` the patterns glued along `S` have exactly `n` vertices. -/
+theorem glue_match_count_eq (c : ℕ) (R₁ : U₁ → U₁ → Prop) (R₂ : U₂ → U₂ → Prop)
+    (G K : SimpleGraph (Fin n))
+    (hc : ∀ z, Nonempty (Recon.card G z ≃g Recon.card K z))
+    (h12 : Fintype.card U₁ + Fintype.card U₂ ≤ n + c)
+    (h1 : Fintype.card U₁ < n) (h2 : Fintype.card U₂ < n) :
+    (∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+      if IsHomR R₁ G f₁ ∧ IsHomR R₂ G f₂ then (matchCount c f₁ f₂ : ℝ) else 0) =
+    ∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+      if IsHomR R₁ K f₁ ∧ IsHomR R₂ K f₂ then (matchCount c f₁ f₂ : ℝ) else 0 := by
+  let J : (U₁ → Fin n) → (U₂ → Fin n) → ℝ := fun f₁ f₂ =>
+    if Fintype.card U₁ + Fintype.card U₂ = n + c then
+      (if Function.Injective f₁ ∧ Function.Injective f₂ then (1 : ℝ) else 0) else 0
+  apply class_pair_eq R₁ R₂ G K hc (fun f₁ f₂ => (matchCount c f₁ f₂ : ℝ)) J
+  · intro σ f₁ f₂; simp only [matchCount_comp c σ σ.injective]
+  · intro σ f₁ f₂; simp only [J, Function.Injective.of_comp_iff σ.injective]
+  · intro f₁ f₂ hj
+    by_cases h0 : matchCount c f₁ f₂ = 0
+    · -- no matching: then not (injective, injective, exact size)
+      have : J f₁ f₂ = 0 := by
+        simp only [J]
+        by_cases he : Fintype.card U₁ + Fintype.card U₂ = n + c
+        · rw [if_pos he]
+          by_cases hi : Function.Injective f₁ ∧ Function.Injective f₂
+          · have := matchCount_inj_span c f₁ f₂ hi.1 hi.2 hj he
+            omega
+          · rw [if_neg hi]
+        · rw [if_neg he]
+      rw [h0, this]; simp
+    · obtain ⟨S, hS⟩ := Finset.card_pos.mp (Nat.pos_of_ne_zero h0)
+      obtain ⟨hS1, hS2⟩ := Finset.mem_filter.mp hS
+      obtain ⟨hsub, hcard⟩ := Finset.mem_powersetCard.mp hS1
+      obtain ⟨i1, i2, he⟩ := match_span_inj c f₁ f₂ S hsub hS2 hcard hj h12
+      rw [matchCount_inj_span c f₁ f₂ i1 i2 hj he]
+      simp only [J, if_pos he, if_pos (And.intro i1 i2), Nat.cast_one]
+  · by_cases he : Fintype.card U₁ + Fintype.card U₂ = n + c
+    · simp only [J, if_pos he]
+      rw [inj_pair_sum, inj_pair_sum, injCount_eq R₁ G K hc h1, injCount_eq R₂ G K hc h2]
+    · simp only [J, if_neg he]; simp
+
+/-- One collision: `matchCount 1` is the collision count of round 85. -/
+lemma matchCount_one {α : Type} (f₁ : U₁ → α) (f₂ : U₂ → α) :
+    matchCount 1 f₁ f₂ = coll f₁ f₂ := by
+  rw [matchCount, coll, Finset.filter_true_of_mem, Finset.card_powersetCard, Nat.choose_one_right]
+  intro S hS
+  obtain ⟨a, rfl⟩ := Finset.card_eq_one.mp (Finset.mem_powersetCard.mp hS).2
+  constructor <;>
+  · intro p hp p' hp' _
+    rw [Finset.mem_singleton.mp hp, Finset.mem_singleton.mp hp']
+
+/-- Round 85 `glue_count_eq` as the case `c = 1`. -/
+theorem glue_count_eq' (R₁ : U₁ → U₁ → Prop) (R₂ : U₂ → U₂ → Prop) (G K : SimpleGraph (Fin n))
+    (hc : ∀ z, Nonempty (Recon.card G z ≃g Recon.card K z))
+    (h12 : Fintype.card U₁ + Fintype.card U₂ ≤ n + 1)
+    (h1 : Fintype.card U₁ < n) (h2 : Fintype.card U₂ < n) :
+    glueCount R₁ R₂ G = glueCount R₁ R₂ K := by
+  have := glue_match_count_eq 1 R₁ R₂ G K hc h12 h1 h2
+  simpa only [matchCount_one, glueCount] using this
+
+/-! ### The same as hom counts of glued patterns -/
+
+/-- Homs of the pattern obtained from `R₁`, `R₂` by identifying `p.1` with `p.2` for `p ∈ S`. -/
+def gluedHom (R₁ : U₁ → U₁ → Prop) (R₂ : U₂ → U₂ → Prop) (Y : SimpleGraph (Fin n))
+    (S : Finset (U₁ × U₂)) : ℝ :=
+  ∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+    if IsHomR R₁ Y f₁ ∧ IsHomR R₂ Y f₂ ∧ ∀ p ∈ S, f₁ p.1 = f₂ p.2 then 1 else 0
+
+lemma matchCount_eq_sum {α : Type} (c : ℕ) (f₁ : U₁ → α) (f₂ : U₂ → α) :
+    (matchCount c f₁ f₂ : ℝ) =
+      ∑ S ∈ ((Finset.univ : Finset (U₁ × U₂)).powersetCard c).filter IsMatch,
+        if ∀ p ∈ S, f₁ p.1 = f₂ p.2 then (1 : ℝ) else 0 := by
+  have hset : ((collSet f₁ f₂).powersetCard c).filter IsMatch =
+      (((Finset.univ : Finset (U₁ × U₂)).powersetCard c).filter IsMatch).filter
+        (fun S => ∀ p ∈ S, f₁ p.1 = f₂ p.2) := by
+    ext S
+    simp only [Finset.mem_filter, Finset.mem_powersetCard, Finset.subset_univ, true_and]
+    constructor
+    · rintro ⟨⟨hs, hc⟩, hm⟩
+      exact ⟨⟨hc, hm⟩, fun p hp => (mem_collSet f₁ f₂ p).mp (hs hp)⟩
+    · rintro ⟨⟨hc, hm⟩, hs⟩
+      exact ⟨⟨fun p hp => (mem_collSet f₁ f₂ p).mpr (hs p hp), hc⟩, hm⟩
+  rw [matchCount, hset, Finset.sum_boole]
+
+/-- **Glued-pattern form.**  The sum, over all ways `S` to glue the two patterns along `c`
+points, of the number of homs of the glued pattern is the same for graphs with aligned cards
+whenever `|U₁| + |U₂| ≤ n + c` and both patterns have fewer than `n` vertices. -/
+theorem glued_sum_eq (c : ℕ) (R₁ : U₁ → U₁ → Prop) (R₂ : U₂ → U₂ → Prop)
+    (G K : SimpleGraph (Fin n))
+    (hc : ∀ z, Nonempty (Recon.card G z ≃g Recon.card K z))
+    (h12 : Fintype.card U₁ + Fintype.card U₂ ≤ n + c)
+    (h1 : Fintype.card U₁ < n) (h2 : Fintype.card U₂ < n) :
+    (∑ S ∈ ((Finset.univ : Finset (U₁ × U₂)).powersetCard c).filter IsMatch,
+      gluedHom R₁ R₂ G S) =
+    ∑ S ∈ ((Finset.univ : Finset (U₁ × U₂)).powersetCard c).filter IsMatch,
+      gluedHom R₁ R₂ K S := by
+  have conv : ∀ Y : SimpleGraph (Fin n),
+      (∑ S ∈ ((Finset.univ : Finset (U₁ × U₂)).powersetCard c).filter IsMatch,
+        gluedHom R₁ R₂ Y S) =
+      ∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+        if IsHomR R₁ Y f₁ ∧ IsHomR R₂ Y f₂ then (matchCount c f₁ f₂ : ℝ) else 0 := by
+    intro Y
+    simp only [gluedHom]
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl; intro f₁ _
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl; intro f₂ _
+    by_cases hh : IsHomR R₁ Y f₁ ∧ IsHomR R₂ Y f₂
+    · rw [if_pos hh, matchCount_eq_sum]
+      apply Finset.sum_congr rfl; intro S _
+      simp [hh.1, hh.2]
+    · rw [if_neg hh]
+      apply Finset.sum_eq_zero; intro S _
+      rw [if_neg]
+      rintro ⟨a, b, -⟩
+      exact hh ⟨a, b⟩
+  rw [conv G, conv K]
+  exact glue_match_count_eq c R₁ R₂ G K hc h12 h1 h2
+
+/-! ### Rooted form of the one-point glued count -/
+
+/-- Sum over all roots `u` of the number of homs with `f u = y`. -/
+def rootSum (R : U₁ → U₁ → Prop) (Y : SimpleGraph (Fin n)) (y : Fin n) : ℝ :=
+  ∑ f : U₁ → Fin n, if IsHomR R Y f then ((Finset.univ.filter (fun u => f u = y)).card : ℝ) else 0
+
+lemma coll_eq_fibres (f₁ : U₁ → Fin n) (f₂ : U₂ → Fin n) :
+    (coll f₁ f₂ : ℝ) = ∑ y : Fin n, ((Finset.univ.filter (fun u => f₁ u = y)).card : ℝ) *
+      ((Finset.univ.filter (fun v => f₂ v = y)).card : ℝ) := by
+  have h1 : (coll f₁ f₂ : ℝ) = ∑ u : U₁, ∑ v : U₂, if f₁ u = f₂ v then (1 : ℝ) else 0 := by
+    rw [coll, collSet, Finset.card_filter, Nat.cast_sum, Fintype.sum_prod_type]
+    simp
+  rw [h1]
+  have h2 : ∀ y : Fin n, ((Finset.univ.filter (fun u => f₁ u = y)).card : ℝ) *
+      ((Finset.univ.filter (fun v => f₂ v = y)).card : ℝ) =
+      ∑ u : U₁, ∑ v : U₂, if f₁ u = y ∧ f₂ v = y then (1 : ℝ) else 0 := by
+    intro y
+    rw [Finset.card_filter, Finset.card_filter, Nat.cast_sum, Nat.cast_sum, Finset.sum_mul_sum]
+    apply Finset.sum_congr rfl; intro u _
+    apply Finset.sum_congr rfl; intro v _
+    by_cases a : f₁ u = y <;> by_cases b : f₂ v = y <;> simp [a, b]
+  simp only [h2]
+  symm
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl; intro u _
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl; intro v _
+  by_cases h : f₁ u = f₂ v
+  · rw [if_pos h, Finset.sum_eq_single (f₁ u)]
+    · simp [h]
+    · intro y _ hy; rw [if_neg]; rintro ⟨a, -⟩; exact hy a.symm
+    · intro h'; exact absurd (Finset.mem_univ _) h'
+  · rw [if_neg h]
+    apply Finset.sum_eq_zero; intro y _
+    rw [if_neg]; rintro ⟨a, b⟩; exact h (a.trans b.symm)
+
+/-- The one-point glued count is the inner product of the two rooted counts. -/
+theorem glueCount_eq_rooted (R₁ : U₁ → U₁ → Prop) (R₂ : U₂ → U₂ → Prop)
+    (Y : SimpleGraph (Fin n)) :
+    glueCount R₁ R₂ Y = ∑ y : Fin n, rootSum R₁ Y y * rootSum R₂ Y y := by
+  simp only [glueCount, rootSum, Finset.sum_mul_sum]
+  symm
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl; intro f₁ _
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl; intro f₂ _
+  by_cases a : IsHomR R₁ Y f₁ <;> by_cases b : IsHomR R₂ Y f₂
+  · simp only [a, b, and_self, if_true]; exact (coll_eq_fibres f₁ f₂).symm
+  · simp [a, b]
+  · simp [a, b]
+  · simp [a, b]
+
+/-- **Rooted form of the one-point identity**: `∑ y, root₁ y * root₂ y` is deck-determined for
+`|U₁| + |U₂| ≤ n + 1`. -/
+theorem rooted_inner_eq (R₁ : U₁ → U₁ → Prop) (R₂ : U₂ → U₂ → Prop) (G K : SimpleGraph (Fin n))
+    (hc : ∀ z, Nonempty (Recon.card G z ≃g Recon.card K z))
+    (h12 : Fintype.card U₁ + Fintype.card U₂ ≤ n + 1)
+    (h1 : Fintype.card U₁ < n) (h2 : Fintype.card U₂ < n) :
+    (∑ y : Fin n, rootSum R₁ G y * rootSum R₂ G y) =
+      ∑ y : Fin n, rootSum R₁ K y * rootSum R₂ K y := by
+  rw [← glueCount_eq_rooted, ← glueCount_eq_rooted]
+  exact glue_count_eq R₁ R₂ G K hc h12 h1 h2
+
+/-! ### Any number of factors: disjoint unions -/
+
+/-- Disjoint union of two patterns. -/
+def sumRel (R₁ : U₁ → U₁ → Prop) (R₂ : U₂ → U₂ → Prop) : U₁ ⊕ U₂ → U₁ ⊕ U₂ → Prop
+  | Sum.inl a, Sum.inl b => R₁ a b
+  | Sum.inr a, Sum.inr b => R₂ a b
+  | _, _ => False
+
+omit [Fintype U₁] [Fintype U₂] in
+lemma isHomR_sumRel (R₁ : U₁ → U₁ → Prop) (R₂ : U₂ → U₂ → Prop) (Y : SimpleGraph (Fin n))
+    (f : U₁ ⊕ U₂ → Fin n) :
+    IsHomR (sumRel R₁ R₂) Y f ↔ IsHomR R₁ Y (f ∘ Sum.inl) ∧ IsHomR R₂ Y (f ∘ Sum.inr) := by
+  constructor
+  · intro h
+    exact ⟨fun a b hab => h (Sum.inl a) (Sum.inl b) hab, fun a b hab => h (Sum.inr a) (Sum.inr b) hab⟩
+  · rintro ⟨h1, h2⟩ a b hab
+    rcases a with a | a <;> rcases b with b | b
+    · exact h1 a b hab
+    · exact absurd hab (by simp [sumRel])
+    · exact absurd hab (by simp [sumRel])
+    · exact h2 a b hab
+
+/-- The hom count of a disjoint union is the product of the hom counts. -/
+theorem hom_sumRel (R₁ : U₁ → U₁ → Prop) (R₂ : U₂ → U₂ → Prop) (Y : SimpleGraph (Fin n)) :
+    (∑ f : U₁ ⊕ U₂ → Fin n, if IsHomR (sumRel R₁ R₂) Y f then (1 : ℝ) else 0) =
+      (∑ f₁ : U₁ → Fin n, if IsHomR R₁ Y f₁ then (1 : ℝ) else 0) *
+        ∑ f₂ : U₂ → Fin n, if IsHomR R₂ Y f₂ then (1 : ℝ) else 0 := by
+  rw [Finset.sum_mul_sum, ← Fintype.sum_prod_type',
+    ← Equiv.sum_comp (Equiv.sumArrowEquivProdArrow U₁ U₂ (Fin n)).symm]
+  apply Finset.sum_congr rfl; rintro ⟨f₁, f₂⟩ _
+  have e : IsHomR (sumRel R₁ R₂) Y ((Equiv.sumArrowEquivProdArrow U₁ U₂ (Fin n)).symm (f₁, f₂)) ↔
+      IsHomR R₁ Y f₁ ∧ IsHomR R₂ Y f₂ := by
+    rw [isHomR_sumRel]; rfl
+  by_cases a : IsHomR R₁ Y f₁ <;> by_cases b : IsHomR R₂ Y f₂ <;> simp [e, a, b]
+
+/-- **Kocay for a disjoint union, any total size.**  If the hom counts of the two parts are
+deck-determined (for instance both parts have fewer than `n` vertices, or are themselves disjoint
+unions of such), then every class function `w` on maps from the union that is `1` on surjective
+maps has a deck-determined sum over homs.  No bound on `|U₁| + |U₂|`. -/
+theorem union_class_eq (R₁ : U₁ → U₁ → Prop) (R₂ : U₂ → U₂ → Prop) (G K : SimpleGraph (Fin n))
+    (hc : ∀ z, Nonempty (Recon.card G z ≃g Recon.card K z))
+    (hH1 : (∑ f₁ : U₁ → Fin n, if IsHomR R₁ G f₁ then (1 : ℝ) else 0) =
+      ∑ f₁ : U₁ → Fin n, if IsHomR R₁ K f₁ then (1 : ℝ) else 0)
+    (hH2 : (∑ f₂ : U₂ → Fin n, if IsHomR R₂ G f₂ then (1 : ℝ) else 0) =
+      ∑ f₂ : U₂ → Fin n, if IsHomR R₂ K f₂ then (1 : ℝ) else 0)
+    (w : (U₁ ⊕ U₂ → Fin n) → ℝ)
+    (hw : ∀ (σ : Equiv.Perm (Fin n)) f, w (σ ∘ f) = w f)
+    (hspan : ∀ f, Function.Surjective f → w f = 1) :
+    (∑ f : U₁ ⊕ U₂ → Fin n, if IsHomR (sumRel R₁ R₂) G f then w f else 0) =
+    ∑ f : U₁ ⊕ U₂ → Fin n, if IsHomR (sumRel R₁ R₂) K f then w f else 0 := by
+  have hJ : (∑ f : U₁ ⊕ U₂ → Fin n, if IsHomR (sumRel R₁ R₂) G f then (1 : ℝ) else 0) =
+      ∑ f : U₁ ⊕ U₂ → Fin n, if IsHomR (sumRel R₁ R₂) K f then (1 : ℝ) else 0 := by
+    rw [hom_sumRel, hom_sumRel, hH1, hH2]
+  have key := class_sum_eq (sumRel R₁ R₂) G K hc w (fun _ => 1) hw (fun _ _ => rfl) hspan
+    (by convert hJ using 2 <;> (ext; simp))
+  convert key using 2 <;> (ext; simp)
+
+/-- The hom count of a disjoint union of deck-determined parts is deck-determined (so
+`union_class_eq` iterates to any number of factors). -/
+theorem hom_sumRel_eq (R₁ : U₁ → U₁ → Prop) (R₂ : U₂ → U₂ → Prop) (G K : SimpleGraph (Fin n))
+    (hH1 : (∑ f₁ : U₁ → Fin n, if IsHomR R₁ G f₁ then (1 : ℝ) else 0) =
+      ∑ f₁ : U₁ → Fin n, if IsHomR R₁ K f₁ then (1 : ℝ) else 0)
+    (hH2 : (∑ f₂ : U₂ → Fin n, if IsHomR R₂ G f₂ then (1 : ℝ) else 0) =
+      ∑ f₂ : U₂ → Fin n, if IsHomR R₂ K f₂ then (1 : ℝ) else 0) :
+    (∑ f : U₁ ⊕ U₂ → Fin n, if IsHomR (sumRel R₁ R₂) G f then (1 : ℝ) else 0) =
+    ∑ f : U₁ ⊕ U₂ → Fin n, if IsHomR (sumRel R₁ R₂) K f then (1 : ℝ) else 0 := by
+  rw [hom_sumRel, hom_sumRel, hH1, hH2]
+
+end
+end Recon.Scratch.R86Glue
+
+#print axioms Recon.Scratch.R86Glue.class_pair_eq
+#print axioms Recon.Scratch.R86Glue.class_sum_eq
+#print axioms Recon.Scratch.R86Glue.glue_match_count_eq
+#print axioms Recon.Scratch.R86Glue.glued_sum_eq
+#print axioms Recon.Scratch.R86Glue.glue_count_eq'
+#print axioms Recon.Scratch.R86Glue.rooted_inner_eq
+#print axioms Recon.Scratch.R86Glue.union_class_eq

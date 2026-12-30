@@ -1,0 +1,337 @@
+
+/- ===== r85 EXTREMAL additions: the two-tip budget at order n (one more than Kelly) ===== -/
+namespace B2Ring
+open SimpleGraph B2Window B2Leading Classical
+noncomputable section
+
+/-- Rooted count of the lollipop (cycle of length `ℓ`, pendant path with `p` edges at one cycle
+vertex), summed over all roots, in walk-matrix form: `∑_u #{φ : φ u = y}`. -/
+def lolliRoot {n} (Y : SimpleGraph (Fin n)) (ℓ p : ℕ) (y : Fin n) : ℝ :=
+  walkRow Y p y * walkEntry Y ℓ y y
+  + ∑ k ∈ Finset.Ico 1 ℓ, ∑ x, walkRow Y p x * (walkEntry Y k x y * walkEntry Y (ℓ - k) x y)
+  + ∑ d ∈ Finset.Icc 1 p, ∑ x, walkEntry Y ℓ x x * walkEntry Y d x y * walkRow Y (p - d) y
+
+/-- Rooted count of the path with `q` edges, summed over all roots. -/
+def pathRoot {n} (Y : SimpleGraph (Fin n)) (q : ℕ) (y : Fin n) : ℝ :=
+  ∑ a ∈ Finset.range (q + 1), walkRow Y a y * walkRow Y (q - a) y
+
+/-- `#{(φ₁, φ₂, u, v) : φ₁ u = φ₂ v}` for the lollipop and the path, in walk-matrix form. -/
+def glueSum {n} (Y : SimpleGraph (Fin n)) (ℓ p q : ℕ) : ℝ :=
+  ∑ y, lolliRoot Y ℓ p y * pathRoot Y q y
+
+/-- Candidate deck input (a Prop, not a theorem here): the glued count of a lollipop on `ℓ + p`
+vertices and a path on `q + 1` vertices is the same for graphs with aligned cards whenever
+`ℓ + p + q ≤ n`.  For `ℓ + p + q < n` this is Kelly; for `ℓ + p + q = n` it is Kocay's lemma
+(pairs of copies with spanning union meet in exactly one vertex). -/
+def GlueWalkIdentity : Prop :=
+  ∀ (n : ℕ) (G K : SimpleGraph (Fin n)), (∀ v, Nonempty (Recon.card G v ≃g Recon.card K v)) →
+    ∀ ℓ p q : ℕ, 3 ≤ ℓ → 0 < p → 0 < q → ℓ + p + q ≤ n → glueSum G ℓ p q = glueSum K ℓ p q
+
+lemma pair_avg {n} (Y : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n)) (g : Fin n → ℝ)
+    (hg : ∀ y, g (τ y) = g y) (i j : ℕ) (x : Fin n) :
+    ∑ y, g y * (walkEntry Y i x y * walkEntry Y j x y) =
+      ∑ y, g y * (evenE Y τ i x y * evenE Y τ j x y + oddE Y τ i x y * oddE Y τ j x y) := by
+  let t := fun y => g y * (walkEntry Y i x y * walkEntry Y j x y)
+  change ∑ y, t y = _
+  calc _ = ((∑ y, t y) + ∑ y, t (τ y)) / 2 := by rw [Equiv.sum_comp τ t]; ring
+       _ = _ := by
+        rw [← Finset.sum_add_distrib, Finset.sum_div]
+        exact Finset.sum_congr rfl fun y _ => by dsimp [t, evenE, oddE]; rw [hg]; ring
+
+lemma row_avg {n} (Y : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n)) (g : Fin n → ℝ)
+    (hg : ∀ y, g (τ y) = g y) (d : ℕ) (x : Fin n) :
+    ∑ y, walkEntry Y d x y * g y = ∑ y, evenE Y τ d x y * g y := by
+  let t := fun y => walkEntry Y d x y * g y
+  change ∑ y, t y = _
+  calc _ = ((∑ y, t y) + ∑ y, t (τ y)) / 2 := by rw [Equiv.sum_comp τ t]; ring
+       _ = _ := by
+        rw [← Finset.sum_add_distrib, Finset.sum_div]
+        exact Finset.sum_congr rfl fun y _ => by dsimp [t, evenE]; rw [hg]; ring
+
+lemma pathRoot_invariant {n} (G : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n))
+    (ha : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) (q : ℕ) (y : Fin n) :
+    pathRoot G q (τ y) = pathRoot G q y := by
+  simp only [pathRoot, walkRow_invariant G τ ha]
+
+/-- Twins that agree below `q`: the rooted path count differs by twice the tip difference. -/
+lemma pathRoot_diff {n} (G : SimpleGraph (Fin n)) (q : ℕ) (hq : 0 < q) (y1 y2 : Fin n)
+    (h : ∀ k < q, walkRow G k y1 = walkRow G k y2) :
+    pathRoot G q y1 - pathRoot G q y2 = 2 * (walkRow G q y1 - walkRow G q y2) := by
+  obtain ⟨q, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hq.ne'
+  have h0 (y : Fin n) : walkRow G 0 y = 1 := by simp [walkRow, walkEntry, Matrix.one_apply]
+  have hmid : ∑ a ∈ Finset.range q, walkRow G (a + 1) y1 * walkRow G (q + 1 - (a + 1)) y1 =
+      ∑ a ∈ Finset.range q, walkRow G (a + 1) y2 * walkRow G (q + 1 - (a + 1)) y2 := by
+    apply Finset.sum_congr rfl
+    intro a ha
+    have ha' := Finset.mem_range.mp ha
+    rw [h (a + 1) (by omega), h (q + 1 - (a + 1)) (by omega)]
+  simp only [pathRoot]
+  rw [Finset.sum_range_succ, Finset.sum_range_succ', Finset.sum_range_succ, Finset.sum_range_succ']
+  simp only [Nat.sub_zero, Nat.sub_self, h0, hmid]
+  ring
+
+/-- Twins that agree up to `q`: equal rooted path counts. -/
+lemma pathRoot_same {n} (G : SimpleGraph (Fin n)) (q : ℕ) (y1 y2 : Fin n)
+    (h : ∀ k ≤ q, walkRow G k y1 = walkRow G k y2) :
+    pathRoot G q y1 = pathRoot G q y2 := by
+  simp only [pathRoot]
+  apply Finset.sum_congr rfl
+  intro a ha
+  have ha' := Finset.mem_range.mp ha
+  rw [h a (by omega), h (q - a) (by omega)]
+
+/-- The twist changes the glued count only through the two-tag terms on the cycle. -/
+theorem glueSum_twist {n} (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n))
+    (ht : Function.Involutive τ) (ha : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set _) ⊆ (matching G τ).edgeSet)
+    (hc : ∀ v, Nonempty (Recon.card G v ≃g Recon.card (twist G τ Q) v)) (ℓ p q : ℕ) :
+    glueSum (twist G τ Q) ℓ p q - glueSum G ℓ p q =
+      ∑ k ∈ Finset.Ico 1 ℓ, ∑ x, ∑ y, walkRow G p x * pathRoot G q y *
+        imbalance G (twist G τ Q) τ k (ℓ - k) x y := by
+  let K := twist G τ Q
+  have hK := twist_auto G τ ht ha Q
+  have hrow : ∀ k x, walkRow K k x = walkRow G k x := fun k x => walkRow_twist G τ ht ha Q hQ k x
+  have hpr : ∀ y, pathRoot K q y = pathRoot G q y := by
+    intro y; simp only [pathRoot, hrow]
+  have hdiag : ∀ k x, walkEntry K k x x = walkEntry G k x x :=
+    fun k x => aligned_diagonal hn G K hc k x
+  -- third family: pendant roots
+  have h3 : ∀ d, ∑ y, (∑ x, walkEntry K ℓ x x * walkEntry K d x y * walkRow K (p - d) y) *
+        pathRoot K q y =
+      ∑ y, (∑ x, walkEntry G ℓ x x * walkEntry G d x y * walkRow G (p - d) y) * pathRoot G q y := by
+    intro d
+    have e (Y : SimpleGraph (Fin n)) (hY : ∀ x y, Y.Adj (τ x) (τ y) ↔ Y.Adj x y) :
+        ∑ y, (∑ x, walkEntry Y ℓ x x * walkEntry Y d x y * walkRow Y (p - d) y) * pathRoot Y q y =
+        ∑ x, walkEntry Y ℓ x x *
+          ∑ y, evenE Y τ d x y * (walkRow Y (p - d) y * pathRoot Y q y) := by
+      simp only [Finset.sum_mul]
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl; intro x _
+      rw [← row_avg Y τ (fun y => walkRow Y (p - d) y * pathRoot Y q y)
+        (fun y => by simp only [walkRow_invariant Y τ hY, pathRoot_invariant Y τ hY]) d x,
+        Finset.mul_sum]
+      apply Finset.sum_congr rfl; intro y _; ring
+    rw [e K hK, e G ha]
+    simp only [hdiag, hrow, hpr, evenE_twist G τ ht ha Q hQ, K]
+  -- second family: cycle roots
+  have h2 : ∀ k, ∑ y, (∑ x, walkRow K p x * (walkEntry K k x y * walkEntry K (ℓ - k) x y)) *
+        pathRoot K q y -
+      ∑ y, (∑ x, walkRow G p x * (walkEntry G k x y * walkEntry G (ℓ - k) x y)) * pathRoot G q y =
+      ∑ x, ∑ y, walkRow G p x * pathRoot G q y * imbalance G K τ k (ℓ - k) x y := by
+    intro k
+    have e (Y : SimpleGraph (Fin n)) (hY : ∀ x y, Y.Adj (τ x) (τ y) ↔ Y.Adj x y) :
+        ∑ y, (∑ x, walkRow Y p x * (walkEntry Y k x y * walkEntry Y (ℓ - k) x y)) * pathRoot Y q y =
+        ∑ x, walkRow Y p x * ∑ y, pathRoot Y q y *
+          (evenE Y τ k x y * evenE Y τ (ℓ - k) x y + oddE Y τ k x y * oddE Y τ (ℓ - k) x y) := by
+      simp only [Finset.sum_mul]
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl; intro x _
+      rw [← pair_avg Y τ (fun y => pathRoot Y q y) (fun y => pathRoot_invariant Y τ hY q y) k (ℓ - k) x,
+        Finset.mul_sum]
+      apply Finset.sum_congr rfl; intro y _; ring
+    rw [e K hK, e G ha]
+    simp only [hrow, hpr, evenE_twist G τ ht ha Q hQ, K, imbalance, Finset.mul_sum,
+      ← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl; intro x _
+    apply Finset.sum_congr rfl; intro y _; ring
+  simp only [glueSum, lolliRoot, add_mul, Finset.sum_add_distrib, Finset.sum_mul]
+  have h1 : ∑ y, walkRow K p y * walkEntry K ℓ y y * pathRoot K q y =
+      ∑ y, walkRow G p y * walkEntry G ℓ y y * pathRoot G q y := by
+    simp only [hrow, hpr, hdiag]
+  have h3' : ∑ y, ∑ d ∈ Finset.Icc 1 p,
+        (∑ x, walkEntry K ℓ x x * walkEntry K d x y * walkRow K (p - d) y) * pathRoot K q y =
+      ∑ y, ∑ d ∈ Finset.Icc 1 p,
+        (∑ x, walkEntry G ℓ x x * walkEntry G d x y * walkRow G (p - d) y) * pathRoot G q y := by
+    rw [Finset.sum_comm, Finset.sum_comm (s := Finset.univ)]
+    exact Finset.sum_congr rfl fun d _ => by simpa only [Finset.sum_mul] using h3 d
+  have h2' : ∑ y, ∑ k ∈ Finset.Ico 1 ℓ,
+        (∑ x, walkRow K p x * (walkEntry K k x y * walkEntry K (ℓ - k) x y)) * pathRoot K q y -
+      ∑ y, ∑ k ∈ Finset.Ico 1 ℓ,
+        (∑ x, walkRow G p x * (walkEntry G k x y * walkEntry G (ℓ - k) x y)) * pathRoot G q y =
+      ∑ k ∈ Finset.Ico 1 ℓ, ∑ x, ∑ y, walkRow G p x * pathRoot G q y *
+        imbalance G K τ k (ℓ - k) x y := by
+    rw [Finset.sum_comm, Finset.sum_comm (s := Finset.univ), ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun k _ => by simpa only [Finset.sum_mul] using h2 k
+  simp only [Finset.sum_mul] at h3' h2'
+  change _ = ∑ k ∈ Finset.Ico 1 ℓ, ∑ x, ∑ y, walkRow G p x * pathRoot G q y *
+        imbalance G K τ k (ℓ - k) x y
+  linarith
+
+open Classical in
+/-- **Two-tip budget at order `n`.**  Given the glued-count identity (`GlueWalkIdentity`, Kocay),
+the first walk lengths `p`, `q` separating the two twin pairs of a ring `R(2,2;e,f)` satisfy
+`n + 1 ≤ e + f + 4 + p + q`: one more than the Kelly budget of `ring_twin_budget`. -/
+theorem ring_twin_budget_plus : GlueWalkIdentity →
+    ProductPatternRing.RingSettingFEmpty (fun p q _ _ => p = 2 ∧ q = 2)
+      (fun n G _ _ RA RC e f => 0 < e → 0 < f →
+        ∀ xt xf yt yf : Fin n, (RA true)[1]? = some xt → (RA false)[1]? = some xf →
+          (RC true)[1]? = some yt → (RC false)[1]? = some yf →
+          ∀ p q : ℕ, 0 < p → 0 < q →
+            walkRow G p xt ≠ walkRow G p xf → (∀ k < p, walkRow G k xt = walkRow G k xf) →
+            walkRow G q yt ≠ walkRow G q yf → (∀ k < q, walkRow G k yt = walkRow G k yf) →
+            n + 1 ≤ e + f + 4 + p + q) := by
+  intro HG n hn G τ ht hf ha h1 rep M T cut Q hQ hc hnc u v w z A C E F W hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh hE hF xt xf yt yf e1 e2 e3 e4
+  have hLow : ∀ x y, M.Adj x y → x < τ x := fun x y h => h.2.elim (fun h => h.1) (fun h => h.2.1)
+  have hA2 : ∀ s, (A s).length = 2 := by intro s; cases s <;> simp [hA, hlen.1]
+  have hC2 : ∀ t, (C t).length = 2 := by intro t; cases t <;> simp [hC, hlen.2]
+  obtain ⟨pA, pC, hsA, hsC, hrA, hrC, hnot, hne, hin⟩ :=
+    winding_data τ M hLow A C E F hA2 hC2 hDA hDC hcyc
+  let L := E.length + F.length + 4
+  have hl (s t : Bool) : (W s t).length = L := by
+    simp only [W, Walk.length_append, hA2, hC2, L]; omega
+  have hpool : cyclePool M Q L =
+      Finset.univ.image (fun st : Bool × Bool => (W st.1 st.2).edges.toFinset) :=
+    pool_eq_windings M Q L W hl hcyc hodd
+      (fun a p hp ho he => hexh a p hp ho (he.trans (hl true true).symm))
+  obtain ⟨heA, hadA1, hadA2⟩ := two_walk_edges (A true) (hA2 true) _ (hsA true)
+  obtain ⟨heC, hadC1, hadC2⟩ := two_walk_edges (C true) (hC2 true) _ (hsC true)
+  have hκ : slotCount τ (W true true).edges.toFinset (E.length + 1) (F.length + 1)
+      (pA true) (pC true) ≠ 0 :=
+    twin_slot τ M hLow E F (pA true) (pC true) _ hE hF (hLow _ _ hadA1) (hLow _ _ hadA2.symm)
+      (hLow _ _ hadC1) (hLow _ _ hadC2.symm)
+      (by simp only [W, Walk.edges_append, heA, heC])
+  have q1 : (pA true : Fin n) = xt := by simpa [hsA] using e1
+  have q2 : (pA false : Fin n) = xf := by simpa [hsA] using e2
+  have q3 : (pC true : Fin n) = yt := by simpa [hsC] using e3
+  have q4 : (pC false : Fin n) = yf := by simpa [hsC] using e4
+  subst q1 q2 q3 q4
+  intro p q hp' hq' hpn hpm hqn hqm
+  by_contra hlt
+  push Not at hlt
+  have hbud : L + p + q ≤ n := by dsimp only [L]; omega
+  have hglue := HG n G (twist G τ Q) hc L p q (by dsimp only [L]; omega) hp' hq' hbud
+  have htw := glueSum_twist hn G τ ht ha Q hQ hc L p q
+  rw [← hglue, sub_self] at htw
+  -- the weight and its two second differences
+  let ω : Fin n → Fin n → ℝ := fun x y => walkRow G p x * pathRoot G q y
+  let dA : ℝ := walkRow G p (pA true) - walkRow G p (pA false)
+  let dC : ℝ := walkRow G q (pC true) - walkRow G q (pC false)
+  let σ : ℝ := signSet G (W true true).edges.toFinset
+  let κ1 : ℕ → ℝ := fun k =>
+    (slotCount τ (W true true).edges.toFinset (k - 1) (L - k - 1) (pA true) (pC true) : ℝ)
+  let κ2 : ℕ → ℝ := fun k =>
+    (slotCount τ (W true true).edges.toFinset (k - 1) (L - k - 1) (pC true) (pA true) : ℝ)
+  let ΔAC : ℝ := (walkRow G p (pA true) - walkRow G p (pA false)) *
+    (pathRoot G q (pC true) - pathRoot G q (pC false))
+  let ΔCA : ℝ := (walkRow G p (pC true) - walkRow G p (pC false)) *
+    (pathRoot G q (pA true) - pathRoot G q (pA false))
+  have key : ∀ k ∈ Finset.Ico 1 L, ∑ x, ∑ y, ω x y * imbalance G (twist G τ Q) τ k (L - k) x y =
+      -2 * (σ * (ΔAC * κ1 k + ΔCA * κ2 k)) := by
+    intro k hk
+    obtain ⟨hk1, hk2⟩ := Finset.mem_Ico.mp hk
+    obtain ⟨i, rfl⟩ : ∃ i, k = i + 1 := ⟨k - 1, by omega⟩
+    obtain ⟨j, hj⟩ : ∃ j, L - (i + 1) = j + 1 := ⟨L - (i + 1) - 1, by omega⟩
+    have hij : i + j + 2 = L := by omega
+    have hmin' (a) (p : M.Walk a a) (hp : p.IsCycle) (ho : Odd (p.edges.toFinset ∩ Q).card) :
+        i + j + 2 ≤ p.length := by simpa only [hij, hl] using hmin a p hp ho
+    have hsl := weight_slice G τ ht hf ha Q hQ i j hmin' ω
+      (fun x y => by simp only [ω, walkRow_invariant G τ ha])
+      (fun x y => by simp only [ω, pathRoot_invariant G τ ha])
+    rw [sign_split] at hsl
+    have hbal := rooted_slot_balance hn G τ ht hf ha Q hQ hc i j hmin'
+    have hx := four_extract_gen G τ i j
+      (fun x y : Low τ => ω x y) (cyclePool M Q (i + j + 2))
+      (fun s t => (W s t).edges.toFinset) pA pC (by rw [hij]; exact hpool) hrA hrC hnot hne
+      (fun s t => slot_pos τ M hLow (W s t) _ _ (by rw [hl]; omega) (pA s) (hin s t).1)
+      (fun s t => slot_pos τ M hLow (W s t) _ _ (by rw [hl]; omega) (pC t) (hin s t).2)
+      hbal
+    rw [hj]
+    have h3 := hsl.trans (congrArg (fun t : ℝ => -2 * t) hx)
+    rw [h3]
+    have ei : i + 1 - 1 = i := by omega
+    have ej : L - (i + 1) - 1 = j := by omega
+    simp only [κ1, κ2, ei, ej, σ, ΔAC, ΔCA, ω]
+    ring
+  have hsum : ∑ k ∈ Finset.Ico 1 L, (-2 * (σ * (ΔAC * κ1 k + ΔCA * κ2 k))) = 0 := by
+    rw [← Finset.sum_congr rfl key]; exact htw.symm
+  have hσ : σ ≠ 0 := by
+    rcases sign_cases G (W true true).edges.toFinset with h | h <;> simp only [σ, h] <;> norm_num
+  have hS : ΔAC * (∑ k ∈ Finset.Ico 1 L, κ1 k) + ΔCA * (∑ k ∈ Finset.Ico 1 L, κ2 k) = 0 := by
+    have : -2 * σ * (ΔAC * (∑ k ∈ Finset.Ico 1 L, κ1 k) + ΔCA * (∑ k ∈ Finset.Ico 1 L, κ2 k)) = 0 := by
+      rw [← hsum]
+      simp only [Finset.mul_sum, ← Finset.sum_add_distrib]
+      apply Finset.sum_congr rfl; intro k _; ring
+    exact (mul_eq_zero.mp this).resolve_left (mul_ne_zero (by norm_num) hσ)
+  have hκ1 : 0 < ∑ k ∈ Finset.Ico 1 L, κ1 k := by
+    have hmem : E.length + 2 ∈ Finset.Ico 1 L := by
+      rw [Finset.mem_Ico]; dsimp only [L]; omega
+    have hnn : ∀ k ∈ Finset.Ico 1 L, 0 ≤ κ1 k := fun k _ => Nat.cast_nonneg _
+    have hle := Finset.single_le_sum hnn hmem
+    have hpos : 0 < κ1 (E.length + 2) := by
+      have e1' : E.length + 2 - 1 = E.length + 1 := by omega
+      have e2' : L - (E.length + 2) - 1 = F.length + 1 := by dsimp only [L]; omega
+      simp only [κ1, e1', e2']
+      exact_mod_cast Nat.pos_of_ne_zero hκ
+    linarith
+  have hκ2 : 0 ≤ ∑ k ∈ Finset.Ico 1 L, κ2 k :=
+    Finset.sum_nonneg fun k _ => Nat.cast_nonneg _
+  have hdA : dA ≠ 0 := sub_ne_zero.mpr hpn
+  have hdC : dC ≠ 0 := sub_ne_zero.mpr hqn
+  have hAC : ΔAC = 2 * (dA * dC) := by
+    simp only [ΔAC, dA, dC]
+    rw [pathRoot_diff G q hq' _ _ hqm]; ring
+  rcases lt_trichotomy p q with hpq | hpq | hpq
+  · have hz : ΔCA = 0 := by
+      simp only [ΔCA]; rw [hqm p hpq, sub_self, zero_mul]
+    rw [hz, zero_mul, add_zero, hAC] at hS
+    rcases mul_eq_zero.mp hS with h | h
+    · exact (mul_ne_zero (by norm_num) (mul_ne_zero hdA hdC)) h
+    · linarith
+  · subst hpq
+    have hCA : ΔCA = 2 * (dA * dC) := by
+      simp only [ΔCA, dA, dC]
+      rw [pathRoot_diff G p hq' _ _ hpm]; ring
+    rw [hCA, hAC, ← mul_add] at hS
+    rcases mul_eq_zero.mp hS with h | h
+    · exact (mul_ne_zero (by norm_num) (mul_ne_zero hdA hdC)) h
+    · linarith
+  · have hz : ΔCA = 0 := by
+      simp only [ΔCA]
+      rw [pathRoot_same G q _ _ (fun k hk => hpm k (by omega)), sub_self, mul_zero]
+    rw [hz, zero_mul, add_zero, hAC] at hS
+    rcases mul_eq_zero.mp hS with h | h
+    · exact (mul_ne_zero (by norm_num) (mul_ne_zero hdA hdC)) h
+    · linarith
+
+open Classical in
+/-- **The ring with both connectors of length 1 is empty**, given C4.10(a) (`RingJointMoments`
+at range `min e f + 2`, paper) and the glued-count identity (Kocay).  More generally the window
+of `ring_moment_window` loses its lowest value: `p + q + min e f + 5 ≤ n ≤ e + f + 3 + p + q`. -/
+theorem ring_window_plus : GlueWalkIdentity →
+    ProductPatternRing.RingJointMoments (fun e f => min e f + 2) →
+    ProductPatternRing.RingSettingFEmpty (fun p q _ _ => p = 2 ∧ q = 2)
+      (fun n G _ _ RA RC e f => 0 < e → 0 < f →
+        ∀ xt xf yt yf : Fin n, (RA true)[1]? = some xt → (RA false)[1]? = some xf →
+          (RC true)[1]? = some yt → (RC false)[1]? = some yf →
+          ∃ p q : ℕ, 0 < p ∧ 0 < q ∧
+            walkRow G p xt ≠ walkRow G p xf ∧ (∀ k < p, walkRow G k xt = walkRow G k xf) ∧
+            walkRow G q yt ≠ walkRow G q yf ∧ (∀ k < q, walkRow G k yt = walkRow G k yf) ∧
+            p + q + min e f + 5 ≤ n ∧ n + 1 ≤ e + f + 4 + p + q) := by
+  intro HG HB n hn G τ ht hf ha h1 rep M T cut Q hQ hc hnc u v w z A C E F W hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh hE hF xt xf yt yf e1 e2 e3 e4
+  obtain ⟨p, q, hp0, hq0, hpn, hpm, hqn, hqm, hup, -⟩ :=
+    ring_moment_window (fun e f => min e f + 2) HB n hn G τ ht hf ha h1 Q hQ hc hnc u v w z A C E F
+      hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh hE hF xt xf yt yf e1 e2 e3 e4
+  have hlow := ring_twin_budget_plus HG n hn G τ ht hf ha h1 Q hQ hc hnc u v w z A C E F
+      hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh hE hF xt xf yt yf e1 e2 e3 e4 p q hp0 hq0
+      hpn hpm hqn hqm
+  exact ⟨p, q, hp0, hq0, hpn, hpm, hqn, hqm, by omega, hlow⟩
+
+open Classical in
+theorem ring_short_connectors_empty : GlueWalkIdentity →
+    ProductPatternRing.RingJointMoments (fun e f => min e f + 2) →
+    ProductPatternRing.RingSettingFEmpty (fun p q _ _ => p = 2 ∧ q = 2)
+      (fun _ _ _ _ _ _ e f => 0 < e → 0 < f → max e f ≤ 1 → False) := by
+  intro HG HB n hn G τ ht hf ha h1 rep M T cut Q hQ hc hnc u v w z A C E F W hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh hE hF hmax
+  have hLow : ∀ x y, M.Adj x y → x < τ x := fun x y h => h.2.elim (fun h => h.1) (fun h => h.2.1)
+  have hA2 : ∀ s, (A s).length = 2 := by intro s; cases s <;> simp [hA, hlen.1]
+  have hC2 : ∀ t, (C t).length = 2 := by intro t; cases t <;> simp [hC, hlen.2]
+  obtain ⟨pA, pC, hsA, hsC, -⟩ := winding_data τ M hLow A C E F hA2 hC2 hDA hDC hcyc
+  obtain ⟨p, q, -, -, -, -, -, -, h1', h2'⟩ :=
+    ring_window_plus HG HB n hn G τ ht hf ha h1 Q hQ hc hnc u v w z A C E F
+      hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh hE hF (pA true) (pA false) (pC true) (pC false)
+      (by simp [hsA]) (by simp [hsA]) (by simp [hsC]) (by simp [hsC])
+  omega
+
+end
+end B2Ring
+

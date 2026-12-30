@@ -1,0 +1,50 @@
+# r84 TWIN compile log (local compilation only; nothing here is checked)
+date: 2026-12-30T00:07:24+01:00
+pin (per CLAUDE.md): Lean v4.36.0, Mathlib v4.36.0
+
+$ cd lean && lake env lean Recon/Scratch/r84_twin/la.lean
+exit code: 0
+errors: 0  warnings: 4  sorryAx mentions: 0
+'Recon.Scratch.R84Twin.krylov_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Twin.moment_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Twin.ring_core' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Twin.merged_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Twin.moment_window_matrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Twin.ring_core_matrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+$ cd lean && lake env lean Recon/Scratch/r84_twin/module.lean
+exit code: 0
+errors: 0  warnings: 2  sorryAx mentions: 0
+'Recon.Scratch.R84Twin.treeFilt_module' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Twin.twin_depth_module' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Twin.finrank_treeFilt_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Twin.twin_depth_outside_indep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Twin.thin_bound_module' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+$ cd lean && lake env lean Recon/Scratch/r84_twin/b2_consumer.lean
+exit code: 0
+errors: 0  warnings: 26  sorryAx mentions: 0
+'B2Ring.ring_moment_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.b2_closes_ring' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+$ cd lean && lake env lean Recon/Scratch/r84_twin/frame_card.lean
+exit code: 0
+errors: 0  warnings: 19  sorryAx mentions: 0
+'Recon.Scratch.R84Frame.frame_card_reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Frame.frame_card_twist' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+sha256:
+73195b5ff1fe795b6012c2fce8a6f3c321ea9ff3776a4dcf91da6e651b9ed161  lean/Recon/Scratch/r84_twin/b2_consumer.lean
+ef9216dfaf8f28a91329d133eed78b0df2a69a99036155f6ecf0674d97e1173d  lean/Recon/Scratch/r84_twin/frame_card.lean
+10fc9ef33e7cc542e24269fda0c39d432bf807796201b831dd582eec472c170a  lean/Recon/Scratch/r84_twin/la.lean
+98feb3c8ab075a69400465055706ce6b382239b63f1fc764308a2d7c6a47b36e  lean/Recon/Scratch/r84_twin/module.lean
+10fc9ef33e7cc542e24269fda0c39d432bf807796201b831dd582eec472c170a  notes/sketches/conj_kelly_ulam/r84/twin/la.lean
+98feb3c8ab075a69400465055706ce6b382239b63f1fc764308a2d7c6a47b36e  notes/sketches/conj_kelly_ulam/r84/twin/module.lean
+8ca321b4d9924836759a63e87a3c2767617e453a84309ed99d3e40f0329dcee8  notes/sketches/conj_kelly_ulam/r84/twin/b2_consumer_delta.lean.txt
+83d26a3852fa6bd4e9cc26d657947057e0cf1165362c970e9e34c35b08dc7678  notes/sketches/conj_kelly_ulam/r84/twin/frame_card_delta.lean.txt
+
+occurrences of sorry/admit in la.lean, module.lean, deltas:
+notes/sketches/conj_kelly_ulam/r84/twin/la.lean:0
+notes/sketches/conj_kelly_ulam/r84/twin/module.lean:0
+notes/sketches/conj_kelly_ulam/r84/twin/b2_consumer_delta.lean.txt:0
+notes/sketches/conj_kelly_ulam/r84/twin/frame_card_delta.lean.txt:0

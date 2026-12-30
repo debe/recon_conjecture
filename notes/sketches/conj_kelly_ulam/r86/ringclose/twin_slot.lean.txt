@@ -1,0 +1,38 @@
+/-- Word of a connector `E : b ⟶ c` of any length (also 0) together with the two steps that enter
+and leave it: the interior labels are the vertices of `E`, so there are `E.length + 1` of them. -/
+lemma connector_word {n} (τ : Equiv.Perm (Fin n)) (M : SimpleGraph (Fin n))
+    (hLow : ∀ x y, M.Adj x y → x < τ x) (y : Low τ) {b c : Fin n} (E : M.Walk b c)
+    (hb : b < τ b) (x : Low τ) :
+    ∃ u : List (Low τ), u.length = E.length + 1 ∧
+      keys x u y = s((x : Fin n), b) :: (E.edges ++ [s(c, (y : Fin n))]) := by
+  induction E generalizing x with
+  | @nil b => exact ⟨[⟨b, hb⟩], by simp, by simp [keys]⟩
+  | @cons b z c h q ih =>
+    obtain ⟨u, hu, hk⟩ := ih (hLow _ _ h.symm) ⟨b, hb⟩
+    exact ⟨⟨b, hb⟩ :: u, by simp [hu], by simp [keys, hk]⟩
+
+/-- Explicit placement on a winding whose two cut points are the two middle vertices.
+Round 86: connectors of any length, in particular length 0 (the hubs coincide). -/
+lemma twin_slot {n} (τ : Equiv.Perm (Fin n)) (M : SimpleGraph (Fin n))
+    (hLow : ∀ x y, M.Adj x y → x < τ x) {a b c d : Fin n} (E : M.Walk b c) (F : M.Walk d a)
+    (x y : Low τ) (S : Finset (Sym2 (Fin n)))
+    (_ha : a < τ a) (hb : b < τ b) (_hc : c < τ c) (hd : d < τ d)
+    (hS : S = ([s(a, (x : Fin n)), s((x : Fin n), b)] ++
+      (E.edges ++ ([s(c, (y : Fin n)), s((y : Fin n), d)] ++ F.edges))).toFinset) :
+    slotCount τ S (E.length + 1) (F.length + 1) x y ≠ 0 := by
+  obtain ⟨uE, hE1, hE2⟩ := connector_word τ M hLow y E hb x
+  obtain ⟨uF, hF1, hF2⟩ := connector_word τ M hLow x F hd y
+  obtain ⟨g1, hg1⟩ := ofFn_of_length uE (E.length + 1) hE1
+  obtain ⟨g2, hg2⟩ := ofFn_of_length uF (F.length + 1) hF1
+  apply Nat.pos_iff_ne_zero.mp
+  apply Finset.card_pos.mpr
+  refine ⟨(g1, g2), ?_⟩
+  rw [Finset.mem_filter]
+  refine ⟨Finset.mem_univ _, ?_⟩
+  unfold tag roundKeys
+  dsimp only
+  rw [hg1, hg2, hS, hE2, hF2]
+  ext e
+  simp only [List.mem_toFinset, List.mem_append, List.mem_cons, List.not_mem_nil, or_false]
+  tauto
+

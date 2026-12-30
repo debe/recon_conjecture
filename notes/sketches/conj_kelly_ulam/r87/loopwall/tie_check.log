@@ -1,0 +1,20 @@
+witness /home/db/repositories/recon_conjecture/notes/sketches/conj_kelly_ulam/r86/review/n2_fail.txt n 15 block (0, 2)
+moved vertices with the closed-walk tie for all k <= 2n: [0, 1, 2, 3, 8, 9]
+first failing k at the others: {4: 4, 5: 4, 6: 3, 7: 3, 10: 3, 11: 3}
+common M-neighbour pairs of the block: [6, 10]  signs sigma(a,c,v): [-1, 1]  sum: 0
+witness /home/db/repositories/recon_conjecture/notes/sketches/conj_kelly_ulam/r86/review/n3_fail.txt n 15 block (0, 2)
+moved vertices with the closed-walk tie for all k <= 2n: [0, 1, 2, 3, 4, 5]
+first failing k at the others: {6: 3, 7: 3, 8: 3, 9: 3, 10: 4, 11: 4}
+common M-neighbour pairs of the block: [6, 8]  signs sigma(a,c,v): [1, -1]  sum: 0
+witness /home/db/repositories/recon_conjecture/notes/sketches/conj_kelly_ulam/r85/blindloop/r4_1_witness.txt n 23 block (0, 2)
+moved vertices with the closed-walk tie for all k <= 2n: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+first failing k at the others: {}
+common M-neighbour pairs of the block: []  signs sigma(a,c,v): []  sum: 0
+witness /home/db/repositories/recon_conjecture/notes/sketches/conj_kelly_ulam/r85/blindloop/d5_witness.txt n 25 block (0, 2)
+moved vertices with the closed-walk tie for all k <= 2n: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+first failing k at the others: {}
+common M-neighbour pairs of the block: []  signs sigma(a,c,v): []  sum: 0
+witness /home/db/repositories/recon_conjecture/notes/sketches/conj_kelly_ulam/r85/blindloop/r4_2_witness.txt n 43 block (0, 2)
+moved vertices with the closed-walk tie for all k <= 2n: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35]
+first failing k at the others: {}
+common M-neighbour pairs of the block: []  signs sigma(a,c,v): []  sum: 0

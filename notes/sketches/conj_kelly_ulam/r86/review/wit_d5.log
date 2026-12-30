@@ -1,0 +1,19 @@
+borg schedule: J2979 queued 2 CPU 609 MiB
+borg schedule: J2979 running 2 CPU 609 MiB backend="affinity"
+n 25 H1 rank/orbits (15, 15) K iso G: False |Aut G| 2
+deg 5 21
+common M-nbrs of couple []
+blind hole 0 number of card maps 1
+   pinned True  commutes False  inverted True  cycles [(2, 3, 21), (10, 12, 14), (11, 15, 13)]
+   a,c = 1 2  hK1/hGac ok True  f(tau c)=c: False  f(c)=tau c: True
+blind hole 1 number of card maps 1
+   pinned True  commutes False  inverted True  cycles [(2, 21, 3), (10, 14, 12), (11, 13, 15)]
+   a,c = 0 3  hK1/hGac ok True  f(tau c)=c: False  f(c)=tau c: True
+blind hole 2 number of card maps 1
+   pinned True  commutes False  inverted True  cycles [(0, 1, 20), (4, 6, 8), (5, 9, 7)]
+   a,c = 3 0  hK1/hGac ok True  f(tau c)=c: False  f(c)=tau c: True
+blind hole 3 number of card maps 1
+   pinned True  commutes False  inverted True  cycles [(0, 20, 1), (4, 8, 6), (5, 7, 9)]
+   a,c = 2 1  hK1/hGac ok True  f(tau c)=c: False  f(c)=tau c: True
+borg schedule: J2979 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J2979 finished status=0 wall_ms=100

@@ -1,0 +1,13 @@
+trial 2 parameters {'tC0': True, 'tZ0': False, 'ZW0': [1, 2], 'pZ0': True, 'p2C0': True, 'tC1': True, 'tZ1': False, 'ZW1': [1, 2], 'pZ1': False, 'p2C1': False, 'cc': True, 'cz': False, 'zc': True, 'zz': False, 'au': False, 'bv': False, 'ab': False}
+n=22 edges=95 orbits=12 rank=12 H1=True metric=(True, True, 3, 2)
+graph6: U?}z~JayEdzItWN~d~w~~_?I??S?AA??l?@IO?J?
+tau: [1, 0, 3, 2, 4, 6, 5, 10, 12, 11, 7, 9, 8, 13, 15, 14, 19, 21, 20, 16, 18, 17]
+E(MG): [('a', 'c1'), ('a', "z0'"), ('a', "z1'"), ('a', "z2'"), ('b', 'z0'), ('b', 'z1'), ('b', 'z2'), ('b', "c1'"), ('c1', 'z0'), ('c1', 'z1'), ('z0', 'z1'), ('z0', 'z2'), ("c1'", "z0'"), ("c1'", "z1'"), ("z0'", "z1'"), ("z0'", "z2'")]
+Q = [('a', 'c1')]  cut: False  K iso G: False
+blind holes: ['a', 'u', 'b', 'v']
+  hole a: 1 card map(s); orbitwise 0; widow fixed 1; torn pairs of the first: ['c1', 'z0', 'z1', 'z2']
+  hole u: 1 card map(s); orbitwise 0; widow fixed 1; torn pairs of the first: ['c1', 'z0', 'z1', 'z2']
+  hole b: 1 card map(s); orbitwise 0; widow fixed 1; torn pairs of the first: ["c1'", "z0'", "z1'", "z2'"]
+  hole v: 1 card map(s); orbitwise 0; widow fixed 1; torn pairs of the first: ["c1'", "z0'", "z1'", "z2'"]
+degree window [2, n-3]: True (4, 15)
+frame substitution: n=30 H1=True metric=(True, True, 2, 2) blind holes: ['a', 'u', 'b', 'v']

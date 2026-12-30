@@ -1,0 +1,7 @@
+'Recon.Scratch.R84Review.one_card_c22' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Review.one_card_tear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Review.cycleBlindDead_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Review.recon_of_cycleBlindDead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Review.framed_reconstructible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Review.moved_window_of_any' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J2956 finished status=0 wall_ms=10072

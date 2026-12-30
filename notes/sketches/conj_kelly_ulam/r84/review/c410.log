@@ -1,0 +1,18 @@
+e=0 f=0 m=1: nonzero 43/60 ratios [Fraction(-2, 1)] (1), rhs=0 but lhs!=0: 0
+e=0 f=0 m=2: nonzero 46/60 ratios [Fraction(-6, 1)] (1), rhs=0 but lhs!=0: 0
+e=0 f=0 m=3: nonzero 59/60 ratios [Fraction(-26, 1), Fraction(-18, 1), Fraction(-8, 1), Fraction(-6, 1)] (41), rhs=0 but lhs!=0: 1
+e=0 f=0 m=tag: nonzero 223/540 ratios [Fraction(-4, 1)] (1), rhs=0 but lhs!=0: 0
+e=1 f=1 m=1: nonzero 45/60 ratios [Fraction(-2, 1)] (1), rhs=0 but lhs!=0: 0
+e=1 f=1 m=2: nonzero 47/60 ratios [Fraction(-2, 1)] (1), rhs=0 but lhs!=0: 0
+e=1 f=1 m=3: nonzero 57/60 ratios [Fraction(-6, 1)] (1), rhs=0 but lhs!=0: 0
+e=1 f=1 m=4: nonzero 58/60 ratios [Fraction(-130, 3), Fraction(-42, 1), Fraction(-113, 7), Fraction(-294, 25)] (57), rhs=0 but lhs!=0: 1
+e=1 f=1 m=tag: nonzero 218/540 ratios [Fraction(-4, 1)] (1), rhs=0 but lhs!=0: 0
+e=0 f=1 m=1: nonzero 36/60 ratios [Fraction(-1, 1)] (1), rhs=0 but lhs!=0: 0
+e=0 f=1 m=2: nonzero 44/60 ratios [Fraction(-2, 1)] (1), rhs=0 but lhs!=0: 0
+e=0 f=1 m=3: nonzero 57/60 ratios [Fraction(-6, 1), Fraction(-16, 3), Fraction(-5, 1), Fraction(-34, 9)] (43), rhs=0 but lhs!=0: 0
+e=0 f=1 m=tag: nonzero 224/540 ratios [Fraction(-2, 1)] (1), rhs=0 but lhs!=0: 0
+e=1 f=2 m=1: nonzero 34/60 ratios [Fraction(-1, 1)] (1), rhs=0 but lhs!=0: 0
+e=1 f=2 m=2: nonzero 44/60 ratios [Fraction(-1, 1)] (1), rhs=0 but lhs!=0: 0
+e=1 f=2 m=3: nonzero 58/60 ratios [Fraction(-2, 1)] (1), rhs=0 but lhs!=0: 0
+e=1 f=2 m=4: nonzero 58/60 ratios [Fraction(-198, 7), Fraction(-50, 3), Fraction(-5, 1), Fraction(-34, 7)] (58), rhs=0 but lhs!=0: 1
+e=1 f=2 m=tag: nonzero 230/540 ratios [Fraction(-2, 1)] (1), rhs=0 but lhs!=0: 0

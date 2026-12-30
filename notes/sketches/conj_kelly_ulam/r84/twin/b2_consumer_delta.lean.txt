@@ -1,0 +1,131 @@
+/- ===== r84 addition: B2 closes the positive-connector single-pair ring at every walk rank ===== -/
+namespace B2Ring
+open SimpleGraph B2Window B2Leading Classical
+noncomputable section
+
+lemma quotMat_symm {n} (G : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n))
+    (ht : Function.Involutive τ) (ha : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) (i j : Low τ) :
+    quotMat G τ i j = quotMat G τ j i := by
+  have h1 : G.Adj (i : Fin n) (j : Fin n) ↔ G.Adj (j : Fin n) (i : Fin n) := adj_comm _ _ _
+  have h2 : G.Adj (i : Fin n) (τ j) ↔ G.Adj (j : Fin n) (τ i) := by
+    rw [← ha (i : Fin n) (τ j), ht (j : Fin n)]
+    exact adj_comm _ _ _
+  simp only [quotMat, adjMatrix_apply, h1, h2]
+
+/-- **Moment window in the ring setting, for every walk rank.**  If the joint moments of the two
+twin differences vanish for all `m ≤ range e f` (`RingJointMoments range`; for
+`range = min e f + 2` this is arf C4.10(a), paper only), then in the ring setting `F = ∅`,
+`p = q = 2`, `0 < e`, `0 < f` the first walk lengths `p`, `q` separating the A-twins and the
+C-twins exist and satisfy `p + q + range e f + 3 ≤ n ≤ e + f + 4 + p + q`.
+Inputs: `ring_structure` (round 27: order bound, walk separators, two-tip budget) and
+`Recon.Scratch.R84Twin.moment_window_matrix` (round 84) on the quotient matrix. -/
+theorem ring_moment_window (range : ℕ → ℕ → ℕ) :
+    ProductPatternRing.RingJointMoments range →
+    ProductPatternRing.RingSettingFEmpty (fun p q _ _ => p = 2 ∧ q = 2)
+      (fun n G _ _ RA RC e f => 0 < e → 0 < f →
+        ∀ xt xf yt yf : Fin n, (RA true)[1]? = some xt → (RA false)[1]? = some xf →
+          (RC true)[1]? = some yt → (RC false)[1]? = some yf →
+          ∃ p q : ℕ, 0 < p ∧ 0 < q ∧
+            walkRow G p xt ≠ walkRow G p xf ∧ (∀ k < p, walkRow G k xt = walkRow G k xf) ∧
+            walkRow G q yt ≠ walkRow G q yf ∧ (∀ k < q, walkRow G k yt = walkRow G k yf) ∧
+            p + q + range e f + 3 ≤ n ∧ n ≤ e + f + 4 + p + q) := by
+  intro HB n hn G τ ht hf ha h1 rep M T cut Q hQ hc hnc u v w z A C E F W hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh hE hF xt xf yt yf e1 e2 e3 e4
+  have hmomB := HB n hn G τ ht hf ha h1 Q hQ hc hnc u v w z A C E F hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh
+  have hLow : ∀ x y, M.Adj x y → x < τ x := fun x y h => h.2.elim (fun h => h.1) (fun h => h.2.1)
+  have hA2 : ∀ s, (A s).length = 2 := by intro s; cases s <;> simp [hA, hlen.1]
+  have hC2 : ∀ t, (C t).length = 2 := by intro t; cases t <;> simp [hC, hlen.2]
+  obtain ⟨pA, pC, hsA, hsC, -⟩ := winding_data τ M hLow A C E F hA2 hC2 hDA hDC hcyc
+  have q1 : (pA true : Fin n) = xt := by simpa [hsA] using e1
+  have q2 : (pA false : Fin n) = xf := by simpa [hsA] using e2
+  have q3 : (pC true : Fin n) = yt := by simpa [hsC] using e3
+  have q4 : (pC false : Fin n) = yf := by simpa [hsC] using e4
+  subst q1 q2 q3 q4
+  have eA1 : ((fun s => (A s).support) true)[1]? = some (pA true : Fin n) := e1
+  have eA2 : ((fun s => (A s).support) false)[1]? = some (pA false : Fin n) := e2
+  have eC1 : ((fun t => (C t).support) true)[1]? = some (pC true : Fin n) := e3
+  have eC2 : ((fun t => (C t).support) false)[1]? = some (pC false : Fin n) := e4
+  obtain ⟨-, hord, ⟨p0, q0, -, -, -, -, hpn0, hqn0⟩, hbud, -, -, -⟩ :=
+    ring_structure n hn G τ ht hf ha h1 Q hQ hc hnc u v w z A C E F hlen hA hC hp hq hDA hDC hcyc
+      hodd hmin hexh hE hF (pA true) (pA false) (pC true) (pC false) eA1 eA2 eC1 eC2
+  have hzero (x y : Fin n) : walkRow G 0 x = walkRow G 0 y := by
+    simp [walkRow, walkEntry, Matrix.one_apply]
+  have exA : ∃ k, walkRow G k (pA true) ≠ walkRow G k (pA false) := ⟨p0, hpn0⟩
+  have exC : ∃ k, walkRow G k (pC true) ≠ walkRow G k (pC false) := ⟨q0, hqn0⟩
+  have hκx := Nat.find_spec exA
+  have hκy := Nat.find_spec exC
+  have hminx : ∀ k < Nat.find exA, walkRow G k (pA true) = walkRow G k (pA false) :=
+    fun k hk => not_not.mp (Nat.find_min exA hk)
+  have hminy : ∀ k < Nat.find exC, walkRow G k (pC true) = walkRow G k (pC false) :=
+    fun k hk => not_not.mp (Nat.find_min exC hk)
+  have hposx : 0 < Nat.find exA := by
+    rcases Nat.eq_zero_or_pos (Nat.find exA) with h | h
+    · exact absurd (hzero _ _) (h ▸ hκx)
+    · exact h
+  have hposy : 0 < Nat.find exC := by
+    rcases Nat.eq_zero_or_pos (Nat.find exC) with h | h
+    · exact absurd (hzero _ _) (h ▸ hκy)
+    · exact h
+  have hb := hbud _ _ hposx hposy hκx hκy
+  have hcard := card_low τ ht hf
+  -- the twin differences on the lower sheet
+  have keyA : ∀ k, ∑ o : Low τ, (1 : ℝ) * ProductPatternRing.twinDiff τ (fun s => (A s).support) o *
+      ((quotMat G τ ^ k).mulVec (fun _ => 1)) o
+        = walkRow G k (pA true) - walkRow G k (pA false) := by
+    intro k
+    simp only [one_mul, twinDiff_low τ (fun s => (A s).support) (pA true) (pA false) eA1 eA2,
+      ← walkRow_quot G τ ht hf ha]
+    simp [sub_mul, Finset.sum_sub_distrib]
+  have keyC : ∀ k, ∑ o : Low τ, (1 : ℝ) * ProductPatternRing.twinDiff τ (fun t => (C t).support) o *
+      ((quotMat G τ ^ k).mulVec (fun _ => 1)) o
+        = walkRow G k (pC true) - walkRow G k (pC false) := by
+    intro k
+    simp only [one_mul, twinDiff_low τ (fun t => (C t).support) (pC true) (pC false) eC1 eC2,
+      ← walkRow_quot G τ ht hf ha]
+    simp [sub_mul, Finset.sum_sub_distrib]
+  have hmom : ∀ m ≤ range E.length F.length,
+      ∑ o : Low τ, (1 : ℝ) * ProductPatternRing.twinDiff τ (fun s => (A s).support) o *
+        ((quotMat G τ ^ m).mulVec
+          (fun i : Low τ => ProductPatternRing.twinDiff τ (fun t => (C t).support) i)) o = 0 := by
+    intro m hm
+    have h := hmomB m hm
+    rw [even_moment_quot G τ ht hf ha _ _ (twinDiff_inv τ ht _) (twinDiff_inv τ ht _)] at h
+    have h' := (mul_eq_zero.mp h).resolve_left (by norm_num)
+    simpa [dotProduct] using h'
+  have hfin := Recon.Scratch.R84Twin.moment_window_matrix (Ω := Low τ) (fun _ => (1 : ℝ))
+    (fun _ => one_pos) (quotMat G τ)
+    (fun o o' => by rw [quotMat_symm G τ ht ha o o'])
+    (fun _ => (1 : ℝ))
+    (fun o : Low τ => ProductPatternRing.twinDiff τ (fun s => (A s).support) o)
+    (fun o : Low τ => ProductPatternRing.twinDiff τ (fun t => (C t).support) o)
+    (Nat.find exA) (Nat.find exC) (range E.length F.length)
+    (fun k hk => by rw [keyA, hminx k hk, sub_self])
+    (by rw [keyA]; exact sub_ne_zero.mpr hκx)
+    (fun k hk => by rw [keyC, hminy k hk, sub_self])
+    (by rw [keyC]; exact sub_ne_zero.mpr hκy)
+    hmom (by omega)
+  exact ⟨Nat.find exA, Nat.find exC, hposx, hposy, hκx, hminx, hκy, hminy, by omega, hb⟩
+
+/-- **B2 implies emptiness, with no hypothesis on the walk rank.**  If the joint moments vanish
+for all `m ≤ e + f + 2` (the Prop called B2 in rounds 25-27, OPEN), the ring setting `F = ∅`,
+`p = q = 2`, `0 < e`, `0 < f` has no instance.  The range `e + f + 2` is the least for which the
+two inequalities of `ring_moment_window` contradict each other. -/
+theorem b2_closes_ring :
+    ProductPatternRing.RingJointMoments (fun e f => e + f + 2) →
+    ProductPatternRing.RingSettingFEmpty (fun p q _ _ => p = 2 ∧ q = 2)
+      (fun _ _ _ _ _ _ e f => 0 < e → 0 < f → False) := by
+  intro HB n hn G τ ht hf ha h1 rep M T cut Q hQ hc hnc u v w z A C E F W hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh hE hF
+  have hLow : ∀ x y, M.Adj x y → x < τ x := fun x y h => h.2.elim (fun h => h.1) (fun h => h.2.1)
+  have hA2 : ∀ s, (A s).length = 2 := by intro s; cases s <;> simp [hA, hlen.1]
+  have hC2 : ∀ t, (C t).length = 2 := by intro t; cases t <;> simp [hC, hlen.2]
+  obtain ⟨pA, pC, hsA, hsC, -⟩ := winding_data τ M hLow A C E F hA2 hC2 hDA hDC hcyc
+  obtain ⟨p, q, -, -, -, -, -, -, h1', h2'⟩ :=
+    ring_moment_window (fun e f => e + f + 2) HB n hn G τ ht hf ha h1 Q hQ hc hnc u v w z A C E F
+      hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh hE hF (pA true) (pA false) (pC true) (pC false)
+      (by simp [hsA]) (by simp [hsA]) (by simp [hsC]) (by simp [hsC])
+  omega
+
+end
+end B2Ring
+
+#print axioms B2Ring.ring_moment_window
+#print axioms B2Ring.b2_closes_ring

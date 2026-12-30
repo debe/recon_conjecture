@@ -1,0 +1,331 @@
+import Mathlib
+import Recon.Checked.L_kelly_hom_count
+import Recon.Checked.L_found_matching_twist_normal_form
+-- delta: append everything below the imports to lean/Recon/Scratch/r86_ringclose/ringclose.lean,
+-- in place of its trailing print-axioms lines; the result is lean/Recon/Scratch/r86_glue/twist.lean
+
+/-!
+# Round 86, line GLUE: consumers on the twist side
+
+Compiler artifact only; nothing here is a gate verdict or a checked result.
+
+* `general_twist_glue` (item 2): for EVERY involutive automorphism `τ` of `G` (fixed vertices
+  allowed), every `Q` in the matching graph and aligned cards `G` vs `G^Q`: the two-point function
+  of the layer of closed `ℓ`-walks, tested against a walk count at one site and the rooted path
+  count at the other, vanishes for `ℓ + p + q ≤ n`.  No H1, no ring, no minimality of `ℓ`.
+* `SideSectorsUpTo`, `ring_theta_sector_upto`, `ring_joint_moments_upto`, `ring_empty_upto`
+  (item 3): the rings `R(2,2;e,f)`, `F = ∅`, with `max e f ≤ D` are empty GIVEN the vanishing of
+  the side sectors of the theta test whose two signed arms are longer than `ℓ` in total.  The
+  hypothesis is a Prop about Q-odd closed walks longer than `ℓ`; it is not proved here.
+-/
+
+namespace B2Ring
+open SimpleGraph B2Window B2Leading Classical
+noncomputable section
+
+/-- Two-point function of the layer of closed `ℓ`-walks: both arms signed, all splittings. -/
+def layerTwo {n} (G K : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n)) (ℓ : ℕ) (x y : Fin n) : ℝ :=
+  ∑ k ∈ Finset.Ico 1 ℓ, imbalance G K τ k (ℓ - k) x y
+
+/-- **General twist, order `n`.**  `τ` any involutive automorphism (fixed vertices allowed), `Q`
+any set of matching edges, aligned cards.  Then for every length `ℓ ≥ 3` (not only the Q-girth)
+and all `p ≥ 0`, `q > 0` with `ℓ + p + q ≤ n`:
+`∑_{x,y} w_p(x) · pathRoot_q(y) · layerTwo_ℓ(x,y) = 0`. -/
+theorem general_twist_glue {n} (G : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n))
+    (ht : Function.Involutive τ) (ha : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set _) ⊆ (matching G τ).edgeSet)
+    (hc : ∀ v, Nonempty (Recon.card G v ≃g Recon.card (twist G τ Q) v))
+    (ℓ p q : ℕ) (hℓ : 3 ≤ ℓ) (hq : 0 < q) (h : ℓ + p + q ≤ n) :
+    ∑ x, ∑ y, walkRow G p x * pathRoot G q y * layerTwo G (twist G τ Q) τ ℓ x y = 0 := by
+  have hn : 3 ≤ n := by omega
+  have h1 := glueSum_twist hn G τ ht ha Q hQ hc ℓ p q
+  have h2 : glueSum G ℓ p q = glueSum (twist G τ Q) ℓ p q :=
+    Recon.Scratch.R85Bridge.glue_walk_raw G _ hc ℓ p q hℓ hq h
+  rw [← h2, sub_self] at h1
+  have e : ∀ x : Fin n,
+      (∑ y, ∑ k ∈ Finset.Ico 1 ℓ, walkRow G p x * pathRoot G q y *
+        imbalance G (twist G τ Q) τ k (ℓ - k) x y) =
+      ∑ k ∈ Finset.Ico 1 ℓ, ∑ y, walkRow G p x * pathRoot G q y *
+        imbalance G (twist G τ Q) τ k (ℓ - k) x y := fun x => Finset.sum_comm
+  simp only [layerTwo, Finset.mul_sum]
+  rw [Finset.sum_congr rfl (fun x _ => e x), Finset.sum_comm]
+  exact h1.symm
+
+lemma sum4_swap {α β γ δ : Type*} (s : Finset α) (t : Finset β) (u : Finset γ) (v : Finset δ)
+    (f : α → β → γ → δ → ℝ) :
+    ∑ x ∈ s, ∑ y ∈ t, ∑ a ∈ u, ∑ b ∈ v, f x y a b =
+      ∑ a ∈ u, ∑ b ∈ v, ∑ x ∈ s, ∑ y ∈ t, f x y a b := by
+  calc _ = ∑ x ∈ s, ∑ a ∈ u, ∑ y ∈ t, ∑ b ∈ v, f x y a b := by
+        apply Finset.sum_congr rfl; intro x _; exact Finset.sum_comm
+    _ = ∑ a ∈ u, ∑ x ∈ s, ∑ y ∈ t, ∑ b ∈ v, f x y a b := Finset.sum_comm
+    _ = _ := by
+        apply Finset.sum_congr rfl; intro a _
+        calc _ = ∑ x ∈ s, ∑ b ∈ v, ∑ y ∈ t, f x y a b := by
+              apply Finset.sum_congr rfl; intro x _; exact Finset.sum_comm
+          _ = _ := Finset.sum_comm
+
+/-- **Linear form of `general_twist_glue`.**  Fixed vertices allowed.  `g` in the span of the
+walk rows of length `≤ P`, `hh` in the span of the rooted path counts with `1..R` edges,
+`ℓ + P + R ≤ n`: the two-point function of the layer of closed `ℓ`-walks annihilates `g ⊗ hh`. -/
+theorem general_twist_glue_span {n} (G : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n))
+    (ht : Function.Involutive τ) (ha : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set _) ⊆ (matching G τ).edgeSet)
+    (hc : ∀ v, Nonempty (Recon.card G v ≃g Recon.card (twist G τ Q) v))
+    (ℓ P R : ℕ) (hℓ : 3 ≤ ℓ) (h : ℓ + P + R ≤ n) (c d : ℕ → ℝ) (g hh : Fin n → ℝ)
+    (hg : ∀ x, g x = ∑ a ∈ Finset.range (P + 1), c a * walkRow G a x)
+    (hhh : ∀ y, hh y = ∑ b ∈ Finset.Icc 1 R, d b * pathRoot G b y) :
+    ∑ x, ∑ y, g x * hh y * layerTwo G (twist G τ Q) τ ℓ x y = 0 := by
+  have e : ∀ x y, g x * hh y * layerTwo G (twist G τ Q) τ ℓ x y =
+      ∑ a ∈ Finset.range (P + 1), ∑ b ∈ Finset.Icc 1 R, c a * d b *
+        (walkRow G a x * pathRoot G b y * layerTwo G (twist G τ Q) τ ℓ x y) := by
+    intro x y
+    rw [hg, hhh, Finset.sum_mul_sum, Finset.sum_mul]
+    apply Finset.sum_congr rfl; intro a _
+    rw [Finset.sum_mul]
+    apply Finset.sum_congr rfl; intro b _
+    ring
+  simp only [e]
+  rw [sum4_swap]
+  apply Finset.sum_eq_zero; intro a ha'
+  apply Finset.sum_eq_zero; intro b hb
+  have ha1 := Finset.mem_range.mp ha'
+  obtain ⟨hb1, hb2⟩ := Finset.mem_Icc.mp hb
+  simp only [← Finset.mul_sum]
+  rw [general_twist_glue G τ ht ha Q hQ hc ℓ a b hℓ (by omega) (by omega), mul_zero]
+
+/-- **Cycle form of the layer two-point function (no fixed vertices; no deck hypothesis).**
+`ℓ` a lower bound for the length of every Q-odd cycle of the matching graph, `ω` any weight
+invariant under `τ` in each argument.  Then the weighted two-point function of the layer of
+closed `ℓ`-walks is `−2` times the signed sum, over ALL Q-odd `ℓ`-cycles `S` of the matching
+graph, of the `ω`-mass of the rooted oriented placements of two cut points on `S`. -/
+theorem layerTwo_cycle_form {n} (G : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n))
+    (ht : Function.Involutive τ) (hf : ∀ x, τ x ≠ x) (ha : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set _) ⊆ (matching G τ).edgeSet) (ℓ : ℕ)
+    (hmin : ∀ a (z : (matching G τ).Walk a a), z.IsCycle →
+      Odd (z.edges.toFinset ∩ Q).card → ℓ ≤ z.length)
+    (ω : Fin n → Fin n → ℝ) (hωx : ∀ x y, ω (τ x) y = ω x y) (hωy : ∀ x y, ω x (τ y) = ω x y) :
+    ∑ x, ∑ y, ω x y * layerTwo G (twist G τ Q) τ ℓ x y =
+      -2 * ∑ S ∈ cyclePool (matching G τ) Q ℓ, signSet G S *
+        ∑ k ∈ Finset.Ico 1 ℓ, mass τ (fun x y : Low τ => ω x y) S (k - 1) (ℓ - k - 1) := by
+  have key : ∀ k ∈ Finset.Ico 1 ℓ,
+      ∑ x, ∑ y, ω x y * imbalance G (twist G τ Q) τ k (ℓ - k) x y =
+      -2 * ∑ S ∈ cyclePool (matching G τ) Q ℓ, signSet G S *
+        mass τ (fun x y : Low τ => ω x y) S (k - 1) (ℓ - k - 1) := by
+    intro k hk
+    obtain ⟨hk1, hk2⟩ := Finset.mem_Ico.mp hk
+    obtain ⟨i, rfl⟩ : ∃ i, k = i + 1 := ⟨k - 1, by omega⟩
+    obtain ⟨j, hj⟩ : ∃ j, ℓ - (i + 1) = j + 1 := ⟨ℓ - (i + 1) - 1, by omega⟩
+    have hij : i + j + 2 = ℓ := by omega
+    have hsl := weight_slice G τ ht hf ha Q hQ i j
+      (fun a z hz ho => by have := hmin a z hz ho; omega) ω hωx hωy
+    rw [hij] at hsl
+    rw [hj]
+    simpa using hsl
+  have h1 : ∑ x, ∑ y, ω x y * layerTwo G (twist G τ Q) τ ℓ x y =
+      ∑ k ∈ Finset.Ico 1 ℓ, ∑ x, ∑ y, ω x y * imbalance G (twist G τ Q) τ k (ℓ - k) x y := by
+    symm
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl; intro x _
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl; intro y _
+    simp only [layerTwo, Finset.mul_sum]
+  rw [h1, Finset.sum_congr rfl key, ← Finset.mul_sum, Finset.sum_comm]
+  simp only [Finset.mul_sum]
+
+/-- **General twist in cycle form (no fixed vertices).**  `τ` a fixed-point-free involutive
+automorphism, `Q` any set of matching edges, aligned cards, `ℓ` a lower bound for the length of
+every Q-odd cycle of the matching graph (so the pool below is the family of ALL shortest Q-odd
+cycles when `ℓ` is the Q-girth; no assumption on its shape or on the cycle rank).  `g` in the
+span of the walk rows of length `≤ P`, `hh` in the span of the rooted path counts with `1..R`
+edges, `ℓ + P + R ≤ n`.  Then
+`∑_{S ∈ pool} sign(S) · ∑_{k} mass(g ⊗ hh; S, k) = 0`,
+where `mass` sums the weight over all rooted, oriented placements of two cut points on `S` at
+cycle distance `k`.  The budget is one more than Kelly counts below `n` give. -/
+theorem general_cycle_glue_span {n} (G : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n))
+    (ht : Function.Involutive τ) (hf : ∀ x, τ x ≠ x) (ha : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set _) ⊆ (matching G τ).edgeSet)
+    (hc : ∀ v, Nonempty (Recon.card G v ≃g Recon.card (twist G τ Q) v))
+    (ℓ P R : ℕ) (hℓ : 3 ≤ ℓ) (h : ℓ + P + R ≤ n)
+    (hmin : ∀ a (z : (matching G τ).Walk a a), z.IsCycle →
+      Odd (z.edges.toFinset ∩ Q).card → ℓ ≤ z.length)
+    (c d : ℕ → ℝ) (g hh : Fin n → ℝ)
+    (hg : ∀ x, g x = ∑ a ∈ Finset.range (P + 1), c a * walkRow G a x)
+    (hhh : ∀ y, hh y = ∑ b ∈ Finset.Icc 1 R, d b * pathRoot G b y) :
+    ∑ S ∈ cyclePool (matching G τ) Q ℓ, signSet G S *
+      ∑ k ∈ Finset.Ico 1 ℓ, mass τ (fun x y : Low τ => g x * hh y) S (k - 1) (ℓ - k - 1) = 0 := by
+  have h0 := general_twist_glue_span G τ ht ha Q hQ hc ℓ P R hℓ h c d g hh hg hhh
+  have h1 := layerTwo_cycle_form G τ ht hf ha Q hQ ℓ hmin (fun x y => g x * hh y)
+    (fun x y => by simp only [hg, walkRow_invariant G τ ha])
+    (fun x y => by simp only [hhh, pathRoot_invariant G τ ha])
+  rw [h0] at h1
+  linarith
+
+/-- The pure case `g = w_p`, `hh = pathRoot_q`. -/
+theorem general_cycle_glue {n} (G : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n))
+    (ht : Function.Involutive τ) (hf : ∀ x, τ x ≠ x) (ha : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set _) ⊆ (matching G τ).edgeSet)
+    (hc : ∀ v, Nonempty (Recon.card G v ≃g Recon.card (twist G τ Q) v))
+    (ℓ p q : ℕ) (hℓ : 3 ≤ ℓ) (hq : 0 < q) (h : ℓ + p + q ≤ n)
+    (hmin : ∀ a (z : (matching G τ).Walk a a), z.IsCycle →
+      Odd (z.edges.toFinset ∩ Q).card → ℓ ≤ z.length) :
+    ∑ S ∈ cyclePool (matching G τ) Q ℓ, signSet G S *
+      ∑ k ∈ Finset.Ico 1 ℓ,
+        mass τ (fun x y : Low τ => walkRow G p x * pathRoot G q y) S (k - 1) (ℓ - k - 1) = 0 := by
+  have h0 := general_twist_glue G τ ht ha Q hQ hc ℓ p q hℓ hq h
+  have h1 := layerTwo_cycle_form G τ ht hf ha Q hQ ℓ hmin
+    (fun x y => walkRow G p x * pathRoot G q y)
+    (fun x y => by simp only [walkRow_invariant G τ ha])
+    (fun x y => by simp only [pathRoot_invariant G τ ha])
+  rw [h0] at h1
+  linarith
+
+/-- NEXT MISSING LEMMA (statement probe only; a Prop, not a theorem): `weight_slice` without the
+hypothesis that `τ` has no fixed vertex.  A τ-side identity with no deck hypothesis.  Given this,
+`layerTwo_cycle_form`, `general_cycle_glue_span` and `general_cycle_glue` hold verbatim with
+fixed vertices (their proofs use `hf` only through `weight_slice`). -/
+def WeightSliceFixed : Prop :=
+  ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n)),
+    Function.Involutive τ → (∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) →
+    ∀ (Q : Finset (Sym2 (Fin n))), (Q : Set _) ⊆ (matching G τ).edgeSet → ∀ (i j : ℕ),
+    (∀ a (p : (matching G τ).Walk a a), p.IsCycle → Odd (p.edges.toFinset ∩ Q).card →
+      i + j + 2 ≤ p.length) →
+    ∀ (ω : Fin n → Fin n → ℝ), (∀ x y, ω (τ x) y = ω x y) → (∀ x y, ω x (τ y) = ω x y) →
+    ∑ x, ∑ y, ω x y * imbalance G (twist G τ Q) τ (i + 1) (j + 1) x y =
+      -2 * ∑ S ∈ cyclePool (matching G τ) Q (i + j + 2),
+        signSet G S * mass τ (fun x y : Low τ => ω x y) S i j
+
+/-- The compiled `weight_slice` is the fixed-point-free case of the probe. -/
+theorem weightSliceFixed_of_free {n} (G : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n))
+    (ht : Function.Involutive τ) (hf : ∀ x, τ x ≠ x) (ha : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set _) ⊆ (matching G τ).edgeSet) (i j : ℕ)
+    (hmin : ∀ a (p : (matching G τ).Walk a a), p.IsCycle → Odd (p.edges.toFinset ∩ Q).card →
+      i + j + 2 ≤ p.length)
+    (ω : Fin n → Fin n → ℝ) (hωx : ∀ x y, ω (τ x) y = ω x y) (hωy : ∀ x y, ω x (τ y) = ω x y) :
+    ∑ x, ∑ y, ω x y * imbalance G (twist G τ Q) τ (i + 1) (j + 1) x y =
+      -2 * ∑ S ∈ cyclePool (matching G τ) Q (i + j + 2),
+        signSet G S * mass τ (fun x y : Low τ => ω x y) S i j :=
+  weight_slice G τ ht hf ha Q hQ i j hmin ω hωx hωy
+
+/-- **Second layer, typed.**  In the ring setting with `max e f ≤ D`: for every `m ≤ e + f + 1`,
+the side sectors of the theta test `θ(e+2, f+2, m)` whose two signed arms have total length
+above `ℓ = e + f + 4` vanish.  (Signed arms `e+2` and `m`: total `> ℓ` iff `f + 2 < m`; signed
+arms `f+2` and `m`: total `> ℓ` iff `e + 2 < m`.)  OPEN; a statement about Q-odd closed walks of
+length in `(ℓ, ℓ + max e f − 1]`. -/
+def SideSectorsUpTo (D : ℕ) : Prop :=
+  ProductPatternRing.RingSettingFEmpty (fun p q _ _ => p = 2 ∧ q = 2)
+    (fun _ G τ Q _ _ e f => max e f ≤ D → ∀ m : ℕ, m ≤ e + f + 1 →
+      (f + 2 < m → sector G (twist G τ Q) τ (e + 2) m (f + 2) = 0) ∧
+      (e + 2 < m → sector G (twist G τ Q) τ (f + 2) m (e + 2) = 0))
+
+/-- Given the side sectors, the main theta sector vanishes for all `1 ≤ m ≤ e + f + 1`. -/
+theorem ring_theta_sector_upto (D : ℕ) : SideSectorsUpTo D →
+    ProductPatternRing.RingSettingFEmpty (fun p q _ _ => p = 2 ∧ q = 2)
+      (fun _ G τ Q _ _ e f => max e f ≤ D → ∀ m : ℕ, 0 < m → m ≤ e + f + 1 →
+        sector G (twist G τ Q) τ (e + 2) (f + 2) m = 0) := by
+  intro HS n hn G τ ht hf ha h1 rep M T cut Q hQ hc hnc u v w z A C E F W hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh hD m hm0 hm
+  have hside := HS n hn G τ ht hf ha h1 Q hQ hc hnc u v w z A C E F hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh hD m hm
+  have hord := ring_order_bound n hn G τ ht hf ha h1 Q hQ hc hnc u v w z A C E F hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh
+  have hl : (W true true).length = E.length + F.length + 4 := by
+    simp only [W, Walk.length_append, hlen.1, hlen.2]; omega
+  have hmin' (a) (p : M.Walk a a) (hp : p.IsCycle) (ho : Odd (p.edges.toFinset ∩ Q).card) :
+      E.length + F.length + 4 ≤ p.length := hl ▸ hmin a p hp ho
+  obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm0.ne'
+  have hk := kelly_thetaValue G (twist G τ Q) hc (E.length + 1) (F.length + 1) r (by omega)
+  have htw := thetaValue_twist G τ ht ha Q hQ (E.length + 2) (F.length + 2) (r + 1)
+  rw [← hk, sub_self] at htw
+  have s1 : sector G (twist G τ Q) τ (E.length + 2) (r + 1) (F.length + 2) = 0 ∨
+      sector G (twist G τ Q) τ (E.length + 2) (r + 1) (F.length + 2) =
+        sector G (twist G τ Q) τ (E.length + 2) (F.length + 2) (r + 1) := by
+    rcases Nat.lt_trichotomy (r + 1) (F.length + 2) with h | h | h
+    · exact .inl (sector_short G τ ht hf ha Q hQ _ hmin' _ _ _ (by omega) (by omega) (by omega))
+    · exact .inr (by rw [h])
+    · exact .inl (hside.1 h)
+  have s2 : sector G (twist G τ Q) τ (F.length + 2) (r + 1) (E.length + 2) = 0 ∨
+      sector G (twist G τ Q) τ (F.length + 2) (r + 1) (E.length + 2) =
+        sector G (twist G τ Q) τ (E.length + 2) (F.length + 2) (r + 1) := by
+    rcases Nat.lt_trichotomy (r + 1) (E.length + 2) with h | h | h
+    · exact .inl (sector_short G τ ht hf ha Q hQ _ hmin' _ _ _ (by omega) (by omega) (by omega))
+    · exact .inr (by rw [h, sector_comm])
+    · exact .inl (hside.2 h)
+  rcases s1 with h | h <;> rcases s2 with h' | h' <;> rw [h, h'] at htw <;> linarith
+
+/-- Given the side sectors, the joint twin moments vanish up to `e + f + 1` on rings with
+`max e f ≤ D` (and up to `min e f + 2` on all rings, unconditionally). -/
+theorem ring_joint_moments_upto (D : ℕ) : SideSectorsUpTo D →
+    ProductPatternRing.RingJointMoments
+      (fun e f => if max e f ≤ D then e + f + 1 else min e f + 2) := by
+  intro HS n hn G τ ht hf ha h1 rep M T cut Q hQ hc hnc u v w z A C E F W hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh m hm
+  by_cases hD : max E.length F.length ≤ D
+  · simp only [if_pos hD] at hm
+    have hLow : ∀ x y, M.Adj x y → x < τ x := fun x y h => h.2.elim (fun h => h.1) (fun h => h.2.1)
+    have hA2 : ∀ s, (A s).length = 2 := by intro s; cases s <;> simp [hA, hlen.1]
+    have hC2 : ∀ t, (C t).length = 2 := by intro t; cases t <;> simp [hC, hlen.2]
+    obtain ⟨pA, pC, hsA, hsC, hrA, hrC, hnot, hne, hin⟩ :=
+      winding_data τ M hLow A C E F hA2 hC2 hDA hDC hcyc
+    rw [twin_moment_eq G τ ht hf ha (fun s => (A s).support) (fun t => (C t).support) m
+        (pA true) (pA false) (pC true) (pC false) (by simp [hsA]) (by simp [hsA]) (by simp [hsC])
+        (by simp [hsC])]
+    rcases Nat.eq_zero_or_pos m with rfl | hm0
+    · have h0 (s t : Bool) : evenE G τ 0 (pA s) (pC t) = 0 := by
+        have g1 : ((pA s : Low τ) : Fin n) ≠ pC t := fun h => hne s t (Subtype.ext h)
+        have g2 : ((pA s : Low τ) : Fin n) ≠ τ (pC t) := by
+          intro h
+          have h2 : τ (pA s : Fin n) = pC t := by rw [h]; exact ht _
+          have h3 := (pA s).2
+          have h4 := (pC t).2
+          rw [h2] at h3; rw [← h] at h4
+          exact lt_asymm h3 h4
+        simp [evenE, walkEntry, g1, g2]
+      simp [h0]
+    · have hsec := ring_theta_sector_upto D HS n hn G τ ht hf ha h1 Q hQ hc hnc u v w z A C E F hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh hD m hm0 hm
+      obtain ⟨xt, xf, yt, yf, e1, e2, e3, e4, hex⟩ := ring_extract n hn G τ ht hf ha h1 Q hQ hc hnc u v w z A C E F hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh
+      obtain ⟨c, hc0, -, hs⟩ := hex m
+      have q1 : (pA true : Fin n) = xt := by simpa [hsA] using e1
+      have q2 : (pA false : Fin n) = xf := by simpa [hsA] using e2
+      have q3 : (pC true : Fin n) = yt := by simpa [hsC] using e3
+      have q4 : (pC false : Fin n) = yf := by simpa [hsC] using e4
+      subst q1 q2 q3 q4
+      rw [hsec] at hs
+      rw [(mul_eq_zero.mp hs.symm).resolve_left (mul_ne_zero (by norm_num) hc0), mul_zero]
+  · simp only [if_neg hD] at hm
+    exact ring_joint_moments n hn G τ ht hf ha h1 Q hQ hc hnc u v w z A C E F hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh m hm
+
+/-- **Conditional closure.**  Given the side sectors for `max e f ≤ D`, the ring setting `F = ∅`,
+`p = q = 2` has no instance with `max e f ≤ D`.  For `D = 1` the hypothesis is void (it is
+`ring_short_connectors_empty_unconditional`); `D = 2` is the first open case. -/
+theorem ring_empty_upto (D : ℕ) : SideSectorsUpTo D →
+    ProductPatternRing.RingSettingFEmpty (fun p q _ _ => p = 2 ∧ q = 2)
+      (fun _ _ _ _ _ _ e f => max e f ≤ D → False) := by
+  intro HS n hn G τ ht hf ha h1 rep M T cut Q hQ hc hnc u v w z A C E F W hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh hD
+  have hLow : ∀ x y, M.Adj x y → x < τ x := fun x y h => h.2.elim (fun h => h.1) (fun h => h.2.1)
+  have hA2 : ∀ s, (A s).length = 2 := by intro s; cases s <;> simp [hA, hlen.1]
+  have hC2 : ∀ t, (C t).length = 2 := by intro t; cases t <;> simp [hC, hlen.2]
+  obtain ⟨pA, pC, hsA, hsC, -⟩ := winding_data τ M hLow A C E F hA2 hC2 hDA hDC hcyc
+  obtain ⟨p, q, hp0, hq0, hpn, hpm, hqn, hqm, hup, -⟩ :=
+    ring_moment_window (fun e f => if max e f ≤ D then e + f + 1 else min e f + 2)
+      (ring_joint_moments_upto D HS) n hn G τ ht hf ha h1 Q hQ hc hnc u v w z A C E F
+      hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh (pA true) (pA false) (pC true) (pC false)
+      (by simp [hsA]) (by simp [hsA]) (by simp [hsC]) (by simp [hsC])
+  have hlow := ring_twin_budget_plus_unconditional n hn G τ ht hf ha h1 Q hQ hc hnc u v w z A C E F
+      hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh (pA true) (pA false) (pC true) (pC false)
+      (by simp [hsA]) (by simp [hsA]) (by simp [hsC]) (by simp [hsC]) p q hp0 hq0 hpn hpm hqn hqm
+  simp only [if_pos hD] at hup
+  omega
+
+/-- For `D ≤ 1` the side-sector hypothesis is void: there is no `m` in its range. -/
+theorem sideSectors_one : SideSectorsUpTo 1 := by
+  intro n hn G τ ht hf ha h1 rep M T cut Q hQ hc hnc u v w z A C E F W hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh hD m hm
+  constructor <;> intro h <;> omega
+
+end
+end B2Ring
+
+#print axioms B2Ring.general_twist_glue
+#print axioms B2Ring.general_twist_glue_span
+#print axioms B2Ring.layerTwo_cycle_form
+#print axioms B2Ring.general_cycle_glue_span
+#print axioms B2Ring.general_cycle_glue
+#print axioms B2Ring.ring_theta_sector_upto
+#print axioms B2Ring.ring_joint_moments_upto
+#print axioms B2Ring.ring_empty_upto
+#print axioms B2Ring.sideSectors_one

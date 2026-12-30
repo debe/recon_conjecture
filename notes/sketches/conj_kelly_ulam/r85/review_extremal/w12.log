@@ -1,0 +1,7 @@
+borg schedule: J2965 queued 2 CPU 1024 MiB
+borg schedule: J2965 running 2 CPU 1024 MiB backend="affinity"
+e,f=1,2 N=9 n=18 L=7 extraM=0: tried 43, all non-deck clauses hold 40; kappa_A+kappa_C histogram {2: 31, 3: 9}; compiled conclusion asks >= 12
+ first witness graph6 QylXpGZAHGnZHiiLi@XbMG`IYbW  tau x = x+N; a,A1,A2,b,c,C1,C2,d = (0, 1, 2, 3, 4, 5, 6, 7)  kappas 1 1  aligned isomorphic cards 0 of 18
+borg schedule: J2965 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J2965 finished status=0 wall_ms=500
+exit 0

@@ -1,0 +1,59 @@
+Recon/Scratch/r84_marking/Frame.lean:275:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/r84_marking/Frame.lean:275:20: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/r84_marking/Frame.lean:276:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r84_marking/Frame.lean:276:20: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r84_marking/Frame.lean:324:38: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+Recon/Scratch/r84_marking/Frame.lean:325:41: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r84_marking/Frame.lean:326:47: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r84_marking/Frame.lean:327:53: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/r84_marking/Frame.lean:356:38: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+Recon/Scratch/r84_marking/Frame.lean:361:39: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+Recon/Scratch/r84_marking/Frame.lean:718:34: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+'Recon.Scratch.R84Frame.sub_metric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Frame.sub_h1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Frame.sub_isoOff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Frame.sub_iso_reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Frame.frame_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Frame.window_of_d2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Frame.profileDead_moved_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Frame.profileDead_match_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Frame.d2h1_fixed_blind' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Frame.recon_of_profileDead' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R84Frame.recon_of_profileDead_match_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+real	0m5,270s
+user	0m9,969s
+sys	0m1,106s

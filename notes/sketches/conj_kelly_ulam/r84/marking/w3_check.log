@@ -1,0 +1,9 @@
+W3: n=11 edges=28 orbits=6 rank=6 H1=True metric=(True, True, 2, 2)
+  tau: {'a': 'u', 'u': 'a', 'c0': 'c0', 'c1': 'c2', 'c2': 'c1', 'x0': 'y0', 'y0': 'x0', 'x1': 'y2', 'y2': 'x1', 'x2': 'y1', 'y1': 'x2'}
+  E(MG): [('a', 'c1'), ('a', 'x0'), ('a', 'x1'), ('a', 'x2'), ('c1', 'x1'), ('c1', 'x2'), ('x0', 'x1'), ('x1', 'x2')]  Q: [('a', 'c1')]  cut: False  K iso G: False
+  blind hole a (rep a, deg_M = 4): 1 card map(s)
+     map: {'u': 'u', 'c0': 'c2', 'c1': 'c0', 'c2': 'c1', 'x0': 'x2', 'y0': 'y2', 'x1': 'x0', 'y2': 'y1', 'x2': 'x1', 'y1': 'y0'}
+     orbitwise: False  widow fixed: True  torn pairs (reps): ['c1', 'x0', 'x1', 'x2']
+  blind hole u (rep a, deg_M = 4): 1 card map(s)
+     map: {'a': 'a', 'c0': 'c1', 'c1': 'c2', 'c2': 'c0', 'x0': 'x1', 'y0': 'y1', 'x1': 'x2', 'y2': 'y0', 'x2': 'x0', 'y1': 'y2'}
+     orbitwise: False  widow fixed: True  torn pairs (reps): ['c1', 'x0', 'x1', 'x2']

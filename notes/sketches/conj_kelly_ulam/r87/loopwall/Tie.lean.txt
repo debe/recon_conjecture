@@ -1,0 +1,361 @@
+import Mathlib
+
+/-!
+Round 87, line LOOPWALL.  Local compiler artifact; NOT a checked result.
+
+**Pinned tie.**  `τ` is an involution preserving `G` and `K`, and `K` is a local twist of `G`
+along `τ`.  If ONE card map `f : K - u → G - u` at a moved hole `u` fixes the widow `τ u`, then
+for every `k` the numbers of closed `k`-walks at the widow, and of `k`-walks from the widow to the
+hole, are the same in `G` and in `K` (`pinned_tie`).  In terms of the signed matrix
+`gm G τ x y = [x ~ y] - [x ~ τ y]`: the diagonal entries of all powers agree at the widow
+(`pinned_tie_gamma`).
+
+No H1, no deck, no hypothesis on how `f` meets `τ` off the pair.  The proof is a first-passage
+decomposition at the hole (`first_passage`) and an induction on the walk length (`seq_unique`).
+-/
+
+namespace Recon.Scratch.R87Tie
+
+open SimpleGraph Classical Matrix
+
+variable {n : ℕ}
+
+/-- `K` is a local twist of `G` along `τ` (round 41; verbatim from round 84). -/
+abbrev LocalTwist {m : ℕ} (G K : SimpleGraph (Fin m)) (τ : Fin m ≃ Fin m) : Prop :=
+  ∀ a b, ((K.Adj a b ↔ G.Adj a b) ∧ (K.Adj a (τ b) ↔ G.Adj a (τ b))) ∨
+    ((K.Adj a b ↔ G.Adj a (τ b)) ∧ (K.Adj a (τ b) ↔ G.Adj a b))
+
+/-- The adjacency matrix over `ℤ`. -/
+noncomputable def am (G : SimpleGraph (Fin n)) : Matrix (Fin n) (Fin n) ℤ :=
+  fun x y => if G.Adj x y then 1 else 0
+
+/-- The adjacency matrix of the card `G - u`, padded by a zero row and column at `u`. -/
+noncomputable def cm (G : SimpleGraph (Fin n)) (u : Fin n) : Matrix (Fin n) (Fin n) ℤ :=
+  fun x y => if x = u ∨ y = u then 0 else am G x y
+
+lemma am_congr {G H : SimpleGraph (Fin n)} {x y x' y' : Fin n} (h : G.Adj x y ↔ H.Adj x' y') :
+    am G x y = am H x' y' := by
+  unfold am; simp only [h]
+
+lemma am_symm (G : SimpleGraph (Fin n)) (x y : Fin n) : am G x y = am G y x :=
+  am_congr (G.adj_comm x y)
+
+lemma am_transpose (G : SimpleGraph (Fin n)) : (am G)ᵀ = am G := by
+  ext x y; rw [transpose_apply]; exact am_symm G y x
+
+lemma pow_symm (G : SimpleGraph (Fin n)) (k : ℕ) (x y : Fin n) :
+    (am G ^ k) x y = (am G ^ k) y x := by
+  have h : (am G ^ k)ᵀ = am G ^ k := by rw [transpose_pow, am_transpose]
+  have := congrFun (congrFun h y) x
+  rw [transpose_apply] at this
+  exact this
+
+lemma pow_tau (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b) (k : ℕ) (x y : Fin n) :
+    (am G ^ k) (τ x) (τ y) = (am G ^ k) x y := by
+  induction k generalizing x y with
+  | zero => simp [Matrix.one_apply, τ.injective.eq_iff]
+  | succ k ih =>
+    rw [pow_succ, Matrix.mul_apply, Matrix.mul_apply, ← Equiv.sum_comp τ]
+    exact Finset.sum_congr rfl fun z _ => by rw [ih, am_congr (hG z y)]
+
+/-- The row of the hole in every power of the card matrix vanishes off the hole. -/
+lemma cm_pow_hole (G : SimpleGraph (Fin n)) (u w : Fin n) (huw : u ≠ w) (k : ℕ) :
+    (cm G u ^ k) u w = 0 := by
+  cases k with
+  | zero => simp [huw]
+  | succ k =>
+    rw [pow_succ', Matrix.mul_apply]
+    exact Finset.sum_eq_zero fun z _ => by simp [cm]
+
+/-- First-passage weights: walks from `w` inside the card, followed by one step into the hole. -/
+noncomputable def fpw (G : SimpleGraph (Fin n)) (u w : Fin n) (j : ℕ) : ℤ :=
+  ∑ y, am G u y * (cm G u ^ j) y w
+
+/-- **First-passage decomposition at the hole.** -/
+lemma first_passage (G : SimpleGraph (Fin n)) (u w : Fin n) (huw : u ≠ w) (k : ℕ) (v : Fin n) :
+    (am G ^ k) v w = (cm G u ^ k) v w
+      + ∑ j ∈ Finset.range k, fpw G u w j * (am G ^ (k - 1 - j)) v u := by
+  induction k generalizing v with
+  | zero => simp
+  | succ k ih =>
+    have step : ∑ z, am G v z * (cm G u ^ k) z w
+        = (cm G u ^ (k + 1)) v w + fpw G u w k * (am G ^ 0) v u := by
+      by_cases hv : v = u
+      · subst hv
+        rw [cm_pow_hole G v w huw (k + 1), pow_zero, Matrix.one_apply_eq, zero_add, mul_one]
+        rfl
+      · rw [pow_zero, Matrix.one_apply_ne hv, mul_zero, add_zero, pow_succ', Matrix.mul_apply]
+        refine Finset.sum_congr rfl fun z _ => ?_
+        by_cases hz : z = u
+        · subst hz; rw [cm_pow_hole G z w huw k, mul_zero, mul_zero]
+        · simp [cm, hv, hz]
+    have e1 : (am G ^ (k + 1)) v w
+        = ∑ z, am G v z * (cm G u ^ k) z w
+          + ∑ j ∈ Finset.range k, fpw G u w j * (am G ^ (k - j)) v u := by
+      rw [pow_succ', Matrix.mul_apply]
+      have : ∀ z, am G v z * (am G ^ k) z w = am G v z * (cm G u ^ k) z w
+          + ∑ j ∈ Finset.range k, fpw G u w j * (am G v z * (am G ^ (k - 1 - j)) z u) := by
+        intro z
+        rw [ih z, mul_add, Finset.mul_sum]
+        congr 1
+        exact Finset.sum_congr rfl fun j _ => by ring
+      rw [Finset.sum_congr rfl fun z _ => this z, Finset.sum_add_distrib, Finset.sum_comm]
+      congr 1
+      refine Finset.sum_congr rfl fun j hj => ?_
+      rw [← Finset.mul_sum]
+      have hj' : j < k := Finset.mem_range.mp hj
+      have : k - j = (k - 1 - j) + 1 := by omega
+      rw [this, pow_succ', Matrix.mul_apply]
+    rw [e1, step, Finset.sum_range_succ]
+    have e2 : ∀ j ∈ Finset.range k, fpw G u w j * (am G ^ (k + 1 - 1 - j)) v u
+        = fpw G u w j * (am G ^ (k - j)) v u := by
+      intro j _
+      have : k + 1 - 1 - j = k - j := by omega
+      rw [this]
+    rw [Finset.sum_congr rfl e2]
+    have : k + 1 - 1 - k = 0 := by omega
+    rw [this]
+    ring
+
+/-- The two convolution identities determine the sequences from `c` and from `a + b`. -/
+lemma seq_unique (a b d a' b' d' c p : ℕ → ℤ)
+    (ha0 : a 0 = 1) (hb0 : b 0 = 0) (ha0' : a' 0 = 1) (hb0' : b' 0 = 0)
+    (h1 : ∀ k, a k = c k + ∑ j ∈ Finset.range k, d j * b (k - 1 - j))
+    (h2 : ∀ k, b k = ∑ j ∈ Finset.range k, d j * a (k - 1 - j))
+    (h1' : ∀ k, a' k = c k + ∑ j ∈ Finset.range k, d' j * b' (k - 1 - j))
+    (h2' : ∀ k, b' k = ∑ j ∈ Finset.range k, d' j * a' (k - 1 - j))
+    (hp : ∀ k, a k + b k = p k) (hp' : ∀ k, a' k + b' k = p k) :
+    ∀ k, (∀ j, j ≤ k → a j = a' j ∧ b j = b' j) ∧ (∀ j, j < k → d j = d' j) := by
+  intro k
+  induction k with
+  | zero =>
+    refine ⟨fun j hj => ?_, fun j hj => absurd hj (Nat.not_lt_zero j)⟩
+    have : j = 0 := Nat.le_zero.mp hj
+    subst this
+    exact ⟨ha0.trans ha0'.symm, hb0.trans hb0'.symm⟩
+  | succ k ih =>
+    obtain ⟨ihab, ihd⟩ := ih
+    have sa : ∑ j ∈ Finset.range k, d j * b (k + 1 - 1 - j)
+        = ∑ j ∈ Finset.range k, d' j * b' (k + 1 - 1 - j) :=
+      Finset.sum_congr rfl fun j hj => by
+        have hj' : j < k := Finset.mem_range.mp hj
+        rw [ihd j hj', (ihab (k + 1 - 1 - j) (by omega)).2]
+    have sb : ∑ j ∈ Finset.range k, d j * a (k + 1 - 1 - j)
+        = ∑ j ∈ Finset.range k, d' j * a' (k + 1 - 1 - j) :=
+      Finset.sum_congr rfl fun j hj => by
+        have hj' : j < k := Finset.mem_range.mp hj
+        rw [ihd j hj', (ihab (k + 1 - 1 - j) (by omega)).1]
+    have hz : k + 1 - 1 - k = 0 := by omega
+    have ea : a (k + 1) = a' (k + 1) := by
+      rw [h1 (k + 1), h1' (k + 1), Finset.sum_range_succ, Finset.sum_range_succ, hz, hb0, hb0',
+        sa]
+      ring
+    have eb : b (k + 1) = b' (k + 1) := by
+      have e1 := hp (k + 1)
+      have e2 := hp' (k + 1)
+      rw [ea] at e1
+      linarith
+    have ed : d k = d' k := by
+      have e1 := h2 (k + 1)
+      have e2 := h2' (k + 1)
+      rw [Finset.sum_range_succ, hz, ha0, sb] at e1
+      rw [Finset.sum_range_succ, hz, ha0'] at e2
+      rw [eb] at e1
+      linarith
+    refine ⟨fun j hj => ?_, fun j hj => ?_⟩
+    · rcases Nat.lt_or_eq_of_le hj with h | h
+      · exact ihab j (by omega)
+      · rw [h]; exact ⟨ea, eb⟩
+    · rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with h | h
+      · exact ihd j h
+      · rw [h]; exact ed
+
+/-- Powers of the two card matrices correspond under a card map. -/
+lemma cm_pow_iso (G K : SimpleGraph (Fin n)) (u : Fin n) (f : Equiv.Perm (Fin n)) (hfu : f u = u)
+    (hf : ∀ x y, x ≠ u → y ≠ u → (G.Adj (f x) (f y) ↔ K.Adj x y)) (k : ℕ) (x y : Fin n) :
+    (cm G u ^ k) (f x) (f y) = (cm K u ^ k) x y := by
+  have hne : ∀ z, f z = u ↔ z = u := fun z =>
+    ⟨fun h => f.injective (h.trans hfu.symm), fun h => by rw [h, hfu]⟩
+  have h0 : ∀ x y, cm G u (f x) (f y) = cm K u x y := by
+    intro x y
+    unfold cm
+    by_cases hx : x = u
+    · simp [hx, hfu]
+    by_cases hy : y = u
+    · simp [hy, hfu]
+    rw [if_neg (by simp [hne, hx, hy]), if_neg (by simp [hx, hy])]
+    exact am_congr (hf x y hx hy)
+  induction k generalizing x y with
+  | zero => simp [Matrix.one_apply, f.injective.eq_iff]
+  | succ k ih =>
+    rw [pow_succ, pow_succ, Matrix.mul_apply, Matrix.mul_apply, ← Equiv.sum_comp f]
+    exact Finset.sum_congr rfl fun z _ => by rw [ih, h0]
+
+/-- A local twist does not change the action of the adjacency operator on `τ`-invariant
+functions. -/
+lemma fix_op (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (hLT : LocalTwist G K τ)
+    (h : Fin n → ℤ) (hh : ∀ y, h (τ y) = h y) (x : Fin n) :
+    ∑ y, am G x y * h y = ∑ y, am K x y * h y := by
+  have two : ∀ H : SimpleGraph (Fin n),
+      2 * ∑ y, am H x y * h y = ∑ y, (am H x y + am H x (τ y)) * h y := by
+    intro H
+    have e : ∑ y, am H x (τ y) * h y = ∑ y, am H x y * h y := by
+      rw [← Equiv.sum_comp τ (fun y => am H x y * h y)]
+      exact Finset.sum_congr rfl fun y _ => by rw [hh y]
+    rw [two_mul]
+    nth_rewrite 2 [← e]
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl fun y _ => by ring
+  have key : ∀ y, am G x y + am G x (τ y) = am K x y + am K x (τ y) := by
+    intro y
+    rcases hLT x y with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · rw [am_congr h1, am_congr h2]
+    · rw [am_congr h1, am_congr h2, add_comm]
+  have e : ∑ y, (am G x y + am G x (τ y)) * h y = ∑ y, (am K x y + am K x (τ y)) * h y :=
+    Finset.sum_congr rfl fun y _ => by rw [key y]
+  have e1 := two G
+  have e2 := two K
+  linarith
+
+lemma op_tau (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b) (h : Fin n → ℤ) (hh : ∀ y, h (τ y) = h y)
+    (x : Fin n) : ∑ y, am G (τ x) y * h y = ∑ y, am G x y * h y := by
+  rw [← Equiv.sum_comp τ (fun y => am G (τ x) y * h y)]
+  exact Finset.sum_congr rfl fun y _ => by rw [hh y, am_congr (hG x y)]
+
+/-- Powers of the adjacency operators of `G` and `K` agree on `τ`-invariant functions. -/
+lemma pow_fix (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b) (hLT : LocalTwist G K τ) (k : ℕ) :
+    ∀ (h : Fin n → ℤ), (∀ y, h (τ y) = h y) → ∀ x,
+      ∑ y, (am G ^ k) x y * h y = ∑ y, (am K ^ k) x y * h y := by
+  induction k with
+  | zero => intro h _ x; rfl
+  | succ k ih =>
+    intro h hh x
+    have expand : ∀ H : SimpleGraph (Fin n), ∑ y, (am H ^ (k + 1)) x y * h y
+        = ∑ z, (am H ^ k) x z * ∑ y, am H z y * h y := by
+      intro H
+      have : ∀ y, (am H ^ (k + 1)) x y * h y = ∑ z, (am H ^ k) x z * (am H z y * h y) := by
+        intro y
+        rw [pow_succ, Matrix.mul_apply, Finset.sum_mul]
+        exact Finset.sum_congr rfl fun z _ => by ring
+      rw [Finset.sum_congr rfl fun y _ => this y, Finset.sum_comm]
+      exact Finset.sum_congr rfl fun z _ => by rw [Finset.mul_sum]
+    rw [expand G, expand K]
+    calc ∑ z, (am G ^ k) x z * ∑ y, am G z y * h y
+        = ∑ z, (am K ^ k) x z * ∑ y, am G z y * h y :=
+          ih (fun z => ∑ y, am G z y * h y) (fun z => op_tau G τ hG h hh z) x
+      _ = ∑ z, (am K ^ k) x z * ∑ y, am K z y * h y :=
+          Finset.sum_congr rfl fun z _ => by rw [fix_op G K τ hLT h hh z]
+
+/-- **Pinned tie.**  One card map at the moved hole `u` that fixes the widow `τ u`: closed
+walks at the widow and walks from the widow to the hole are counted alike in `G` and `K`. -/
+theorem pinned_tie (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (hτ : ∀ v, τ (τ v) = v)
+    (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b) (hK : ∀ a b, K.Adj (τ a) (τ b) ↔ K.Adj a b)
+    (hLT : LocalTwist G K τ) (u : Fin n) (hu : τ u ≠ u)
+    (f : Equiv.Perm (Fin n)) (hfu : f u = u) (hfw : f (τ u) = τ u)
+    (hf : ∀ x y, x ≠ u → y ≠ u → (G.Adj (f x) (f y) ↔ K.Adj x y)) (k : ℕ) :
+    (am G ^ k) (τ u) (τ u) = (am K ^ k) (τ u) (τ u) ∧
+      (am G ^ k) (τ u) u = (am K ^ k) (τ u) u := by
+  have huw : u ≠ τ u := fun h => hu h.symm
+  -- the common value of `a + b`
+  let ind : Fin n → ℤ := fun y => if y = u ∨ y = τ u then 1 else 0
+  have hind : ∀ y, ind (τ y) = ind y := by
+    intro y
+    show (if τ y = u ∨ τ y = τ u then (1 : ℤ) else 0) = if y = u ∨ y = τ u then 1 else 0
+    have e1 : τ y = u ↔ y = τ u := ⟨fun h => by rw [← h, hτ], fun h => by rw [h, hτ]⟩
+    have e2 : τ y = τ u ↔ y = u := τ.injective.eq_iff
+    simp only [e1, e2, or_comm]
+  have hsum : ∀ (H : SimpleGraph (Fin n)) (m : ℕ),
+      ∑ y, (am H ^ m) (τ u) y * ind y = (am H ^ m) (τ u) (τ u) + (am H ^ m) (τ u) u := by
+    intro H m
+    have : ∀ y, (am H ^ m) (τ u) y * ind y
+        = (if y = τ u then (am H ^ m) (τ u) (τ u) else 0) + (if y = u then (am H ^ m) (τ u) u else 0) := by
+      intro y
+      show (am H ^ m) (τ u) y * (if y = u ∨ y = τ u then (1 : ℤ) else 0) = _
+      by_cases h1 : y = u
+      · subst h1; simp [huw]
+      · by_cases h2 : y = τ u
+        · subst h2; simp [hu]
+        · simp [h1, h2]
+    rw [Finset.sum_congr rfl fun y _ => this y, Finset.sum_add_distrib,
+      Finset.sum_ite_eq' Finset.univ (τ u), Finset.sum_ite_eq' Finset.univ u]
+    simp
+  have seq : ∀ (H : SimpleGraph (Fin n)), (∀ a b, H.Adj (τ a) (τ b) ↔ H.Adj a b) →
+      (∀ m, (am H ^ m) (τ u) (τ u) = (cm H u ^ m) (τ u) (τ u)
+        + ∑ j ∈ Finset.range m, fpw H u (τ u) j * (am H ^ (m - 1 - j)) (τ u) u) ∧
+      (∀ m, (am H ^ m) (τ u) u
+        = ∑ j ∈ Finset.range m, fpw H u (τ u) j * (am H ^ (m - 1 - j)) (τ u) (τ u)) := by
+    intro H hH
+    refine ⟨fun m => first_passage H u (τ u) huw m (τ u), fun m => ?_⟩
+    rw [pow_symm H m (τ u) u, first_passage H u (τ u) huw m u, cm_pow_hole H u (τ u) huw m,
+      zero_add]
+    exact Finset.sum_congr rfl fun j _ => by
+      rw [← pow_tau H τ hH (m - 1 - j) u u]
+  obtain ⟨g1, g2⟩ := seq G hG
+  obtain ⟨k1, k2⟩ := seq K hK
+  have hc : ∀ m, (cm G u ^ m) (τ u) (τ u) = (cm K u ^ m) (τ u) (τ u) := by
+    intro m
+    have := cm_pow_iso G K u f hfu hf m (τ u) (τ u)
+    rwa [hfw] at this
+  have key := seq_unique
+    (fun m => (am G ^ m) (τ u) (τ u)) (fun m => (am G ^ m) (τ u) u) (fun j => fpw G u (τ u) j)
+    (fun m => (am K ^ m) (τ u) (τ u)) (fun m => (am K ^ m) (τ u) u) (fun j => fpw K u (τ u) j)
+    (fun m => (cm G u ^ m) (τ u) (τ u))
+    (fun m => (am G ^ m) (τ u) (τ u) + (am G ^ m) (τ u) u)
+    (by simp) (by simp [hu]) (by simp) (by simp [hu])
+    g1 g2 (fun m => by rw [hc m]; exact k1 m) k2 (fun _ => rfl)
+    (fun m => by
+      show (am K ^ m) (τ u) (τ u) + (am K ^ m) (τ u) u
+        = (am G ^ m) (τ u) (τ u) + (am G ^ m) (τ u) u
+      rw [← hsum K m, ← hsum G m]
+      exact (pow_fix G K τ hG hLT m ind hind (τ u)).symm) k
+  exact key.1 k le_rfl
+
+/-- The signed matrix: `[x ~ y] - [x ~ τ y]`. -/
+noncomputable def gm (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) : Matrix (Fin n) (Fin n) ℤ :=
+  fun x y => am G x y - am G x (τ y)
+
+lemma gm_pow (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (hτ : ∀ v, τ (τ v) = v)
+    (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b) (k : ℕ) (x y : Fin n) :
+    (gm G τ ^ (k + 1)) x y = 2 ^ k * ((am G ^ (k + 1)) x y - (am G ^ (k + 1)) x (τ y)) := by
+  induction k generalizing y with
+  | zero => simp [gm]
+  | succ k ih =>
+    have r1 : ∀ w, ∑ z, (am G ^ (k + 1)) x (τ z) * am G z w = (am G ^ (k + 2)) x (τ w) := by
+      intro w
+      rw [pow_succ (am G) (k + 1), Matrix.mul_apply, ← Equiv.sum_comp τ (fun z => (am G ^ (k + 1)) x z * am G z (τ w))]
+      exact Finset.sum_congr rfl fun z _ => by rw [am_congr (hG z w)]
+    have r2 : ∀ w, ∑ z, (am G ^ (k + 1)) x z * am G z w = (am G ^ (k + 2)) x w := by
+      intro w; rw [pow_succ (am G) (k + 1), Matrix.mul_apply]
+    rw [pow_succ, Matrix.mul_apply]
+    have : ∀ z, (gm G τ ^ (k + 1)) x z * gm G τ z y
+        = 2 ^ k * ((am G ^ (k + 1)) x z * am G z y - (am G ^ (k + 1)) x z * am G z (τ y)
+          - (am G ^ (k + 1)) x (τ z) * am G z y + (am G ^ (k + 1)) x (τ z) * am G z (τ y)) := by
+      intro z
+      rw [ih z]
+      unfold gm
+      ring
+    rw [Finset.sum_congr rfl fun z _ => this z, ← Finset.mul_sum, Finset.sum_add_distrib,
+      Finset.sum_sub_distrib, Finset.sum_sub_distrib, r2 y, r2 (τ y), r1 y, r1 (τ y), hτ]
+    ring
+
+/-- **Pinned tie, signed form.**  The diagonal entry at the widow of every power of the signed
+matrix is the same for `G` and for `K`. -/
+theorem pinned_tie_gamma (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (hτ : ∀ v, τ (τ v) = v)
+    (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b) (hK : ∀ a b, K.Adj (τ a) (τ b) ↔ K.Adj a b)
+    (hLT : LocalTwist G K τ) (u : Fin n) (hu : τ u ≠ u)
+    (f : Equiv.Perm (Fin n)) (hfu : f u = u) (hfw : f (τ u) = τ u)
+    (hf : ∀ x y, x ≠ u → y ≠ u → (G.Adj (f x) (f y) ↔ K.Adj x y)) (k : ℕ) :
+    (gm G τ ^ k) (τ u) (τ u) = (gm K τ ^ k) (τ u) (τ u) := by
+  cases k with
+  | zero => simp
+  | succ k =>
+    obtain ⟨e1, e2⟩ := pinned_tie G K τ hτ hG hK hLT u hu f hfu hfw hf (k + 1)
+    rw [gm_pow G τ hτ hG, gm_pow K τ hτ hK, hτ, e1, e2]
+
+end Recon.Scratch.R87Tie
+
+#print axioms Recon.Scratch.R87Tie.pinned_tie
+#print axioms Recon.Scratch.R87Tie.pinned_tie_gamma
