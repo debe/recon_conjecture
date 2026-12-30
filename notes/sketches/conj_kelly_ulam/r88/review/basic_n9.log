@@ -1,0 +1,18 @@
+involution True aut G True aut K True
+orbits 5 exact rank 5 diam2 G, co-G True True
+Q in M True cut True ties to 2p+1 (Cayley-Hamilton: all k) True
+K iso G True
+blind 0 maps 2 matching nbr False {}
+blind 1 maps 1 matching nbr True {('pinned', 'b moved', 'c moved', 0): 1}
+blind 2 maps 1 matching nbr True {('pinned', 'b moved', 'c moved', 0): 1}
+blind 3 maps 1 matching nbr True {('pinned', 'b moved', 'c moved', 0): 1}
+blind 4 maps 1 matching nbr True {('pinned', 'b moved', 'c moved', 0): 1}
+blind 5 maps 2 matching nbr True {('b!=c', 'b moved', 'c moved', 4): 1, ('pinned', 'b moved', 'c moved', 0): 1}
+blind 6 maps 2 matching nbr True {('pinned', 'b moved', 'c moved', 0): 1, ('b!=c', 'b moved', 'c moved', 4): 1}
+blind 7 maps 2 matching nbr True {('b!=c', 'b moved', 'c moved', 4): 1, ('pinned', 'b moved', 'c moved', 0): 1}
+blind 8 maps 2 matching nbr True {('pinned', 'b moved', 'c moved', 0): 1, ('b!=c', 'b moved', 'c moved', 4): 1}
+blind count 9 ['0', '1', '2', '3', '4', '5', '6', '7', '8']
+layerTwo l= 3 nonzero False [((0, 1), 0), ((0, 2), 0), ((1, 1), 0), ((1, 2), 0), ((2, 1), 0), ((2, 2), 0)]
+layerTwo l= 4 nonzero False [((0, 1), 0), ((0, 2), 0), ((1, 1), 0), ((1, 2), 0), ((2, 1), 0), ((2, 2), 0)]
+layerTwo l= 5 nonzero False [((0, 1), 0), ((0, 2), 0), ((1, 1), 0), ((1, 2), 0), ((2, 1), 0), ((2, 2), 0)]
+layerTwo l= 6 nonzero False [((0, 1), 0), ((0, 2), 0), ((1, 1), 0), ((1, 2), 0), ((2, 1), 0), ((2, 2), 0)]

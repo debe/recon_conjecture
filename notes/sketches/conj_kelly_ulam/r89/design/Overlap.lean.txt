@@ -1,0 +1,406 @@
+import Mathlib
+
+/-! Round 89 DESIGN. Local draft, nothing checked.
+Nash-Williams / Alon-Caro-Krasikov-Roditty overlap law for one-point-deleted subsets under a finite
+group (known: ACKR 1989, Cor. 2.4), and its reading as a bound on covered port holes. -/
+
+namespace Recon.Scratch.R89
+
+open Finset
+
+section action
+variable {A Ω : Type*} [Group A] [Fintype A] [DecidableEq A] [MulAction A Ω] [DecidableEq Ω]
+
+/-- group elements carrying `X` into `T` -/
+def N (A : Type*) [Group A] [Fintype A] [MulAction A Ω] (X T : Finset Ω) : ℕ :=
+  (univ.filter (fun g : A => ∀ x ∈ X, g • x ∈ T)).card
+
+/-- group elements whose overlap with `T`, seen in `S`, is exactly `X` -/
+def E (A : Type*) [Group A] [Fintype A] [MulAction A Ω] (S X T : Finset Ω) : ℕ :=
+  (univ.filter (fun g : A => S.filter (fun s => g • s ∈ T) = X)).card
+
+/-- `S` and `T` have the same deck of one-point-deleted subsets up to `A` -/
+def SameDeck (A : Type*) [Group A] [MulAction A Ω] (S T : Finset Ω) : Prop :=
+  ∃ σ : S ≃ T, ∀ s : S, ∃ g : A, (S.erase s).image (fun x => g • x) = T.erase (σ s)
+
+lemma N_congr (X P Q : Finset Ω) (g : A) (h : P.image (fun x => g • x) = Q) :
+    N A X P = N A X Q := by
+  subst h
+  unfold N
+  refine Finset.card_bij (fun a _ => g * a) ?_ ?_ ?_
+  · intro a ha
+    simp only [mem_filter, mem_univ, true_and] at ha ⊢
+    intro x hx
+    rw [mul_smul]
+    exact mem_image_of_mem _ (ha x hx)
+  · intro a _ b _ h
+    exact mul_left_cancel h
+  · intro b hb
+    simp only [mem_filter, mem_univ, true_and] at hb
+    refine ⟨g⁻¹ * b, ?_, by simp⟩
+    simp only [mem_filter, mem_univ, true_and]
+    intro x hx
+    obtain ⟨p, hp, hpe⟩ := mem_image.mp (hb x hx)
+    rw [mul_smul, ← hpe, inv_smul_smul]
+    exact hp
+
+lemma kelly (X T : Finset Ω) :
+    ∑ t ∈ T, N A X (T.erase t) = (T.card - X.card) * N A X T := by
+  classical
+  have h1 : ∀ t ∈ T, N A X (T.erase t)
+      = ∑ g : A, if (∀ x ∈ X, g • x ∈ T) ∧ t ∉ X.image (fun x => g • x) then 1 else 0 := by
+    intro t _
+    unfold N
+    rw [Finset.card_filter]
+    refine Finset.sum_congr rfl fun g _ => ?_
+    congr 1
+    apply propext
+    constructor
+    · intro h
+      refine ⟨fun x hx => (mem_erase.mp (h x hx)).2, fun hm => ?_⟩
+      obtain ⟨x, hx, rfl⟩ := mem_image.mp hm
+      exact (mem_erase.mp (h x hx)).1 rfl
+    · rintro ⟨h, h'⟩ x hx
+      exact mem_erase.mpr ⟨fun he => h' (he ▸ mem_image_of_mem _ hx), h x hx⟩
+  rw [Finset.sum_congr rfl h1, Finset.sum_comm]
+  unfold N
+  rw [Finset.card_filter, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun g _ => ?_
+  by_cases hg : ∀ x ∈ X, g • x ∈ T
+  · have hsub : X.image (fun x => g • x) ⊆ T := by
+      intro y hy
+      obtain ⟨x, hx, rfl⟩ := mem_image.mp hy
+      exact hg x hx
+    have e : ∀ t, ((∀ x ∈ X, g • x ∈ T) ∧ t ∉ X.image (fun x => g • x))
+        ↔ t ∉ X.image (fun x => g • x) := fun t => ⟨And.right, fun h => ⟨hg, h⟩⟩
+    simp only [e]
+    rw [if_pos hg, mul_one, ← Finset.card_filter]
+    have : T.filter (fun t => t ∉ X.image (fun x => g • x)) = T \ X.image (fun x => g • x) := by
+      ext t; simp
+    rw [this, Finset.card_sdiff_of_subset hsub,
+      Finset.card_image_of_injective _ (MulAction.injective g)]
+  · simp [hg]
+
+lemma proper_eq (S T X : Finset Ω) (hd : SameDeck A S T) (hX : X.card < S.card) :
+    N A X S = N A X T := by
+  obtain ⟨σ, hσ⟩ := hd
+  have hc : S.card = T.card := by simpa using Fintype.card_congr σ
+  have h : ∑ s ∈ S, N A X (S.erase s) = ∑ t ∈ T, N A X (T.erase t) := by
+    rw [← Finset.sum_coe_sort S, ← Finset.sum_coe_sort T]
+    refine Fintype.sum_equiv σ _ _ fun s => ?_
+    obtain ⟨g, hg⟩ := hσ s
+    exact N_congr X _ _ g hg
+  rw [kelly, kelly, ← hc] at h
+  exact Nat.eq_of_mul_eq_mul_left (by omega) h
+
+lemma incl_excl (S X T : Finset Ω) (hX : X ⊆ S) :
+    ∑ U ∈ (S \ X).powerset, (-1 : ℤ) ^ U.card * (N A (X ∪ U) T : ℤ) = E A S X T := by
+  classical
+  have h1 : ∀ U ∈ (S \ X).powerset, (-1 : ℤ) ^ U.card * (N A (X ∪ U) T : ℤ)
+      = ∑ g : A, if (∀ x ∈ X ∪ U, g • x ∈ T) then (-1 : ℤ) ^ U.card else 0 := by
+    intro U _
+    unfold N
+    rw [Finset.card_filter]
+    push_cast
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl fun g _ => by split_ifs <;> simp
+  rw [Finset.sum_congr rfl h1, Finset.sum_comm]
+  unfold E
+  rw [Finset.card_filter]
+  push_cast
+  refine Finset.sum_congr rfl fun g _ => ?_
+  set P := S.filter (fun s => g • s ∈ T) with hP
+  by_cases hg : ∀ x ∈ X, g • x ∈ T
+  · have hXP : X ⊆ P := fun x hx => mem_filter.mpr ⟨hX hx, hg x hx⟩
+    rw [← Finset.sum_filter]
+    have hset : (S \ X).powerset.filter (fun U => ∀ x ∈ X ∪ U, g • x ∈ T) = (P \ X).powerset := by
+      ext U
+      simp only [mem_filter, mem_powerset, mem_union]
+      constructor
+      · rintro ⟨h, h'⟩ u hu
+        have := mem_sdiff.mp (h hu)
+        exact mem_sdiff.mpr ⟨mem_filter.mpr ⟨this.1, h' u (Or.inr hu)⟩, this.2⟩
+      · intro h
+        refine ⟨fun u hu => ?_, ?_⟩
+        · have := mem_sdiff.mp (h hu)
+          exact mem_sdiff.mpr ⟨(mem_filter.mp this.1).1, this.2⟩
+        · rintro x (hx | hx)
+          · exact hg x hx
+          · exact (mem_filter.mp (mem_sdiff.mp (h hx)).1).2
+    rw [hset, Finset.sum_powerset_neg_one_pow_card]
+    have : (P \ X = ∅) ↔ (P = X) := by
+      rw [Finset.sdiff_eq_empty_iff_subset]
+      exact ⟨fun h => Finset.Subset.antisymm h hXP, fun h => h.subset⟩
+    simp only [this]
+  · have hne : P ≠ X := by
+      rintro h
+      exact hg fun x hx => (mem_filter.mp (h ▸ hx : x ∈ P)).2
+    rw [if_neg hne]
+    refine Finset.sum_eq_zero fun U _ => if_neg fun h => hg fun x hx => h x (mem_union_left _ hx)
+
+/-- **The index.** For every overlap pattern `X`, the number of group elements realising it in `S`
+against `S`, minus the number against `T`, is `± |Stab S|`, whatever `T` with the same deck. -/
+theorem overlap_index (S T X : Finset Ω) (hd : SameDeck A S T)
+    (hne : ∀ g : A, S.image (fun x => g • x) ≠ T) (hX : X ⊆ S) :
+    (E A S X S : ℤ) - E A S X T = (-1) ^ (S \ X).card * (N A S S : ℤ) := by
+  classical
+  have hc : S.card = T.card := by
+    obtain ⟨σ, _⟩ := hd
+    simpa using Fintype.card_congr σ
+  have h0 : N A S T = 0 := by
+    unfold N
+    rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    intro g _ h
+    refine hne g (Finset.eq_of_subset_of_card_le ?_ ?_)
+    · intro y hy
+      obtain ⟨x, hx, rfl⟩ := mem_image.mp hy
+      exact h x hx
+    · rw [Finset.card_image_of_injective _ (MulAction.injective g), hc]
+  rw [← incl_excl S X S hX, ← incl_excl S X T hX, ← Finset.sum_sub_distrib]
+  rw [Finset.sum_eq_single (S \ X)]
+  · rw [Finset.union_sdiff_of_subset hX, h0]; simp
+  · intro U hU hUne
+    have hUS := mem_powerset.mp hU
+    have hlt : (X ∪ U).card < S.card := by
+      apply Finset.card_lt_card
+      refine ⟨Finset.union_subset hX (hUS.trans sdiff_subset), fun h => hUne ?_⟩
+      refine Finset.Subset.antisymm hUS fun s hs => ?_
+      obtain ⟨hs1, hs2⟩ := mem_sdiff.mp hs
+      exact (mem_union.mp (h hs1)).resolve_left hs2
+    rw [proper_eq S T _ hd hlt]; simp
+  · intro h; exact absurd (mem_powerset_self _) h
+
+/-- Known (ACKR 1989, Cor. 2.4 with one deleted element). -/
+theorem overlap_bound (S T : Finset Ω) (hd : SameDeck A S T)
+    (hne : ∀ g : A, S.image (fun x => g • x) ≠ T) (hS : S.Nonempty) :
+    2 ^ (S.card - 1) * N A S S ≤ Fintype.card A := by
+  classical
+  set ev := S.powerset.filter (fun X => Even (S \ X).card) with hev
+  have hE : ∀ X ∈ ev, N A S S ≤ E A S X S := by
+    intro X hX
+    obtain ⟨h1, h2⟩ := mem_filter.mp hX
+    have := overlap_index S T X hd hne (mem_powerset.mp h1)
+    rw [h2.neg_one_pow, one_mul] at this
+    have h3 : (0 : ℤ) ≤ E A S X T := by positivity
+    omega
+  have hsum : ∑ X ∈ ev, E A S X S ≤ Fintype.card A := by
+    unfold E
+    rw [← Finset.card_biUnion]
+    · exact Finset.card_le_univ _
+    · intro X _ Y _ hXY
+      rw [Function.onFun, Finset.disjoint_left]
+      intro g hg hg'
+      exact hXY ((mem_filter.mp hg).2.symm.trans (mem_filter.mp hg').2)
+  have hcard : ev.card = 2 ^ (S.card - 1) := by
+    obtain ⟨p, hp⟩ := hS
+    have : ev.card = (S.erase p).powerset.card := by
+      symm
+      refine Finset.card_bij'
+        (fun Y _ => if Even (S \ Y).card then Y else insert p Y) (fun X _ => X.erase p) ?_ ?_ ?_ ?_
+      · intro Y hY
+        have hYS := mem_powerset.mp hY
+        have hpY : p ∉ Y := fun h => (mem_erase.mp (hYS h)).1 rfl
+        have hYS' : Y ⊆ S := hYS.trans (erase_subset _ _)
+        try dsimp only
+        split_ifs with h
+        · exact mem_filter.mpr ⟨mem_powerset.mpr hYS', h⟩
+        · refine mem_filter.mpr ⟨mem_powerset.mpr (insert_subset hp hYS'), ?_⟩
+          rw [Finset.sdiff_insert, Finset.card_erase_of_mem (mem_sdiff.mpr ⟨hp, hpY⟩)]
+          rw [Nat.not_even_iff_odd] at h
+          exact h.tsub_odd odd_one
+      · intro X hX
+        exact mem_powerset.mpr (erase_subset_erase _ (mem_powerset.mp (mem_filter.mp hX).1))
+      · intro Y hY
+        have hYS := mem_powerset.mp hY
+        have hpY : p ∉ Y := fun h => (mem_erase.mp (hYS h)).1 rfl
+        try dsimp only
+        split_ifs
+        · exact erase_eq_of_notMem hpY
+        · exact erase_insert hpY
+      · intro X hX
+        obtain ⟨h1, h2⟩ := mem_filter.mp hX
+        have hXS := mem_powerset.mp h1
+        try dsimp only
+        by_cases hpX : p ∈ X
+        · have : ¬ Even (S \ X.erase p).card := by
+            have e : S \ X.erase p = insert p (S \ X) := by
+              ext s; simp only [mem_sdiff, mem_erase, mem_insert]
+              by_cases hs : s = p
+              · subst hs; simp [hp]
+              · simp [hs]
+            rw [e, card_insert_of_notMem (by simp [hpX])]
+            rw [Nat.not_even_iff_odd]
+            exact h2.add_one
+          rw [if_neg this, insert_erase hpX]
+        · rw [erase_eq_of_notMem hpX, if_pos h2]
+    rw [this, card_powerset, card_erase_of_mem hp]
+  calc 2 ^ (S.card - 1) * N A S S = ∑ X ∈ ev, N A S S := by rw [sum_const, hcard, smul_eq_mul]
+    _ ≤ ∑ X ∈ ev, E A S X S := Finset.sum_le_sum hE
+    _ ≤ _ := hsum
+
+end action
+
+
+/-! ## Graph reading: covered port holes -/
+section ports
+open scoped Pointwise
+open Sum
+
+variable {Z W : Type*} [Fintype Z] [DecidableEq Z] [Fintype W] [DecidableEq W]
+
+/-- automorphisms of the core -/
+def coreAut (G : SimpleGraph (Z ⊕ W)) : Subgroup (Equiv.Perm Z) where
+  carrier := {α | ∀ x y, G.Adj (inl (α x)) (inl (α y)) ↔ G.Adj (inl x) (inl y)}
+  mul_mem' := by
+    intro a b ha hb x y
+    exact (ha (b x) (b y)).trans (hb x y)
+  one_mem' := fun _ _ => Iff.rfl
+  inv_mem' := by
+    intro a ha x y
+    have := ha (a⁻¹ x) (a⁻¹ y)
+    simpa using this.symm
+
+open Classical in
+noncomputable def nb (G : SimpleGraph (Z ⊕ W)) (w : W) : Finset Z :=
+  univ.filter fun z => G.Adj (inl z) (inr w)
+
+/-- **Port bound.** `G`, `K` have the same core on `Z`; the ports `W` are independent with pairwise
+different neighbourhoods; every port hole is covered by a card map keeping core and ports apart.
+Then `G ≅ K`, or the core has at least `2 ^ (|W| - 1)` automorphisms. -/
+theorem port_bound [Nonempty W] (G K : SimpleGraph (Z ⊕ W))
+    (hcore : ∀ x y, G.Adj (inl x) (inl y) ↔ K.Adj (inl x) (inl y))
+    (hGW : ∀ a b, ¬ G.Adj (inr a) (inr b)) (hKW : ∀ a b, ¬ K.Adj (inr a) (inr b))
+    (hGi : Function.Injective (nb G)) (hKi : Function.Injective (nb K))
+    (σ : W ≃ W)
+    (hcov : ∀ w, ∃ (α : Equiv.Perm Z) (β : Equiv.Perm W), β w = σ w ∧
+      ∀ x y, x ≠ inr w → y ≠ inr w →
+        (G.Adj x y ↔ K.Adj (Equiv.sumCongr α β x) (Equiv.sumCongr α β y))) :
+    Nonempty (G ≃g K) ∨ 2 ^ (Fintype.card W - 1) ≤ Nat.card (coreAut G) := by
+  classical
+  letI : Fintype (coreAut G) := Fintype.ofFinite _
+  set S := univ.image (nb G) with hS
+  set T := univ.image (nb K) with hT
+  let eG : W ≃ S := (Equiv.ofInjective _ hGi).trans (Equiv.subtypeEquivRight (by simp [hS]))
+  let eK : W ≃ T := (Equiv.ofInjective _ hKi).trans (Equiv.subtypeEquivRight (by simp [hT]))
+  have heG : ∀ w, ((eG w : S) : Finset Z) = nb G w := fun _ => rfl
+  have heK : ∀ w, ((eK w : T) : Finset Z) = nb K w := fun _ => rfl
+  have hd : SameDeck (coreAut G) S T := by
+    refine ⟨eG.symm.trans (σ.trans eK), fun s => ?_⟩
+    obtain ⟨w, rfl⟩ := eG.surjective s
+    obtain ⟨α, β, hβ, h⟩ := hcov w
+    have hα : α ∈ coreAut G := by
+      intro x y
+      have := h (inl x) (inl y) (by simp) (by simp)
+      simp only [Equiv.sumCongr_apply, Sum.map_inl] at this
+      rw [this]; exact hcore _ _
+    have hnb : ∀ w', w' ≠ w → (⟨α, hα⟩ : coreAut G) • nb G w' = nb K (β w') := by
+      intro w' hw'
+      ext z
+      have := h (inl (α.symm z)) (inr w') (by simp) (by simpa using hw')
+      simp only [Equiv.sumCongr_apply, Sum.map_inl, Sum.map_inr, Equiv.apply_symm_apply] at this
+      rw [← Finset.inv_smul_mem_iff]
+      change α.symm z ∈ nb G w' ↔ _
+      simpa [nb] using this
+    refine ⟨⟨α, hα⟩, ?_⟩
+    simp only [Equiv.trans_apply, Equiv.symm_apply_apply, heG, heK]
+    ext Y
+    simp only [mem_image, mem_erase, hS, hT, mem_univ, true_and]
+    constructor
+    · rintro ⟨X, ⟨hX, w', rfl⟩, rfl⟩
+      have hw' : w' ≠ w := fun e => hX (e ▸ rfl)
+      rw [hnb w' hw']
+      exact ⟨fun e => hw' (β.injective ((hKi e).trans hβ.symm)), β w', rfl⟩
+    · rintro ⟨hY, v, rfl⟩
+      obtain ⟨w', rfl⟩ := β.surjective v
+      have hw' : w' ≠ w := fun e => hY (by rw [e, hβ])
+      exact ⟨nb G w', ⟨fun e => hw' (hGi e), w', rfl⟩, hnb w' hw'⟩
+  by_cases hiso : ∃ g : coreAut G, S.image (fun x => g • x) = T
+  · left
+    obtain ⟨g, hg⟩ := hiso
+    have hex : ∀ w, ∃ v, nb K v = g • nb G w := by
+      intro w
+      have : g • nb G w ∈ T := hg ▸ mem_image_of_mem _ (mem_image_of_mem _ (mem_univ w))
+      simpa [hT] using this
+    choose b hb using hex
+    have hbi : Function.Injective b := by
+      intro x y e
+      have : g • nb G x = g • nb G y := by rw [← hb, ← hb, e]
+      exact hGi (smul_left_cancel g this)
+    let β : Equiv.Perm W := Equiv.ofBijective b (Finite.injective_iff_bijective.mp hbi)
+    have hzw : ∀ z w, K.Adj (inl (g.1 z)) (inr (b w)) ↔ G.Adj (inl z) (inr w) := by
+      intro z w
+      have h1 : g • z ∈ nb K (b w) ↔ g • z ∈ g • nb G w := by rw [hb]
+      rw [Finset.smul_mem_smul_finset_iff] at h1
+      change g.1 z ∈ nb K (b w) ↔ _ at h1
+      simpa [nb] using h1
+    refine ⟨⟨Equiv.sumCongr g.1 β, ?_⟩⟩
+    rintro (x | x) (y | y)
+    · exact (hcore _ _).symm.trans (g.2 x y)
+    · exact hzw x y
+    · rw [K.adj_comm, G.adj_comm]; exact hzw y x
+    · exact iff_of_false (hKW _ _) (hGW _ _)
+  · right
+    push Not at hiso
+    have hne : S.Nonempty := (Finset.univ_nonempty).image _
+    have hb := overlap_bound S T hd hiso hne
+    have hc : S.card = Fintype.card W := by
+      rw [hS, card_image_of_injective _ hGi, card_univ]
+    have h1 : 1 ≤ N (coreAut G) S S := by
+      unfold N
+      exact Finset.card_pos.mpr ⟨1, by simp⟩
+    rw [Nat.card_eq_fintype_card, ← hc]
+    exact (Nat.le_mul_of_pos_right _ h1).trans hb
+
+/-- port graph: core `H` on `Z`, three ports with neighbourhoods `P 0`, `P 1`, `P 2` -/
+def port3 (H : SimpleGraph Z) (P : Fin 3 → Set Z) : SimpleGraph (Z ⊕ Fin 3) :=
+  SimpleGraph.fromRel fun x y => match x, y with
+    | inl a, inl b => H.Adj a b
+    | inl a, inr i => a ∈ P i
+    | _, _ => False
+
+/-- **Zero class.** Sizes `(0,1,2)` against `(1,0,2)` on a core with a rotation `ρ`: every port hole
+is covered, by a bijection of ports. No minimum class is left over. -/
+theorem zero_class_covers (H : SimpleGraph Z) (N1 N2 N3 : Set Z) (ρ : H ≃g H)
+    (h12 : ∀ z, ρ z ∈ N2 ↔ z ∈ N1) (h23 : ∀ z, ρ z ∈ N3 ↔ z ∈ N2) (h31 : ∀ z, ρ z ∈ N1 ↔ z ∈ N3) :
+    ∀ i : Fin 3, ∃ (α : Equiv.Perm Z) (β : Equiv.Perm (Fin 3)), β i = i ∧
+      ∀ x y, x ≠ inr i → y ≠ inr i →
+        ((port3 H ![N2, N3, N3]).Adj x y ↔
+          (port3 H ![N1, N3, N3]).Adj (Equiv.sumCongr α β x) (Equiv.sumCongr α β y)) := by
+  have hρ : ∀ a b, H.Adj (ρ a) (ρ b) ↔ H.Adj a b := fun a b => ρ.map_rel_iff
+  have key : ∀ (i : Fin 3) (α : Z ≃ Z), (∀ a b, H.Adj (α a) (α b) ↔ H.Adj a b) →
+      ∀ β : Equiv.Perm (Fin 3),
+      (∀ j, j ≠ i → ∀ z, (z ∈ (![N2, N3, N3] : Fin 3 → Set Z) j ↔
+        α z ∈ (![N1, N3, N3] : Fin 3 → Set Z) (β j))) →
+      ∀ x y, x ≠ inr i → y ≠ inr i →
+        ((port3 H ![N2, N3, N3]).Adj x y ↔
+          (port3 H ![N1, N3, N3]).Adj (Equiv.sumCongr α β x) (Equiv.sumCongr α β y)) := by
+    intro i α hα β h
+    rintro (x | x) (y | y) hx hy
+    · simp [port3, hα, H.adj_comm]
+    · have := h y (by simpa using hy) x
+      simp only [port3, SimpleGraph.fromRel_adj, Equiv.sumCongr_apply, Sum.map_inl, Sum.map_inr]
+      simpa using this
+    · have := h x (by simpa using hx) y
+      simp only [port3, SimpleGraph.fromRel_adj, Equiv.sumCongr_apply, Sum.map_inl, Sum.map_inr]
+      simpa using this
+    · simp [port3]
+  intro i
+  fin_cases i
+  · refine ⟨Equiv.refl Z, 1, rfl, key 0 _ (fun _ _ => Iff.rfl) 1 ?_⟩
+    intro j hj z
+    fin_cases j <;> simp_all
+  · refine ⟨ρ.toEquiv, Equiv.swap 0 2, by decide, key 1 _ hρ _ ?_⟩
+    intro j hj z
+    fin_cases j <;> simp_all [Equiv.swap_apply_def]
+  · refine ⟨ρ.toEquiv, Equiv.swap 0 1, by decide, key 2 _ hρ _ ?_⟩
+    intro j hj z
+    fin_cases j <;> simp_all [Equiv.swap_apply_def]
+
+end ports
+
+end Recon.Scratch.R89
+
+#print axioms Recon.Scratch.R89.overlap_index
+#print axioms Recon.Scratch.R89.overlap_bound
+#print axioms Recon.Scratch.R89.port_bound
+#print axioms Recon.Scratch.R89.zero_class_covers

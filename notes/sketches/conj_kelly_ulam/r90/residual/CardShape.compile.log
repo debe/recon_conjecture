@@ -1,0 +1,18 @@
+Recon/Scratch/r90_corank/residual/CardShape.lean:93:8: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+Recon/Scratch/r90_corank/residual/CardShape.lean:93:20: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+Recon/Scratch/r90_corank/residual/CardShape.lean:144:59: warning: this tactic is never executed
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+Recon/Scratch/r90_corank/residual/CardShape.lean:144:73: warning: this tactic is never executed
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+Recon/Scratch/r90_corank/residual/CardShape.lean:144:87: warning: this tactic is never executed
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+Recon/Scratch/r90_corank/residual/CardShape.lean:144:59: warning: Unused tactic linter: `exact hv e3` is never executed.
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Recon/Scratch/r90_corank/residual/CardShape.lean:144:73: warning: Unused tactic linter: `exact k1 e1` is never executed.
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Recon/Scratch/r90_corank/residual/CardShape.lean:144:87: warning: Unused tactic linter: `exact k2 e2` is never executed.
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+'Recon.Scratch.R90R.card_symm_int' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R90R.shape_of_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R90R.twoTwoCardMaps' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0

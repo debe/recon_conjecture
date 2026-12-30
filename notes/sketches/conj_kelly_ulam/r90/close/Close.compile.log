@@ -1,0 +1,7 @@
+'Recon.Scratch.R90C.iso_of_card_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R90C.iso_of_not_two_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R90C.corankTwo_of_residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R90C.extend_of_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R90C.not_iso_of_two_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R90C.card_disagree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R90C.residual_iff' depends on axioms: [propext, Classical.choice, Quot.sound]

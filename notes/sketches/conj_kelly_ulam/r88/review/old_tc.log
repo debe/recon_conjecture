@@ -1,0 +1,27 @@
+borg schedule: J3078 queued 2 CPU 1024 MiB
+borg schedule: J3078 running 2 CPU 1024 MiB backend="affinity"
+  G P: in_class=True (0.0s) degree 5
+  G D: in_class=True (0.0s) u=0
+  G N: in_class=False (0.1s) degrees_narrow=False same_degree_same_card=False nonextending_card_iso=True
+  G GLUE: in_class=True (0.1s) (u,v)=(12,13) |A|=64
+  G PP: in_class=True (0.0s) (u,v)=(0,2) |S1|=0 |S2|=2
+  G SW: in_class=True (0.0s) (u,v)=(0,1) |S1|=0 |S2|=2
+  G AB: in_class=False (0.0s) neighbour-degree sum not a function of degree
+  G CR1: in_class=False (0.0s) rank H1 = 12 (walk+degree rank 14)
+  G WR: in_class=True (0.1s) x=0: no nonzero admissible δ (exact search over 25 coordinates)
+  G BS4: in_class=None (0.0s) |allowed|=39 of 325; no decision procedure (not SRG-derived or no mate list)
+  G TW: in_class=True (2.7s) (u,v,w)=(0, 1, 12) |T1|=0 |T2|=4
+  G PH: in_class=True (0.0s) 2-type of (0, 1) (class size 1): no K among 0 H1-candidates
+_aut 128
+C0 (True, 'diam=2 codiam=2')
+H1 (True, 'rank U = 14, |Aut| = 128, H1 involutions: 1')
+CYC (True, 'per τ cyclic=[True]')
+RC (True, 'per τ in_class=[False]')
+g (False, 'per τ in_class=[True]')
+q (False, 'per τ in_class=[True]')
+p (False, 'per τ in_class=[True]')
+_taus [[1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 11, 10, 13, 12, 15, 14, 17, 16, 19, 18, 21, 20, 23, 22, 24, 25]]
+_time 3.7
+({'D-noH1': 'no', 'D-cyc': 'no'}, ['P', 'GLUE', 'D', 'PP', 'SW', 'TW', 'PH', 'WR'], ['BS4'])
+borg schedule: J3078 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J3078 finished status=0 wall_ms=3908

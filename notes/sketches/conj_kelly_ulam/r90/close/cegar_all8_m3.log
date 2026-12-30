@@ -1,0 +1,4 @@
+m=3 n=11 exotic=True vars=839 clauses=55548
+UNSAT (no further solution)
+aut-count histogram {3: 4}
+solutions 4 corank histogram {8: 4} time 0.2

@@ -1,0 +1,6 @@
+C3 zero class (0,1,2)/(1,0,2): n=14 |E| 19,19 K~G False | holes covered (matching) 4, of them ports 3 of 3 | CR(G)=CR(K) False; cards with CR partner 4 of 14 | first differing pattern order <=5: None
+A4 selector 0,1,2,3/1,0,2,3: n=18 |E| 51,51 K~G False | holes covered (matching) 6, of them ports 0 of 0 | CR(G)=CR(K) False; cards with CR partner 6 of 18 | first differing pattern order <=5: None
+A4 selector 2,3,4,5/3,2,4,5: n=26 |E| 75,75 K~G False | holes covered (matching) 12, of them ports 0 of 0 | CR(G)=CR(K) False; cards with CR partner 12 of 26 | first differing pattern order <=5: None
+parity core k=3: n=18 |E| 26,26 K~G False | holes covered (matching) 3, of them ports 3 of 3 | CR(G)=CR(K) False; cards with CR partner 3 of 18 | first differing pattern order <=5: None
+parity core k=4: n=26 |E| 50,50 K~G False | holes covered (matching) 4, of them ports 4 of 4 | CR(G)=CR(K) False; cards with CR partner 4 of 26 | first differing pattern order <=5: None
+parity core k=5: n=38 |E| 102,102 K~G False | holes covered (matching) 5, of them ports 5 of 5 | CR(G)=CR(K) False; cards with CR partner 5 of 38 | first differing pattern order <=5: None

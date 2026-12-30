@@ -1,0 +1,7 @@
+n=18 edges=88 orbits=12 rank=12 H1=True metric(G conn, Gc conn, diam, diam c)=(True, True, 2, 3)
+Q cut: False  K iso G: False
+blind holes (4 of 18): ['y1al', 'y1be', 'y2al', 'y2be']
+   hole y1al: 2 card map(s) (limit 20); widow fixed in 2; widow image(s): []
+   hole y1be: 2 card map(s) (limit 20); widow fixed in 2; widow image(s): []
+   hole y2al: 2 card map(s) (limit 20); widow fixed in 2; widow image(s): []
+   hole y2be: 2 card map(s) (limit 20); widow fixed in 2; widow image(s): []

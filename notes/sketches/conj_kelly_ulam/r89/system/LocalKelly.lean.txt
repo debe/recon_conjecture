@@ -1,0 +1,420 @@
+import Mathlib
+
+/-! Round 89, SYSTEM: Kelly's count localised to a family of vertex sets closed under the card maps
+of the holes INSIDE the set. Abstract form first, graphs after. -/
+
+namespace R89System
+open Finset
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+/-- `a`, `b` are set functions (say, of induced subgraphs of `G`, `K`) and `p z` carries sets
+avoiding the hole `z` from `G` to `K`. -/
+def Transports (p : V → Equiv.Perm V) (a b : Finset V → ℚ) : Prop :=
+  ∀ z, ∀ W : Finset V, z ∉ W → a W = b (W.image (p z))
+
+/-- `(A, B)` is closed under the card maps of the holes inside the sets. -/
+def Closed (p : V → Equiv.Perm V) (A B : Finset (Finset V)) : Prop :=
+  (∀ U ∈ A, ∀ z ∈ U, U.image (p z) ∈ B) ∧
+  (∀ W ∈ B, ∀ z, p z z ∈ W → W.image (p z).symm ∈ A)
+
+lemma image_symm_image (q : Equiv.Perm V) (W : Finset V) : (W.image q.symm).image q = W := by
+  ext x; simp [Finset.mem_image]
+
+lemma image_image_symm (q : Equiv.Perm V) (W : Finset V) : (W.image q).image q.symm = W := by
+  ext x; simp [Finset.mem_image]
+
+/-- Reindexing of a sum over the flags `z ∈ U ∈ A`. -/
+lemma flag_sum (p : V → Equiv.Perm V) (hσ : Function.Injective fun z => p z z)
+    {A B : Finset (Finset V)} (hAB : Closed p A B) (g h : Finset V → V → ℚ)
+    (hgh : ∀ U z, z ∈ U → g U z = h (U.image (p z)) (p z z)) :
+    ∑ U ∈ A, ∑ z ∈ U, g U z = ∑ W ∈ B, ∑ w ∈ W, h W w := by
+  rw [Finset.sum_sigma', Finset.sum_sigma']
+  have hs := Finite.surjective_of_injective hσ
+  refine Finset.sum_bij (fun x _ => ⟨x.1.image (p x.2), p x.2 x.2⟩) ?_ ?_ ?_ ?_
+  · rintro ⟨U, z⟩ hx
+    simp only [Finset.mem_sigma] at hx ⊢
+    exact ⟨hAB.1 U hx.1 z hx.2, Finset.mem_image_of_mem _ hx.2⟩
+  · rintro ⟨U, z⟩ _ ⟨U', z'⟩ _ he
+    simp only [Sigma.mk.injEq, heq_eq_eq] at he
+    have hz : z = z' := hσ he.2
+    subst hz
+    have := Finset.image_injective (p z).injective he.1
+    simp [this]
+  · rintro ⟨W, w⟩ hx
+    simp only [Finset.mem_sigma] at hx
+    obtain ⟨z, rfl⟩ := hs w
+    refine ⟨⟨W.image (p z).symm, z⟩, ?_, ?_⟩
+    · simp only [Finset.mem_sigma]
+      exact ⟨hAB.2 W hx.1 z hx.2, Finset.mem_image.2 ⟨p z z, hx.2, by simp⟩⟩
+    · simp [image_symm_image]
+  · rintro ⟨U, z⟩ hx
+    simp only [Finset.mem_sigma] at hx
+    exact hgh U z hx.2
+
+/-- Sum over the `k`-sets avoiding the hole, transported. -/
+lemma avoid_sum (p : V → Equiv.Perm V) {a b : Finset V → ℚ} (hab : Transports p a b)
+    (k : ℕ) (z : V) (c d : Finset V → ℚ) (hcd : ∀ W, c W = d (W.image (p z))) :
+    ∑ W ∈ (powersetCard k univ).filter (fun W => z ∉ W), c W * a W =
+      ∑ W ∈ (powersetCard k univ).filter (fun W => p z z ∉ W), d W * b W := by
+  refine Finset.sum_bij (fun W _ => W.image (p z)) ?_ ?_ ?_ ?_
+  · intro W hW
+    simp only [mem_filter, mem_powersetCard_univ] at hW ⊢
+    refine ⟨by rw [card_image_of_injective _ (p z).injective, hW.1], ?_⟩
+    simpa using hW.2
+  · intro W _ W' _ h
+    exact Finset.image_injective (p z).injective h
+  · intro W hW
+    simp only [mem_filter, mem_powersetCard_univ] at hW
+    refine ⟨W.image (p z).symm, ?_, image_symm_image _ _⟩
+    simp only [mem_filter, mem_powersetCard_univ]
+    refine ⟨by rw [card_image_of_injective _ (p z).symm.injective, hW.1], ?_⟩
+    intro h
+    obtain ⟨x, hx, he⟩ := Finset.mem_image.1 h
+    have : x = p z z := (Equiv.symm_apply_eq _).1 he
+    exact hW.2 (this ▸ hx)
+  · intro W hW
+    simp only [mem_filter] at hW
+    rw [hab z W hW.2, hcd W]
+
+/-- Kelly's lemma for set functions. -/
+lemma kelly_total (p : V → Equiv.Perm V) (hσ : Function.Injective fun z => p z z)
+    {a b : Finset V → ℚ} (hab : Transports p a b) {k : ℕ} (hk : k < Fintype.card V) :
+    ∑ W ∈ powersetCard k (univ : Finset V), a W = ∑ W ∈ powersetCard k univ, b W := by
+  have key : ∀ e : Finset V → ℚ, ∑ z : V, ∑ W ∈ (powersetCard k univ).filter (fun W => z ∉ W), e W
+      = ((Fintype.card V : ℚ) - k) * ∑ W ∈ powersetCard k (univ : Finset V), e W := by
+    intro e
+    simp_rw [Finset.sum_filter]
+    rw [Finset.sum_comm, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun W hW => ?_
+    rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+    congr 1
+    have h1 : (univ.filter fun z => z ∉ W) = Wᶜ := by ext; simp
+    rw [h1, Finset.card_compl, (mem_powersetCard_univ.1 hW), Nat.cast_sub hk.le]
+  have h2 : ∑ z : V, ∑ W ∈ (powersetCard k univ).filter (fun W => z ∉ W), a W
+      = ∑ z : V, ∑ W ∈ (powersetCard k univ).filter (fun W => z ∉ W), b W := by
+    have hb : Function.Bijective fun z => p z z := Finite.injective_iff_bijective.1 hσ
+    rw [← Function.Bijective.sum_comp hb
+      (fun w => ∑ W ∈ (powersetCard k univ).filter (fun W => w ∉ W), b W)]
+    refine Finset.sum_congr rfl fun z _ => ?_
+    simpa using avoid_sum p hab k z (fun _ => 1) (fun _ => 1) (fun _ => rfl)
+  rw [key, key] at h2
+  have : ((Fintype.card V : ℚ) - k) ≠ 0 := by
+    have : (k : ℚ) < Fintype.card V := by exact_mod_cast hk
+    exact (sub_pos.2 this).ne'
+  exact mul_left_cancel₀ this h2
+
+lemma split_sum (A : Finset (Finset V)) (a : Finset V → ℚ) (k : ℕ) :
+    ∑ U ∈ A, ∑ W ∈ (powersetCard k univ).filter (fun W => ¬ U ⊆ W), a W =
+      ∑ U ∈ A, ∑ z ∈ U, ∑ W ∈ (powersetCard k univ).filter (fun W => z ∉ W),
+        (1 / ((U \ W).card : ℚ)) * a W := by
+  refine Finset.sum_congr rfl fun U _ => ?_
+  simp_rw [Finset.sum_filter]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun W _ => ?_
+  rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+  have h1 : (U.filter fun z => z ∉ W) = U \ W := by ext; simp
+  rw [h1]
+  by_cases h : U ⊆ W
+  · simp [h, Finset.sdiff_eq_empty_iff_subset.2 h]
+  · have : ((U \ W).card : ℚ) ≠ 0 := by
+      simpa [Finset.sdiff_eq_empty_iff_subset] using h
+    simp only [h, not_false_eq_true, ite_true]; field_simp
+
+/-- **Localised Kelly lemma.** `(A, B)` closed under the holes inside its sets, all sets of one
+size `m > 0`. For `k < n` the `k`-sets containing a member of `A` carry the same total as those
+containing a member of `B`. -/
+theorem local_kelly (p : V → Equiv.Perm V) (hσ : Function.Injective fun z => p z z)
+    {a b : Finset V → ℚ} (hab : Transports p a b) {k m : ℕ} (hk : k < Fintype.card V) (hm : 0 < m)
+    {A B : Finset (Finset V)} (hAB : Closed p A B)
+    (hA : ∀ U ∈ A, U.card = m) (hB : ∀ W ∈ B, W.card = m) :
+    ∑ U ∈ A, ∑ W ∈ (powersetCard k univ).filter (fun W => U ⊆ W), a W =
+      ∑ U ∈ B, ∑ W ∈ (powersetCard k univ).filter (fun W => U ⊆ W), b W := by
+  have hcard : (A.card : ℚ) = B.card := by
+    have h := flag_sum p hσ hAB (fun _ _ => 1) (fun _ _ => 1) (fun _ _ _ => rfl)
+    simp only [Finset.sum_const, nsmul_eq_mul, mul_one] at h
+    have h1 : ∑ U ∈ A, (U.card : ℚ) = A.card * m := by
+      rw [Finset.sum_congr rfl (fun U hU => by rw [hA U hU] : ∀ U ∈ A, (U.card : ℚ) = m)]; simp
+    have h2 : ∑ U ∈ B, (U.card : ℚ) = B.card * m := by
+      rw [Finset.sum_congr rfl (fun U hU => by rw [hB U hU] : ∀ U ∈ B, (U.card : ℚ) = m)]; simp
+    rw [h1, h2] at h
+    exact mul_right_cancel₀ (by exact_mod_cast hm.ne') h
+  have hbad : ∑ U ∈ A, ∑ W ∈ (powersetCard k univ).filter (fun W => ¬ U ⊆ W), a W =
+      ∑ U ∈ B, ∑ W ∈ (powersetCard k univ).filter (fun W => ¬ U ⊆ W), b W := by
+    rw [split_sum, split_sum]
+    refine flag_sum p hσ hAB _ _ fun U z _ => ?_
+    refine avoid_sum p hab k z _ _ fun W => ?_
+    rw [← Finset.image_sdiff _ _ (p z).injective, card_image_of_injective _ (p z).injective]
+  have htot := kelly_total p hσ hab hk
+  have hs : ∀ (C : Finset (Finset V)) (e : Finset V → ℚ),
+      ∑ U ∈ C, ∑ W ∈ (powersetCard k univ).filter (fun W => U ⊆ W), e W
+      + ∑ U ∈ C, ∑ W ∈ (powersetCard k univ).filter (fun W => ¬ U ⊆ W), e W
+      = C.card * ∑ W ∈ powersetCard k (univ : Finset V), e W := by
+    intro C e
+    rw [← Finset.sum_add_distrib]
+    simp_rw [Finset.sum_filter_add_sum_filter_not]
+    simp
+  have e1 := hs A a
+  have e2 := hs B b
+  rw [hcard, htot] at e1
+  linarith
+
+/-- The case `k = m`: the family itself. -/
+theorem local_kelly_self (p : V → Equiv.Perm V) (hσ : Function.Injective fun z => p z z)
+    {a b : Finset V → ℚ} (hab : Transports p a b) {m : ℕ} (hk : m < Fintype.card V) (hm : 0 < m)
+    {A B : Finset (Finset V)} (hAB : Closed p A B)
+    (hA : ∀ U ∈ A, U.card = m) (hB : ∀ W ∈ B, W.card = m) :
+    ∑ U ∈ A, a U = ∑ W ∈ B, b W := by
+  have h := local_kelly p hσ hab hk hm hAB hA hB
+  have e : ∀ U : Finset V, U.card = m →
+      (powersetCard m univ).filter (fun W => U ⊆ W) = {U} := by
+    intro U hU
+    ext W
+    simp only [mem_filter, mem_powersetCard_univ, mem_singleton]
+    constructor
+    · rintro ⟨h1, h2⟩; exact (Finset.eq_of_subset_of_card_le h2 (by omega)).symm
+    · rintro rfl; exact ⟨hU, subset_rfl⟩
+  have h1 : ∑ U ∈ A, ∑ W ∈ (powersetCard m univ).filter (fun W => U ⊆ W), a W = ∑ U ∈ A, a U :=
+    Finset.sum_congr rfl (fun U hU => by rw [e U (hA U hU), sum_singleton])
+  have h2 : ∑ U ∈ B, ∑ W ∈ (powersetCard m univ).filter (fun W => U ⊆ W), b W = ∑ U ∈ B, b U :=
+    Finset.sum_congr rfl (fun U hU => by rw [e U (hB U hU), sum_singleton])
+  rw [← h1, ← h2]; exact h
+
+/-! ### Graphs -/
+
+/-- `p z` is an isomorphism of cards `G - z → K - p z z`. -/
+def CardSystem (G K : SimpleGraph V) (p : V → Equiv.Perm V) : Prop :=
+  ∀ z x y, x ≠ z → y ≠ z → (G.Adj x y ↔ K.Adj (p z x) (p z y))
+
+open Classical in
+/-- `(-1)` to the number of edges inside `U`. -/
+noncomputable def sg (G : SimpleGraph V) (U : Finset V) : ℚ :=
+  ∏ e ∈ U.sym2, if e ∈ G.edgeSet then -1 else 1
+
+lemma sg_transports {G K : SimpleGraph V} {p : V → Equiv.Perm V} (h : CardSystem G K p) :
+    Transports p (sg G) (sg K) := by
+  classical
+  intro z W hz
+  unfold sg
+  rw [Finset.sym2_image, Finset.prod_image]
+  · refine Finset.prod_congr rfl fun e he => ?_
+    induction e using Sym2.ind with
+    | _ x y =>
+      rw [Finset.mk_mem_sym2_iff] at he
+      have := h z x y (fun h => hz (h ▸ he.1)) (fun h => hz (h ▸ he.2))
+      simp [this]
+  · intro x _ y _ hxy
+    exact Sym2.map.injective (p z).injective hxy
+
+/-- **Parity trap.** No system of card maps keeps a non-empty family of proper `m`-sets on which
+`G` has an even (odd) and `K` an odd (even) number of edges. -/
+theorem parity_trap {G K : SimpleGraph V} {p : V → Equiv.Perm V} (h : CardSystem G K p)
+    (hσ : Function.Injective fun z => p z z) {m : ℕ} (hk : m < Fintype.card V) (hm : 0 < m)
+    {A B : Finset (Finset V)} (hAB : Closed p A B)
+    (hA : ∀ U ∈ A, U.card = m) (hB : ∀ W ∈ B, W.card = m) (hne : A.Nonempty)
+    {c : ℚ} (hc : c ≠ 0) (hGA : ∀ U ∈ A, sg G U = c) (hKB : ∀ W ∈ B, sg K W = -c) : False := by
+  have e := local_kelly_self p hσ (sg_transports h) hk hm hAB hA hB
+  rw [Finset.sum_congr rfl hGA, Finset.sum_congr rfl hKB] at e
+  simp only [sum_const, nsmul_eq_mul] at e
+  have h1 : (0 : ℚ) < A.card := by exact_mod_cast hne.card_pos
+  have h2 : (0 : ℚ) ≤ B.card := by positivity
+  have h3 : ((A.card : ℚ) + B.card) * c = 0 := by linarith
+  rcases mul_eq_zero.1 h3 with h | h
+  · linarith
+  · exact hc h
+
+/-- **Loop trap.** `Z` is a set of `m` vertex pairs `{z, τ z}`; `A` is the family of its transversals.
+If the card map of every hole of `Z` keeps `Z` minus the pair of the hole and its pairs (nothing is
+assumed about the widow `τ z`), then `G` and `K` cannot have opposite constant parity on `A`. -/
+theorem loop_trap {G K : SimpleGraph V} {p : V → Equiv.Perm V} (h : CardSystem G K p)
+    (hσ : ∀ z, p z z = z) (τ : V → V) (Z : Finset V) {m : ℕ} (hk : m < Fintype.card V)
+    (hm : 0 < m) (A : Finset (Finset V))
+    (hAdef : ∀ U, U ∈ A ↔ U ⊆ Z ∧ U.card = m ∧ ∀ x ∈ U, τ x ∉ U)
+    (hkeep : ∀ z ∈ Z, ∀ x ∈ Z, x ≠ z → x ≠ τ z →
+      p z x ∈ Z ∧ p z x ≠ τ z ∧ p z (τ x) = τ (p z x))
+    (hkeep' : ∀ z ∈ Z, ∀ x ∈ Z, x ≠ z → x ≠ τ z →
+      (p z).symm x ∈ Z ∧ (p z).symm x ≠ τ z ∧ (p z).symm (τ x) = τ ((p z).symm x))
+    (hne : A.Nonempty)
+    {c : ℚ} (hc : c ≠ 0) (hGA : ∀ U ∈ A, sg G U = c) (hKB : ∀ W ∈ A, sg K W = -c) : False := by
+  have main : ∀ (q : V → Equiv.Perm V), (∀ z, q z z = z) →
+      (∀ z ∈ Z, ∀ x ∈ Z, x ≠ z → x ≠ τ z →
+        q z x ∈ Z ∧ q z x ≠ τ z ∧ q z (τ x) = τ (q z x)) →
+      ∀ U ∈ A, ∀ z ∈ U, U.image (q z) ∈ A := by
+    intro q hq hk' U hU z hz
+    rw [hAdef] at hU ⊢
+    obtain ⟨h1, h2, h3⟩ := hU
+    have hne' : ∀ x ∈ U, x ≠ τ z := fun x hx he => h3 z hz (he ▸ hx)
+    refine ⟨?_, by rw [card_image_of_injective _ (q z).injective, h2], ?_⟩
+    · intro y hy
+      obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 hy
+      by_cases hxz : x = z
+      · rw [hxz, hq]; exact h1 hz
+      · exact (hk' z (h1 hz) x (h1 hx) hxz (hne' x hx)).1
+    · intro y hy hy'
+      obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 hy
+      obtain ⟨x', hx', he⟩ := Finset.mem_image.1 hy'
+      by_cases hxz : x = z
+      · rw [hxz, hq] at he
+        by_cases hx'z : x' = z
+        · rw [hx'z, hq] at he
+          exact h3 z hz (he ▸ hz)
+        · exact (hk' z (h1 hz) x' (h1 hx') hx'z (hne' x' hx')).2.1 he
+      · have := (hk' z (h1 hz) x (h1 hx) hxz (hne' x hx)).2.2
+        rw [← this] at he
+        have := (q z).injective he
+        exact h3 x hx (this ▸ hx')
+  refine parity_trap h (fun x y hxy => by simpa [hσ] using hxy) hk hm (A := A) (B := A)
+    ⟨main p hσ hkeep, ?_⟩ (fun U hU => ((hAdef U).1 hU).2.1) (fun U hU => ((hAdef U).1 hU).2.1)
+    hne hc hGA hKB
+  intro W hW z hz
+  rw [hσ] at hz
+  exact main (fun z => (p z).symm) (fun z => by rw [Equiv.symm_apply_eq, hσ]) hkeep' W hW z hz
+
+/-- **Labelled trap.** A finite family of labelled graphs with equal signed `m`-counts admits no moves
+`s u` (`u ∈ U`), each changing only the star of `u` and always the parity inside `U`. No move has to
+commute with another. -/
+theorem labelled_trap {ι : Type*} [Fintype ι] [Nonempty ι] (H : ι → SimpleGraph V) (U : Finset V)
+    (s : V → ι → ι) (hs : ∀ u ∈ U, Function.Involutive (s u))
+    (hstar : ∀ u ∈ U, ∀ i x y, x ≠ u → y ≠ u → ((H (s u i)).Adj x y ↔ (H i).Adj x y))
+    (hflip : ∀ u ∈ U, ∀ i, sg (H (s u i)) U = - sg (H i) U) (hU : U.Nonempty)
+    (N : ℚ) (hN : ∀ i, ∑ W ∈ powersetCard U.card (univ : Finset V), sg (H i) W = N) : False := by
+  classical
+  have hsq : ∀ i, sg (H i) U * sg (H i) U = 1 := by
+    intro i
+    unfold sg
+    rw [← Finset.prod_mul_distrib]
+    exact Finset.prod_eq_one fun e _ => by split_ifs <;> norm_num
+  have anti : ∀ u ∈ U, ∀ g : ι → ℚ, (∀ i, g (s u i) = - g i) → ∑ i, g i = 0 := by
+    intro u hu g hg
+    have h1 := Equiv.sum_comp (hs u hu).toPerm g
+    simp only [Function.Involutive.coe_toPerm, hg, Finset.sum_neg_distrib] at h1
+    linarith
+  have h0 : ∑ i, ∑ W ∈ powersetCard U.card (univ : Finset V), sg (H i) U * sg (H i) W = 0 := by
+    simp_rw [← Finset.mul_sum, hN, ← Finset.sum_mul]
+    obtain ⟨u, hu⟩ := hU
+    rw [anti u hu _ (hflip u hu), zero_mul]
+  rw [Finset.sum_comm, Finset.sum_eq_single_of_mem U (mem_powersetCard_univ.2 rfl)] at h0
+  · simp only [hsq, sum_const, card_univ, nsmul_eq_mul, mul_one] at h0
+    exact Fintype.card_ne_zero (by exact_mod_cast h0)
+  · intro W hW hWU
+    obtain ⟨u, hu, huW⟩ : ∃ u ∈ U, u ∉ W := by
+      by_contra hcon
+      push Not at hcon
+      exact hWU (Finset.eq_of_subset_of_card_le hcon (mem_powersetCard_univ.1 hW).le).symm
+    refine anti u hu _ fun i => ?_
+    have : sg (H (s u i)) W = sg (H i) W := by
+      unfold sg
+      refine Finset.prod_congr rfl fun e he => ?_
+      induction e using Sym2.ind with
+      | _ x y =>
+        rw [Finset.mk_mem_sym2_iff] at he
+        have := hstar u hu i x y (fun h => huW (h ▸ he.1)) (fun h => huW (h ▸ he.2))
+        simp [this]
+    rw [this, hflip u hu]; ring
+
+/-- `A` is the family of transversals of the pair set `Z`. -/
+def Transv (τ : V → V) (Z : Finset V) (m : ℕ) (A : Finset (Finset V)) : Prop :=
+  ∀ U, U ∈ A ↔ U ⊆ Z ∧ U.card = m ∧ ∀ x ∈ U, τ x ∉ U
+
+/-- `q` keeps the pairs of `Z` other than the pair of the hole `z`. The widow `τ z` is free. -/
+def Keeps (τ : V → V) (Z : Finset V) (z : V) (q : Equiv.Perm V) : Prop :=
+  ∀ x ∈ Z, x ≠ z → x ≠ τ z → q x ∈ Z ∧ q x ≠ τ z ∧ q (τ x) = τ (q x)
+
+/-- One pinned card map cannot keep a parity-odd loop: the loop trap only speaks about unpinned maps. -/
+theorem pinned_not_keeps {G K : SimpleGraph V} (τ : V → V) (hτ : ∀ x, τ (τ x) = x)
+    (Z : Finset V) {m : ℕ} (A : Finset (Finset V)) (hA : Transv τ Z m A)
+    {c : ℚ} (hc : c ≠ 0) (hGA : ∀ U ∈ A, sg G U = c) (hKB : ∀ W ∈ A, sg K W = -c)
+    (U : Finset V) (hU : U ∈ A) (z : V) (hz : τ z ∈ U) (q : Equiv.Perm V) (hqz : q z = z)
+    (hq : ∀ x y, x ≠ z → y ≠ z → (G.Adj x y ↔ K.Adj (q x) (q y)))
+    (hpin : q (τ z) = τ z) (hkeep : Keeps τ Z z q) : False := by
+  obtain ⟨h1, h2, h3⟩ := (hA U).1 hU
+  have hzU : z ∉ U := by have := h3 _ hz; rwa [hτ] at this
+  have hW : U.image q ∈ A := by
+    rw [hA]
+    refine ⟨?_, by rw [card_image_of_injective _ q.injective, h2], ?_⟩
+    · intro y hy
+      obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 hy
+      by_cases hxz : x = τ z
+      · rw [hxz, hpin]; exact h1 hz
+      · exact (hkeep x (h1 hx) (fun h => hzU (h ▸ hx)) hxz).1
+    · intro y hy hy'
+      obtain ⟨x, hx, rfl⟩ := Finset.mem_image.1 hy
+      obtain ⟨x', hx', he⟩ := Finset.mem_image.1 hy'
+      by_cases hxz : x = τ z
+      · rw [hxz, hpin, hτ] at he
+        exact hzU ((q.injective (he.trans hqz.symm)) ▸ hx')
+      · rw [← (hkeep x (h1 hx) (fun h => hzU (h ▸ hx)) hxz).2.2] at he
+        exact h3 x hx ((q.injective he) ▸ hx')
+  have : sg G U = sg K (U.image q) := by
+    classical
+    unfold sg
+    rw [Finset.sym2_image, Finset.prod_image (fun x _ y _ hxy => Sym2.map.injective q.injective hxy)]
+    refine Finset.prod_congr rfl fun e he => ?_
+    induction e using Sym2.ind with
+    | _ x y =>
+      rw [Finset.mk_mem_sym2_iff] at he
+      have := hq x y (fun h => hzU (h ▸ he.1)) (fun h => hzU (h ▸ he.2))
+      simp [this]
+  rw [hGA U hU, hKB _ hW] at this
+  exact hc (by linarith)
+
+/-- The span of walk vectors and degree-class indicators is the whole space of `τ`-invariant vectors
+(rational form of H1, containment used only through this definition). -/
+def H1Q (G : SimpleGraph V) (τ : V → V) : Prop := by
+  classical
+  exact (∀ x, τ (τ x) = x) ∧ (∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧
+    ∀ w : V → ℚ, (∀ x, w (τ x) = w x) →
+      w ∈ Submodule.span ℚ (Set.range (fun k : ℕ => (G.adjMatrix ℚ ^ k).mulVec 1) ∪
+        Set.range (fun d : ℕ => fun x => if G.degree x = d then (1 : ℚ) else 0))
+
+/-- **Candidate, truth unknown (statement only).** Under H1, on an odd loop `Z`: if no card map at the
+hole `z` is pinned, some card map at `z` keeps the loop off the pair of `z`, in both directions. The hole must have a
+matching neighbour inside `Z`; without that clause the r88 witness TC contradicts it (script). -/
+def ExoticKeeps : Prop :=
+  ∀ (n : ℕ) (G K : SimpleGraph (Fin n)) (τ : Fin n → Fin n), H1Q G τ →
+    (∀ x y, K.Adj (τ x) (τ y) ↔ K.Adj x y) →
+    ∀ (Z : Finset (Fin n)) (m : ℕ) (A : Finset (Finset (Fin n))), Transv τ Z m A → 0 < m →
+      (∀ x ∈ Z, τ x ∈ Z ∧ τ x ≠ x) →
+      ∀ c : ℚ, c ≠ 0 → (∀ U ∈ A, sg G U = c) → (∀ W ∈ A, sg K W = -c) →
+      ∀ z ∈ Z, (∃ x ∈ Z, x ≠ z ∧ x ≠ τ z ∧ ¬ (G.Adj z x ↔ G.Adj z (τ x))) →
+        (∃ q : Equiv.Perm (Fin n), q z = z ∧
+          ∀ x y, x ≠ z → y ≠ z → (G.Adj x y ↔ K.Adj (q x) (q y))) →
+        (∀ q : Equiv.Perm (Fin n), q z = z →
+          (∀ x y, x ≠ z → y ≠ z → (G.Adj x y ↔ K.Adj (q x) (q y))) → q (τ z) ≠ τ z) →
+        ∃ q : Equiv.Perm (Fin n), q z = z ∧
+          (∀ x y, x ≠ z → y ≠ z → (G.Adj x y ↔ K.Adj (q x) (q y))) ∧
+          Keeps τ Z z q ∧ Keeps τ Z z q.symm
+
+/-- Consumer: with `ExoticKeeps`, every odd loop (`m < n`) of an aligned hypomorphic pair has a hole with a pinned card map. -/
+theorem pinned_hole_of_exoticKeeps (hE : ExoticKeeps) {n : ℕ} {G K : SimpleGraph (Fin n)}
+    {τ : Fin n → Fin n} (h1 : H1Q G τ) (hK : ∀ x y, K.Adj (τ x) (τ y) ↔ K.Adj x y)
+    (p : Fin n → Equiv.Perm (Fin n)) (h : CardSystem G K p) (hσ : ∀ z, p z z = z)
+    (Z : Finset (Fin n)) {m : ℕ} (hk : m < n) (hm : 0 < m) (A : Finset (Finset (Fin n)))
+    (hA : Transv τ Z m A) (hne : A.Nonempty) (hZ : ∀ x ∈ Z, τ x ∈ Z ∧ τ x ≠ x)
+    (hM : ∀ z ∈ Z, ∃ x ∈ Z, x ≠ z ∧ x ≠ τ z ∧ ¬ (G.Adj z x ↔ G.Adj z (τ x)))
+    {c : ℚ} (hc : c ≠ 0) (hGA : ∀ U ∈ A, sg G U = c) (hKB : ∀ W ∈ A, sg K W = -c) :
+    ∃ z ∈ Z, ∃ q : Equiv.Perm (Fin n), q z = z ∧
+      (∀ x y, x ≠ z → y ≠ z → (G.Adj x y ↔ K.Adj (q x) (q y))) ∧ q (τ z) = τ z := by
+  classical
+  by_contra hcon
+  push Not at hcon
+  have hex : ∀ z, ∃ q : Equiv.Perm (Fin n), q z = z ∧
+      (∀ x y, x ≠ z → y ≠ z → (G.Adj x y ↔ K.Adj (q x) (q y))) ∧
+      (z ∈ Z → Keeps τ Z z q ∧ Keeps τ Z z q.symm) := by
+    intro z
+    by_cases hz : z ∈ Z
+    · obtain ⟨q, a1, a2, a3⟩ := hE n G K τ h1 hK Z m A hA hm hZ c hc hGA hKB z hz (hM z hz)
+        ⟨p z, hσ z, h z⟩ (hcon z hz)
+      exact ⟨q, a1, a2, fun _ => a3⟩
+    · exact ⟨p z, hσ z, h z, fun h => absurd h hz⟩
+  choose r hr1 hr2 hr3 using hex
+  exact loop_trap (G := G) (K := K) (p := r) hr2 hr1 τ Z (by simpa using hk) hm A hA
+    (fun z hz => (hr3 z hz).1) (fun z hz => (hr3 z hz).2) hne hc hGA hKB
+
+end R89System
+#print axioms R89System.local_kelly
+#print axioms R89System.loop_trap
+#print axioms R89System.labelled_trap
+#print axioms R89System.parity_trap
+#print axioms R89System.pinned_not_keeps
+#print axioms R89System.pinned_hole_of_exoticKeeps

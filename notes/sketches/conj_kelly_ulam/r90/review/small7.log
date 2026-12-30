@@ -1,0 +1,9 @@
+borg schedule: J3222 queued 2 CPU 1024 MiB
+borg schedule: J3222 running 2 CPU 1024 MiB backend="affinity"
+n 3 corank2 2 DWC1 0 WR 2 either 2 neither 0 []
+n 4 corank2 5 DWC1 0 WR 4 either 4 neither 1 ['Ck']
+n 5 corank2 13 DWC1 0 WR 11 either 11 neither 2 ['Dh_', 'Dlc']
+n 6 corank2 40 DWC1 4 WR 40 either 40 neither 0 []
+n 7 corank2 246 DWC1 44 WR 246 either 246 neither 0 []
+borg schedule: J3222 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J3222 finished status=0 wall_ms=951

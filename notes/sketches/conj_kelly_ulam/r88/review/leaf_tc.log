@@ -1,0 +1,27 @@
+borg schedule: J3084 queued 2 CPU 1024 MiB
+borg schedule: J3084 running 2 CPU 1024 MiB backend="affinity"
+pair cards 325 types 114
+half-pure conjunct violated at degrees [5, 8, 9, 11, 13, 14, 18] (class True => off leaf)
+PR form1 pair ('a', 'b') form2 ('a', 'b')
+moved part tau-rigid True M connected False fixed 2 moved 24
+quotient rigid after deleting orbit: ['a', 'b', 'r1', 'r2', 'r3', 'r4', 'y1al', 'y1be', 'y1ga', 'y2al', 'y2be', 'y2ga', 'x1', 'x2']
+  hole a widow removal-unique True odd inverted kappa 1 only id True parity ok True -> pinned class
+  hole b widow removal-unique True odd inverted kappa 1 only id True parity ok True -> pinned class
+  hole r1 widow removal-unique True odd inverted kappa 1 only id True parity ok True -> pinned class
+  hole r2 widow removal-unique True odd inverted kappa 1 only id True parity ok True -> pinned class
+  hole r3 widow removal-unique True odd inverted kappa 1 only id True parity ok True -> pinned class
+  hole r4 widow removal-unique True odd inverted kappa 1 only id True parity ok True -> pinned class
+  hole y1al widow removal-unique True odd inverted kappa 1 only id True parity ok True -> pinned class
+  hole y1be widow removal-unique True odd inverted kappa 1 only id True parity ok True -> pinned class
+  hole y1ga widow removal-unique False odd inverted kappa 1 only id True parity ok True 
+  hole y2al widow removal-unique True odd inverted kappa 1 only id True parity ok True -> pinned class
+  hole y2be widow removal-unique True odd inverted kappa 1 only id True parity ok True -> pinned class
+  hole y2ga widow removal-unique False odd inverted kappa 1 only id True parity ok True 
+  q-class: fixed x1 -> off leaf
+  q-class: fixed x2 -> off leaf
+first tied noncut Q [('r1', 'a'), ('r2', 'a')] cards not fractionally iso at ['a', "a'", 'b', "b'", 'r1', "r1'", 'r2', "r2'", 'r3', "r3'", 'r4', "r4'"]
+edges of M 8 tied noncut Q 64 of them fractionally blind everywhere 0
+witness Q: cards NOT fractionally isomorphic at ['a', "a'", 'b', "b'", 'r1', "r1'", 'r2', "r2'", 'r3', "r3'", 'r4', "r4'"]
+M: pairs 12 edges 8 cycles 6 Q-odd cycles (len,sign): {(4, 1): 2, (4, -1): 2}
+borg schedule: J3084 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J3084 finished status=0 wall_ms=9068

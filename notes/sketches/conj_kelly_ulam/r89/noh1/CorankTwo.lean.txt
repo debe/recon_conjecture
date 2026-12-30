@@ -1,0 +1,240 @@
+import Mathlib
+import Recon.Basic
+
+namespace Recon.Scratch.R89N
+
+open SimpleGraph
+
+/-- Walk span over the rationals. -/
+noncomputable def walkSpan {n : ℕ} (G : SimpleGraph (Fin n)) : Submodule ℚ (Fin n → ℚ) := by
+  classical
+  exact Submodule.span ℚ (Set.range fun k : ℕ => (G.adjMatrix ℚ ^ k).mulVec (fun _ => 1))
+
+/-- Walk corank exactly two. -/
+def CorankTwo (n : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
+  Module.finrank ℚ (walkSpan G) + 2 = n
+
+/-- The two graphs differ by the switch `a bᵀ + b aᵀ`. -/
+def BiSwitch {V : Type*} (G K : SimpleGraph V) (a b : V → ℤ) : Prop :=
+  (∀ v, a v = 0 ∨ a v = 1 ∨ a v = -1) ∧ (∀ v, b v = 0 ∨ b v = 1 ∨ b v = -1) ∧
+  (∀ v, a v = 0 ∨ b v = 0) ∧
+  (∀ v w, a v * b w + b v * a w = 0 → (K.Adj v w ↔ G.Adj v w)) ∧
+  (∀ v w, a v * b w + b v * a w ≠ 0 →
+    (G.Adj v w ↔ a v * b w + b v * a w = -1) ∧ (K.Adj v w ↔ a v * b w + b v * a w = 1))
+
+/-- `f` is a card map from `G - x` to `K - x`. -/
+def IsCardMap {n : ℕ} (G K : SimpleGraph (Fin n)) (x : Fin n) (f : Equiv.Perm (Fin n)) : Prop :=
+  f x = x ∧ ∀ v w, v ≠ x → w ≠ x → (K.Adj (f v) (f w) ↔ G.Adj v w)
+
+/-- FIRST OBLIGATION (statement only). -/
+def CorankTwoCardMaps : Prop :=
+  ∀ (n : ℕ), 3 ≤ n → ∀ G K : SimpleGraph (Fin n), CorankTwo n G →
+    (∀ x, Nonempty (Recon.card G x ≃g Recon.card K x)) → K ≠ G →
+    ∃ a b : Fin n → ℤ, BiSwitch G K a b ∧
+      ∀ x, a x ≠ 0 → 3 ≤ {v | b v = 1}.ncard → ∀ f, IsCardMap G K x f →
+        (∀ v, f (f v) = v) ∧ (∀ v, b (f v) = - b v) ∧ (∀ v, v ≠ x → a (f v) = a v)
+
+/-- TARGET (statement only). -/
+def CorankTwoReconstructible : Prop := Recon.ClassReconstructible CorankTwo
+
+/-- Consumer shape: removing the corank-two part from any class. -/
+theorem split_corankTwo (h : CorankTwoReconstructible) (C : ∀ n : ℕ, SimpleGraph (Fin n) → Prop)
+    (h' : Recon.ClassReconstructible fun n G => C n G ∧ ¬ CorankTwo n G) :
+    Recon.ClassReconstructible C := by
+  intro n hn G hG
+  by_cases hc : CorankTwo n G
+  · exact h n hn G hc
+  · exact h' n hn G ⟨hG, hc⟩
+
+/-- Integrality step: if the reflection in `b` (norm `2q`, `q ≥ 3`) inverts the permutation `P`,
+then `P` is an involution and keeps `b` up to one global sign. -/
+theorem involution_of_reflection {V : Type*} [DecidableEq V] (P : Equiv.Perm V) (b : V → ℤ) (q : ℤ)
+    (hq : 3 ≤ q) (hb : ∀ v, b v = 0 ∨ b v = 1 ∨ b v = -1)
+    (h : ∀ i j, q * ((if P (P i) = j then 1 else 0) - (if i = j then 1 else 0))
+      = b (P i) * b (P.symm j) - b i * b j) :
+    (∀ i, P (P i) = i) ∧ ((∀ i, b (P i) = b i) ∨ (∀ i, b (P i) = - b i)) := by
+  have h1 : ∀ i, P (P i) = i := by
+    intro i
+    by_contra hne
+    have := h i (P (P i))
+    rw [if_pos rfl, if_neg (fun e => hne e.symm)] at this
+    rcases hb (P i) with e1 | e1 | e1 <;> rcases hb (P.symm (P (P i))) with e2 | e2 | e2 <;>
+      rcases hb i with e3 | e3 | e3 <;> rcases hb (P (P i)) with e4 | e4 | e4 <;>
+      rw [e1, e2, e3, e4] at this <;> omega
+  refine ⟨h1, ?_⟩
+  have h2 : ∀ i j, b (P i) * b (P j) = b i * b j := by
+    intro i j
+    have := h i j
+    rw [h1 i, sub_self, mul_zero] at this
+    have e : P.symm j = P j := by rw [Equiv.symm_apply_eq, h1]
+    rw [e] at this
+    linarith
+  by_cases h0 : ∀ i, b i = 0
+  · left; intro i; rw [h0, h0]
+  · push Not at h0
+    obtain ⟨i, hi⟩ := h0
+    have hii := h2 i i
+    rcases hb i with e | e | e
+    · exact absurd e hi
+    · rcases hb (P i) with e' | e' | e'
+      · rw [e, e'] at hii; norm_num at hii
+      · left; intro j; have := h2 i j; rw [e, e'] at this; linarith
+      · right; intro j; have := h2 i j; rw [e, e'] at this; linarith
+    · rcases hb (P i) with e' | e' | e'
+      · rw [e, e'] at hii; norm_num at hii
+      · right; intro j; have := h2 i j; rw [e, e'] at this; linarith
+      · left; intro j; have := h2 i j; rw [e, e'] at this; linarith
+
+/-- Glue step: a flip of `b` fixing every vertex outside the support of `b` and keeping `G` off the
+support of `a` is an isomorphism `G → K`. -/
+theorem iso_of_flip {V : Type*} (G K : SimpleGraph V) (a b : V → ℤ) (hs : BiSwitch G K a b)
+    (g : Equiv.Perm V) (hfix : ∀ v, b v = 0 → g v = v) (hflip : ∀ v, b (g v) = - b v)
+    (hG : ∀ v w, a v = 0 → a w = 0 → (G.Adj (g v) (g w) ↔ G.Adj v w)) : Nonempty (G ≃g K) := by
+  obtain ⟨-, -, hd, hs0, hs1⟩ := hs
+  have ha : ∀ v, a (g v) = a v := by
+    intro v
+    rcases eq_or_ne (b v) 0 with e | e
+    · rw [hfix v e]
+    · have e1 : a v = 0 := (hd v).resolve_right e
+      have e2 : b (g v) ≠ 0 := by rw [hflip]; simpa using e
+      rw [(hd (g v)).resolve_right e2, e1]
+  refine ⟨⟨g, ?_⟩⟩
+  intro v w
+  change K.Adj (g v) (g w) ↔ G.Adj v w
+  have hneg : a (g v) * b (g w) + b (g v) * a (g w) = -(a v * b w + b v * a w) := by
+    rw [ha, ha, hflip, hflip]; ring
+  by_cases h : a v * b w + b v * a w = 0
+  · rw [hs0 _ _ (by rw [hneg, h, neg_zero])]
+    by_cases hv : a v = 0
+    · by_cases hw : a w = 0
+      · exact hG v w hv hw
+      · have hbw : b w = 0 := (hd w).resolve_left hw
+        have hbv : b v = 0 := by
+          rw [hv, hbw] at h
+          simpa [hw] using h
+        rw [hfix v hbv, hfix w hbw]
+    · have hbv : b v = 0 := (hd v).resolve_left hv
+      have hbw : b w = 0 := by
+        rw [hbv] at h
+        simpa [hv] using h
+      rw [hfix v hbv, hfix w hbw]
+  · rw [(hs1 v w h).1, (hs1 _ _ (by rw [hneg]; exact neg_ne_zero.mpr h)).2, hneg]
+    constructor <;> intro e <;> linarith
+
+/-- Consumer of the first obligation: if the hub `R` (off both supports) has no symmetry, one card
+map at a vertex of the support of `a` gives `G ≅ K`. -/
+theorem iso_of_rigid_hub {n : ℕ} (G K : SimpleGraph (Fin n)) (a b : Fin n → ℤ)
+    (hs : BiSwitch G K a b) (x : Fin n) (hx : a x ≠ 0) (f : Equiv.Perm (Fin n))
+    (hf : IsCardMap G K x f) (hflip : ∀ v, b (f v) = - b v) (hkeep : ∀ v, v ≠ x → a (f v) = a v)
+    (hrigid : ∀ e : Equiv.Perm (Fin n),
+      (∀ v, (a (e v) = 0 ∧ b (e v) = 0) ↔ (a v = 0 ∧ b v = 0)) →
+      (∀ v w, a v = 0 → b v = 0 → a w = 0 → b w = 0 → (G.Adj (e v) (e w) ↔ G.Adj v w)) →
+      ∀ v, a v = 0 → b v = 0 → e v = v) : Nonempty (G ≃g K) := by
+  classical
+  have ha : ∀ v, a (f v) = a v := by
+    intro v
+    by_cases e : v = x
+    · rw [e, hf.1]
+    · exact hkeep v e
+  have hGf : ∀ v w, a v = 0 → a w = 0 → (G.Adj (f v) (f w) ↔ G.Adj v w) := by
+    intro v w hv hw
+    have h1 : v ≠ x := fun e => hx (e ▸ hv)
+    have h2 : w ≠ x := fun e => hx (e ▸ hw)
+    rw [← hf.2 v w h1 h2]
+    exact (hs.2.2.2.1 _ _ (by rw [ha, ha, hv, hw]; ring)).symm
+  have hR : ∀ v, a v = 0 → b v = 0 → f v = v := by
+    apply hrigid f
+    · intro v; rw [ha, hflip, neg_eq_zero]
+    · intro v w h1 _ h2 _; exact hGf v w h1 h2
+  have hbne : ∀ v, b v ≠ 0 ↔ b (f v) ≠ 0 := by intro v; rw [hflip]; simp
+  -- `f` on the support of `b`, identity elsewhere
+  let g : Equiv.Perm (Fin n) := (f.subtypePerm (p := fun v => b v ≠ 0) (fun v => (hbne v).symm)).ofSubtype
+  have g1 : ∀ v, b v ≠ 0 → g v = f v := by
+    intro v hv
+    exact Equiv.Perm.ofSubtype_apply_of_mem (p := fun v => b v ≠ 0) _ hv
+  have g0 : ∀ v, b v = 0 → g v = v := by
+    intro v hv
+    exact Equiv.Perm.ofSubtype_apply_of_not_mem (p := fun v => b v ≠ 0) _ (by simpa using hv)
+  have gf : ∀ v, a v = 0 → g v = f v := by
+    intro v hv
+    by_cases h : b v = 0
+    · rw [g0 v h, hR v hv h]
+    · exact g1 v h
+  refine iso_of_flip G K a b hs g g0 ?_ ?_
+  · intro v
+    by_cases h : b v = 0
+    · rw [g0 v h, h, neg_zero]
+    · rw [g1 v h, hflip]
+  · intro v w hv hw
+    rw [gf v hv, gf w hw]
+    exact hGf v w hv hw
+
+/-- Commutant step, any corank: an orthogonal matrix commuting with the symmetric `T` and fixing
+one of two jointly cyclic vectors is a symmetric involution. -/
+theorem commutant_involution {m : ℕ} (T C : Matrix (Fin m) (Fin m) ℚ) (u v : Fin m → ℚ)
+    (hT : T.transpose = T) (hC : C * T = T * C) (ho : C.transpose * C = 1) (hu : C.mulVec u = u)
+    (hcyc : ∀ d : Fin m → ℚ, (∀ k : ℕ, d ⬝ᵥ (T ^ k).mulVec u = 0) →
+      (∀ k : ℕ, d ⬝ᵥ (T ^ k).mulVec v = 0) → d = 0) :
+    C.transpose = C ∧ C * C = 1 := by
+  have hC' : C.transpose * T = T * C.transpose := by
+    have := congrArg Matrix.transpose hC
+    rw [Matrix.transpose_mul, Matrix.transpose_mul, hT] at this
+    exact this.symm
+  have hu' : C.transpose.mulVec u = u := by
+    conv_lhs => rw [← hu]
+    rw [Matrix.mulVec_mulVec, ho, Matrix.one_mulVec]
+  have hk : ∀ k : ℕ, C * T ^ k = T ^ k * C := fun k => ((show Commute C T from hC).pow_right k).eq
+  have hk' : ∀ k : ℕ, C.transpose * T ^ k = T ^ k * C.transpose :=
+    fun k => ((show Commute C.transpose T from hC').pow_right k).eq
+  have hTk : ∀ k : ℕ, (T ^ k).transpose = T ^ k := by
+    intro k; rw [Matrix.transpose_pow, hT]
+  -- the bilinear form `⟨C x, y⟩ = ⟨x, Cᵀ y⟩`
+  have adj : ∀ (M : Matrix (Fin m) (Fin m) ℚ) (x y : Fin m → ℚ),
+      M.mulVec x ⬝ᵥ y = x ⬝ᵥ M.transpose.mulVec y := by
+    intro M x y
+    rw [Matrix.mulVec_transpose, dotProduct_comm, Matrix.dotProduct_mulVec, dotProduct_comm]
+  have hv : C.mulVec v - C.transpose.mulVec v = 0 := by
+    apply hcyc
+    · intro k
+      rw [sub_dotProduct, adj, adj, Matrix.transpose_transpose, Matrix.mulVec_mulVec,
+        Matrix.mulVec_mulVec, hk, hk', ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hu, hu',
+        sub_self]
+    · intro k
+      rw [sub_dotProduct, adj, Matrix.mulVec_mulVec, hk', ← Matrix.mulVec_mulVec,
+        Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hTk, dotProduct_comm, sub_self]
+  have hsym : C.transpose = C := by
+    have key : ∀ x, C.mulVec x - C.transpose.mulVec x = 0 := by
+      intro x
+      apply hcyc
+      · intro k
+        rw [sub_dotProduct, adj, adj, Matrix.transpose_transpose, Matrix.mulVec_mulVec,
+          Matrix.mulVec_mulVec, hk, hk', ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hu, hu',
+          sub_self]
+      · intro k
+        rw [sub_dotProduct, adj, adj, Matrix.transpose_transpose, Matrix.mulVec_mulVec,
+          Matrix.mulVec_mulVec, hk, hk', ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+          sub_eq_zero.mp hv, sub_self]
+    ext i j
+    have := congrFun (sub_eq_zero.mp (key (Pi.single j 1))) i
+    simpa using this.symm
+  exact ⟨hsym, by rw [← ho, hsym]⟩
+
+/-- Example of a false variant guard: the hypotheses are satisfiable with `C ≠ 1`. -/
+example : ∃ (T C : Matrix (Fin 2) (Fin 2) ℚ) (u v : Fin 2 → ℚ), T.transpose = T ∧ C * T = T * C ∧
+    C.transpose * C = 1 ∧ C.mulVec u = u ∧ C ≠ 1 ∧
+    ∀ d : Fin 2 → ℚ, (∀ k : ℕ, d ⬝ᵥ (T ^ k).mulVec u = 0) →
+      (∀ k : ℕ, d ⬝ᵥ (T ^ k).mulVec v = 0) → d = 0 := by
+  refine ⟨0, !![1, 0; 0, -1], ![1, 0], ![0, 1], by simp, by simp, ?_, ?_, ?_, ?_⟩
+  · ext i j; fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply]
+  · ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct]
+  · intro h; have := congrFun (congrFun h 1) 1; norm_num at this
+  · intro d h1 h2
+    have a := h1 0; have b := h2 0
+    ext i; fin_cases i <;> simp_all [dotProduct]
+
+end Recon.Scratch.R89N
+
+#print axioms Recon.Scratch.R89N.iso_of_rigid_hub
+#print axioms Recon.Scratch.R89N.involution_of_reflection
+#print axioms Recon.Scratch.R89N.split_corankTwo
+#print axioms Recon.Scratch.R89N.commutant_involution

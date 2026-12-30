@@ -1,0 +1,8 @@
+n 56 edges 132 132 CR(G)=CR(K) True CR classes 6 K~G False
+cards with CR partner 56 of 56
+class port pair False size 4 isomorphic card of K at None
+class port pair True size 4 isomorphic card of K at None
+class inner pair False size 12 isomorphic card of K at None
+class m size 16 isomorphic card of K at None
+class m size 16 isomorphic card of K at None
+class port size 4 isomorphic card of K at ['port']

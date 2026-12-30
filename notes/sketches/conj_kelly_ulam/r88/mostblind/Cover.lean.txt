@@ -1,0 +1,483 @@
+import Mathlib
+import Recon.Basic
+
+/-!
+Round 88, line MOSTBLIND.  Local compiler artifact; NOT a checked result.
+
+What a blind hole of each mechanism costs, in the integer-H1 / `LocalTwist` vocabulary of rounds 41-87.
+
+* `orbitwise_of_iso`: under H1 an isomorphism from a local twist to `G` maps every vertex into its own
+  `τ`-orbit (the integer-H1 form of the first half of the checked `found_matching_twist_iso_cut`).
+* `fixed_blind_of_card_h1` (mechanism M1): if `x` is `τ`-fixed, the card at `x` is blind and `G` with `x`
+  isolated still has H1 for `τ`, then `K ≅ G`.  So M1 covers only fixed vertices whose deletion destroys H1.
+* `h1_no_invariant_eigvec`, `parent_survivor`: under H1 there is no `τ`-invariant integer eigenvector with
+  zero sum that is orthogonal to the degree classes; an eigenvector of a parent graph that vanishes at the
+  deleted vertex survives the deletion.  This is the spectral limit on symmetric parents.
+* `carrier_involutions_le_half`: in any group with a crossed homomorphism into an elementary abelian
+  2-group, the involutions with a prescribed non-zero value are at most half of the group (coset law).
+* `ThreeBlindDead` (candidate Prop, truth unknown) with its consumer `cycleBlindDeadAt_of_three`.
+-/
+
+namespace Recon.Scratch.R88Mostblind
+
+open SimpleGraph
+
+/-- Integral H1 for the involution `τ` (verbatim from the leaf statement; as in round 41). -/
+abbrev H1 {m : ℕ} (G : SimpleGraph (Fin m)) (τ : Fin m ≃ Fin m) : Prop :=
+  (∀ x : Fin m, τ (τ x) = x) ∧ (∀ x y : Fin m, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin m → ℤ, (∀ x : Fin m, w 0 x = 1) → (∀ (k : ℕ) (x : Fin m), w (k + 1) x = ∑ y : Fin m, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin m → ℤ, (∀ k : ℕ, ∑ x : Fin m, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin m, Set.indicator {y : Fin m | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin m, f (τ x) = -f x)
+
+/-- `K` is a local twist of `G` along `τ` (round 41; verbatim from round 84). -/
+abbrev LocalTwist {m : ℕ} (G K : SimpleGraph (Fin m)) (τ : Fin m ≃ Fin m) : Prop :=
+  ∀ a b, ((K.Adj a b ↔ G.Adj a b) ∧ (K.Adj a (τ b) ↔ G.Adj a (τ b))) ∨
+    ((K.Adj a b ↔ G.Adj a (τ b)) ∧ (K.Adj a (τ b) ↔ G.Adj a b))
+
+/-- The pair of `x` and the pair of `y` span a perfect matching (verbatim from round 84). -/
+def MatchBlock {n : ℕ} (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (x y : Fin n) : Prop :=
+  τ x ≠ x ∧ τ y ≠ y ∧ y ≠ x ∧ y ≠ τ x ∧ ¬ (G.Adj x y ↔ G.Adj x (τ y))
+
+variable {n : ℕ}
+
+/-- 0/1 adjacency over `ℤ`. -/
+noncomputable def ad (G : SimpleGraph (Fin n)) (x y : Fin n) : ℤ := by
+  classical exact if G.Adj x y then 1 else 0
+
+lemma ad_symm (G : SimpleGraph (Fin n)) (x y : Fin n) : ad G x y = ad G y x := by
+  classical
+  unfold ad
+  by_cases h : G.Adj x y
+  · rw [if_pos h, if_pos h.symm]
+  · rw [if_neg h, if_neg (fun h' => h h'.symm)]
+
+lemma ind_eq (G : SimpleGraph (Fin n)) (x : Fin n) (f : Fin n → ℤ) (y : Fin n) :
+    Set.indicator (G.neighborSet x) f y = ad G x y * f y := by
+  classical
+  unfold ad
+  by_cases h : G.Adj x y
+  · rw [Set.indicator_of_mem (by simpa using h), if_pos h, one_mul]
+  · rw [Set.indicator_of_notMem (by simpa using h), if_neg h, zero_mul]
+
+/-- The walk vectors of the H1 recursion. -/
+noncomputable def wv (G : SimpleGraph (Fin n)) : ℕ → Fin n → ℤ
+  | 0 => fun _ => 1
+  | (k + 1) => fun x => ∑ y : Fin n, Set.indicator (G.neighborSet x) (wv G k) y
+
+lemma wv_succ (G : SimpleGraph (Fin n)) (k : ℕ) (x : Fin n) :
+    wv G (k + 1) x = ∑ y : Fin n, ad G x y * wv G k y := by
+  show (∑ y : Fin n, Set.indicator (G.neighborSet x) (wv G k) y) = _
+  exact Finset.sum_congr rfl (fun y _ => ind_eq G x _ y)
+
+lemma ad_tau (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) (x y : Fin n) : ad G (τ x) (τ y) = ad G x y := by
+  classical
+  unfold ad
+  by_cases h : G.Adj x y
+  · rw [if_pos h, if_pos ((hG x y).2 h)]
+  · rw [if_neg h, if_neg (fun h' => h ((hG x y).1 h'))]
+
+/-- Walk vectors are `τ`-invariant. -/
+lemma wv_tau (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) (k : ℕ) (x : Fin n) : wv G k (τ x) = wv G k x := by
+  induction k generalizing x with
+  | zero => rfl
+  | succ k ih =>
+    rw [wv_succ, wv_succ, ← Equiv.sum_comp τ]
+    exact Finset.sum_congr rfl (fun y _ => by rw [ad_tau G τ hG, ih])
+
+/-- A local twist is invisible on `τ`-invariant functions. -/
+lemma twist_sum (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (hLT : LocalTwist G K τ)
+    (w : Fin n → ℤ) (hw : ∀ y, w (τ y) = w y) (x : Fin n) :
+    ∑ y : Fin n, ad K x y * w y = ∑ y : Fin n, ad G x y * w y := by
+  classical
+  have key : ∀ H : SimpleGraph (Fin n),
+      2 * ∑ y : Fin n, ad H x y * w y = ∑ y : Fin n, (ad H x y + ad H x (τ y)) * w y := by
+    intro H
+    have h2 : ∑ y : Fin n, ad H x (τ y) * w y = ∑ y : Fin n, ad H x y * w y := by
+      rw [← Equiv.sum_comp τ (fun y => ad H x y * w y)]
+      exact Finset.sum_congr rfl (fun y _ => by rw [hw])
+    rw [two_mul]
+    nth_rewrite 2 [← h2]
+    rw [← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl (fun y _ => by ring)
+  have hpt : ∀ y, ad K x y + ad K x (τ y) = ad G x y + ad G x (τ y) := by
+    intro y
+    unfold ad
+    rcases hLT x y with ⟨h1, h2⟩ | ⟨h1, h2⟩
+    · by_cases a : G.Adj x y <;> by_cases b : G.Adj x (τ y) <;>
+        simp [a, b, h1, h2]
+    · by_cases a : G.Adj x y <;> by_cases b : G.Adj x (τ y) <;>
+        simp [a, b, h1, h2, add_comm]
+  have : 2 * ∑ y : Fin n, ad K x y * w y = 2 * ∑ y : Fin n, ad G x y * w y := by
+    rw [key K, key G]
+    exact Finset.sum_congr rfl (fun y _ => by rw [hpt])
+  linarith
+
+/-- A local twist has the same walk vectors. -/
+lemma wv_twist (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) (hLT : LocalTwist G K τ) (k : ℕ) (x : Fin n) :
+    wv K k x = wv G k x := by
+  induction k generalizing x with
+  | zero => rfl
+  | succ k ih =>
+    rw [wv_succ, wv_succ]
+    have : ∑ y : Fin n, ad K x y * wv K k y = ∑ y : Fin n, ad K x y * wv G k y :=
+      Finset.sum_congr rfl (fun y _ => by rw [ih])
+    rw [this]
+    exact twist_sum G K τ hLT _ (wv_tau G τ hG k) x
+
+/-- An isomorphism transports walk vectors. -/
+lemma wv_iso (G K : SimpleGraph (Fin n)) (e : K ≃g G) (k : ℕ) (x : Fin n) :
+    wv K k x = wv G k (e x) := by
+  classical
+  induction k generalizing x with
+  | zero => rfl
+  | succ k ih =>
+    rw [wv_succ, wv_succ, ← Equiv.sum_comp e.toEquiv (fun y => ad G (e x) y * wv G k y)]
+    refine Finset.sum_congr rfl (fun y _ => ?_)
+    have : ad G (e x) (e y) = ad K x y := by
+      unfold ad
+      by_cases h : K.Adj x y
+      · rw [if_pos h, if_pos (e.map_rel_iff.2 h)]
+      · rw [if_neg h, if_neg (fun h' => h (e.map_rel_iff.1 h'))]
+    show ad K x y * wv K k y = ad G (e x) (e y) * wv G k (e y)
+    rw [this, ih]
+
+/-- `wv G 1` is the degree. -/
+lemma wv_one (G : SimpleGraph (Fin n)) (x : Fin n) : wv G 1 x = ((G.neighborSet x).ncard : ℤ) := by
+  classical
+  show (∑ y : Fin n, Set.indicator (G.neighborSet x) (fun _ => (1 : ℤ)) y) = _
+  rw [Set.ncard_eq_toFinset_card' (G.neighborSet x)]
+  simp only [Set.indicator_apply]
+  rw [Finset.sum_boole]
+  congr 2
+  ext y
+  simp
+
+lemma sum_delta (v : Fin n) (g : Fin n → ℤ) :
+    ∑ x : Fin n, (if x = v then (1 : ℤ) else 0) * g x = g v := by
+  classical
+  simp
+
+/-- Under H1 two vertices with the same walk profile lie in one `τ`-orbit. -/
+theorem same_profile_orbit (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (v u : Fin n) (hprof : ∀ k, wv G k v = wv G k u) : u = v ∨ u = τ v := by
+  classical
+  by_contra hne
+  have huv : u ≠ v := fun h => hne (Or.inl h)
+  have huτ : u ≠ τ v := fun h => hne (Or.inr h)
+  obtain ⟨_, _, h3⟩ := h1
+  obtain ⟨f, hf⟩ : ∃ f : Fin n → ℤ, ∀ y, f y = (if y = v then (1 : ℤ) else 0) - (if y = u then (1 : ℤ) else 0) :=
+    ⟨_, fun _ => rfl⟩
+  have hwalk : ∀ k : ℕ, ∑ x : Fin n, f x * wv G k x = 0 := by
+    intro k
+    have : ∑ x : Fin n, f x * wv G k x
+        = ∑ x : Fin n, (if x = v then (1 : ℤ) else 0) * wv G k x
+          - ∑ x : Fin n, (if x = u then (1 : ℤ) else 0) * wv G k x := by
+      rw [← Finset.sum_sub_distrib]
+      exact Finset.sum_congr rfl (fun x _ => by rw [hf]; ring)
+    rw [this, sum_delta, sum_delta, hprof k, sub_self]
+  have hdegeq : (G.neighborSet v).ncard = (G.neighborSet u).ncard := by
+    have := hprof 1
+    rw [wv_one, wv_one] at this
+    exact_mod_cast this
+  have hdeg : ∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0 := by
+    intro j
+    have hrw : ∀ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x
+        = (if x = v then (1 : ℤ) else 0) * (if (G.neighborSet x).ncard = j then (1 : ℤ) else 0)
+          - (if x = u then (1 : ℤ) else 0) * (if (G.neighborSet x).ncard = j then (1 : ℤ) else 0) := by
+      intro x
+      rw [Set.indicator_apply]
+      by_cases hx : (G.neighborSet x).ncard = j
+      · rw [if_pos (by simpa using hx), if_pos hx, hf]; ring
+      · rw [if_neg (by simpa using hx), if_neg hx]; ring
+    rw [Finset.sum_congr rfl (fun x _ => hrw x), Finset.sum_sub_distrib, sum_delta, sum_delta, hdegeq, sub_self]
+  have hanti := h3 (wv G) (fun _ => rfl) (fun _ _ => rfl) f hwalk hdeg v
+  have hfv : f v = 1 := by
+    rw [hf, if_pos rfl, if_neg (fun h => huv h.symm)]; ring
+  have hfτ : f (τ v) = (if τ v = v then (1 : ℤ) else 0) := by
+    rw [hf, if_neg (show ¬ τ v = u from fun h => huτ h.symm)]; ring
+  rw [hfv, hfτ] at hanti
+  by_cases hτv : τ v = v
+  · rw [if_pos hτv] at hanti; omega
+  · rw [if_neg hτv] at hanti; omega
+
+/-- **Orbitwise.**  Under H1 every isomorphism from a `τ`-invariant local twist to `G` maps each vertex
+into its own `τ`-orbit. -/
+theorem orbitwise_of_iso (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (hLT : LocalTwist G K τ) (e : K ≃g G) (v : Fin n) : e v = v ∨ e v = τ v :=
+  same_profile_orbit G τ h1 v (e v)
+    (fun k => by rw [← wv_iso G K e k v, wv_twist G K τ h1.2.1 hLT k v])
+
+
+/-! ### M1: a blind `τ`-fixed hole whose card keeps H1 -/
+
+/-- Extension of a bijection of the complement of `x` to all vertices, fixing `x`. -/
+noncomputable def ext (x : Fin n) (e : ({x}ᶜ : Set (Fin n)) ≃ ({x}ᶜ : Set (Fin n))) : Fin n ≃ Fin n where
+  toFun a := if h : a = x then x else (e ⟨a, h⟩ : Fin n)
+  invFun a := if h : a = x then x else (e.symm ⟨a, h⟩ : Fin n)
+  left_inv a := by
+    by_cases h : a = x
+    · simp [h]
+    · have h2 : (e ⟨a, h⟩ : Fin n) ≠ x := (e ⟨a, h⟩).2
+      simp [h, h2]
+  right_inv a := by
+    by_cases h : a = x
+    · simp [h]
+    · have h2 : (e.symm ⟨a, h⟩ : Fin n) ≠ x := (e.symm ⟨a, h⟩).2
+      simp [h, h2]
+
+lemma ext_self (x : Fin n) (e : ({x}ᶜ : Set (Fin n)) ≃ ({x}ᶜ : Set (Fin n))) : ext x e x = x := by
+  simp [ext]
+
+lemma ext_ne (x : Fin n) (e : ({x}ᶜ : Set (Fin n)) ≃ ({x}ᶜ : Set (Fin n))) (a : Fin n) (h : a ≠ x) :
+    ext x e a = (e ⟨a, h⟩ : Fin n) := by
+  simp [ext, h]
+
+lemma ext_ne_self (x : Fin n) (e : ({x}ᶜ : Set (Fin n)) ≃ ({x}ᶜ : Set (Fin n))) (a : Fin n) (h : a ≠ x) :
+    ext x e a ≠ x := by
+  rw [ext_ne x e a h]; exact (e ⟨a, h⟩).2
+
+/-- **M1 coverage.**  Let `x` be `τ`-fixed and let `K` be a local twist of `G`.  If the card at `x` is
+blind and `G` with `x` isolated has H1 for `τ`, then `K ≅ G`.  Hence a blind fixed hole of a
+non-isomorphic twist is a vertex whose deletion destroys H1. -/
+theorem fixed_blind_of_card_h1 (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (x : Fin n)
+    (hx : τ x = x) (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b) (hLT : LocalTwist G K τ)
+    (h1 : H1 (G.deleteIncidenceSet x) τ)
+    (hb : Nonempty (Recon.card K x ≃g Recon.card G x)) : Nonempty (K ≃g G) := by
+  obtain ⟨e⟩ := hb
+  have hτx : ∀ b, τ b = x ↔ b = x := by
+    intro b
+    constructor
+    · intro h; exact τ.injective (h.trans hx.symm)
+    · intro h; rw [h, hx]
+  have hLT' : LocalTwist (G.deleteIncidenceSet x) (K.deleteIncidenceSet x) τ := by
+    intro a b
+    rcases hLT a b with ⟨p, q⟩ | ⟨p, q⟩
+    · left; simp [deleteIncidenceSet_adj, p, q]
+    · right; simp [deleteIncidenceSet_adj, p, q, hτx]
+  have hfadj : ∀ a b, a ≠ x → b ≠ x →
+      (G.Adj (ext x e.toEquiv a) (ext x e.toEquiv b) ↔ K.Adj a b) := by
+    intro a b ha hb'
+    rw [ext_ne x _ a ha, ext_ne x _ b hb']
+    exact e.map_rel_iff (a := ⟨a, ha⟩) (b := ⟨b, hb'⟩)
+  let e' : K.deleteIncidenceSet x ≃g G.deleteIncidenceSet x :=
+    { toEquiv := ext x e.toEquiv
+      map_rel_iff' := by
+        intro a b
+        show (G.deleteIncidenceSet x).Adj (ext x e.toEquiv a) (ext x e.toEquiv b) ↔ _
+        rw [deleteIncidenceSet_adj, deleteIncidenceSet_adj]
+        by_cases ha : a = x
+        · subst ha; simp [ext_self]
+        · by_cases hb' : b = x
+          · subst hb'; simp [ext_self]
+          · have h1' := ext_ne_self x e.toEquiv a ha
+            have h2' := ext_ne_self x e.toEquiv b hb'
+            rw [hfadj a b ha hb']
+            simp [ha, hb', h1', h2'] }
+  have horb : ∀ v, ext x e.toEquiv v = v ∨ ext x e.toEquiv v = τ v := fun v =>
+    orbitwise_of_iso (G.deleteIncidenceSet x) (K.deleteIncidenceSet x) τ h1 hLT' e' v
+  have hKx : ∀ y, K.Adj x y ↔ G.Adj x y := by
+    intro y
+    rcases hLT x y with ⟨p, _⟩ | ⟨p, _⟩
+    · exact p
+    · rw [p]
+      have := hG x y
+      rw [hx] at this
+      exact this
+  have hGx : ∀ y, G.Adj x (ext x e.toEquiv y) ↔ G.Adj x y := by
+    intro y
+    rcases horb y with h | h
+    · rw [h]
+    · rw [h]
+      have := hG x y
+      rw [hx] at this
+      exact this
+  refine ⟨{ toEquiv := ext x e.toEquiv, map_rel_iff' := ?_ }⟩
+  intro a b
+  show G.Adj (ext x e.toEquiv a) (ext x e.toEquiv b) ↔ K.Adj a b
+  by_cases ha : a = x
+  · subst ha
+    rw [ext_self, hGx b, hKx b]
+  · by_cases hb' : b = x
+    · subst hb'
+      rw [ext_self, G.adj_comm, hGx a, K.adj_comm, hKx a]
+    · exact hfadj a b ha hb'
+
+/-! ### The spectral limit on symmetric parents -/
+
+/-- **No invariant module.**  Under H1 a finite family of `τ`-invariant integer vectors that is closed
+under the adjacency operator, has zero sums and is orthogonal to every degree class, is zero.
+(One vector with `c` a number: no `τ`-invariant non-main eigenvector orthogonal to the degree classes.) -/
+theorem h1_no_invariant_module (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    {ι : Type*} [Fintype ι] (v : ι → Fin n → ℤ) (c : ι → ι → ℤ)
+    (hτ : ∀ i x, v i (τ x) = v i x)
+    (hA : ∀ i x, ∑ y : Fin n, ad G x y * v i y = ∑ j : ι, c i j * v j x)
+    (hsum : ∀ i, ∑ x : Fin n, v i x = 0)
+    (hdeg : ∀ i (j : ℕ), ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} (v i) x = 0) :
+    ∀ i x, v i x = 0 := by
+  have key : ∀ k : ℕ, ∀ i : ι, ∑ x : Fin n, v i x * wv G k x = 0 := by
+    intro k
+    induction k with
+    | zero =>
+      intro i
+      have : ∑ x : Fin n, v i x * wv G 0 x = ∑ x : Fin n, v i x :=
+        Finset.sum_congr rfl (fun x _ => by show v i x * 1 = v i x; ring)
+      rw [this, hsum i]
+    | succ k ih =>
+      intro i
+      calc ∑ x : Fin n, v i x * wv G (k + 1) x
+          = ∑ x : Fin n, ∑ y : Fin n, v i x * (ad G x y * wv G k y) := by
+            refine Finset.sum_congr rfl (fun x _ => ?_)
+            rw [wv_succ, Finset.mul_sum]
+        _ = ∑ y : Fin n, ∑ x : Fin n, v i x * (ad G x y * wv G k y) := Finset.sum_comm
+        _ = ∑ y : Fin n, (∑ x : Fin n, ad G y x * v i x) * wv G k y := by
+            refine Finset.sum_congr rfl (fun y _ => ?_)
+            rw [Finset.sum_mul]
+            exact Finset.sum_congr rfl (fun x _ => by rw [ad_symm G x y]; ring)
+        _ = ∑ y : Fin n, ∑ j : ι, c i j * (v j y * wv G k y) := by
+            refine Finset.sum_congr rfl (fun y _ => ?_)
+            rw [hA i y, Finset.sum_mul]
+            exact Finset.sum_congr rfl (fun j _ => by ring)
+        _ = ∑ j : ι, c i j * ∑ y : Fin n, v j y * wv G k y := by
+            rw [Finset.sum_comm]
+            exact Finset.sum_congr rfl (fun j _ => by rw [Finset.mul_sum])
+        _ = 0 := by
+            refine Finset.sum_eq_zero (fun j _ => ?_)
+            rw [ih j, mul_zero]
+  intro i x
+  have hanti := h1.2.2 (wv G) (fun _ => rfl) (fun _ _ => rfl) (v i) (fun k => key k i) (hdeg i) x
+  rw [hτ i x] at hanti
+  omega
+
+/-- An eigenvector of a parent graph that vanishes at `e` is an eigenvector of the graph with `e`
+isolated (same eigenvalue). -/
+theorem parent_survivor (P : SimpleGraph (Fin n)) (e : Fin n) (v : Fin n → ℤ) (c : ℤ)
+    (hv : ∀ x, ∑ y : Fin n, ad P x y * v y = c * v x) (he : v e = 0) :
+    ∀ x, ∑ y : Fin n, ad (P.deleteIncidenceSet e) x y * v y = c * v x := by
+  classical
+  intro x
+  by_cases hxe : x = e
+  · subst hxe
+    rw [he, mul_zero]
+    refine Finset.sum_eq_zero (fun y _ => ?_)
+    have : ad (P.deleteIncidenceSet x) x y = 0 := by
+      unfold ad; rw [if_neg]; rw [deleteIncidenceSet_adj]; simp
+    rw [this, zero_mul]
+  · rw [← hv x]
+    refine Finset.sum_congr rfl (fun y _ => ?_)
+    by_cases hye : y = e
+    · subst hye; rw [he, mul_zero, mul_zero]
+    · have : ad (P.deleteIncidenceSet e) x y = ad P x y := by
+        unfold ad
+        by_cases h : P.Adj x y
+        · rw [if_pos h, if_pos (deleteIncidenceSet_adj.2 ⟨h, hxe, hye⟩)]
+        · rw [if_neg h, if_neg (fun h' => h (deleteIncidenceSet_adj.1 h').1)]
+      rw [this]
+
+/-! ### The coset law for twist carriers -/
+
+/-- **Coset law.**  For a crossed homomorphism `c` of a finite group into a module, the elements with a
+prescribed non-zero value are at most half of the group.  (With `c g = g*[σ] - [σ]` on the symmetries of
+a parent structure and `q = [Q]`: at most half of the slots of a regular cloud are blind by M1/M2.) -/
+theorem carriers_le_half {Γ H : Type*} [Group Γ] [Fintype Γ] [AddCommGroup H] [DecidableEq H]
+    [DistribMulAction Γ H] (c : Γ → H) (hc : ∀ g h : Γ, c (g * h) = c g + g • c h)
+    (q : H) (hq : q ≠ 0) :
+    2 * (Finset.univ.filter (fun g : Γ => c g = q)).card ≤ Fintype.card Γ := by
+  classical
+  set S := Finset.univ.filter (fun g : Γ => c g = q) with hS
+  set N := Finset.univ.filter (fun g : Γ => c g = 0) with hN
+  have hdis : Disjoint S N := by
+    rw [Finset.disjoint_left]
+    intro g hg hg'
+    rw [hS, Finset.mem_filter] at hg
+    rw [hN, Finset.mem_filter] at hg'
+    exact hq (hg.2.symm.trans hg'.2)
+  have hle : S.card ≤ N.card := by
+    rcases S.eq_empty_or_nonempty with h | ⟨g₀, hg₀⟩
+    · rw [h]; simp
+    · rw [hS, Finset.mem_filter] at hg₀
+      refine Finset.card_le_card_of_injOn (fun g => g₀⁻¹ * g) ?_ ?_
+      · intro g hg
+        have hg2 : c g = q := by
+          have := hg; rw [Finset.mem_coe, hS, Finset.mem_filter] at this; exact this.2
+        have h3 := hc g₀ (g₀⁻¹ * g)
+        rw [mul_inv_cancel_left, hg2, hg₀.2] at h3
+        have h4 : g₀ • c (g₀⁻¹ * g) = 0 := by
+          have := h3.symm; rwa [add_eq_left] at this
+        rw [Finset.mem_coe, hN, Finset.mem_filter]
+        exact ⟨Finset.mem_univ _, (smul_eq_zero_iff_eq g₀).1 h4⟩
+      · intro a _ b _ hab
+        exact mul_left_cancel hab
+  calc 2 * S.card ≤ S.card + N.card := by omega
+    _ = (S ∪ N).card := (Finset.card_union_of_disjoint hdis).symm
+    _ ≤ Fintype.card Γ := Finset.card_le_univ _
+
+/-! ### The rule behind the failure of three consecutive blind pairs -/
+
+/-- If the adjacency of `y` and of `τ y` to the vertex `B` equals their adjacency to a `τ`-fixed vertex
+`b` (as it does when a composite of two card maps fixes `y`, `τ y` and maps `B` to `b`), then the pairs of
+`y` and `B` do not span a matching. -/
+theorem no_match_of_mate (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b) (hinv : ∀ v, τ (τ v) = v)
+    (y B b : Fin n) (hb : τ b = b)
+    (h1 : G.Adj y B ↔ G.Adj y b) (h2 : G.Adj (τ y) B ↔ G.Adj (τ y) b) :
+    ¬ MatchBlock G τ y B := by
+  rintro ⟨_, _, _, _, hne⟩
+  apply hne
+  have e1 : G.Adj y (τ B) ↔ G.Adj (τ y) B := by
+    have := hG y (τ B); rw [hinv] at this; exact this.symm
+  have e2 : G.Adj (τ y) b ↔ G.Adj y b := by
+    have := hG y b; rw [hb] at this; exact this
+  rw [e1, h2, e2, h1]
+
+/-! ### Candidate lower bound (truth unknown) and its consumer -/
+
+/-- `CycleBlindDead` of round 84 for closed walks of `k + 1` pairs (verbatim from round 85). -/
+def CycleBlindDeadAt (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) (k : ℕ) : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G K : SimpleGraph (Fin n), C n G → ∀ τ : Fin n ≃ Fin n, H1 G τ →
+    (∀ x y, K.Adj (τ x) (τ y) ↔ K.Adj x y) → LocalTwist G K τ →
+    ∀ (p : Fin (k + 1) → Fin n),
+      (∀ i, MatchBlock G τ (p i) (p (finRotate (k + 1) i))) →
+      Odd (Set.ncard {i : Fin (k + 1) |
+        ¬ (K.Adj (p i) (p (finRotate (k + 1) i)) ↔ G.Adj (p i) (p (finRotate (k + 1) i)))}) →
+      (∀ i, Nonempty (Recon.card K (p i) ≃g Recon.card G (p i)) ∧
+        Nonempty (Recon.card K (τ (p i)) ≃g Recon.card G (τ (p i)))) → Nonempty (K ≃g G)
+
+/-- **Candidate (truth unknown).**  On a closed walk of `k + 1` pairs of the matching graph with an odd
+number of twisted blocks whose pairs lie in pairwise different orbits, blindness at the three consecutive
+pairs `p 0`, `p 1`, `p 2` forces `K ≅ G`.  Equivalently: a non-isomorphic twist has a non-blind pair among
+any three consecutive pairs of a twist-odd cycle. -/
+def ThreeBlindDeadAt (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) (k : ℕ) : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G K : SimpleGraph (Fin n), C n G → ∀ τ : Fin n ≃ Fin n, H1 G τ →
+    (∀ x y, K.Adj (τ x) (τ y) ↔ K.Adj x y) → LocalTwist G K τ →
+    ∀ (p : Fin (k + 1) → Fin n),
+      (∀ i j, (p i = p j ∨ p i = τ (p j)) → i = j) →
+      (∀ i, MatchBlock G τ (p i) (p (finRotate (k + 1) i))) →
+      Odd (Set.ncard {i : Fin (k + 1) |
+        ¬ (K.Adj (p i) (p (finRotate (k + 1) i)) ↔ G.Adj (p i) (p (finRotate (k + 1) i)))}) →
+      (∀ i : Fin (k + 1), i.val ≤ 2 → Nonempty (Recon.card K (p i) ≃g Recon.card G (p i)) ∧
+        Nonempty (Recon.card K (τ (p i)) ≃g Recon.card G (τ (p i)))) → Nonempty (K ≃g G)
+
+/-- `CycleBlindDeadAt` restricted to cycles (pairs in pairwise different orbits). -/
+def CycleBlindDeadCycAt (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) (k : ℕ) : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G K : SimpleGraph (Fin n), C n G → ∀ τ : Fin n ≃ Fin n, H1 G τ →
+    (∀ x y, K.Adj (τ x) (τ y) ↔ K.Adj x y) → LocalTwist G K τ →
+    ∀ (p : Fin (k + 1) → Fin n),
+      (∀ i j, (p i = p j ∨ p i = τ (p j)) → i = j) →
+      (∀ i, MatchBlock G τ (p i) (p (finRotate (k + 1) i))) →
+      Odd (Set.ncard {i : Fin (k + 1) |
+        ¬ (K.Adj (p i) (p (finRotate (k + 1) i)) ↔ G.Adj (p i) (p (finRotate (k + 1) i)))}) →
+      (∀ i, Nonempty (Recon.card K (p i) ≃g Recon.card G (p i)) ∧
+        Nonempty (Recon.card K (τ (p i)) ≃g Recon.card G (τ (p i)))) → Nonempty (K ≃g G)
+
+/-- Consumers: the three-pair statement gives the cycle form of `CycleBlindDeadAt`, and the walk form
+gives the cycle form. -/
+theorem cyc_of_three (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) (k : ℕ)
+    (h : ThreeBlindDeadAt C k) : CycleBlindDeadCycAt C k :=
+  fun n hn G K hC τ h1 hK hLT p hinj hm hodd hb =>
+    h n hn G K hC τ h1 hK hLT p hinj hm hodd (fun i _ => hb i)
+
+theorem cyc_of_walk (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) (k : ℕ)
+    (h : CycleBlindDeadAt C k) : CycleBlindDeadCycAt C k :=
+  fun n hn G K hC τ h1 hK hLT p _ hm hodd hb => h n hn G K hC τ h1 hK hLT p hm hodd hb
+
+end Recon.Scratch.R88Mostblind

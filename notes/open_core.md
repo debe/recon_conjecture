@@ -230,7 +230,13 @@ E-cyc. D-noH1 and E-noH1 stay parked until a new formal reduction is on the tabl
 
 - Rounds 84–87 (local compiles, nothing checked): diameter ≤ 2 can be added by framing and helps only through
   fixed-vertex cards or counts. Small rings (F = ∅, digon routes 2, connectors ≤ 1) carry no aligned non-cut twist
-  (`ring_short_connectors_empty_unconditional`). Gluing gains one unit of Kelly budget and no more; counting line
+  (`ring_short_connectors_empty_unconditional`). The gluing identities found gain one unit of Kelly budget (not a derived upper bound); counting line
   stopped. `CycleBlindDead` implies the D2H1 class; best construction has half the pairs of an odd
   loop blind. Signed closed-walk ties are already leaf conjuncts (round 56). Rounds 18–22 have no
   round reports: list `deep/` first.
+
+- Rounds 88–90 (local compiles, nothing checked): one H1 twist can hide at 8 of 26 holes, but that graph is far off the D
+  leaf. Whether H1 forces a pinned card map at a pair with a matching neighbour is open. Re-planning (r89) gave no line that
+  could close a leaf. Walk corank two: reduced to p = q = 2, for which a paper argument exists; every example with
+  p, q >= 2 already satisfies `walk_rigid_apex`, so the class may remove nothing from a leaf. Corank 3 and more: open, the
+  reflection fails.

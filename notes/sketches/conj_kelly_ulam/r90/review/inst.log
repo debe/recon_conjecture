@@ -1,0 +1,8 @@
+noh1 family 2 2 6 corank2 0 WR 0 DWC1 0
+noh1 family 3 3 8 corank2 7 WR 7 DWC1 6
+noh1 family 3 3 12 corank2 16 WR 16 DWC1 14
+noh1 family 4 3 10 corank2 10 WR 10 DWC1 10
+aligned pair K != G, corank 2, (n, sizes) (4, (1, 1)) graphs 1 ['Ck']
+aligned pair K != G, corank 2, (n, sizes) (5, (1, 1)) graphs 5 ['D@c', 'Dh_', 'Djs']
+aligned pair K != G, corank 2, (n, sizes) (6, (1, 1)) graphs 8 ['EZEG', 'EhdW', 'EiGO']
+aligned pair K != G, corank 2, (n, sizes) (7, (1, 1)) graphs 52 ['FBjN_', 'FBn^W', 'FBnew']

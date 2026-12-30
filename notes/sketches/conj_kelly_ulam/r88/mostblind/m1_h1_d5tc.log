@@ -1,0 +1,6 @@
+  fixed     fp: blind=False  H1 of G with it isolated: rank 18 of 18 -> True
+  fixed      f: blind=False  H1 of G with it isolated: rank 18 of 18 -> True
+  fixed      z: blind=False  H1 of G with it isolated: rank 18 of 18 -> True
+  fixed     e0: blind=False  H1 of G with it isolated: rank 18 of 18 -> True
+  fixed     e1: blind=False  H1 of G with it isolated: rank 18 of 18 -> True
+violations of the lemma: 0

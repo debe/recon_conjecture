@@ -1,0 +1,14 @@
+n = 15  edges = 40
+walk rank of G = 13  corank = 2
+a, b orthogonal to all walk vectors of G: True
+K has the same walk vectors as G: True
+distinct walk profiles in G: 15 of 15
+G isomorphic to K: False
+Aut(G) trivial: True
+holes v with G - v isomorphic to K - v (VF2): [0, 1, 2, 3]
+   in A: [0, 1, 2, 3]  in B: []  in R: []
+cards of G with no isomorphic card of K at any index: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+printed map at hole 0: card map True; 4-cycle on the other side True; rest of own side into hub True; involution elsewhere True
+printed map at hole 1: card map True; 4-cycle on the other side True; rest of own side into hub True; involution elsewhere True
+printed map at hole 2: card map True; 4-cycle on the other side True; rest of own side into hub True; involution elsewhere True
+printed map at hole 3: card map True; 4-cycle on the other side True; rest of own side into hub True; involution elsewhere True

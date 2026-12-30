@@ -1,0 +1,5 @@
+borg schedule: J3227 queued 2 CPU 1024 MiB
+borg schedule: J3227 running 2 CPU 1024 MiB backend="affinity"
+planted 2 2 3 n 11 tries 3600 corank2 42 DWC1 42 WR 42 either 42 undecided 0
+borg schedule: J3227 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J3227 finished status=0 wall_ms=1703
