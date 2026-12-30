@@ -1,0 +1,168 @@
+
+/-! ## Round 87: the flow lemma for a family of card maps (local compiler artifact; NOT checked)
+
+`flow_anti_family`: maps `φ i`, each an automorphism of its own graph `Gi i`, which agrees with
+`G` off `U i × U i`.  The family is *closed* when every vertex of every `U i` is a fixed point of
+some `φ j`.  Then, under integral H1, every function with zero sum against all `φ i`-invariant
+functions (a common flow) is `τ`-anti-invariant.  No common graph is assumed.
+-/
+namespace Recon.Scratch.R85Split
+
+open SimpleGraph Classical
+
+variable {n : ℕ}
+
+/-- The span of the functions invariant under one of the maps. -/
+def invSpan {ι : Type*} (φ : ι → Equiv.Perm (Fin n)) : Submodule ℤ (Fin n → ℤ) :=
+  Submodule.span ℤ {p : Fin n → ℤ | ∃ i, ∀ v, p (φ i v) = p v}
+
+lemma single_mem {ι : Type*} (φ : ι → Equiv.Perm (Fin n)) (x : Fin n) (j : ι) (hj : φ j x = x)
+    (c : ℤ) : (fun v => if v = x then c else 0) ∈ invSpan φ := by
+  refine Submodule.subset_span ⟨j, fun v => ?_⟩
+  by_cases h : v = x
+  · rw [h, hj]
+  · have h' : φ j v ≠ x := fun g => h ((φ j).injective (g.trans hj.symm))
+    show (if φ j v = x then c else 0) = if v = x then c else 0
+    rw [if_neg h, if_neg h']
+
+lemma supp_mem {ι : Type*} (φ : ι → Equiv.Perm (Fin n)) (U : Fin n → Prop)
+    (hfix : ∀ x, U x → ∃ j, φ j x = x) (r : Fin n → ℤ) (hr : ∀ x, ¬ U x → r x = 0) :
+    r ∈ invSpan φ := by
+  have e : r = ∑ x : Fin n, (fun v => if v = x then r x else 0) := by
+    funext v
+    rw [Finset.sum_apply]
+    simp
+  rw [e]
+  refine Submodule.sum_mem _ fun x _ => ?_
+  by_cases hx : U x
+  · obtain ⟨j, hj⟩ := hfix x hx
+    exact single_mem φ x j hj (r x)
+  · rw [hr x hx]
+    have : (fun v : Fin n => if v = x then (0 : ℤ) else 0) = 0 := by funext v; simp
+    rw [this]; exact Submodule.zero_mem _
+
+/-- **Flow lemma for a closed family.** -/
+theorem flow_anti_family {ι : Type*} (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (Gi : ι → SimpleGraph (Fin n)) (φ : ι → Equiv.Perm (Fin n))
+    (U : ι → Fin n → Prop) (i0 : ι)
+    (hoff : ∀ i x y, ¬ (U i x ∧ U i y) → (G.Adj x y ↔ (Gi i).Adj x y))
+    (hφ : ∀ i x y, (Gi i).Adj (φ i x) (φ i y) ↔ (Gi i).Adj x y)
+    (hfix : ∀ i x, U i x → ∃ j, φ j x = x)
+    (lam : Fin n → ℤ)
+    (horth : ∀ i (p : Fin n → ℤ), (∀ v, p (φ i v) = p v) → ∑ v, lam v * p v = 0) :
+    ∀ x, lam (τ x) = - lam x := by
+  refine split_anti G G τ h1 (fun _ => False) (fun _ _ _ => Iff.rfl)
+    (fun s => s ∈ invSpan φ) ?_ ?_ ?_ ?_ ?_ lam ?_
+  · intro p q hp hq
+    exact Submodule.add_mem _ hp hq
+  · exact Submodule.subset_span ⟨i0, fun _ => rfl⟩
+  · -- closed under the adjacency operator of `G`
+    intro p hp
+    show (fun x => ∑ y, ad G x y * p y) ∈ invSpan φ
+    refine Submodule.span_induction (p := fun p _ => (fun x => ∑ y, ad G x y * p y) ∈ invSpan φ)
+      ?_ ?_ ?_ ?_ hp
+    · rintro p ⟨i, hpi⟩
+      have e : (fun x => ∑ y, ad G x y * p y)
+          = (fun x => ∑ y, ad (Gi i) x y * p y)
+            + (fun x => ∑ y, (ad G x y - ad (Gi i) x y) * p y) := by
+        funext x
+        show _ = (∑ y, ad (Gi i) x y * p y) + ∑ y, (ad G x y - ad (Gi i) x y) * p y
+        rw [← Finset.sum_add_distrib]
+        exact Finset.sum_congr rfl fun y _ => by ring
+      rw [e]
+      refine Submodule.add_mem _
+        (Submodule.subset_span ⟨i, fun v => op_inv (Gi i) (φ i) (hφ i) p hpi v⟩)
+        (supp_mem φ (U i) (hfix i) _ fun x hx => ?_)
+      exact Finset.sum_eq_zero fun y _ => by
+        rw [ad_congr (hoff i x y (fun h => hx h.1))]; ring
+    · have : (fun x : Fin n => ∑ y, ad G x y * (0 : Fin n → ℤ) y) = 0 := by
+        funext x; simp
+      rw [this]; exact Submodule.zero_mem _
+    · intro p q _ _ hp' hq'
+      have : (fun x => ∑ y, ad G x y * (p + q) y)
+          = (fun x => ∑ y, ad G x y * p y) + (fun x => ∑ y, ad G x y * q y) := by
+        funext x
+        show ∑ y, ad G x y * (p y + q y) = (∑ y, ad G x y * p y) + ∑ y, ad G x y * q y
+        rw [← Finset.sum_add_distrib]
+        exact Finset.sum_congr rfl fun y _ => by ring
+      rw [this]; exact Submodule.add_mem _ hp' hq'
+    · intro c p _ hp'
+      have : (fun x => ∑ y, ad G x y * (c • p) y) = c • (fun x => ∑ y, ad G x y * p y) := by
+        funext x
+        show ∑ y, ad G x y * (c * p y) = c * ∑ y, ad G x y * p y
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun y _ => by ring
+      rw [this]; exact Submodule.smul_mem _ c hp'
+  · intro r hr
+    have : r = 0 := by funext x; exact hr x (fun h => h)
+    rw [this]; exact Submodule.zero_mem _
+  · -- degree-class indicators of `G`
+    intro j
+    have e : (fun x => if (G.neighborSet x).ncard = j then (1 : ℤ) else 0)
+        = (fun x => if ((Gi i0).neighborSet x).ncard = j then (1 : ℤ) else 0)
+          + (fun x => (if (G.neighborSet x).ncard = j then (1 : ℤ) else 0)
+            - (if ((Gi i0).neighborSet x).ncard = j then 1 else 0)) := by
+      funext x
+      show _ = (if ((Gi i0).neighborSet x).ncard = j then (1 : ℤ) else 0)
+        + ((if (G.neighborSet x).ncard = j then (1 : ℤ) else 0)
+          - (if ((Gi i0).neighborSet x).ncard = j then 1 else 0))
+      ring
+    show (fun x => if (G.neighborSet x).ncard = j then (1 : ℤ) else 0) ∈ invSpan φ
+    rw [e]
+    refine Submodule.add_mem _
+      (Submodule.subset_span ⟨i0, fun v => by
+        show (if ((Gi i0).neighborSet (φ i0 v)).ncard = j then (1 : ℤ) else 0) = _
+        rw [ncard_nbr (Gi i0) (φ i0) (hφ i0) v]⟩)
+      (supp_mem φ (U i0) (hfix i0) _ fun x hx => ?_)
+    have : G.neighborSet x = (Gi i0).neighborSet x := by
+      ext y
+      simp only [mem_neighborSet]
+      exact hoff i0 x y (fun h => hx h.1)
+    show (if (G.neighborSet x).ncard = j then (1 : ℤ) else 0)
+      - (if ((Gi i0).neighborSet x).ncard = j then 1 else 0) = 0
+    rw [this]; ring
+  · intro p hp
+    refine Submodule.span_induction (p := fun p _ => ∑ v, lam v * p v = 0) ?_ ?_ ?_ ?_ hp
+    · rintro p ⟨i, hpi⟩; exact horth i p hpi
+    · simp
+    · intro p q _ _ hp' hq'
+      show ∑ v, lam v * (p v + q v) = 0
+      have : ∑ v, lam v * (p v + q v) = (∑ v, lam v * p v) + ∑ v, lam v * q v := by
+        rw [← Finset.sum_add_distrib]
+        exact Finset.sum_congr rfl fun v _ => by ring
+      rw [this, hp', hq', add_zero]
+    · intro c p _ hp'
+      show ∑ v, lam v * (c * p v) = 0
+      have : ∑ v, lam v * (c * p v) = c * ∑ v, lam v * p v := by
+        rw [Finset.mul_sum]
+        exact Finset.sum_congr rfl fun v _ => by ring
+      rw [this, hp', mul_zero]
+
+/-- **Lens lemma.**  In a closed family under H1: two distinct vertices on which every
+invariant function of every map takes equal values (for example two vertices in one orbit of
+every `φ i`) are exchanged by `τ`. -/
+theorem lens {ι : Type*} (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (Gi : ι → SimpleGraph (Fin n)) (φ : ι → Equiv.Perm (Fin n))
+    (U : ι → Fin n → Prop) (i0 : ι)
+    (hoff : ∀ i x y, ¬ (U i x ∧ U i y) → (G.Adj x y ↔ (Gi i).Adj x y))
+    (hφ : ∀ i x y, (Gi i).Adj (φ i x) (φ i y) ↔ (Gi i).Adj x y)
+    (hfix : ∀ i x, U i x → ∃ j, φ j x = x)
+    (x y : Fin n) (hxy : x ≠ y)
+    (hsame : ∀ i (p : Fin n → ℤ), (∀ v, p (φ i v) = p v) → p x = p y) : τ x = y := by
+  have key := flow_anti_family G τ h1 Gi φ U i0 hoff hφ hfix
+    (fun v => (if v = x then 1 else 0) - (if v = y then 1 else 0))
+    (fun i p hp => by
+      have : ∑ v, ((if v = x then (1 : ℤ) else 0) - (if v = y then 1 else 0)) * p v
+          = p x - p y := by
+        simp [sub_mul, Finset.sum_sub_distrib]
+      rw [this, hsame i p hp, sub_self]) x
+  simp only [if_true, if_neg hxy] at key
+  by_contra hne
+  by_cases hx : τ x = x
+  · rw [hx] at key; simp [hxy] at key
+  · simp [hx, hne] at key
+
+end Recon.Scratch.R85Split
+
+#print axioms Recon.Scratch.R85Split.flow_anti_family
+#print axioms Recon.Scratch.R85Split.lens

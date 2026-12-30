@@ -1,0 +1,320 @@
+
+/-! ## Round 84 review additions (local compiler artifact; NOT checked) -/
+namespace Recon.Scratch.R84Review
+open SimpleGraph Recon.Scratch.R84Frame Classical
+
+/-- One-card C2.2: no H1, no deck. -/
+theorem one_card_c22 {V : Type*} (G K : SimpleGraph V) (τ : Equiv.Perm V) (hτ : ∀ v, τ (τ v) = v)
+    (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b) (hK : ∀ a b, K.Adj (τ a) (τ b) ↔ K.Adj a b)
+    (u : V) (hu : τ u ≠ u) (huu : K.Adj u (τ u) ↔ G.Adj u (τ u))
+    (f : Equiv.Perm V) (hfu : f u = u)
+    (hf : ∀ a b, a ≠ u → b ≠ u → (K.Adj (f a) (f b) ↔ G.Adj a b))
+    (hc : ∀ z, z ≠ u → z ≠ τ u → f (τ z) = τ (f z))
+    (hmatch : ∃ j, j ≠ u ∧ j ≠ τ u ∧ ¬ (G.Adj (τ u) j ↔ G.Adj (τ u) (τ j))) :
+    f (τ u) = τ u ∧ ∀ a b, K.Adj (f a) (f b) ↔ G.Adj a b := by
+  obtain ⟨j, hj, hj', hm⟩ := hmatch
+  have hpin : f (τ u) = τ u :=
+    Recon.Scratch.R84Pin.widow_pin_of_comm G K τ hτ hK u hu f ⟨hfu, hf⟩ hc j hj hj' hm
+  have hN : ∀ z, K.Adj u (f z) ↔ G.Adj u z := by
+    intro z
+    by_cases hz : z = u
+    · subst hz; rw [hfu]; simp
+    by_cases hz' : z = τ u
+    · subst hz'; rw [hpin]; exact huu
+    have a1 : τ z ≠ u := fun e => hz' (by rw [← e, hτ])
+    have h2 := hf (τ u) (τ z) hu a1
+    rw [hpin, hc z hz hz', hK, hG] at h2
+    exact h2
+  refine ⟨hpin, fun a b => ?_⟩
+  by_cases ha : a = u
+  · subst ha; rw [hfu]; exact hN b
+  by_cases hb : b = u
+  · subst hb; rw [hfu, K.adj_comm, G.adj_comm]; exact hN a
+  exact hf a b ha hb
+
+/-- The tear at one blind hole of a non-isomorphic twist: usable in `CycleBlindDead`. -/
+theorem one_card_tear {n : ℕ} (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hτ : ∀ v, τ (τ v) = v) (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b)
+    (hK : ∀ a b, K.Adj (τ a) (τ b) ↔ K.Adj a b) (hLT : LocalTwist G K τ)
+    (hno : ¬ Nonempty (G ≃g K)) (u j : Fin n) (hm : MatchBlock G τ u j)
+    (f : Equiv.Perm (Fin n)) (hf : IsoOff G K u f) :
+    ∃ z, z ≠ u ∧ z ≠ τ u ∧ f (τ z) ≠ τ (f z) := by
+  by_contra hcon
+  push Not at hcon
+  obtain ⟨hu, -, hj, hj', hm⟩ := hm
+  have huu : K.Adj u (τ u) ↔ G.Adj u (τ u) := by
+    have := hLT u u
+    simp at this
+    tauto
+  have hm' : ¬ (G.Adj (τ u) j ↔ G.Adj (τ u) (τ j)) := by
+    rw [hG u j]
+    have : G.Adj (τ u) j ↔ G.Adj u (τ j) := by rw [← hG (τ u) j, hτ]
+    rw [this]; tauto
+  have h := one_card_c22 G K τ hτ hG hK u hu huu f hf.1 hf.2 hcon ⟨j, hj, hj', hm'⟩
+  exact hno ⟨{ toEquiv := f, map_rel_iff' := fun {a b} => h.2 a b }⟩
+
+theorem cycleBlindDead_iff : CycleBlindDead D2 ↔ CycleBlindDead DW := by
+  constructor
+  · intro h n hn G K hG τ h1 hKaut hLT k p hp hodd hcards
+    have hn0 : 0 < n := by omega
+    obtain ⟨⟨c1, c2, c3, -⟩, hH1, hKa, hLT', hcard, hrefl⟩ :=
+      frame_transfer hn0 G K τ h1 hG hKaut hLT
+    refine hrefl (h (n + 8) (by omega) (sub G) (sub K) ⟨c1, c2, c3⟩ (lift τ) hH1 hKa hLT' k
+      (fun i => Fin.castAdd 8 (p i)) (fun i => ?_) ?_ (fun i => ⟨hcard _ (hcards i).1, ?_⟩))
+    · obtain ⟨a, b, c, d, e⟩ := hp i
+      have inj := Fin.castAdd_injective n 8
+      refine ⟨?_, ?_, fun h' => c (inj h'), ?_, ?_⟩
+      · rw [lift_cast]; exact fun h' => a (inj h')
+      · rw [lift_cast]; exact fun h' => b (inj h')
+      · rw [lift_cast]; exact fun h' => d (inj h')
+      · rw [lift_cast, sub_ll, sub_ll]; exact e
+    · simpa only [sub_ll] using hodd
+    · rw [lift_cast]; exact hcard _ (hcards i).2
+  · intro h n hn G K hG
+    exact h n hn G K (window_of_d2 n hn G hG)
+
+/-- Any selector of moved holes: success over the metric clauses gives the `SelMoved` profile
+over the degree window.  No transfer hypothesis on `S`. -/
+theorem moved_window_of_any (S : Sel) (hS : ∀ n G τ u, S n G τ u → SelMoved n G τ u)
+    (h : ProfileDead S D2) : ProfileDead SelMoved DW :=
+  profileDead_moved_iff.mp (fun n hn G K hG τ h1 hK hLT hc =>
+    h n hn G K hG τ h1 hK hLT (fun u hu => hc u (hS n G τ u hu)))
+
+section walks
+variable {n : ℕ} (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+
+noncomputable def tt (x y : Fin n) : ZMod 2 := if (K.Adj x y ↔ G.Adj x y) then 0 else 1
+
+lemma tt_symm (x y : Fin n) : tt G K x y = tt G K y x := by
+  unfold tt; rw [K.adj_comm, G.adj_comm]
+
+lemma mb_symm (hτ : ∀ v, τ (τ v) = v) (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b) (x y : Fin n)
+    (h : MatchBlock G τ x y) : MatchBlock G τ y x := by
+  obtain ⟨a, b, c, d, e⟩ := h
+  refine ⟨b, a, fun h => c h.symm, fun h => d (by rw [h, hτ]), ?_⟩
+  have : G.Adj y (τ x) ↔ G.Adj x (τ y) := by rw [← hG y (τ x), hτ, G.adj_comm]
+  rw [this, G.adj_comm y x]; exact e
+
+def Mg (hτ : ∀ v, τ (τ v) = v) (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b) :
+    SimpleGraph (Fin n) where
+  Adj := MatchBlock G τ
+  symm := ⟨fun x y h => mb_symm G τ hτ hG x y h⟩
+  loopless := ⟨fun x h => h.2.2.1 rfl⟩
+
+noncomputable def wt {H : SimpleGraph (Fin n)} : ∀ {x y : Fin n}, H.Walk x y → ZMod 2
+  | _, _, .nil => 0
+  | x, _, .cons (v := v) _ p => tt G K x v + wt p
+
+lemma wt_append {H : SimpleGraph (Fin n)} {x y z : Fin n} (p : H.Walk x y) (q : H.Walk y z) :
+    wt G K (p.append q) = wt G K p + wt G K q := by
+  induction p with
+  | nil => simp [wt]
+  | cons h p ih => simp only [Walk.cons_append, wt, ih, add_assoc]
+
+lemma wt_reverse {H : SimpleGraph (Fin n)} {x y : Fin n} (p : H.Walk x y) :
+    wt G K p.reverse = wt G K p := by
+  induction p with
+  | nil => simp [wt]
+  | cons h p ih =>
+    simp only [Walk.reverse_cons, wt_append, ih, wt, add_zero]
+    rw [tt_symm, add_comm]
+
+lemma wt_sum {H : SimpleGraph (Fin n)} {x y : Fin n} (p : H.Walk x y) :
+    wt G K p = ∑ i ∈ Finset.range p.length, tt G K (p.getVert i) (p.getVert (i + 1)) := by
+  induction p with
+  | nil => simp [wt]
+  | cons h p ih =>
+    rw [Walk.length_cons, Finset.sum_range_succ', wt, ih, add_comm]
+    simp
+
+/-- No closed walk of odd twist parity: then `K ≅ G`. -/
+theorem iso_of_even_walks (hτ : ∀ v, τ (τ v) = v) (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b)
+    (hK : ∀ a b, K.Adj (τ a) (τ b) ↔ K.Adj a b) (hLT : LocalTwist G K τ)
+    (hev : ∀ v (w : (Mg G τ hτ hG).Walk v v), wt G K w = 0) : Nonempty (K ≃g G) := by
+  set H := Mg G τ hτ hG with hH
+  let r : Fin n → Fin n := fun x => (H.connectedComponentMk x).out
+  have hr : ∀ x, H.Reachable (r x) x := fun x =>
+    ConnectedComponent.exact (Quot.out_eq (H.connectedComponentMk x))
+  let s : Fin n → ZMod 2 := fun x => if (∃ y, H.Adj x y) then wt G K (hr x).some else 0
+  have z2 : ∀ a b c : ZMod 2, a + (b + c) = 0 → a + c = b := by decide
+  have hs : ∀ x y, H.Adj x y → s x + s y = tt G K x y := by
+    intro x y h
+    have key : ∀ (a b : Fin n) (p : H.Walk a x) (q : H.Walk b y), a = b →
+        wt G K p + wt G K q = tt G K x y := by
+      rintro a b p q rfl
+      have := hev _ (p.append (.cons h q.reverse))
+      rw [wt_append, wt, wt_reverse] at this
+      exact z2 _ _ _ this
+    have e : r x = r y := by
+      show (H.connectedComponentMk x).out = (H.connectedComponentMk y).out
+      rw [ConnectedComponent.sound h.reachable]
+    show (if _ then _ else _) + (if _ then _ else _) = _
+    rw [if_pos ⟨y, h⟩, if_pos ⟨x, h.symm⟩]
+    exact key _ _ _ _ e
+  have adjτ : ∀ x y, H.Adj x y → H.Adj (τ x) y := by
+    rintro x y ⟨a, b, c, d, e⟩
+    refine ⟨by rw [hτ]; exact a.symm, b, d, by rw [hτ]; exact c, ?_⟩
+    have : G.Adj (τ x) y ↔ G.Adj x (τ y) := by rw [← hG (τ x) y, hτ]
+    rw [this, hG]; tauto
+  have ttτ : ∀ x y, H.Adj x y → tt G K (τ x) y = tt G K x y := by
+    rintro x y ⟨-, -, -, -, e⟩
+    have g1 : G.Adj (τ x) y ↔ G.Adj x (τ y) := by rw [← hG (τ x) y, hτ]
+    have k1 : K.Adj (τ x) y ↔ K.Adj x (τ y) := by rw [← hK (τ x) y, hτ]
+    have := hLT x y
+    unfold tt; rw [g1, k1]
+    congr 1; apply propext; tauto
+  have sτ : ∀ x, s (τ x) = s x := by
+    intro x
+    by_cases h : ∃ y, H.Adj x y
+    · obtain ⟨y, h⟩ := h
+      have h1 := hs _ _ h
+      have h2 := hs _ _ (adjτ x y h)
+      rw [ttτ x y h, ← h1] at h2
+      exact add_right_cancel h2
+    · have h' : ¬ ∃ y, H.Adj (τ x) y := fun ⟨y, hy⟩ => h ⟨y, by simpa [hτ] using adjτ _ _ hy⟩
+      show (if _ then _ else _) = (if _ then _ else _)
+      rw [if_neg h, if_neg h']
+  let φ : Fin n → Fin n := fun x => if s x = 0 then x else τ x
+  have φτ : ∀ x, φ (τ x) = τ (φ x) := by
+    intro x; show (if s (τ x) = 0 then _ else _) = τ (if s x = 0 then _ else _)
+    rw [sτ]; split_ifs <;> rfl
+  have φφ : ∀ x, φ (φ x) = x := by
+    intro x
+    by_cases h : s x = 0
+    · have : φ x = x := if_pos h
+      rw [this, this]
+    · have : φ x = τ x := if_neg h
+      rw [this, φτ, this, hτ]
+  have gt : ∀ x y, G.Adj (τ x) y ↔ G.Adj x (τ y) := fun x y => by rw [← hG (τ x) y, hτ]
+  have hv : ∀ x, φ x = x ∨ φ x = τ x := fun x => by
+    show (if _ then _ else _) = _ ∨ (if _ then _ else _) = _
+    split_ifs <;> simp
+  refine ⟨{ toEquiv := ⟨φ, φ, φφ, φφ⟩, map_rel_iff' := ?_ }⟩
+  intro x y
+  show G.Adj (φ x) (φ y) ↔ K.Adj x y
+  by_cases hm : H.Adj x y
+  · have h1 := hs x y hm
+    have e : ¬ (G.Adj x y ↔ G.Adj x (τ y)) := hm.2.2.2.2
+    have h01 : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
+    have fx : ∀ x, s x = 0 → φ x = x := fun x h => if_pos h
+    have fx' : ∀ x, s x = 1 → φ x = τ x := fun x h => if_neg (by rw [h]; decide)
+    have t0 : tt G K x y = 0 → (K.Adj x y ↔ G.Adj x y) := by
+      unfold tt; split_ifs with h
+      · exact fun _ => h
+      · intro h'; exact absurd h' (by decide)
+    have t1 : tt G K x y = 1 → ¬ (K.Adj x y ↔ G.Adj x y) := by
+      unfold tt; split_ifs with h
+      · intro h'; exact absurd h' (by decide)
+      · exact fun _ => h
+    rcases h01 (s x) with hx | hx <;> rcases h01 (s y) with hy | hy <;> rw [hx, hy] at h1
+    · rw [fx x hx, fx y hy]; exact (t0 (h1.symm.trans (by decide))).symm
+    · rw [fx x hx, fx' y hy]; have := t1 (h1.symm.trans (by decide)); tauto
+    · rw [fx' x hx, fx y hy, gt]; have := t1 (h1.symm.trans (by decide)); tauto
+    · rw [fx' x hx, fx' y hy, hG]; exact (t0 (h1.symm.trans (by decide))).symm
+  · by_cases hxy : y = x
+    · subst hxy; simp
+    by_cases hxy' : y = τ x
+    · subst hxy'
+      rw [φτ]
+      have := hLT x x
+      simp at this
+      rcases hv x with h | h <;> rw [h]
+      · tauto
+      · rw [hG]; tauto
+    have hblk : G.Adj x y ↔ G.Adj x (τ y) := by
+      by_cases hx : τ x = x
+      · rw [← gt, hx]
+      by_cases hy : τ y = y
+      · rw [hy]
+      by_contra hcon
+      exact hm ⟨hx, hy, hxy, hxy', hcon⟩
+    have hKG : K.Adj x y ↔ G.Adj x y := by have := hLT x y; tauto
+    rw [hKG]
+    rcases hv x with h | h <;> rcases hv y with h' | h' <;> rw [h, h']
+    · exact hblk.symm
+    · rw [gt]; exact hblk.symm
+    · rw [hG]
+
+end walks
+
+/-- `CycleBlindDead D2` implies reconstructibility of `D2H1` (= the D leaf by round 41). -/
+theorem recon_of_cycleBlindDead (h : CycleBlindDead D2) : Recon.ClassReconstructible D2H1 := by
+  intro n hn G hG L hhyp
+  obtain ⟨c1, c2, c3, τ, h1⟩ := hG
+  obtain ⟨K, ⟨e⟩, hKaut, -, hcards, hLT⟩ :=
+    Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__q.bridge_twist n hn G L τ h1.1 h1.2.1 h1.2.2 hhyp
+  suffices Nonempty (K ≃g G) by
+    obtain ⟨φ⟩ := this
+    exact ⟨φ.symm.trans e⟩
+  by_contra hno
+  have : ¬ ∀ v (w : (Mg G τ h1.1 h1.2.1).Walk v v), wt G K w = 0 :=
+    fun hev => hno (iso_of_even_walks G K τ h1.1 h1.2.1 hKaut hLT hev)
+  push Not at this
+  obtain ⟨v, w, hw⟩ := this
+  obtain ⟨k, hk⟩ : ∃ k, w.length = k + 1 := by
+    cases w with
+    | nil => exact absurd rfl hw
+    | cons h p => exact ⟨p.length, by simp⟩
+  have hstep : ∀ i : Fin (k + 1), w.getVert (finRotate (k + 1) i).val = w.getVert (i.val + 1) := by
+    intro i
+    by_cases hi : i = Fin.last k
+    · have e1 : w.getVert (k + 1) = v := by rw [← hk]; exact w.getVert_length
+      rw [hi, finRotate_last, Fin.val_last, e1, Fin.val_zero, Walk.getVert_zero]
+    · rw [coe_finRotate_of_ne_last hi]
+  refine hno (h n hn G K ⟨c1, c2, c3⟩ τ h1 hKaut hLT k (fun i => w.getVert i.val) (fun i => ?_) ?_
+    (fun i => ⟨hcards _, hcards _⟩))
+  · show MatchBlock G τ _ _
+    rw [hstep]
+    exact w.adj_getVert_succ (by have := i.isLt; omega)
+  · rw [wt_sum, hk, Finset.sum_range] at hw
+    have hc : ((Set.ncard {i : Fin (k + 1) |
+        ¬ (K.Adj (w.getVert i.val) (w.getVert (finRotate (k + 1) i).val) ↔
+          G.Adj (w.getVert i.val) (w.getVert (finRotate (k + 1) i).val))} : ℕ) : ZMod 2) ≠ 0 := by
+      rw [Set.ncard_eq_toFinset_card', Set.toFinset_setOf, Finset.card_filter, Nat.cast_sum]
+      convert hw using 2 with i
+      rw [hstep, tt]
+      split_ifs <;> simp_all
+    rw [← Nat.not_even_iff_odd]
+    intro he
+    exact hc ((ZMod.natCast_eq_zero_iff_even).mpr he)
+
+/-- A framed graph with an H1 involution `lift τ` is reconstructible: closes the uncompiled step
+from `frame_card_twist` to "no framed core is a counterexample". -/
+theorem framed_reconstructible {n : ℕ} (hn : 0 < n) (G : SimpleGraph (Fin n)) (hG : DegWindow G)
+    (τ : Fin n ≃ Fin n) (h1 : H1 (sub G) (lift τ)) (L : SimpleGraph (Fin (n + 8)))
+    (hhyp : Recon.Hypomorphic (sub G) L) : Nonempty (sub G ≃g L) := by
+  obtain ⟨K', ⟨e⟩, hKaut, hfix, hcards, hLT⟩ :=
+    Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__q.bridge_twist (n + 8) (by omega) (sub G) L (lift τ) h1.1 h1.2.1 h1.2.2 hhyp
+  obtain ⟨K, hK'⟩ : ∃ K : SimpleGraph (Fin n), K' = sub K := by
+    refine ⟨K'.comap (Fin.castAdd 8), ?_⟩
+    ext p q
+    refine Fin.addCases (fun a => ?_) (fun c => ?_) p
+    · refine Fin.addCases (fun b => ?_) (fun d => ?_) q
+      · rw [sub_ll]; rfl
+      · rw [K'.adj_comm, hfix _ _ (lift_nat τ d), (sub G).adj_comm, sub_lr, sub_lr]
+    · rw [hfix _ _ (lift_nat τ c)]
+      refine Fin.addCases (fun b => ?_) (fun d => ?_) q
+      · rw [sub_rl, sub_rl]
+      · rw [sub_rr, sub_rr]
+  subst hK'
+  have hLT0 : LocalTwist G K τ := by
+    intro a b
+    have := hLT (Fin.castAdd 8 a) (Fin.castAdd 8 b)
+    simpa only [lift_cast, sub_ll] using this
+  obtain ⟨φ⟩ := frame_card_twist G K τ hG hLT0 (hcards (Fin.natAdd n 5))
+  have hadj : ∀ p q, (sub K).Adj (lift φ.toEquiv.symm p) (lift φ.toEquiv.symm q) ↔
+      (sub G).Adj p q := by
+    intro p q
+    refine Fin.addCases (fun a => ?_) (fun c => ?_) p <;>
+      refine Fin.addCases (fun b => ?_) (fun d => ?_) q <;> simp
+    exact φ.symm.map_rel_iff
+  exact ⟨RelIso.trans { toEquiv := lift φ.toEquiv.symm, map_rel_iff' := fun {a b} => hadj a b } e⟩
+
+end Recon.Scratch.R84Review
+
+#print axioms Recon.Scratch.R84Review.one_card_c22
+#print axioms Recon.Scratch.R84Review.one_card_tear
+#print axioms Recon.Scratch.R84Review.cycleBlindDead_iff
+#print axioms Recon.Scratch.R84Review.recon_of_cycleBlindDead
+#print axioms Recon.Scratch.R84Review.framed_reconstructible
+#print axioms Recon.Scratch.R84Review.moved_window_of_any

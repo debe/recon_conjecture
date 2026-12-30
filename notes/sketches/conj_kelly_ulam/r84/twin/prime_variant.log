@@ -1,0 +1,45 @@
+== W2(10): n=16 N=8 |I|=8 |F|=0 edges=39 graph6=OhCGGC@?N~_@?@~{o@_?f
+   diam(G)=2 diam(G^c)=2  prime=True  (non-trivial modules found: 0)
+   walk rank r=8  degrees D=3  dim U=8  H1=YES
+   stable classes=8 (orbits 8)
+   dim P_k, k=0..: [1, 2, 4, 5, 6, 7, 8]   excess dim P_k-(k+1): [0, 0, 1, 1, 1, 1, 1]
+   twins x_c|x_c-1: tree depth k=6  walk depth kappa=6  deg 4,4
+   twins x_c-1|x_c-2: tree depth k=5  walk depth kappa=5  deg 4,4
+   twins x_c-2|x_c-3: tree depth k=4  walk depth kappa=4  deg 4,4
+   matching graph: 8 pairs, 8 edges, 1 components, cycle rank 1
+== W2(12): n=18 N=9 |I|=9 |F|=0 edges=45 graph6=QhCGGC@?G?_@~~??_?N~x_?o?Cw
+   diam(G)=2 diam(G^c)=2  prime=True  (non-trivial modules found: 0)
+   walk rank r=9  degrees D=3  dim U=9  H1=YES
+   stable classes=9 (orbits 9)
+   dim P_k, k=0..: [1, 2, 4, 5, 6, 7, 8, 9]   excess dim P_k-(k+1): [0, 0, 1, 1, 1, 1, 1, 1]
+   twins x_c|x_c-1: tree depth k=7  walk depth kappa=7  deg 4,4
+   twins x_c-1|x_c-2: tree depth k=6  walk depth kappa=6  deg 4,4
+   twins x_c-2|x_c-3: tree depth k=5  walk depth kappa=5  deg 4,4
+   matching graph: 9 pairs, 9 edges, 1 components, cycle rank 1
+== W2(14): n=20 N=10 |I|=10 |F|=0 edges=51 graph6=ShCGGC@?G?_@?@??~~w?@??F~~K?@_?A[
+   diam(G)=2 diam(G^c)=2  prime=True  (non-trivial modules found: 0)
+   walk rank r=10  degrees D=3  dim U=10  H1=YES
+   stable classes=10 (orbits 10)
+   dim P_k, k=0..: [1, 2, 4, 5, 6, 7, 8, 9, 10]   excess dim P_k-(k+1): [0, 0, 1, 1, 1, 1, 1, 1, 1]
+   twins x_c|x_c-1: tree depth k=8  walk depth kappa=8  deg 4,4
+   twins x_c-1|x_c-2: tree depth k=7  walk depth kappa=7  deg 4,4
+   twins x_c-2|x_c-3: tree depth k=6  walk depth kappa=6  deg 4,4
+   matching graph: 10 pairs, 10 edges, 1 components, cycle rank 1
+== W2(16): n=22 N=11 |I|=11 |F|=0 edges=57 graph6=UhCGGC@?G?_@?@??_?G?@~~{??G??N~~e??K??Cw
+   diam(G)=2 diam(G^c)=2  prime=True  (non-trivial modules found: 0)
+   walk rank r=11  degrees D=3  dim U=11  H1=YES
+   stable classes=11 (orbits 11)
+   dim P_k, k=0..: [1, 2, 4, 5, 6, 7, 8, 9, 10, 11]   excess dim P_k-(k+1): [0, 0, 1, 1, 1, 1, 1, 1, 1, 1]
+   twins x_c|x_c-1: tree depth k=9  walk depth kappa=9  deg 4,4
+   twins x_c-1|x_c-2: tree depth k=8  walk depth kappa=8  deg 4,4
+   twins x_c-2|x_c-3: tree depth k=7  walk depth kappa=7  deg 4,4
+   matching graph: 11 pairs, 11 edges, 1 components, cycle rank 1
+== W2(20): n=26 N=13 |I|=13 |F|=0 edges=69 graph6=YhCGGC@?G?_@?@??_?G?@??C??G??G??F~~~???G???~~~x_??K???R_
+   diam(G)=2 diam(G^c)=2  prime=True  (non-trivial modules found: 0)
+   walk rank r=13  degrees D=3  dim U=13  H1=YES
+   stable classes=13 (orbits 13)
+   dim P_k, k=0..: [1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]   excess dim P_k-(k+1): [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+   twins x_c|x_c-1: tree depth k=11  walk depth kappa=11  deg 4,4
+   twins x_c-1|x_c-2: tree depth k=10  walk depth kappa=10  deg 4,4
+   twins x_c-2|x_c-3: tree depth k=9  walk depth kappa=9  deg 4,4
+   matching graph: 13 pairs, 13 edges, 1 components, cycle rank 1

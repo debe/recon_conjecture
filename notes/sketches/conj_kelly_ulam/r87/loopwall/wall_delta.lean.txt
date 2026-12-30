@@ -1,0 +1,492 @@
+
+/-! ## Round 87: the triangle wall (local compiler artifact; NOT checked)
+
+`triangle_wall`: a triangle of the matching graph with an odd number of twisted blocks, such that
+every twist-odd triangle through the pair of `p 0` also meets the pairs of `p 1` and `p 2`,
+has no card map at the hole `τ (p 0)` that fixes the widow `p 0`.  No H1, no deck, one card.
+-/
+namespace Recon.Scratch.R87Wall
+
+open SimpleGraph Classical Matrix Recon.Scratch.R87Tie
+
+variable {n : ℕ}
+
+/-- The pair of `x` and the pair of `y` span a perfect matching (verbatim from round 84). -/
+def MatchBlock {n : ℕ} (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (x y : Fin n) : Prop :=
+  τ x ≠ x ∧ τ y ≠ y ∧ y ≠ x ∧ y ≠ τ x ∧ ¬ (G.Adj x y ↔ G.Adj x (τ y))
+
+section
+variable (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+
+lemma gm_right (hτ : ∀ v, τ (τ v) = v) (x y : Fin n) : gm G τ x (τ y) = - gm G τ x y := by
+  unfold gm; rw [hτ]; ring
+
+lemma gm_left (hτ : ∀ v, τ (τ v) = v) (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b) (x y : Fin n) :
+    gm G τ (τ x) y = - gm G τ x y := by
+  unfold gm
+  have e1 : am G (τ x) y = am G x (τ y) := by
+    have := am_congr (hG x (τ y)); rwa [hτ] at this
+  have e2 : am G (τ x) (τ y) = am G x y := am_congr (hG x y)
+  rw [e1, e2]; ring
+
+lemma gm_symm (hτ : ∀ v, τ (τ v) = v) (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b) (x y : Fin n) :
+    gm G τ x y = gm G τ y x := by
+  unfold gm
+  have e1 : am G y (τ x) = am G x (τ y) := by
+    rw [am_symm G y (τ x)]
+    have := am_congr (hG x (τ y)); rwa [hτ] at this
+  rw [am_symm G x y, e1]
+
+lemma gm_ne_zero (x y : Fin n) (h : gm G τ x y ≠ 0) : ¬ (G.Adj x y ↔ G.Adj x (τ y)) := by
+  intro hh
+  apply h
+  unfold gm
+  rw [am_congr hh]; ring
+
+lemma gm_ne_zero' (x y : Fin n) (h : ¬ (G.Adj x y ↔ G.Adj x (τ y))) : gm G τ x y ≠ 0 := by
+  unfold gm am
+  by_cases h1 : G.Adj x y <;> by_cases h2 : G.Adj x (τ y) <;> simp [h1, h2] at h ⊢
+
+lemma gm_sq (x y : Fin n) (h : gm G τ x y ≠ 0) : gm G τ x y * gm G τ x y = 1 := by
+  unfold gm am at *
+  by_cases h1 : G.Adj x y <;> by_cases h2 : G.Adj x (τ y) <;> simp [h1, h2] at h ⊢
+
+/-- The sign of a block: `-1` when `K` and `G` differ at `(x, y)`. -/
+noncomputable def eps (x y : Fin n) : ℤ := if (K.Adj x y ↔ G.Adj x y) then 1 else -1
+
+lemma eps_sq (x y : Fin n) : eps G K x y * eps G K x y = 1 := by
+  unfold eps; split_ifs <;> simp
+
+lemma eps_val (x y : Fin n) : eps G K x y = 1 ∨ eps G K x y = -1 := by
+  unfold eps; split_ifs <;> simp
+
+lemma eps_symm (x y : Fin n) : eps G K x y = eps G K y x := by
+  unfold eps; rw [K.adj_comm, G.adj_comm]
+
+lemma eps_self (x : Fin n) : eps G K x x = 1 := by
+  unfold eps; simp
+
+lemma eps_pair (hLT : LocalTwist G K τ) (x : Fin n) : eps G K x (τ x) = 1 := by
+  unfold eps
+  have := hLT x x
+  simp only [SimpleGraph.irrefl, true_and, false_iff, iff_false] at this
+  rw [if_pos (by tauto)]
+
+lemma eps_left (hτ : ∀ v, τ (τ v) = v) (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b)
+    (hK : ∀ a b, K.Adj (τ a) (τ b) ↔ K.Adj a b) (hLT : LocalTwist G K τ) (x y : Fin n) :
+    eps G K (τ x) y = eps G K x y := by
+  have a : K.Adj (τ x) y ↔ K.Adj x (τ y) := by have := hK x (τ y); rwa [hτ] at this
+  have b : G.Adj (τ x) y ↔ G.Adj x (τ y) := by have := hG x (τ y); rwa [hτ] at this
+  have key : (K.Adj (τ x) y ↔ G.Adj (τ x) y) ↔ (K.Adj x y ↔ G.Adj x y) := by
+    rw [a, b]
+    rcases hLT x y with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> tauto
+  unfold eps
+  simp only [key]
+
+lemma eps_right (hτ : ∀ v, τ (τ v) = v) (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b)
+    (hK : ∀ a b, K.Adj (τ a) (τ b) ↔ K.Adj a b) (hLT : LocalTwist G K τ) (x y : Fin n) :
+    eps G K x (τ y) = eps G K x y := by
+  rw [eps_symm, eps_left G K τ hτ hG hK hLT, eps_symm]
+
+/-- The signed matrix of `K` is that of `G` with the signs of the twisted blocks reversed. -/
+lemma gk_eq (hLT : LocalTwist G K τ) (x y : Fin n) :
+    gm K τ x y = eps G K x y * gm G τ x y := by
+  unfold eps gm
+  rcases hLT x y with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · rw [if_pos h1, am_congr h1, am_congr h2]; ring
+  · by_cases h : (K.Adj x y ↔ G.Adj x y)
+    · rw [if_pos h, am_congr h1, am_congr h2]
+      have : am G x (τ y) = am G x y := am_congr (h1.symm.trans h)
+      rw [this]; ring
+    · rw [if_neg h, am_congr h1, am_congr h2]; ring
+
+lemma cube_apply (M : Matrix (Fin n) (Fin n) ℤ) (w : Fin n) :
+    (M ^ 3) w w = ∑ x, ∑ y, M w x * M x y * M y w := by
+  have : (M ^ 3) w w = ∑ y, ∑ x, M w x * M x y * M y w := by
+    rw [pow_succ, pow_two, Matrix.mul_apply]
+    exact Finset.sum_congr rfl fun y _ => by rw [Matrix.mul_apply, Finset.sum_mul]
+  rw [this, Finset.sum_comm]
+
+/-- Twist parity of a closed walk of three pairs, as a product of block signs. -/
+lemma odd_iff_eps (q : Fin 3 → Fin n) :
+    Odd (Set.ncard {i : Fin 3 |
+      ¬ (K.Adj (q i) (q (finRotate 3 i)) ↔ G.Adj (q i) (q (finRotate 3 i)))}) ↔
+      eps G K (q 0) (q 1) * eps G K (q 1) (q 2) * eps G K (q 2) (q 0) = -1 := by
+  have r0 : finRotate 3 (0 : Fin 3) = 1 := by decide
+  have r1 : finRotate 3 (1 : Fin 3) = 2 := by decide
+  have r2 : finRotate 3 (2 : Fin 3) = 0 := by decide
+  rw [Set.ncard_eq_toFinset_card', Set.toFinset_setOf, Finset.card_filter, Fin.sum_univ_three,
+    r0, r1, r2]
+  unfold eps
+  by_cases h0 : (K.Adj (q 0) (q 1) ↔ G.Adj (q 0) (q 1)) <;>
+  by_cases h1 : (K.Adj (q 1) (q 2) ↔ G.Adj (q 1) (q 2)) <;>
+  by_cases h2 : (K.Adj (q 2) (q 0) ↔ G.Adj (q 2) (q 0)) <;>
+  simp [h0, h1, h2] <;> decide
+
+/-- **Triangle wall.**  `p` is a triangle of the matching graph with an odd number of twisted
+blocks.  Every twist-odd triangle that starts at `p 0` meets the pairs of `p 1` and `p 2`.  Then
+no card map `K - τ (p 0) → G - τ (p 0)` fixes the widow `p 0`. -/
+theorem triangle_wall (hτ : ∀ v, τ (τ v) = v) (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b)
+    (hK : ∀ a b, K.Adj (τ a) (τ b) ↔ K.Adj a b) (hLT : LocalTwist G K τ)
+    (p : Fin 3 → Fin n) (hp : ∀ i, MatchBlock G τ (p i) (p (finRotate 3 i)))
+    (hodd : Odd (Set.ncard {i : Fin 3 |
+      ¬ (K.Adj (p i) (p (finRotate 3 i)) ↔ G.Adj (p i) (p (finRotate 3 i)))}))
+    (hT : ∀ q : Fin 3 → Fin n, q 0 = p 0 → (∀ i, MatchBlock G τ (q i) (q (finRotate 3 i))) →
+      Odd (Set.ncard {i : Fin 3 |
+        ¬ (K.Adj (q i) (q (finRotate 3 i)) ↔ G.Adj (q i) (q (finRotate 3 i)))}) →
+      ∀ j : Fin 3, ∃ i, q i = p j ∨ q i = τ (p j))
+    (f : Equiv.Perm (Fin n)) (hfu : f (τ (p 0)) = τ (p 0)) (hfw : f (p 0) = p 0)
+    (hf : ∀ x y, x ≠ τ (p 0) → y ≠ τ (p 0) → (G.Adj (f x) (f y) ↔ K.Adj x y)) : False := by
+  have r0 : finRotate 3 (0 : Fin 3) = 1 := by decide
+  have r1 : finRotate 3 (1 : Fin 3) = 2 := by decide
+  have r2 : finRotate 3 (2 : Fin 3) = 0 := by decide
+  have hwb : MatchBlock G τ (p 0) (p 1) := by have := hp 0; rwa [r0] at this
+  have hbc : MatchBlock G τ (p 1) (p 2) := by have := hp 1; rwa [r1] at this
+  have hcw : MatchBlock G τ (p 2) (p 0) := by have := hp 2; rwa [r2] at this
+  set w := p 0 with hw
+  set b := p 1 with hb
+  set c := p 2 with hc
+  have hτw : τ w ≠ w := hwb.1
+  -- the tie at the widow
+  have tie := pinned_tie_gamma G K τ hτ hG hK hLT (τ w) (by rw [hτ]; exact hτw.symm) f hfu
+    (by rw [hτ]; exact hfw) hf 3
+  rw [hτ, cube_apply, cube_apply] at tie
+  -- shorthand
+  have gk := gk_eq G K τ hLT
+  have eL := eps_left G K τ hτ hG hK hLT
+  have eR := eps_right G K τ hτ hG hK hLT
+  have eS := eps_symm G K
+  have gL := gm_left G τ hτ hG
+  have gR := gm_right G τ hτ
+  have gS := gm_symm G τ hτ hG
+  let P : Fin n → Fin n → ℤ := fun x y => gm G τ w x * gm G τ x y * gm G τ y w
+  let E : Fin n → Fin n → ℤ := fun x y => eps G K w x * eps G K x y * eps G K y w
+  let F : Fin n → Fin n → ℤ := fun x y =>
+    gm G τ w x * gm G τ x y * gm G τ y w - gm K τ w x * gm K τ x y * gm K τ y w
+  have hF : ∀ x y, F x y = P x y * (1 - E x y) := by
+    intro x y
+    show gm G τ w x * gm G τ x y * gm G τ y w - gm K τ w x * gm K τ x y * gm K τ y w
+      = gm G τ w x * gm G τ x y * gm G τ y w * (1 - eps G K w x * eps G K x y * eps G K y w)
+    rw [gk w x, gk x y, gk y w]; ring
+  have hsum : ∑ x, ∑ y, F x y = 0 := by
+    show ∑ x, ∑ y, (gm G τ w x * gm G τ x y * gm G τ y w
+      - gm K τ w x * gm K τ x y * gm K τ y w) = 0
+    simp only [Finset.sum_sub_distrib]
+    rw [tie]; ring
+  -- the sign of the given triangle
+  set s : ℤ := gm G τ w b * gm G τ b c * gm G τ c w with hs
+  have h1 : gm G τ w b ≠ 0 := gm_ne_zero' G τ w b hwb.2.2.2.2
+  have h2 : gm G τ b c ≠ 0 := gm_ne_zero' G τ b c hbc.2.2.2.2
+  have h3 : gm G τ c w ≠ 0 := gm_ne_zero' G τ c w hcw.2.2.2.2
+  have hss : s * s = 1 := by
+    have e1 := gm_sq G τ w b h1
+    have e2 := gm_sq G τ b c h2
+    have e3 := gm_sq G τ c w h3
+    calc s * s = (gm G τ w b * gm G τ w b) * (gm G τ b c * gm G τ b c)
+          * (gm G τ c w * gm G τ c w) := by rw [hs]; ring
+      _ = 1 := by rw [e1, e2, e3]; ring
+  have hEbc : E b c = -1 := (odd_iff_eps G K p).1 hodd
+  have hFbc : s * F b c = 2 := by
+    rw [hF b c, hEbc]
+    show s * (s * (1 - -1)) = 2
+    linear_combination 2 * hss
+  -- every term is `0` or `2 s`
+  have hterm : ∀ x y, s * F x y = 0 ∨ s * F x y = 2 := by
+    intro x y
+    by_cases hP : P x y = 0
+    · left; rw [hF, hP]; ring
+    rcases (show E x y = 1 ∨ E x y = -1 by
+      show eps G K w x * eps G K x y * eps G K y w = 1 ∨ eps G K w x * eps G K x y * eps G K y w = -1
+      rcases eps_val G K w x with a | a <;> rcases eps_val G K x y with a' | a' <;>
+        rcases eps_val G K y w with a'' | a'' <;> rw [a, a', a''] <;> simp) with hE | hE
+    · left; rw [hF, hE]; ring
+    right
+    have g1 : gm G τ w x ≠ 0 := fun h => hP (by show gm G τ w x * gm G τ x y * gm G τ y w = 0; rw [h]; ring)
+    have g2 : gm G τ x y ≠ 0 := fun h => hP (by show gm G τ w x * gm G τ x y * gm G τ y w = 0; rw [h]; ring)
+    have g3 : gm G τ y w ≠ 0 := fun h => hP (by show gm G τ w x * gm G τ x y * gm G τ y w = 0; rw [h]; ring)
+    have hE' : eps G K w x * eps G K x y * eps G K y w = -1 := hE
+    have sq := eps_sq G K
+    -- no loops
+    have nx1 : x ≠ w := by
+      intro h; rw [h, eps_self, eS y w, one_mul, sq] at hE'; norm_num at hE'
+    have nx2 : x ≠ τ w := by
+      intro h; rw [h, eps_pair G K τ hLT, eL, eS y w, one_mul, sq] at hE'; norm_num at hE'
+    have ny1 : y ≠ w := by
+      intro h; rw [h, eps_self, eS x w, mul_one, sq] at hE'; norm_num at hE'
+    have ny2 : y ≠ τ w := by
+      intro h
+      rw [h, eS (τ w) w, eps_pair G K τ hLT, eR, eS x w, mul_one, sq] at hE'; norm_num at hE'
+    have nxy1 : y ≠ x := by
+      intro h; rw [h, eps_self, eS x w, mul_one, sq] at hE'; norm_num at hE'
+    have nxy2 : y ≠ τ x := by
+      intro h; rw [h, eps_pair G K τ hLT, eL, eS x w, mul_one, sq] at hE'; norm_num at hE'
+    have m1 := gm_ne_zero G τ w x g1
+    have m2 := gm_ne_zero G τ x y g2
+    have m3 := gm_ne_zero G τ y w g3
+    have hτx : τ x ≠ x := fun h => m1 (by rw [h])
+    have hτy : τ y ≠ y := fun h => m2 (by rw [h])
+    have nw : w ≠ τ y := fun h => ny2 (by rw [h, hτ])
+    -- the closed walk `w, x, y`
+    let q : Fin 3 → Fin n := ![w, x, y]
+    have q0 : q 0 = w := rfl
+    have q1 : q 1 = x := rfl
+    have q2 : q 2 = y := rfl
+    have hq : ∀ i, MatchBlock G τ (q i) (q (finRotate 3 i)) := by
+      intro i
+      fin_cases i
+      · show MatchBlock G τ (q 0) (q (finRotate 3 0))
+        rw [r0, q0, q1]; exact ⟨hτw, hτx, nx1, nx2, m1⟩
+      · show MatchBlock G τ (q 1) (q (finRotate 3 1))
+        rw [r1, q1, q2]; exact ⟨hτx, hτy, nxy1, nxy2, m2⟩
+      · show MatchBlock G τ (q 2) (q (finRotate 3 2))
+        rw [r2, q2, q0]; exact ⟨hτy, hτw, fun h => ny1 h.symm, nw, m3⟩
+    have hqodd := (odd_iff_eps G K q).2 (by rw [q0, q1, q2]; exact hE')
+    have hT' := hT q rfl hq hqodd
+    have inB : (x = b ∨ x = τ b) ∨ (y = b ∨ y = τ b) := by
+      obtain ⟨i, hi⟩ := hT' 1
+      fin_cases i
+      · exfalso
+        rcases hi with h | h
+        · exact hwb.2.2.1 (show b = w from h.symm)
+        · exact hwb.2.2.2.1 (show b = τ w by rw [show w = τ b from h, hτ])
+      · left; exact hi
+      · right; exact hi
+    have inC : (x = c ∨ x = τ c) ∨ (y = c ∨ y = τ c) := by
+      obtain ⟨i, hi⟩ := hT' 2
+      fin_cases i
+      · exfalso
+        rcases hi with h | h
+        · exact hcw.2.2.1 (show w = c from h)
+        · exact hcw.2.2.2.1 (show w = τ c from h)
+      · left; exact hi
+      · right; exact hi
+    have hbc1 : c ≠ b := hbc.2.2.1
+    have hbc2 : c ≠ τ b := hbc.2.2.2.1
+    have hbc3 : τ c ≠ b := fun h => hbc2 (by rw [← h, hτ])
+    have hbc4 : τ c ≠ τ b := fun h => hbc1 (τ.injective h)
+    have hPs : P x y = s := by
+      show gm G τ w x * gm G τ x y * gm G τ y w = gm G τ w b * gm G τ b c * gm G τ c w
+      have hXX : ∀ z, (z = b ∨ z = τ b) → (z = c ∨ z = τ c) → False := by
+        rintro z (h | h) (h' | h')
+        · exact hbc1 (h'.symm.trans h)
+        · exact hbc3 (h'.symm.trans h)
+        · exact hbc2 (h'.symm.trans h)
+        · exact hbc4 (h'.symm.trans h)
+      rcases inB with hx | hy <;> rcases inC with hx' | hy'
+      · exact (hXX x hx hx').elim
+      · rcases hx with hx | hx <;> rcases hy' with hy' | hy' <;> rw [hx, hy'] <;>
+          (try simp only [gL, gR]) <;> ring
+      · rcases hy with hy | hy <;> rcases hx' with hx' | hx' <;> rw [hy, hx'] <;>
+          (try simp only [gL, gR]) <;> rw [gS w c, gS c b, gS b w] <;> ring
+      · exact (hXX y hy hy').elim
+    rw [hF, hE, hPs]
+    linear_combination 2 * hss
+  have hnn : ∀ x y, 0 ≤ s * F x y := by
+    intro x y; rcases hterm x y with h | h <;> rw [h] <;> norm_num
+  have hpos : (2 : ℤ) ≤ ∑ x, ∑ y, s * F x y := by
+    calc (2 : ℤ) = s * F b c := hFbc.symm
+      _ ≤ ∑ y, s * F b y := Finset.single_le_sum (f := fun y => s * F b y)
+          (fun y _ => hnn b y) (Finset.mem_univ c)
+      _ ≤ ∑ x, ∑ y, s * F x y := Finset.single_le_sum (f := fun x => ∑ y, s * F x y)
+          (fun x _ => Finset.sum_nonneg fun y _ => hnn x y) (Finset.mem_univ b)
+  have hzero : ∑ x, ∑ y, s * F x y = 0 := by
+    simp only [← Finset.mul_sum]
+    rw [hsum, mul_zero]
+  rw [hzero] at hpos
+  norm_num at hpos
+
+
+/-- **Balance at a pinned hole** (the tie at walk length 3, written out).  With one card map at
+`u` fixing the widow `τ u`: the signed count of twist-odd closed 3-walks at the widow vanishes.
+For `K` = `G` with one block `{u, τ u} × {c, τ c}` swapped this says that the common matching
+neighbours of the two pairs carry triangle signs that sum to zero. -/
+theorem pinned_triangle_balance (hτ : ∀ v, τ (τ v) = v)
+    (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b) (hK : ∀ a b, K.Adj (τ a) (τ b) ↔ K.Adj a b)
+    (hLT : LocalTwist G K τ) (u : Fin n) (hu : τ u ≠ u)
+    (f : Equiv.Perm (Fin n)) (hfu : f u = u) (hfw : f (τ u) = τ u)
+    (hf : ∀ x y, x ≠ u → y ≠ u → (G.Adj (f x) (f y) ↔ K.Adj x y)) :
+    ∑ x, ∑ y, gm G τ (τ u) x * gm G τ x y * gm G τ y (τ u)
+      * (1 - eps G K (τ u) x * eps G K x y * eps G K y (τ u)) = 0 := by
+  have tie := pinned_tie_gamma G K τ hτ hG hK hLT u hu f hfu hfw hf 3
+  rw [cube_apply, cube_apply] at tie
+  have gk := gk_eq G K τ hLT
+  have : ∀ x y, gm G τ (τ u) x * gm G τ x y * gm G τ y (τ u)
+      * (1 - eps G K (τ u) x * eps G K x y * eps G K y (τ u))
+      = gm G τ (τ u) x * gm G τ x y * gm G τ y (τ u)
+        - gm K τ (τ u) x * gm K τ x y * gm K τ y (τ u) := by
+    intro x y; rw [gk (τ u) x, gk x y, gk y (τ u)]; ring
+  simp only [this, Finset.sum_sub_distrib]
+  rw [tie]; ring
+
+/-- A switch of `G` off the pair of `j`: block signs off that pair are coboundaries. -/
+lemma eps_switch (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b) (hτ : ∀ v, τ (τ v) = v)
+    (π : Fin n → Fin n) (hπ : ∀ x, π x = x ∨ π x = τ x) (j : Fin n)
+    (hsw : ∀ x y, x ≠ j → x ≠ τ j → y ≠ j → y ≠ τ j → (K.Adj x y ↔ G.Adj (π x) (π y)))
+    (x y : Fin n) (hx : x ≠ j) (hx' : x ≠ τ j) (hy : y ≠ j) (hy' : y ≠ τ j)
+    (hm : ¬ (G.Adj x y ↔ G.Adj x (τ y))) :
+    eps G K x y = (if π x = x then 1 else -1) * (if π y = y then 1 else -1) := by
+  have hτx : τ x ≠ x := by
+    intro h; apply hm
+    have := hG x y; rw [h] at this
+    have e2 := hG x (τ y); rw [h, hτ] at e2
+    tauto
+  have hτy : τ y ≠ y := fun h => hm (by rw [h])
+  have b : G.Adj (τ x) y ↔ G.Adj x (τ y) := by have := hG x (τ y); rwa [hτ] at this
+  have key := hsw x y hx hx' hy hy'
+  unfold eps
+  rcases hπ x with h1 | h1 <;> rcases hπ y with h2 | h2
+  · rw [h1, h2] at key; rw [if_pos key, if_pos h1, if_pos h2]; ring
+  · rw [h1, h2] at key
+    rw [if_neg (fun h => hm (key.symm.trans h).symm), if_pos h1,
+      if_neg (fun h => hτy (h2.symm.trans h))]; ring
+  · rw [h1, h2, b] at key
+    rw [if_neg (fun h => hm (key.symm.trans h).symm), if_neg (fun h => hτx (h1.symm.trans h)),
+      if_pos h2]; ring
+  · rw [h1, h2, hG] at key
+    rw [if_pos key, if_neg (fun h => hτx (h1.symm.trans h)),
+      if_neg (fun h => hτy (h2.symm.trans h))]; ring
+
+/-- **Triangle wall, card-level form.**  A twist-odd triangle `p` of the matching graph.  Off
+the pair of `p 1`, and off the pair of `p 2`, `K` is a switch of `G` (the twist can be moved
+into the star of that pair by a cut).  Then no card map at `τ (p 0)` fixes the widow `p 0`. -/
+theorem triangle_wall_switch (hτ : ∀ v, τ (τ v) = v) (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b)
+    (hK : ∀ a b, K.Adj (τ a) (τ b) ↔ K.Adj a b) (hLT : LocalTwist G K τ)
+    (p : Fin 3 → Fin n) (hp : ∀ i, MatchBlock G τ (p i) (p (finRotate 3 i)))
+    (hodd : Odd (Set.ncard {i : Fin 3 |
+      ¬ (K.Adj (p i) (p (finRotate 3 i)) ↔ G.Adj (p i) (p (finRotate 3 i)))}))
+    (hsw : ∀ j : Fin 3, j ≠ 0 → ∃ π : Fin n → Fin n, (∀ x, π x = x ∨ π x = τ x) ∧
+      ∀ x y, x ≠ p j → x ≠ τ (p j) → y ≠ p j → y ≠ τ (p j) → (K.Adj x y ↔ G.Adj (π x) (π y)))
+    (f : Equiv.Perm (Fin n)) (hfu : f (τ (p 0)) = τ (p 0)) (hfw : f (p 0) = p 0)
+    (hf : ∀ x y, x ≠ τ (p 0) → y ≠ τ (p 0) → (G.Adj (f x) (f y) ↔ K.Adj x y)) : False := by
+  have r0 : finRotate 3 (0 : Fin 3) = 1 := by decide
+  have r1 : finRotate 3 (1 : Fin 3) = 2 := by decide
+  have r2 : finRotate 3 (2 : Fin 3) = 0 := by decide
+  refine triangle_wall G K τ hτ hG hK hLT p hp hodd (fun q hq0 hq hqodd j => ?_) f hfu hfw hf
+  by_cases hj : j = 0
+  · exact ⟨0, Or.inl (by rw [hq0, hj])⟩
+  obtain ⟨π, hπ, hsw'⟩ := hsw j hj
+  by_contra hno
+  push Not at hno
+  have m0 : MatchBlock G τ (q 0) (q 1) := by have := hq 0; rwa [r0] at this
+  have m1 : MatchBlock G τ (q 1) (q 2) := by have := hq 1; rwa [r1] at this
+  have m2 : MatchBlock G τ (q 2) (q 0) := by have := hq 2; rwa [r2] at this
+  have e0 := eps_switch G K τ hG hτ π hπ (p j) hsw' (q 0) (q 1) (hno 0).1 (hno 0).2 (hno 1).1
+    (hno 1).2 m0.2.2.2.2
+  have e1 := eps_switch G K τ hG hτ π hπ (p j) hsw' (q 1) (q 2) (hno 1).1 (hno 1).2 (hno 2).1
+    (hno 2).2 m1.2.2.2.2
+  have e2 := eps_switch G K τ hG hτ π hπ (p j) hsw' (q 2) (q 0) (hno 2).1 (hno 2).2 (hno 0).1
+    (hno 0).2 m2.2.2.2.2
+  have hprod := (odd_iff_eps G K q).1 hqodd
+  rw [e0, e1, e2] at hprod
+  split_ifs at hprod <;> norm_num at hprod
+
+
+/-- Twist parity of a closed walk as a product of block signs (any length). -/
+lemma odd_prod_eps (m : ℕ) (q : Fin (m + 1) → Fin n)
+    (h : Odd (Set.ncard {i : Fin (m + 1) |
+      ¬ (K.Adj (q i) (q (finRotate (m + 1) i)) ↔ G.Adj (q i) (q (finRotate (m + 1) i)))})) :
+    ∏ i, eps G K (q i) (q (finRotate (m + 1) i)) = -1 := by
+  rw [Set.ncard_eq_toFinset_card', Set.toFinset_setOf] at h
+  unfold eps
+  rw [Finset.prod_ite, Finset.prod_const_one, one_mul, Finset.prod_const]
+  exact h.neg_one_pow
+
+/-- If `K` is a switch of `G` off the pair of `j`, every twist-odd closed walk of the matching
+graph passes through that pair. -/
+lemma switch_T (hG : ∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b) (hτ : ∀ v, τ (τ v) = v)
+    (π : Fin n → Fin n) (hπ : ∀ x, π x = x ∨ π x = τ x) (j : Fin n)
+    (hsw : ∀ x y, x ≠ j → x ≠ τ j → y ≠ j → y ≠ τ j → (K.Adj x y ↔ G.Adj (π x) (π y)))
+    (m : ℕ) (q : Fin (m + 1) → Fin n)
+    (hq : ∀ i, MatchBlock G τ (q i) (q (finRotate (m + 1) i)))
+    (hodd : Odd (Set.ncard {i : Fin (m + 1) |
+      ¬ (K.Adj (q i) (q (finRotate (m + 1) i)) ↔ G.Adj (q i) (q (finRotate (m + 1) i)))})) :
+    ∃ i, q i = j ∨ q i = τ j := by
+  by_contra hno
+  push Not at hno
+  have hprod := odd_prod_eps G K m q hodd
+  have e : ∀ i, eps G K (q i) (q (finRotate (m + 1) i))
+      = (if π (q i) = q i then 1 else -1)
+        * (if π (q (finRotate (m + 1) i)) = q (finRotate (m + 1) i) then 1 else -1) :=
+    fun i => eps_switch G K τ hG hτ π hπ j hsw _ _ (hno i).1 (hno i).2 (hno _).1 (hno _).2
+      (hq i).2.2.2.2
+  rw [Finset.prod_congr rfl fun i _ => e i, Finset.prod_mul_distrib,
+    Equiv.prod_comp (finRotate (m + 1)) (fun i => if π (q i) = q i then (1 : ℤ) else -1)] at hprod
+  have sq : ∀ z : ℤ, z * z ≠ -1 := fun z hz => by nlinarith [mul_self_nonneg z]
+  exact sq _ hprod
+
+end
+
+/-! ### The general statement (candidate Prop; compiled only for walks of at most three pairs) -/
+
+/-- **Wall at walk length `k + 1`** (hypotheses of `triangle_wall`, any length): a twist-odd
+closed walk `p` of the matching graph such that every twist-odd closed walk meets every pair of
+`p` has no card map at `τ (p 0)` that fixes the widow `p 0`. -/
+def CycleWallAt (k : ℕ) : Prop :=
+  ∀ (n : ℕ) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n), (∀ v, τ (τ v) = v) →
+    (∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b) → (∀ a b, K.Adj (τ a) (τ b) ↔ K.Adj a b) →
+    LocalTwist G K τ → ∀ p : Fin (k + 1) → Fin n,
+    (∀ i, MatchBlock G τ (p i) (p (finRotate (k + 1) i))) →
+    Odd (Set.ncard {i : Fin (k + 1) |
+      ¬ (K.Adj (p i) (p (finRotate (k + 1) i)) ↔ G.Adj (p i) (p (finRotate (k + 1) i)))}) →
+    (∀ (m : ℕ) (q : Fin (m + 1) → Fin n),
+      (∀ i, MatchBlock G τ (q i) (q (finRotate (m + 1) i))) →
+      Odd (Set.ncard {i : Fin (m + 1) |
+        ¬ (K.Adj (q i) (q (finRotate (m + 1) i)) ↔ G.Adj (q i) (q (finRotate (m + 1) i)))}) →
+      ∀ j, ∃ i, q i = p j ∨ q i = τ (p j)) →
+    ∀ f : Equiv.Perm (Fin n), f (τ (p 0)) = τ (p 0) → f (p 0) = p 0 →
+      (∀ x y, x ≠ τ (p 0) → y ≠ τ (p 0) → (G.Adj (f x) (f y) ↔ K.Adj x y)) → False
+
+/-- **Candidate (paper argument only for `k ≥ 3`).** -/
+def CycleWall : Prop := ∀ k, CycleWallAt k
+
+theorem cycleWallAt_zero : CycleWallAt 0 := by
+  intro n G K τ _ _ _ _ p hp _ _ _ _ _ _
+  exact (hp 0).2.2.1 (by simp)
+
+theorem cycleWallAt_one : CycleWallAt 1 := by
+  intro n G K τ _ _ _ _ p _ hodd _ _ _ _ _
+  have r0 : finRotate 2 (0 : Fin 2) = 1 := by decide
+  have r1 : finRotate 2 (1 : Fin 2) = 0 := by decide
+  rw [Set.ncard_eq_toFinset_card', Set.toFinset_setOf, Finset.card_filter, Fin.sum_univ_two,
+    r0, r1, K.adj_comm (p 1) (p 0), G.adj_comm (p 1) (p 0)] at hodd
+  split_ifs at hodd <;> revert hodd <;> decide
+
+theorem cycleWallAt_two : CycleWallAt 2 := by
+  intro n G K τ hτ hG hK hLT p hp hodd hT f hfu hfw hf
+  exact triangle_wall G K τ hτ hG hK hLT p hp hodd (fun q _ hq hqodd j => hT 2 q hq hqodd j)
+    f hfu hfw hf
+
+/-- **Consumer.**  `CycleBlindDead` restricted to card maps in pinned cut-normal form: on a
+twist-odd closed walk, `K` is a switch of `G` off each pair of the walk (the twist can be moved
+into the star of each pair), and one card map, at `τ (p 0)`, fixes its widow.  No H1 and no
+class hypothesis are needed, so the conclusion is `False`. -/
+def PinnedCutNormalDeadAt (k : ℕ) : Prop :=
+  ∀ (n : ℕ) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n), (∀ v, τ (τ v) = v) →
+    (∀ a b, G.Adj (τ a) (τ b) ↔ G.Adj a b) → (∀ a b, K.Adj (τ a) (τ b) ↔ K.Adj a b) →
+    LocalTwist G K τ → ∀ p : Fin (k + 1) → Fin n,
+    (∀ i, MatchBlock G τ (p i) (p (finRotate (k + 1) i))) →
+    Odd (Set.ncard {i : Fin (k + 1) |
+      ¬ (K.Adj (p i) (p (finRotate (k + 1) i)) ↔ G.Adj (p i) (p (finRotate (k + 1) i)))}) →
+    (∀ j, ∃ π : Fin n → Fin n, (∀ x, π x = x ∨ π x = τ x) ∧
+      ∀ x y, x ≠ p j → x ≠ τ (p j) → y ≠ p j → y ≠ τ (p j) → (K.Adj x y ↔ G.Adj (π x) (π y))) →
+    ∀ f : Equiv.Perm (Fin n), f (τ (p 0)) = τ (p 0) → f (p 0) = p 0 →
+      (∀ x y, x ≠ τ (p 0) → y ≠ τ (p 0) → (G.Adj (f x) (f y) ↔ K.Adj x y)) → False
+
+theorem pinnedCutNormalDeadAt_of_wall (k : ℕ) (h : CycleWallAt k) : PinnedCutNormalDeadAt k := by
+  intro n G K τ hτ hG hK hLT p hp hodd hsw f hfu hfw hf
+  refine h n G K τ hτ hG hK hLT p hp hodd (fun m q hq hqodd j => ?_) f hfu hfw hf
+  obtain ⟨π, hπ, hsw'⟩ := hsw j
+  exact switch_T G K τ hG hτ π hπ (p j) hsw' m q hq hqodd
+
+/-- Compiled instance: walks of three pairs. -/
+theorem pinnedCutNormalDeadAt_two : PinnedCutNormalDeadAt 2 :=
+  pinnedCutNormalDeadAt_of_wall 2 cycleWallAt_two
+
+end Recon.Scratch.R87Wall
+
+#print axioms Recon.Scratch.R87Wall.triangle_wall
+#print axioms Recon.Scratch.R87Wall.pinned_triangle_balance
+#print axioms Recon.Scratch.R87Wall.triangle_wall_switch
+#print axioms Recon.Scratch.R87Wall.pinnedCutNormalDeadAt_two
+#print axioms Recon.Scratch.R87Wall.pinnedCutNormalDeadAt_of_wall
+#print axioms Recon.Scratch.R87Wall.cycleWallAt_one

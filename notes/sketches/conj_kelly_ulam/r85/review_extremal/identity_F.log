@@ -1,0 +1,21 @@
+borg schedule: J2968 queued 2 CPU 1024 MiB
+borg schedule: J2968 running 2 CPU 1024 MiB backend="affinity"
+(e,f), F nonempty, extra M edges: ((0, 0), False, True)  tests/nonzero/failures [9, 9, 0]
+(e,f), F nonempty, extra M edges: ((0, 0), True, True)  tests/nonzero/failures [72, 71, 0]
+(e,f), F nonempty, extra M edges: ((0, 1), False, True)  tests/nonzero/failures [18, 17, 0]
+(e,f), F nonempty, extra M edges: ((0, 1), True, False)  tests/nonzero/failures [9, 9, 0]
+(e,f), F nonempty, extra M edges: ((0, 1), True, True)  tests/nonzero/failures [54, 48, 0]
+(e,f), F nonempty, extra M edges: ((1, 0), False, False)  tests/nonzero/failures [9, 0, 0]
+(e,f), F nonempty, extra M edges: ((1, 0), False, True)  tests/nonzero/failures [18, 18, 0]
+(e,f), F nonempty, extra M edges: ((1, 0), True, False)  tests/nonzero/failures [9, 9, 0]
+(e,f), F nonempty, extra M edges: ((1, 0), True, True)  tests/nonzero/failures [45, 34, 0]
+(e,f), F nonempty, extra M edges: ((1, 1), False, False)  tests/nonzero/failures [9, 9, 0]
+(e,f), F nonempty, extra M edges: ((1, 1), False, True)  tests/nonzero/failures [9, 8, 0]
+(e,f), F nonempty, extra M edges: ((1, 1), True, False)  tests/nonzero/failures [18, 18, 0]
+(e,f), F nonempty, extra M edges: ((1, 1), True, True)  tests/nonzero/failures [45, 45, 0]
+(e,f), F nonempty, extra M edges: ((1, 2), False, True)  tests/nonzero/failures [9, 9, 0]
+(e,f), F nonempty, extra M edges: ((1, 2), True, False)  tests/nonzero/failures [9, 9, 0]
+(e,f), F nonempty, extra M edges: ((1, 2), True, True)  tests/nonzero/failures [63, 61, 0]
+borg schedule: J2968 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J2968 finished status=0 wall_ms=2505
+exit 0

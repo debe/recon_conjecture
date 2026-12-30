@@ -1,0 +1,913 @@
+import Mathlib
+import Recon.Basic
+import Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__q
+
+/-!
+Round 84, line MARKING, task A.  Local compiler artifact; NOT a checked result.
+
+**Frame substitution.**  `sub G` is the graph on `Fin (n + 8)` obtained from `G` on `Fin n` by
+adding the 8 frame vertices `natAdd n c`, the fixed frame graph `fr` among them, and joining
+every vertex of `G` to the frame vertices `c < 4`.  So `G` is a module of `sub G`.
+
+Compiled here (hypotheses: `0 < n`, every degree of `G` in `[2, n - 3]`):
+* `sub_metric`, `sub_connected`, `sub_compl_connected`: both diameters of `sub G` are at most 2;
+* `sub_h1`: integral H1 for `(G, τ)` gives integral H1 for `(sub G, lift τ)`;
+* `sub_localTwist`, `sub_aut`: a τ-twist of `G` goes to a `lift τ`-twist of `sub G`;
+* `sub_isoOff`: a card map of `(K, G)` at `x` extends to a card map of `(sub K, sub G)` at the
+  copy of `x`, with the same behaviour on the copy of `G`;
+* `sub_iso_reflect`: `sub K ≅ sub G` only if `K ≅ G`;
+* `frame_transfer`: the conjunction.
+Consequence: the two diameter clauses of the D leaf constrain no set of card maps at holes of `G`.
+-/
+
+namespace Recon.Scratch.R84Frame
+
+open SimpleGraph
+
+variable {n : ℕ}
+
+/-! ## The frame -/
+
+/-- Edge list of the frame on `Fin 8` (found by `frame_search.py 2 1`). -/
+def FE : List (ℕ × ℕ) :=
+  [(0, 1), (0, 3), (0, 4), (0, 6), (0, 7), (1, 4), (2, 3), (2, 5), (2, 6), (2, 7), (3, 7),
+    (4, 5), (4, 7), (6, 7)]
+
+/-- Frame adjacency. -/
+def fr (c d : Fin 8) : Prop := (c.val, d.val) ∈ FE ∨ (d.val, c.val) ∈ FE
+
+instance : DecidableRel fr := fun c d => by unfold fr; infer_instance
+
+lemma fr_symm (c d : Fin 8) : fr c d ↔ fr d c := by unfold fr; exact or_comm
+
+lemma fr_irrefl (c : Fin 8) : ¬ fr c c := by revert c; decide
+
+/-- The substituted graph. -/
+def sub (G : SimpleGraph (Fin n)) : SimpleGraph (Fin (n + 8)) where
+  Adj p q :=
+    Fin.addCases (motive := fun _ => Prop)
+      (fun a => Fin.addCases (motive := fun _ => Prop) (fun b => G.Adj a b) (fun d => d.val < 4) q)
+      (fun c => Fin.addCases (motive := fun _ => Prop) (fun _ => c.val < 4) (fun d => fr c d) q) p
+  symm := ⟨by
+    intro p q
+    refine Fin.addCases (fun a => ?_) (fun c => ?_) p <;>
+      refine Fin.addCases (fun b => ?_) (fun d => ?_) q <;>
+      simp only [Fin.addCases_left, Fin.addCases_right]
+    · exact fun h => h.symm
+    · exact id
+    · exact id
+    · exact fun h => (fr_symm c d).mp h⟩
+  loopless := ⟨by
+    intro p
+    refine Fin.addCases (fun a => ?_) (fun c => ?_) p <;>
+      simp only [Fin.addCases_left, Fin.addCases_right]
+    · exact G.loopless.irrefl a
+    · exact fr_irrefl c⟩
+
+@[simp] lemma sub_ll (G : SimpleGraph (Fin n)) (a b : Fin n) :
+    (sub G).Adj (Fin.castAdd 8 a) (Fin.castAdd 8 b) ↔ G.Adj a b := by
+  simp [sub]
+
+@[simp] lemma sub_lr (G : SimpleGraph (Fin n)) (a : Fin n) (d : Fin 8) :
+    (sub G).Adj (Fin.castAdd 8 a) (Fin.natAdd n d) ↔ d.val < 4 := by
+  simp [sub]
+
+@[simp] lemma sub_rl (G : SimpleGraph (Fin n)) (c : Fin 8) (b : Fin n) :
+    (sub G).Adj (Fin.natAdd n c) (Fin.castAdd 8 b) ↔ c.val < 4 := by
+  simp [sub]
+
+@[simp] lemma sub_rr (G : SimpleGraph (Fin n)) (c d : Fin 8) :
+    (sub G).Adj (Fin.natAdd n c) (Fin.natAdd n d) ↔ fr c d := by
+  simp [sub]
+
+lemma cast_ne_nat (a : Fin n) (c : Fin 8) : Fin.castAdd 8 a ≠ Fin.natAdd n c := by
+  intro h
+  have := congrArg Fin.val h
+  simp at this
+  omega
+
+/-! ## Both diameters are at most 2 -/
+
+lemma edist_le_two {V : Type*} (H : SimpleGraph V) (p q : V)
+    (h : p = q ∨ H.Adj p q ∨ ∃ z, H.Adj p z ∧ H.Adj z q) : H.edist p q ≤ 2 := by
+  rcases h with rfl | h | ⟨z, h1, h2⟩
+  · simp
+  · exact (SimpleGraph.edist_le h.toWalk).trans (by simp)
+  · exact (SimpleGraph.edist_le (SimpleGraph.Walk.cons h1 h2.toWalk)).trans (by simp)
+
+lemma frame_d2 : ∀ c d : Fin 8, c = d ∨ fr c d ∨ (c.val < 4 ∧ d.val < 4) ∨ ∃ e, fr c e ∧ fr e d := by
+  decide
+
+lemma frame_d2' : ∀ d : Fin 8, d.val < 4 ∨ ∃ c : Fin 8, c.val < 4 ∧ fr c d := by decide
+
+lemma frame_c2 : ∀ c d : Fin 8, c = d ∨ ¬ fr c d ∨ (¬ c.val < 4 ∧ ¬ d.val < 4) ∨
+    ∃ e, e ≠ c ∧ e ≠ d ∧ ¬ fr c e ∧ ¬ fr e d := by
+  decide
+
+lemma frame_c2' : ∀ d : Fin 8, ¬ d.val < 4 ∨ ∃ e : Fin 8, ¬ e.val < 4 ∧ e ≠ d ∧ ¬ fr e d := by
+  decide
+
+theorem sub_metric (hn : 0 < n) (G : SimpleGraph (Fin n)) (p q : Fin (n + 8)) :
+    (sub G).edist p q ≤ 2 ∧ (sub G)ᶜ.edist p q ≤ 2 := by
+  let a₀ : Fin n := ⟨0, hn⟩
+  constructor
+  · apply edist_le_two
+    refine Fin.addCases (fun a => ?_) (fun c => ?_) p <;>
+      refine Fin.addCases (fun b => ?_) (fun d => ?_) q
+    · exact Or.inr (Or.inr ⟨Fin.natAdd n 0, by simp, by simp⟩)
+    · rcases frame_d2' d with h | ⟨c, hc, hcd⟩
+      · exact Or.inr (Or.inl (by simpa using h))
+      · exact Or.inr (Or.inr ⟨Fin.natAdd n c, by simpa using hc, by simpa using hcd⟩)
+    · rcases frame_d2' c with h | ⟨e, he, hec⟩
+      · exact Or.inr (Or.inl (by simpa using h))
+      · exact Or.inr (Or.inr ⟨Fin.natAdd n e, by simpa using (fr_symm e c).mp hec,
+          by simpa using he⟩)
+    · rcases frame_d2 c d with h | h | ⟨h1, h2⟩ | ⟨e, h1, h2⟩
+      · exact Or.inl (by rw [h])
+      · exact Or.inr (Or.inl (by simpa using h))
+      · exact Or.inr (Or.inr ⟨Fin.castAdd 8 a₀, by simpa using h1, by simpa using h2⟩)
+      · exact Or.inr (Or.inr ⟨Fin.natAdd n e, by simpa using h1, by simpa using h2⟩)
+  · apply edist_le_two
+    refine Fin.addCases (fun a => ?_) (fun c => ?_) p <;>
+      refine Fin.addCases (fun b => ?_) (fun d => ?_) q
+    · by_cases hab : a = b
+      · exact Or.inl (by rw [hab])
+      · refine Or.inr (Or.inr ⟨Fin.natAdd n 4, ?_, ?_⟩)
+        · rw [SimpleGraph.compl_adj]
+          exact ⟨cast_ne_nat a 4, by simp⟩
+        · rw [SimpleGraph.compl_adj]
+          exact ⟨(cast_ne_nat b 4).symm, by simp⟩
+    · rcases frame_c2' d with h | ⟨e, he, hed, hfe⟩
+      · refine Or.inr (Or.inl ?_)
+        rw [SimpleGraph.compl_adj]
+        exact ⟨cast_ne_nat a d, by simpa using h⟩
+      · refine Or.inr (Or.inr ⟨Fin.natAdd n e, ?_, ?_⟩)
+        · rw [SimpleGraph.compl_adj]
+          exact ⟨cast_ne_nat a e, by simpa using he⟩
+        · rw [SimpleGraph.compl_adj]
+          exact ⟨fun h => hed (Fin.natAdd_injective _ _ h), by simpa using hfe⟩
+    · rcases frame_c2' c with h | ⟨e, he, hec, hfe⟩
+      · refine Or.inr (Or.inl ?_)
+        rw [SimpleGraph.compl_adj]
+        exact ⟨(cast_ne_nat b c).symm, by simpa using h⟩
+      · refine Or.inr (Or.inr ⟨Fin.natAdd n e, ?_, ?_⟩)
+        · rw [SimpleGraph.compl_adj]
+          exact ⟨fun h => hec (Fin.natAdd_injective _ _ h).symm,
+            by simpa using fun h => hfe ((fr_symm c e).mp h)⟩
+        · rw [SimpleGraph.compl_adj]
+          exact ⟨(cast_ne_nat b e).symm, by simpa using he⟩
+    · rcases frame_c2 c d with h | h | ⟨h1, h2⟩ | ⟨e, hec, hed, h1, h2⟩
+      · exact Or.inl (by rw [h])
+      · by_cases hcd : c = d
+        · exact Or.inl (by rw [hcd])
+        · refine Or.inr (Or.inl ?_)
+          rw [SimpleGraph.compl_adj]
+          exact ⟨fun h' => hcd (Fin.natAdd_injective _ _ h'), by simpa using h⟩
+      · refine Or.inr (Or.inr ⟨Fin.castAdd 8 a₀, ?_, ?_⟩)
+        · rw [SimpleGraph.compl_adj]
+          exact ⟨(cast_ne_nat a₀ c).symm, by simpa using h1⟩
+        · rw [SimpleGraph.compl_adj]
+          exact ⟨cast_ne_nat a₀ d, by simpa using h2⟩
+      · refine Or.inr (Or.inr ⟨Fin.natAdd n e, ?_, ?_⟩)
+        · rw [SimpleGraph.compl_adj]
+          exact ⟨fun h' => hec (Fin.natAdd_injective _ _ h').symm, by simpa using h1⟩
+        · rw [SimpleGraph.compl_adj]
+          exact ⟨fun h' => hed (Fin.natAdd_injective _ _ h'), by simpa using h2⟩
+
+lemma connected_of_edist {V : Type*} [Nonempty V] (H : SimpleGraph V)
+    (h : ∀ p q, H.edist p q ≤ 2) : H.Connected := by
+  refine ⟨fun p q => ?_⟩
+  apply SimpleGraph.edist_ne_top_iff_reachable.mp
+  intro htop
+  have := h p q
+  rw [htop] at this
+  exact absurd this (by simp)
+
+theorem sub_connected (hn : 0 < n) (G : SimpleGraph (Fin n)) : (sub G).Connected :=
+  haveI : Nonempty (Fin (n + 8)) := ⟨0⟩
+  connected_of_edist _ fun p q => (sub_metric hn G p q).1
+
+theorem sub_compl_connected (hn : 0 < n) (G : SimpleGraph (Fin n)) : (sub G)ᶜ.Connected :=
+  haveI : Nonempty (Fin (n + 8)) := ⟨0⟩
+  connected_of_edist _ fun p q => (sub_metric hn G p q).2
+
+/-! ## Integral H1 transfers -/
+
+/-- Integral H1 for the involution `τ` (verbatim from the leaf statement; as in round 41). -/
+abbrev H1 {m : ℕ} (G : SimpleGraph (Fin m)) (τ : Fin m ≃ Fin m) : Prop :=
+  (∀ x : Fin m, τ (τ x) = x) ∧ (∀ x y : Fin m, G.Adj (τ x) (τ y) ↔ G.Adj x y) ∧ (∀ w : ℕ → Fin m → ℤ, (∀ x : Fin m, w 0 x = 1) → (∀ (k : ℕ) (x : Fin m), w (k + 1) x = ∑ y : Fin m, Set.indicator (G.neighborSet x) (w k) y) → ∀ f : Fin m → ℤ, (∀ k : ℕ, ∑ x : Fin m, f x * w k x = 0) → (∀ j : ℕ, ∑ x : Fin m, Set.indicator {y : Fin m | (G.neighborSet y).ncard = j} f x = 0) → ∀ x : Fin m, f (τ x) = -f x)
+
+/-- `τ` extended by the identity on the frame. -/
+def lift (τ : Fin n ≃ Fin n) : Fin (n + 8) ≃ Fin (n + 8) :=
+  finSumFinEquiv.symm.trans ((Equiv.sumCongr τ (Equiv.refl (Fin 8))).trans finSumFinEquiv)
+
+@[simp] lemma lift_cast (τ : Fin n ≃ Fin n) (a : Fin n) :
+    lift τ (Fin.castAdd 8 a) = Fin.castAdd 8 (τ a) := by
+  simp [lift]
+
+@[simp] lemma lift_nat (τ : Fin n ≃ Fin n) (c : Fin 8) :
+    lift τ (Fin.natAdd n c) = Fin.natAdd n c := by
+  simp [lift]
+
+lemma ncard_sum {m : ℕ} (S : Set (Fin m)) [DecidablePred (· ∈ S)] :
+    S.ncard = ∑ x : Fin m, if x ∈ S then 1 else 0 := by
+  classical
+  rw [Set.ncard_eq_toFinset_card', ← Finset.card_filter]
+  congr 1
+  ext x
+  simp
+
+/-- Frame degree. -/
+def frdeg (c : Fin 8) : ℕ := ∑ d : Fin 8, if fr c d then 1 else 0
+
+lemma frdeg_vals : ∀ c : Fin 8, frdeg c = ![5, 2, 4, 3, 4, 2, 3, 5] c := by decide
+
+lemma deg_cast (G : SimpleGraph (Fin n)) (a : Fin n) :
+    ((sub G).neighborSet (Fin.castAdd 8 a)).ncard = (G.neighborSet a).ncard + 4 := by
+  classical
+  rw [ncard_sum, ncard_sum, Fin.sum_univ_add]
+  simp only [SimpleGraph.mem_neighborSet, sub_ll, sub_lr]
+  congr 1
+
+lemma deg_nat (G : SimpleGraph (Fin n)) (c : Fin 8) :
+    ((sub G).neighborSet (Fin.natAdd n c)).ncard = (if c.val < 4 then n else 0) + frdeg c := by
+  classical
+  rw [ncard_sum, Fin.sum_univ_add]
+  simp only [SimpleGraph.mem_neighborSet, sub_rl, sub_rr]
+  congr 1
+  split_ifs <;> simp
+
+/-- The degree window: every degree of `G` lies in `[2, n - 3]`. -/
+def DegWindow (G : SimpleGraph (Fin n)) : Prop :=
+  ∀ a : Fin n, 2 ≤ (G.neighborSet a).ncard ∧ (G.neighborSet a).ncard + 3 ≤ n
+
+lemma deg_nat_ne_cast (G : SimpleGraph (Fin n)) (hdeg : DegWindow G) (c : Fin 8) (a : Fin n) :
+    ((sub G).neighborSet (Fin.castAdd 8 a)).ncard ≠ ((sub G).neighborSet (Fin.natAdd n c)).ncard := by
+  rw [deg_cast, deg_nat, frdeg_vals]
+  have := hdeg a
+  generalize (G.neighborSet a).ncard = b at this ⊢
+  fin_cases c <;> simp <;> omega
+
+lemma deg_nat_inj (G : SimpleGraph (Fin n)) (hn5 : 5 ≤ n) (c d : Fin 8)
+    (h : ((sub G).neighborSet (Fin.natAdd n c)).ncard = ((sub G).neighborSet (Fin.natAdd n d)).ncard) :
+    c = d := by
+  rw [deg_nat, deg_nat, frdeg_vals, frdeg_vals] at h
+  fin_cases c <;> fin_cases d <;> simp at h ⊢ <;> omega
+
+/-- The canonical walk-count sequence (as in round 41). -/
+noncomputable def wk (G : SimpleGraph (Fin n)) : ℕ → Fin n → ℤ := fun k =>
+  Nat.rec (fun _ => 1) (fun _ w x => ∑ y : Fin n, Set.indicator (G.neighborSet x) w y) k
+
+lemma wk_zero (G : SimpleGraph (Fin n)) (x : Fin n) : wk G 0 x = 1 := rfl
+
+lemma wk_succ (G : SimpleGraph (Fin n)) (k : ℕ) (x : Fin n) :
+    wk G (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (wk G k) y := rfl
+
+lemma adj_symm_sum (G : SimpleGraph (Fin n)) (g h : Fin n → ℤ) :
+    ∑ a, g a * ∑ y, Set.indicator (G.neighborSet a) h y =
+      ∑ a, (∑ y, Set.indicator (G.neighborSet a) g y) * h a := by
+  classical
+  simp only [Finset.mul_sum, Finset.sum_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun a _ => ?_
+  simp only [Set.indicator_apply, SimpleGraph.mem_neighborSet]
+  by_cases hab : G.Adj a b
+  · rw [if_pos hab, if_pos hab.symm]
+  · rw [if_neg hab, if_neg (fun h' => hab h'.symm)]
+    simp
+
+/-- Triangularity: a sequence obeying the walk recursion up to an additive constant at every step
+pairs with `g` like the canonical walk vector, once `g` kills the earlier walk vectors. -/
+lemma shifted_walk (G : SimpleGraph (Fin n)) (v : ℕ → Fin n → ℤ) (s : ℕ → ℤ)
+    (hv0 : ∀ a, v 0 a = 1)
+    (hvs : ∀ k a, v (k + 1) a = (∑ y, Set.indicator (G.neighborSet a) (v k) y) + s k) :
+    ∀ k, ∀ g : Fin n → ℤ, (∀ j, j < k → ∑ a, g a * wk G j a = 0) →
+      ∑ a, g a * v k a = ∑ a, g a * wk G k a := by
+  intro k
+  induction k with
+  | zero =>
+    intro g _
+    simp [hv0, wk_zero]
+  | succ k ih =>
+    intro g hg
+    have h0 : ∑ a, g a = 0 := by
+      have := hg 0 (Nat.succ_pos k)
+      simpa [wk_zero] using this
+    have e1 : ∑ a, g a * v (k + 1) a =
+        ∑ a, g a * ∑ y, Set.indicator (G.neighborSet a) (v k) y := by
+      simp only [hvs, mul_add, Finset.sum_add_distrib]
+      rw [← Finset.sum_mul, h0, zero_mul, add_zero]
+    rw [e1, adj_symm_sum]
+    rw [ih (fun a => ∑ y, Set.indicator (G.neighborSet a) g y) (fun j hj => by
+      rw [← adj_symm_sum]
+      exact hg (j + 1) (Nat.succ_lt_succ hj))]
+    rw [← adj_symm_sum]
+    rfl
+
+theorem sub_h1 (hn : 0 < n) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h1 : H1 G τ)
+    (hdeg : DegWindow G) : H1 (sub G) (lift τ) := by
+  classical
+  have hn5 : 5 ≤ n := by
+    have := hdeg ⟨0, hn⟩
+    omega
+  refine ⟨fun p => ?_, fun p q => ?_, fun w hw0 hws f hwalk hdegf => ?_⟩
+  · refine Fin.addCases (fun a => ?_) (fun c => ?_) p
+    · simp [h1.1 a]
+    · simp
+  · refine Fin.addCases (fun a => ?_) (fun c => ?_) p <;>
+      refine Fin.addCases (fun b => ?_) (fun d => ?_) q <;> simp [h1.2.1]
+  · -- `f` vanishes on the frame: every frame vertex is alone in its degree class
+    have hfr : ∀ c : Fin 8, f (Fin.natAdd n c) = 0 := by
+      intro c
+      have h := hdegf ((sub G).neighborSet (Fin.natAdd n c)).ncard
+      rw [Fin.sum_univ_add] at h
+      simp only [Set.indicator_apply, Set.mem_setOf_eq] at h
+      rw [Finset.sum_eq_zero (fun a _ => if_neg (deg_nat_ne_cast G hdeg c a)), zero_add,
+        Finset.sum_eq_single c (fun d _ hdc => if_neg (fun hd => hdc (deg_nat_inj G hn5 d c hd)))
+          (fun hc => absurd (Finset.mem_univ c) hc), if_pos rfl] at h
+      exact h
+    let g : Fin n → ℤ := fun a => f (Fin.castAdd 8 a)
+    let v : ℕ → Fin n → ℤ := fun k a => w k (Fin.castAdd 8 a)
+    let s : ℕ → ℤ := fun k => ∑ c : Fin 8, if c.val < 4 then w k (Fin.natAdd n c) else 0
+    have hv0 : ∀ a, v 0 a = 1 := fun a => hw0 _
+    have hvs : ∀ k a, v (k + 1) a = (∑ y, Set.indicator (G.neighborSet a) (v k) y) + s k := by
+      intro k a
+      show w (k + 1) (Fin.castAdd 8 a) = _
+      rw [hws, Fin.sum_univ_add]
+      simp only [Set.indicator_apply, SimpleGraph.mem_neighborSet, sub_ll, sub_lr]
+      rfl
+    have hgv : ∀ k, ∑ a, g a * v k a = 0 := by
+      intro k
+      have h := hwalk k
+      rw [Fin.sum_univ_add] at h
+      rw [Finset.sum_eq_zero (s := Finset.univ) (f := fun c : Fin 8 => f (Fin.natAdd n c) * w k (Fin.natAdd n c))
+        (fun c _ => by rw [hfr c, zero_mul]), add_zero] at h
+      exact h
+    have hgw : ∀ k, ∑ a, g a * wk G k a = 0 := by
+      intro k
+      induction k using Nat.strong_induction_on with
+      | _ k ih =>
+        rw [← shifted_walk G v s hv0 hvs k g ih]
+        exact hgv k
+    have hgd : ∀ j : ℕ, ∑ a, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} g a = 0 := by
+      intro j
+      have h := hdegf (j + 4)
+      rw [Fin.sum_univ_add] at h
+      simp only [Set.indicator_apply, Set.mem_setOf_eq, deg_cast, add_left_inj] at h
+      rw [Finset.sum_eq_zero (s := Finset.univ)
+        (f := fun c : Fin 8 => if ((sub G).neighborSet (Fin.natAdd n c)).ncard = j + 4 then
+          f (Fin.natAdd n c) else 0)
+        (fun c _ => by rw [hfr c, ite_self]), add_zero] at h
+      simpa only [Set.indicator_apply, Set.mem_setOf_eq] using h
+    have key := h1.2.2 (wk G) (wk_zero G) (wk_succ G) g hgw hgd
+    intro p
+    refine Fin.addCases (fun a => ?_) (fun c => ?_) p
+    · rw [lift_cast]
+      exact key a
+    · rw [lift_nat, hfr c]
+      simp
+
+/-! ## Twists, card maps, isomorphisms -/
+
+/-- `K` is a local twist of `G` along `τ` (round 41; the conclusion of the checked bridge). -/
+abbrev LocalTwist {m : ℕ} (G K : SimpleGraph (Fin m)) (τ : Fin m ≃ Fin m) : Prop :=
+  ∀ a b, ((K.Adj a b ↔ G.Adj a b) ∧ (K.Adj a (τ b) ↔ G.Adj a (τ b))) ∨
+    ((K.Adj a b ↔ G.Adj a (τ b)) ∧ (K.Adj a (τ b) ↔ G.Adj a b))
+
+/-- `f` fixes `x` and is an isomorphism from `X - x` onto `Y - x` (round 69). -/
+def IsoOff {m : ℕ} (X Y : SimpleGraph (Fin m)) (x : Fin m) (f : Equiv.Perm (Fin m)) : Prop :=
+  f x = x ∧ ∀ a b, a ≠ x → b ≠ x → (Y.Adj (f a) (f b) ↔ X.Adj a b)
+
+theorem sub_localTwist (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (h : LocalTwist G K τ) :
+    LocalTwist (sub G) (sub K) (lift τ) := by
+  intro p q
+  refine Fin.addCases (fun a => ?_) (fun c => ?_) p <;>
+    refine Fin.addCases (fun b => ?_) (fun d => ?_) q
+  · simpa using h a b
+  all_goals exact Or.inl (by simp)
+
+theorem sub_aut (K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hK : ∀ x y, K.Adj (τ x) (τ y) ↔ K.Adj x y) (p q : Fin (n + 8)) :
+    (sub K).Adj (lift τ p) (lift τ q) ↔ (sub K).Adj p q := by
+  refine Fin.addCases (fun a => ?_) (fun c => ?_) p <;>
+    refine Fin.addCases (fun b => ?_) (fun d => ?_) q <;> simp [hK]
+
+/-- The matching blocks of `sub G` are those of `G`; frame vertices are fixed and lie in no
+matching block. -/
+theorem sub_matching (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (a b : Fin n) :
+    ((sub G).Adj (Fin.castAdd 8 a) (Fin.castAdd 8 b) ↔
+      (sub G).Adj (Fin.castAdd 8 a) (lift τ (Fin.castAdd 8 b))) ↔ (G.Adj a b ↔ G.Adj a (τ b)) := by
+  simp
+
+theorem sub_frame_block (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (p : Fin (n + 8))
+    (c : Fin 8) : (sub G).Adj p (Fin.natAdd n c) ↔ (sub G).Adj p (lift τ (Fin.natAdd n c)) := by
+  simp
+
+/-- A card map of `(K, G)` at `x` extends, by the identity on the frame, to a card map of
+`(sub K, sub G)` at the copy of `x`. -/
+theorem sub_isoOff (K G : SimpleGraph (Fin n)) (x : Fin n) (f : Equiv.Perm (Fin n))
+    (hf : IsoOff K G x f) : IsoOff (sub K) (sub G) (Fin.castAdd 8 x) (lift f) := by
+  refine ⟨by rw [lift_cast, hf.1], fun p q => ?_⟩
+  refine Fin.addCases (fun a => ?_) (fun c => ?_) p <;>
+    refine Fin.addCases (fun b => ?_) (fun d => ?_) q
+  · intro ha hb
+    have ha' : a ≠ x := fun h => ha (by rw [h])
+    have hb' : b ≠ x := fun h => hb (by rw [h])
+    simpa using hf.2 a b ha' hb'
+  all_goals intro _ _; simp
+
+theorem isoOff_of_card {m : ℕ} (X Y : SimpleGraph (Fin m)) (x : Fin m)
+    (e : Recon.card X x ≃g Recon.card Y x) : ∃ f : Equiv.Perm (Fin m), IsoOff X Y x f := by
+  classical
+  refine ⟨Equiv.Perm.ofSubtype (p := fun a => a ∈ ({x}ᶜ : Set (Fin m))) e.toEquiv, ?_, ?_⟩
+  · exact Equiv.Perm.ofSubtype_apply_of_not_mem _ (by simp)
+  · intro a b ha hb
+    have ha' : a ∈ ({x}ᶜ : Set (Fin m)) := ha
+    have hb' : b ∈ ({x}ᶜ : Set (Fin m)) := hb
+    rw [Equiv.Perm.ofSubtype_apply_of_mem _ ha', Equiv.Perm.ofSubtype_apply_of_mem _ hb']
+    exact e.map_rel_iff (a := ⟨a, ha'⟩) (b := ⟨b, hb'⟩)
+
+theorem card_of_isoOff {m : ℕ} (X Y : SimpleGraph (Fin m)) (x : Fin m) (f : Equiv.Perm (Fin m))
+    (hf : IsoOff X Y x f) : Nonempty (Recon.card X x ≃g Recon.card Y x) := by
+  refine ⟨{ toEquiv := f.subtypeEquiv (fun a => ?_), map_rel_iff' := ?_ }⟩
+  · show a ∈ ({x}ᶜ : Set (Fin m)) ↔ f a ∈ ({x}ᶜ : Set (Fin m))
+    simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+    constructor
+    · intro h h'
+      exact h (f.injective (h'.trans hf.1.symm))
+    · intro h h'
+      exact h (by rw [h', hf.1])
+  · intro a b
+    exact hf.2 a.1 b.1 a.2 b.2
+
+theorem sub_card (K G : SimpleGraph (Fin n)) (x : Fin n)
+    (h : Nonempty (Recon.card K x ≃g Recon.card G x)) :
+    Nonempty (Recon.card (sub K) (Fin.castAdd 8 x) ≃g Recon.card (sub G) (Fin.castAdd 8 x)) := by
+  obtain ⟨e⟩ := h
+  obtain ⟨f, hf⟩ := isoOff_of_card K G x e
+  exact card_of_isoOff _ _ _ _ (sub_isoOff K G x f hf)
+
+/-- A `τ`-symmetric local twist has the degrees of `G`. -/
+lemma twist_deg (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (hLT : LocalTwist G K τ)
+    (a : Fin n) : (K.neighborSet a).ncard = (G.neighborSet a).ncard := by
+  classical
+  have h2 : ∀ H : SimpleGraph (Fin n), 2 * (H.neighborSet a).ncard =
+      ∑ z, ((if H.Adj a z then 1 else 0) + (if H.Adj a (τ z) then 1 else 0)) := by
+    intro H
+    rw [Finset.sum_add_distrib, Equiv.sum_comp τ (fun z => if H.Adj a z then 1 else 0), ncard_sum]
+    simp only [SimpleGraph.mem_neighborSet]
+    ring
+  have h := h2 K
+  rw [Finset.sum_congr rfl (g := fun z => (if G.Adj a z then 1 else 0) +
+    (if G.Adj a (τ z) then 1 else 0)) (fun z _ => by
+      rcases hLT a z with ⟨k1, k2⟩ | ⟨k1, k2⟩
+      · simp only [k1, k2]
+      · simp only [k1, k2]
+        exact add_comm _ _), ← h2 G] at h
+  omega
+
+lemma iso_deg {m : ℕ} {X Y : SimpleGraph (Fin m)} (φ : X ≃g Y) (p : Fin m) :
+    (Y.neighborSet (φ p)).ncard = (X.neighborSet p).ncard := by
+  have : Y.neighborSet (φ p) = φ '' (X.neighborSet p) := by
+    ext y
+    simp only [SimpleGraph.mem_neighborSet, Set.mem_image]
+    constructor
+    · intro h
+      refine ⟨φ.symm y, ?_, φ.apply_symm_apply y⟩
+      rw [← φ.map_rel_iff, φ.apply_symm_apply]
+      exact h
+    · rintro ⟨z, hz, rfl⟩
+      exact φ.map_rel_iff.mpr hz
+  rw [this, Set.ncard_image_of_injective _ φ.injective]
+
+/-- **`sub K ≅ sub G` only if `K ≅ G`.**  Frame vertices are alone in their degree classes. -/
+theorem sub_iso_reflect (hn : 0 < n) (G K : SimpleGraph (Fin n)) (hG : DegWindow G)
+    (φ : sub K ≃g sub G) : Nonempty (K ≃g G) := by
+  classical
+  have hn5 : 5 ≤ n := by
+    have := hG ⟨0, hn⟩
+    omega
+  have hframe : ∀ c : Fin 8, φ (Fin.natAdd n c) = Fin.natAdd n c := by
+    intro c
+    have hd := iso_deg φ (Fin.natAdd n c)
+    revert hd
+    refine Fin.addCases (fun a => ?_) (fun d => ?_) (φ (Fin.natAdd n c))
+    · intro hd
+      rw [deg_nat K c, ← deg_nat G c] at hd
+      exact absurd hd (deg_nat_ne_cast G hG c a)
+    · intro hd
+      rw [deg_nat K c, ← deg_nat G c] at hd
+      rw [deg_nat_inj G hn5 d c hd]
+  have hcast : ∀ a : Fin n, ∃ b : Fin n, φ (Fin.castAdd 8 a) = Fin.castAdd 8 b := by
+    intro a
+    have key : ∀ q : Fin (n + 8), φ (Fin.castAdd 8 a) = q → ∃ b : Fin n, q = Fin.castAdd 8 b := by
+      intro q
+      refine Fin.addCases (fun b => ?_) (fun d => ?_) q
+      · exact fun _ => ⟨b, rfl⟩
+      · intro h
+        rw [← hframe d] at h
+        exact absurd (φ.injective h) (cast_ne_nat a d)
+    obtain ⟨b, hb⟩ := key _ rfl
+    exact ⟨b, hb⟩
+  choose e he using hcast
+  have hinj : Function.Injective e := by
+    intro a a' h
+    have : φ (Fin.castAdd 8 a) = φ (Fin.castAdd 8 a') := by rw [he, he, h]
+    exact Fin.castAdd_injective _ _ (φ.injective this)
+  refine ⟨{ toEquiv := Equiv.ofBijective e (Finite.injective_iff_bijective.mp hinj),
+            map_rel_iff' := ?_ }⟩
+  intro a b
+  show G.Adj (e a) (e b) ↔ K.Adj a b
+  rw [← sub_ll G, ← he, ← he, φ.map_rel_iff, sub_ll]
+
+/-! ## The transfer theorem -/
+
+/-- Integral H1 plus the metric conjuncts of the D leaf (round 41, verbatim). -/
+abbrev D2H1 : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => G.Connected ∧ Gᶜ.Connected ∧ (∀ u v : Fin n, G.edist u v ≤ 2 ∧ Gᶜ.edist u v ≤ 2) ∧
+    ∃ τ : Fin n ≃ Fin n, H1 G τ
+
+/-- **Frame transfer.**  Let `G` satisfy integral H1 for `τ` with all degrees in `[2, n - 3]`,
+and let `K` be a `τ`-symmetric local twist of `G`.  Then `sub G` lies in `D2H1`, `sub K` is a
+`lift τ`-symmetric local twist of it, every card map of `(K, G)` at a vertex `x` extends to a
+card map of `(sub K, sub G)` at the copy of `x`, and `sub K ≅ sub G` only if `K ≅ G`. -/
+theorem frame_transfer (hn : 0 < n) (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (hG : DegWindow G) (hKaut : ∀ x y, K.Adj (τ x) (τ y) ↔ K.Adj x y)
+    (hLT : LocalTwist G K τ) :
+    D2H1 (n + 8) (sub G) ∧ H1 (sub G) (lift τ) ∧
+    (∀ p q, (sub K).Adj (lift τ p) (lift τ q) ↔ (sub K).Adj p q) ∧
+    LocalTwist (sub G) (sub K) (lift τ) ∧
+    (∀ x, Nonempty (Recon.card K x ≃g Recon.card G x) →
+      Nonempty (Recon.card (sub K) (Fin.castAdd 8 x) ≃g Recon.card (sub G) (Fin.castAdd 8 x))) ∧
+    (Nonempty (sub K ≃g sub G) → Nonempty (K ≃g G)) := by
+  have hH1 := sub_h1 hn G τ h1 hG
+  exact ⟨⟨sub_connected hn G, sub_compl_connected hn G, sub_metric hn G, lift τ, hH1⟩, hH1,
+    sub_aut K τ hKaut, sub_localTwist G K τ hLT, fun x => sub_card K G x,
+    fun ⟨φ⟩ => sub_iso_reflect hn G K hG φ⟩
+
+/-! ## Consumer: hole-set profiles do not see the diameter clauses -/
+
+/-- The metric conjuncts of the D leaf. -/
+abbrev D2 : (n : ℕ) → SimpleGraph (Fin n) → Prop :=
+  fun n G => G.Connected ∧ Gᶜ.Connected ∧ ∀ u v : Fin n, G.edist u v ≤ 2 ∧ Gᶜ.edist u v ≤ 2
+
+/-- The degree window as a class. -/
+abbrev DW : (n : ℕ) → SimpleGraph (Fin n) → Prop := fun _ G => DegWindow G
+
+/-- A selector of holes. -/
+abbrev Sel := (n : ℕ) → SimpleGraph (Fin n) → (Fin n ≃ Fin n) → Fin n → Prop
+
+/-- CANDIDATE Prop (truth unknown; NOT a theorem).  In the class `C`, under integral H1: a
+`τ`-symmetric local twist `K` of `G` whose cards agree with those of `G` at every selected hole is
+isomorphic to `G`. -/
+def ProfileDead (S : Sel) (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G K : SimpleGraph (Fin n), C n G → ∀ τ : Fin n ≃ Fin n, H1 G τ →
+    (∀ x y, K.Adj (τ x) (τ y) ↔ K.Adj x y) → LocalTwist G K τ →
+    (∀ u, S n G τ u → Nonempty (Recon.card K u ≃g Recon.card G u)) → Nonempty (K ≃g G)
+
+/-- All moved vertices. -/
+def SelMoved : Sel := fun _ _ τ u => τ u ≠ u
+
+/-- Moved vertices whose pair has a matching block to another pair (the holes of C2.2). -/
+def SelMatch : Sel := fun _ G τ u =>
+  τ u ≠ u ∧ ∃ j, j ≠ u ∧ j ≠ τ u ∧ ¬ (G.Adj (τ u) j ↔ G.Adj (τ u) (τ j))
+
+/-- **Transfer of a profile from the degree window to the metric clauses.** -/
+theorem profileDead_window_of_d2 (S : Sel)
+    (hS : ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (p : Fin (n + 8)),
+      S (n + 8) (sub G) (lift τ) p → ∃ u : Fin n, p = Fin.castAdd 8 u ∧ S n G τ u)
+    (h : ProfileDead S D2) : ProfileDead S DW := by
+  intro n hn G K hG τ h1 hKaut hLT hblind
+  have hn0 : 0 < n := by omega
+  obtain ⟨⟨c1, c2, c3, -⟩, hH1, hKa, hLT', hcard, hrefl⟩ :=
+    frame_transfer hn0 G K τ h1 hG hKaut hLT
+  refine hrefl (h (n + 8) (by omega) (sub G) (sub K) ⟨c1, c2, c3⟩ (lift τ) hH1 hKa hLT' ?_)
+  intro p hp
+  obtain ⟨u, rfl, hu⟩ := hS n G τ p hp
+  exact hcard u (hblind u hu)
+
+lemma selMoved_sub (n : ℕ) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (p : Fin (n + 8)) :
+    SelMoved (n + 8) (sub G) (lift τ) p → ∃ u : Fin n, p = Fin.castAdd 8 u ∧ SelMoved n G τ u := by
+  refine Fin.addCases (fun a => ?_) (fun c => ?_) p
+  · intro h
+    refine ⟨a, rfl, fun h' => h ?_⟩
+    rw [lift_cast, h']
+  · intro h
+    exact absurd (lift_nat τ c) h
+
+lemma selMatch_sub (n : ℕ) (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (p : Fin (n + 8)) :
+    SelMatch (n + 8) (sub G) (lift τ) p → ∃ u : Fin n, p = Fin.castAdd 8 u ∧ SelMatch n G τ u := by
+  refine Fin.addCases (fun a => ?_) (fun c => ?_) p
+  · rintro ⟨h, j, hj, hj', hm⟩
+    refine ⟨a, rfl, fun h' => h (by rw [lift_cast, h']), ?_⟩
+    revert hj hj' hm
+    refine Fin.addCases (fun b => ?_) (fun d => ?_) j
+    · intro hj hj' hm
+      refine ⟨b, fun e => hj (by rw [e]), fun e => hj' (by rw [lift_cast, e]), ?_⟩
+      simpa using hm
+    · intro _ _ hm
+      exact absurd (sub_frame_block G τ _ d) hm
+  · rintro ⟨h, -⟩
+    exact absurd (lift_nat τ c) h
+
+/-! ### The converse inclusion: the metric clauses imply the degree window -/
+
+lemma adj_or_mid {V : Type*} (H : SimpleGraph V) (u v : V) (h : H.edist u v ≤ 2) :
+    u = v ∨ H.Adj u v ∨ ∃ z, H.Adj u z ∧ H.Adj z v := by
+  have hr : H.Reachable u v := by
+    apply SimpleGraph.edist_ne_top_iff_reachable.mp
+    intro htop
+    rw [htop] at h
+    exact absurd h (by simp)
+  obtain ⟨p, hp⟩ := hr.exists_walk_length_eq_edist
+  rw [← hp] at h
+  have hl : p.length ≤ 2 := by exact_mod_cast h
+  cases p with
+  | nil => exact Or.inl rfl
+  | cons h1 p1 =>
+    cases p1 with
+    | nil => exact Or.inr (Or.inl h1)
+    | cons h2 p2 =>
+      cases p2 with
+      | nil => exact Or.inr (Or.inr ⟨_, h1, h2⟩)
+      | cons h3 p3 =>
+        simp only [SimpleGraph.Walk.length_cons] at hl
+        omega
+
+/-- With both diameters at most 2, every vertex has two distinct neighbours. -/
+lemma two_nbrs {V : Type*} (H : SimpleGraph V) (hH : ∀ u v, H.edist u v ≤ 2)
+    (hHc : ∀ u v, Hᶜ.edist u v ≤ 2) (a v : V) (hv : v ≠ a) :
+    ∃ y w, y ≠ w ∧ H.Adj a y ∧ H.Adj a w := by
+  have hw : ∃ w, H.Adj a w := by
+    rcases adj_or_mid H a v (hH a v) with h | h | ⟨z, h, -⟩
+    · exact absurd h.symm hv
+    · exact ⟨v, h⟩
+    · exact ⟨z, h⟩
+  obtain ⟨w, haw⟩ := hw
+  rcases adj_or_mid Hᶜ a w (hHc a w) with h | h | ⟨z, h1, h2⟩
+  · exact absurd haw (by rw [h]; exact H.loopless.irrefl w)
+  · rw [SimpleGraph.compl_adj] at h
+    exact absurd haw h.2
+  · rw [SimpleGraph.compl_adj] at h1 h2
+    rcases adj_or_mid H a z (hH a z) with h | h | ⟨y, hy1, hy2⟩
+    · exact absurd h h1.1
+    · exact absurd h h1.2
+    · refine ⟨y, w, fun e => h2.2 ?_, hy1, haw⟩
+      rw [← e]
+      exact hy2.symm
+
+theorem window_of_d2 (n : ℕ) (hn : 3 ≤ n) (G : SimpleGraph (Fin n)) (hG : D2 n G) :
+    DegWindow G := by
+  classical
+  intro a
+  have hv : ∃ v : Fin n, v ≠ a := by
+    by_cases h0 : a = ⟨0, by omega⟩
+    · exact ⟨⟨1, by omega⟩, by rw [h0]; simp [Fin.ext_iff]⟩
+    · exact ⟨⟨0, by omega⟩, fun h => h0 h.symm⟩
+  obtain ⟨v, hv⟩ := hv
+  obtain ⟨y, w, hyw, hy, hw⟩ := two_nbrs G (fun u v => (hG.2.2 u v).1) (fun u v => (hG.2.2 u v).2)
+    a v hv
+  obtain ⟨y', w', hyw', hy', hw'⟩ := two_nbrs Gᶜ (fun u v => (hG.2.2 u v).2)
+    (fun u v => by rw [compl_compl]; exact (hG.2.2 u v).1) a v hv
+  rw [SimpleGraph.compl_adj] at hy' hw'
+  constructor
+  · have : 1 < (G.neighborSet a).ncard :=
+      (Set.one_lt_ncard_iff (Set.toFinite _)).mpr ⟨y, w, hy, hw, hyw⟩
+    omega
+  · have hsub : G.neighborSet a ⊆ ({a, y', w'} : Set (Fin n))ᶜ := by
+      intro z hz
+      simp only [Set.mem_compl_iff, Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
+      rw [SimpleGraph.mem_neighborSet] at hz
+      refine ⟨fun e => G.loopless.irrefl a (by rw [e] at hz; exact hz), fun e => hy'.2 (e ▸ hz), fun e => hw'.2 (e ▸ hz)⟩
+    have h3 : ({a, y', w'} : Set (Fin n)).ncard = 3 :=
+      Set.ncard_eq_three.mpr ⟨a, y', w', hy'.1, hw'.1, hyw', rfl⟩
+    have hle := Set.ncard_le_ncard hsub (Set.toFinite _)
+    have hadd := Set.ncard_add_ncard_compl ({a, y', w'} : Set (Fin n)) (Set.toFinite _)
+      (Set.toFinite _)
+    rw [h3, Nat.card_fin] at hadd
+    omega
+
+theorem profileDead_d2_of_window (S : Sel) (h : ProfileDead S DW) : ProfileDead S D2 :=
+  fun n hn G K hG => h n hn G K (window_of_d2 n hn G hG)
+
+/-- **The diameter clauses are a degree window for every pair-hole profile.**  For the holes
+"all moved vertices" and for the holes of C2.2, the candidate statement over the metric clauses
+of the D leaf is equivalent to the same statement over the degree window `[2, n - 3]`. -/
+theorem profileDead_moved_iff : ProfileDead SelMoved D2 ↔ ProfileDead SelMoved DW :=
+  ⟨profileDead_window_of_d2 SelMoved selMoved_sub, profileDead_d2_of_window SelMoved⟩
+
+theorem profileDead_match_iff : ProfileDead SelMatch D2 ↔ ProfileDead SelMatch DW :=
+  ⟨profileDead_window_of_d2 SelMatch selMatch_sub, profileDead_d2_of_window SelMatch⟩
+
+/-! ## A compiled instance: `sub G₉` (17 vertices) has a blind card at a fixed vertex
+
+`G₉` is the graph of marking_survives C1.4 (round 21, paper): vertices
+`a a' b b' r r' s s' f = 0 … 8`, `τ = (a a')(b b')(r r')(s s')`, twist at the block `AB`.
+Its own diameters are 3 and 3 (script), so it is not in `D2H1`; `sub G₉` is. -/
+
+/-- Distinct orbit degrees give integral H1. -/
+lemma h1_of_dd {m : ℕ} (G : SimpleGraph (Fin m)) (τ : Fin m ≃ Fin m) (hτ : ∀ x, τ (τ x) = x)
+    (haut : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (hdd : ∀ x y, (G.neighborSet y).ncard = (G.neighborSet x).ncard → y = x ∨ y = τ x) :
+    H1 G τ := by
+  classical
+  refine ⟨hτ, haut, fun w _ _ f _ hdegf x => ?_⟩
+  have hdτ : (G.neighborSet (τ x)).ncard = (G.neighborSet x).ncard :=
+    iso_deg (X := G) (Y := G) { toEquiv := τ, map_rel_iff' := fun {a b} => haut a b } x
+  have h := hdegf (G.neighborSet x).ncard
+  simp only [Set.indicator_apply, Set.mem_setOf_eq] at h
+  rw [← Finset.sum_filter] at h
+  by_cases hx : τ x = x
+  · have hfil : (Finset.univ.filter fun y => (G.neighborSet y).ncard = (G.neighborSet x).ncard)
+        = {x} := by
+      ext y
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+      constructor
+      · intro hy
+        rcases hdd x y hy with e | e
+        · exact e
+        · rw [e, hx]
+      · rintro rfl
+        rfl
+    rw [hfil, Finset.sum_singleton] at h
+    rw [hx, h]
+    simp
+  · have hfil : (Finset.univ.filter fun y => (G.neighborSet y).ncard = (G.neighborSet x).ncard)
+        = {x, τ x} := by
+      ext y
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
+        Finset.mem_singleton]
+      constructor
+      · exact fun hy => hdd x y hy
+      · rintro (rfl | rfl)
+        · rfl
+        · exact hdτ
+    rw [hfil, Finset.sum_pair (fun e => hx e.symm)] at h
+    omega
+
+def E9 : List (ℕ × ℕ) :=
+  [(0, 2), (1, 3), (0, 4), (1, 5), (4, 2), (5, 3), (6, 2), (7, 3), (0, 7), (1, 6),
+    (4, 6), (4, 7), (5, 6), (5, 7), (4, 5), (6, 7), (2, 3), (8, 4), (8, 5)]
+
+/-- `E9` with the block `AB` twisted. -/
+def EK9 : List (ℕ × ℕ) :=
+  [(0, 3), (1, 2), (0, 4), (1, 5), (4, 2), (5, 3), (6, 2), (7, 3), (0, 7), (1, 6),
+    (4, 6), (4, 7), (5, 6), (5, 7), (4, 5), (6, 7), (2, 3), (8, 4), (8, 5)]
+
+def r9 (L : List (ℕ × ℕ)) (x y : Fin 9) : Prop := (x.val, y.val) ∈ L ∨ (y.val, x.val) ∈ L
+
+instance (L : List (ℕ × ℕ)) : DecidableRel (r9 L) := fun x y => by unfold r9; infer_instance
+
+def g9 : SimpleGraph (Fin 9) where
+  Adj := r9 E9
+  symm := ⟨by decide⟩
+  loopless := ⟨by decide⟩
+
+def k9 : SimpleGraph (Fin 9) where
+  Adj := r9 EK9
+  symm := ⟨by decide⟩
+  loopless := ⟨by decide⟩
+
+instance : DecidableRel g9.Adj := fun x y => by unfold g9; infer_instance
+instance : DecidableRel k9.Adj := fun x y => by unfold k9; infer_instance
+
+/-- `τ = (a a')(b b')(r r')(s s')`. -/
+def t9 : Fin 9 ≃ Fin 9 where
+  toFun := ![1, 0, 3, 2, 5, 4, 7, 6, 8]
+  invFun := ![1, 0, 3, 2, 5, 4, 7, 6, 8]
+  left_inv := by decide
+  right_inv := by decide
+
+/-- The card map at `f`: `b ↔ b'`, `r ↔ s'`, `r' ↔ s`. -/
+def c9 : Equiv.Perm (Fin 9) where
+  toFun := ![0, 1, 3, 2, 7, 6, 5, 4, 8]
+  invFun := ![0, 1, 3, 2, 7, 6, 5, 4, 8]
+  left_inv := by decide
+  right_inv := by decide
+
+def d9 : Fin 9 → ℕ := ![3, 3, 4, 4, 6, 6, 5, 5, 2]
+
+lemma g9_deg : ∀ x : Fin 9, (g9.neighborSet x).ncard = d9 x := by
+  intro x
+  rw [ncard_sum]
+  simp only [SimpleGraph.mem_neighborSet]
+  revert x
+  decide
+
+lemma k9_deg : ∀ x : Fin 9, (k9.neighborSet x).ncard = d9 x := by
+  intro x
+  rw [ncard_sum]
+  simp only [SimpleGraph.mem_neighborSet]
+  revert x
+  decide
+
+lemma g9_h1 : H1 g9 t9 := by
+  refine h1_of_dd g9 t9 (by decide) (by decide) (fun x y h => ?_)
+  rw [g9_deg, g9_deg] at h
+  revert x y
+  decide
+
+lemma g9_window : DegWindow g9 := by
+  intro a
+  rw [g9_deg]
+  revert a
+  decide
+
+lemma k9_twist : LocalTwist g9 k9 t9 := by decide
+
+lemma k9_aut : ∀ x y, k9.Adj (t9 x) (t9 y) ↔ k9.Adj x y := by decide
+
+lemma c9_card : IsoOff k9 g9 8 c9 := by
+  refine ⟨by decide, ?_⟩
+  decide
+
+/-- `k9` has a triangle with degrees 3, 4, 5 (`a b' s'`); `g9` has none. -/
+lemma g9_k9_not_iso : ¬ Nonempty (k9 ≃g g9) := by
+  rintro ⟨φ⟩
+  have h : ∃ x y z : Fin 9, g9.Adj x y ∧ g9.Adj y z ∧ g9.Adj x z ∧ d9 x = 3 ∧ d9 y = 4 ∧ d9 z = 5 := by
+    refine ⟨φ 0, φ 3, φ 7, φ.map_rel_iff.mpr (by decide), φ.map_rel_iff.mpr (by decide),
+      φ.map_rel_iff.mpr (by decide), ?_, ?_, ?_⟩
+    · rw [← g9_deg, iso_deg φ, k9_deg]; rfl
+    · rw [← g9_deg, iso_deg φ, k9_deg]; rfl
+    · rw [← g9_deg, iso_deg φ, k9_deg]; rfl
+  revert h
+  decide
+
+/-- **A graph in `D2H1` with a blind card at a fixed vertex.**  On 17 vertices: integral H1 for
+`τ`, both diameters at most 2, a `τ`-symmetric local twist `K ≇ G`, and a vertex `x` fixed by `τ`
+with `K - x ≅ G - x`.  So the diameter clauses do not exclude the mechanism of C1.4. -/
+theorem d2h1_fixed_blind :
+    ∃ (G K : SimpleGraph (Fin 17)) (τ : Fin 17 ≃ Fin 17) (x : Fin 17),
+      D2H1 17 G ∧ H1 G τ ∧ (∀ p q, K.Adj (τ p) (τ q) ↔ K.Adj p q) ∧ LocalTwist G K τ ∧
+      τ x = x ∧ Nonempty (Recon.card K x ≃g Recon.card G x) ∧ ¬ Nonempty (K ≃g G) := by
+  obtain ⟨hD, hH, hKa, hLT, hcard, hrefl⟩ :=
+    frame_transfer (n := 9) (by decide) g9 k9 t9 g9_h1 g9_window k9_aut k9_twist
+  refine ⟨sub g9, sub k9, lift t9, Fin.castAdd 8 8, hD, hH, hKa, hLT, ?_, ?_, ?_⟩
+  · rw [lift_cast]
+    rfl
+  · exact hcard 8 (card_of_isoOff _ _ _ _ c9_card)
+  · exact fun h => g9_k9_not_iso (hrefl h)
+
+/-! ## Consumer of the candidate Prop: a dead profile gives reconstructibility of `D2H1`
+
+Uses the checked `bridge_twist` (module `…__no_rigid_connected__q`).  Every profile statement is
+at least as strong as the leaf statement (`S_r ⟺ ClassReconstructible D2H1`, round 41, local). -/
+
+theorem recon_of_profileDead (S : Sel) (h : ProfileDead S D2) :
+    Recon.ClassReconstructible D2H1 := by
+  intro n hn G hG H hhyp
+  obtain ⟨c1, c2, c3, τ, h1⟩ := hG
+  obtain ⟨K, ⟨e⟩, hKaut, -, hcards, hLT⟩ :=
+    Recon.Checked.L_conj_kelly_ulam__connected_dominating_or_diam2__diam2_impure__no_half_pure_no_two_card__no_pointed_pair_no_switch__no_triple_window__phantom_and_mate__walk_degenerate__h1_cyclic__no_rigid_connected__q.bridge_twist n hn G H τ h1.1 h1.2.1 h1.2.2 hhyp
+  obtain ⟨φ⟩ := h n hn G K ⟨c1, c2, c3⟩ τ h1 hKaut hLT (fun u _ => hcards u)
+  exact ⟨φ.symm.trans e⟩
+
+/-- The chain for the holes of C2.2: the profile over the degree window gives reconstructibility
+of `D2H1`. -/
+theorem recon_of_profileDead_match_window (h : ProfileDead SelMatch DW) :
+    Recon.ClassReconstructible D2H1 :=
+  recon_of_profileDead SelMatch (profileDead_match_iff.mpr h)
+
+/-! ## Statement probes for task C (candidate Props; nothing below is a theorem about them)
+
+`TwoPairDead C` is contradicted by the script witness `T22*` (30 vertices, `two_pair_verify.log`)
+for `C = D2`; that refutation is script evidence only, it is not compiled.
+`CycleBlindDead C` is the next candidate; its truth value is unknown. -/
+
+/-- The pair of `x` and the pair of `y` span a perfect matching (seen from `x`). -/
+def MatchBlock {n : ℕ} (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (x y : Fin n) : Prop :=
+  τ x ≠ x ∧ τ y ≠ y ∧ y ≠ x ∧ y ≠ τ x ∧ ¬ (G.Adj x y ↔ G.Adj x (τ y))
+
+/-- Blindness at two different pairs, each with a matching neighbour, forces `K ≅ G`. -/
+def TwoPairDead (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G K : SimpleGraph (Fin n), C n G → ∀ τ : Fin n ≃ Fin n, H1 G τ →
+    (∀ x y, K.Adj (τ x) (τ y) ↔ K.Adj x y) → LocalTwist G K τ →
+    ∀ u b j j' : Fin n, b ≠ u → b ≠ τ u → MatchBlock G τ u j → MatchBlock G τ b j' →
+      (∀ x, x = u ∨ x = τ u ∨ x = b ∨ x = τ b →
+        Nonempty (Recon.card K x ≃g Recon.card G x)) → Nonempty (K ≃g G)
+
+/-- Blindness at every vertex of every pair on one closed walk of the matching graph that crosses
+an odd number of twisted blocks forces `K ≅ G`. -/
+def CycleBlindDead (C : (n : ℕ) → SimpleGraph (Fin n) → Prop) : Prop :=
+  ∀ n : ℕ, 3 ≤ n → ∀ G K : SimpleGraph (Fin n), C n G → ∀ τ : Fin n ≃ Fin n, H1 G τ →
+    (∀ x y, K.Adj (τ x) (τ y) ↔ K.Adj x y) → LocalTwist G K τ →
+    ∀ (k : ℕ) (p : Fin (k + 1) → Fin n),
+      (∀ i, MatchBlock G τ (p i) (p (finRotate (k + 1) i))) →
+      Odd (Set.ncard {i : Fin (k + 1) |
+        ¬ (K.Adj (p i) (p (finRotate (k + 1) i)) ↔ G.Adj (p i) (p (finRotate (k + 1) i)))}) →
+      (∀ i, Nonempty (Recon.card K (p i) ≃g Recon.card G (p i)) ∧
+        Nonempty (Recon.card K (τ (p i)) ≃g Recon.card G (τ (p i)))) → Nonempty (K ≃g G)
+
+end Recon.Scratch.R84Frame
+
+#print axioms Recon.Scratch.R84Frame.sub_metric
+#print axioms Recon.Scratch.R84Frame.sub_h1
+#print axioms Recon.Scratch.R84Frame.sub_isoOff
+#print axioms Recon.Scratch.R84Frame.sub_iso_reflect
+#print axioms Recon.Scratch.R84Frame.frame_transfer
+#print axioms Recon.Scratch.R84Frame.window_of_d2
+#print axioms Recon.Scratch.R84Frame.profileDead_moved_iff
+#print axioms Recon.Scratch.R84Frame.profileDead_match_iff
+#print axioms Recon.Scratch.R84Frame.d2h1_fixed_blind
+#print axioms Recon.Scratch.R84Frame.recon_of_profileDead
+#print axioms Recon.Scratch.R84Frame.recon_of_profileDead_match_window

@@ -1,0 +1,46 @@
+== W1(10) = C5[P_10]: n=14 N=7 |I|=7 |F|=0 edges=32 graph6=MhCGGC@?N~_@?@~{_
+   diam(G)=2 diam(G^c)=2  prime=False  (non-trivial modules found: 1)
+   walk rank r=7  degrees D=4  dim U=7  H1=YES
+   stable classes=7 (orbits 7)
+   dim P_k, k=0..: [1, 2, 4, 6, 7]   excess dim P_k-(k+1): [0, 0, 1, 2, 2]
+   twins centre: tree depth k=4  walk depth kappa=4  deg 4,4
+== W1'(10) prime variant: n=14 N=7 |I|=7 |F|=0 edges=30 graph6=MhCGGC@?J~_@?@~w_
+   diam(G)=3 diam(G^c)=2  prime=True  (non-trivial modules found: 0)
+   walk rank r=7  degrees D=3  dim U=7  H1=YES
+   stable classes=7 (orbits 7)
+   dim P_k, k=0..: [1, 2, 4, 6, 7]   excess dim P_k-(k+1): [0, 0, 1, 2, 2]
+   twins centre: tree depth k=4  walk depth kappa=4  deg 4,4
+== W1(14) = C5[P_14]: n=18 N=9 |I|=9 |F|=0 edges=44 graph6=QhCGGC@?G?_@?@??~~w?@??F~~G
+   diam(G)=2 diam(G^c)=2  prime=False  (non-trivial modules found: 1)
+   walk rank r=9  degrees D=4  dim U=9  H1=YES
+   stable classes=9 (orbits 9)
+   dim P_k, k=0..: [1, 2, 4, 6, 7, 8, 9]   excess dim P_k-(k+1): [0, 0, 1, 2, 2, 2, 2]
+   twins centre: tree depth k=6  walk depth kappa=6  deg 4,4
+== W1'(14) prime variant: n=18 N=9 |I|=9 |F|=0 edges=42 graph6=QhCGGC@?G?_@?@??n~w?@??F~}G
+   diam(G)=3 diam(G^c)=2  prime=True  (non-trivial modules found: 0)
+   walk rank r=8  degrees D=3  dim U=8  H1=NO
+   stable classes=9 (orbits 9)
+   dim P_k, k=0..: [1, 2, 4, 6, 7, 8, 9]   excess dim P_k-(k+1): [0, 0, 1, 2, 2, 2, 2]
+   twins centre: tree depth k=6  walk depth kappa=6  deg 4,4
+== G16 (C3.1): n=16 N=9 |I|=7 |F|=2 edges=38 graph6=O@hSbA_SC_K?{K{KX_@e@
+   diam(G)=3 diam(G^c)=2  prime=False  (non-trivial modules found: 1)
+   walk rank r=9  degrees D=7  dim U=9  H1=YES
+   stable classes=9 (orbits 9)
+   dim P_k, k=0..: [1, 2, 4, 8, 9]   excess dim P_k-(k+1): [0, 0, 1, 4, 4]
+   twins A=(R0,R0'): tree depth k=3  walk depth kappa=3  deg 3,3
+   twins C=(R1,R1'): tree depth k=1  walk depth kappa=1  deg 4,2
+== G16h = C5[G16]: n=20 N=11 |I|=9 |F|=2 edges=73 graph6=S@hSbA_SC_K?{K{KX_@e@~~{??G??N~~c
+   diam(G)=2 diam(G^c)=2  prime=False  (non-trivial modules found: 2)
+   walk rank r=11  degrees D=9  dim U=11  H1=YES
+   stable classes=11 (orbits 11)
+   dim P_k, k=0..: [1, 2, 4, 8, 11]   excess dim P_k-(k+1): [0, 0, 1, 4, 6]
+   twins A=(R0,R0'): tree depth k=3  walk depth kappa=3  deg 5,5
+   twins C=(R1,R1'): tree depth k=1  walk depth kappa=1  deg 6,4
+== G16e = G16 inside a dominating-edge host (E-leaf analogue): n=19 N=12 |I|=7 |F|=5 edges=56 graph6=R@hSbA_SC_K?{K{KX_@e@~~{??G??G
+   diam(G)=3 diam(G^c)=3  prime=False  (non-trivial modules found: 2)
+   walk rank r=12  degrees D=10  dim U=12  H1=YES
+   stable classes=12 (orbits 12)
+   dim P_k, k=0..: [1, 2, 4, 8, 12]   excess dim P_k-(k+1): [0, 0, 1, 4, 7]
+   twins A=(R0,R0'): tree depth k=3  walk depth kappa=3  deg 4,4
+   twins C=(R1,R1'): tree depth k=1  walk depth kappa=1  deg 5,3
+   dominating edge: True  (diam(G^c) finite means co-connected)

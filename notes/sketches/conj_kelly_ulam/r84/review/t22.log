@@ -1,0 +1,4 @@
+T22 n 22 rank/orbits (12, 12) H1(K) (12, 12) diam 3 2 deg 4 15 K~G False blind (hole,#maps,torn,pinned) [(0, 1, 4, True), (1, 1, 4, True), (2, 1, 4, True), (3, 1, 4, True)]
+T22* n 30 rank/orbits (20, 20) H1(K) (20, 20) diam 2 2 deg 2 27 K~G False blind (hole,#maps,torn,pinned) [(0, 1, 4, True), (1, 1, 4, True), (2, 1, 4, True), (3, 1, 4, True)]
+G9 n 9 rank/orbits (5, 5) H1(K) (5, 5) diam 3 3 deg 2 6 K~G False blind (hole,#maps,torn,pinned) [(8, 2, 0, False)]
+sub G9 n 17 rank/orbits (13, 13) H1(K) (13, 13) diam 2 2 deg 2 14 K~G False blind (hole,#maps,torn,pinned) [(8, 2, 0, False)]

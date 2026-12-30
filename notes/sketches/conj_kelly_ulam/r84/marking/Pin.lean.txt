@@ -1,0 +1,73 @@
+import Mathlib
+
+/-!
+Round 84, line MARKING, task B.  Local compiler artifact; NOT a checked result.
+
+`widow_pin_of_comm` is Step 1 of marking_survives C2.2 (round 21, paper): a card map at a moved
+hole `u` that commutes with `τ` off the hole pair fixes the widow `τ u`, as soon as the hole pair
+has a matching block to some other pair.  No H1, no alignment at other holes: only `τ ∈ Aut K`.
+
+Together with round 70's `moved_intertwine_iso` (Lemma E; local Scratch artifact) this is all of
+C2.2: see `C22.lean` (generated: round-70 file plus a tail).
+-/
+
+namespace Recon.Scratch.R84Pin
+
+variable {V : Type*}
+
+/-- `f` fixes `x` and is an isomorphism from `X - x` onto `Y - x` (the definition of round 69). -/
+def IsoOff (X Y : SimpleGraph V) (x : V) (f : Equiv.Perm V) : Prop :=
+  f x = x ∧ ∀ a b, a ≠ x → b ≠ x → (Y.Adj (f a) (f b) ↔ X.Adj a b)
+
+/-- **Step 1 of C2.2.**  `τ` an involution preserving `K`, `u` moved, `f : G - u → K - u` a card
+map commuting with `τ` off `{u, τ u}`, and `j` off the hole pair with exactly one of `j`, `τ j`
+adjacent to the widow in `G`.  Then `f` fixes the widow. -/
+theorem widow_pin_of_comm (G K : SimpleGraph V) (τ : Equiv.Perm V) (hτ : ∀ v, τ (τ v) = v)
+    (hK : ∀ a b, K.Adj (τ a) (τ b) ↔ K.Adj a b) (u : V) (hu : τ u ≠ u)
+    (f : Equiv.Perm V) (hf : IsoOff G K u f)
+    (hc : ∀ z, z ≠ u → z ≠ τ u → f (τ z) = τ (f z))
+    (j : V) (hj : j ≠ u) (hj' : j ≠ τ u)
+    (hm : ¬ (G.Adj (τ u) j ↔ G.Adj (τ u) (τ j))) : f (τ u) = τ u := by
+  by_contra hne
+  -- the image of the widow is a fixed point of `τ`
+  have hτw : τ (f (τ u)) = f (τ u) := by
+    by_contra hτw
+    have hz : f (f.symm (τ (f (τ u)))) = τ (f (τ u)) := f.apply_symm_apply _
+    have hzu : f.symm (τ (f (τ u))) ≠ u := by
+      intro h
+      rw [h, hf.1] at hz
+      have e : τ u = τ (τ (f (τ u))) := congrArg τ hz
+      rw [hτ] at e
+      exact hne e.symm
+    have hzτu : f.symm (τ (f (τ u))) ≠ τ u := by
+      intro h
+      rw [h] at hz
+      exact hτw hz.symm
+    have h1 := hc _ hzu hzτu
+    rw [hz, hτ] at h1
+    have h2 : τ (f.symm (τ (f (τ u)))) = τ u := f.injective h1
+    exact hzu (τ.injective h2)
+  have hτj : τ j ≠ u := fun h => hj' (by rw [← h, hτ])
+  have h1 := hf.2 (τ u) j hu hj
+  have h2 := hf.2 (τ u) (τ j) hu hτj
+  rw [hc j hj hj'] at h2
+  have h3 := hK (f (τ u)) (f j)
+  rw [hτw] at h3
+  exact hm (h1.symm.trans (h3.symm.trans h2))
+
+/-- C2.2 in the shape of round 70's `Intertwined`: under the hypotheses of `widow_pin_of_comm`
+the card map is pinned and commutes with `τ` off the pair. -/
+theorem intertwined_of_comm (G K : SimpleGraph V) (τ : Equiv.Perm V) (hτ : ∀ v, τ (τ v) = v)
+    (hK : ∀ a b, K.Adj (τ a) (τ b) ↔ K.Adj a b) (u : V) (hu : τ u ≠ u)
+    (f : Equiv.Perm V) (hf : IsoOff G K u f)
+    (hc : ∀ z, z ≠ u → z ≠ τ u → f (τ z) = τ (f z))
+    (hmatch : ∃ j, j ≠ u ∧ j ≠ τ u ∧ ¬ (G.Adj (τ u) j ↔ G.Adj (τ u) (τ j))) :
+    ∃ f : Equiv.Perm V, IsoOff G K u f ∧ f (τ u) = τ u ∧
+      ∀ z, z ≠ u → z ≠ τ u → f (τ z) = τ (f z) := by
+  obtain ⟨j, hj, hj', hm⟩ := hmatch
+  exact ⟨f, hf, widow_pin_of_comm G K τ hτ hK u hu f hf hc j hj hj' hm, hc⟩
+
+end Recon.Scratch.R84Pin
+
+#print axioms Recon.Scratch.R84Pin.widow_pin_of_comm
+#print axioms Recon.Scratch.R84Pin.intertwined_of_comm

@@ -1,0 +1,254 @@
+/-!
+# Round 86, line RINGCLOSE: C4.10(a) and the emptiness of the short-connector rings
+
+Compiler artifact only; nothing here is a gate verdict or a checked result. Above this line: the
+round-85 file with the hypotheses `0 < e`, `0 < f` removed (`twin_slot` reproved for connectors of
+any length); docstrings there that speak of positive connectors are superseded.
+-/
+namespace B2Ring
+open SimpleGraph B2Window B2Leading Classical
+noncomputable section
+
+/-! ### Theta graphs: hom counts, Kelly, and the twist difference -/
+
+abbrev ThetaNodes (i j m : ℕ) := Fin 2 ⊕ Fin i ⊕ Fin j ⊕ Fin m
+abbrev tpole {i j m} (b : Fin 2) : ThetaNodes i j m := .inl b
+abbrev ti {i j m} (u : Fin i) : ThetaNodes i j m := .inr (.inl u)
+abbrev tj {i j m} (u : Fin j) : ThetaNodes i j m := .inr (.inr (.inl u))
+abbrev tm {i j m} (u : Fin m) : ThetaNodes i j m := .inr (.inr (.inr u))
+
+/-- Two poles joined by three paths with `i`, `j`, `m` interior vertices. -/
+def thetaAdj (i j m) (u v : ThetaNodes i j m) :=
+  arc (tpole 0) (tpole 1) ti u v ∨ arc (tpole 0) (tpole 1) tj u v ∨ arc (tpole 0) (tpole 1) tm u v
+
+def thetaGraph (i j m) := SimpleGraph.fromRel (thetaAdj i j m)
+
+lemma thetaAdj_ne {i j m} {u v : ThetaNodes i j m} (h : thetaAdj i j m u v) : u ≠ v := by
+  rcases h with h | h | h <;>
+    apply arc_ne (hinj := by intro a b hab; simpa using hab) (by simp [tpole]) (by simp) (by simp) u v h
+
+def thetaPack {V : Type*} {i j m} (x y : V) (u : Fin i → V) (v : Fin j → V) (s : Fin m → V) :
+    ThetaNodes i j m → V :=
+  Sum.elim ![x, y] (Sum.elim u (Sum.elim v s))
+
+def thetaEquiv {n} (G : SimpleGraph (Fin n)) (i j m : ℕ) : (thetaGraph i j m →g G) ≃
+    (Σ x : Fin n, Σ y : Fin n, Chain G x y i × Chain G x y j × Chain G x y m) where
+  toFun h := by
+    have H (u v) (hr : thetaAdj i j m u v) : G.Adj (h u) (h v) :=
+      h.map_rel ⟨thetaAdj_ne hr, Or.inl hr⟩
+    exact ⟨h (tpole 0), h (tpole 1),
+      ⟨_,(arc_spec G.Adj h (tpole 0) (tpole 1) ti).mp (fun u v hr => H u v (.inl hr))⟩,
+      ⟨_,(arc_spec G.Adj h (tpole 0) (tpole 1) tj).mp (fun u v hr => H u v (.inr (.inl hr)))⟩,
+      ⟨_,(arc_spec G.Adj h (tpole 0) (tpole 1) tm).mp (fun u v hr => H u v (.inr (.inr hr)))⟩⟩
+  invFun := by
+    rintro ⟨x,y,u,v,s⟩
+    let h := thetaPack x y u.1 v.1 s.1
+    have H (a b) (hr : thetaAdj i j m a b) : G.Adj (h a) (h b) := by
+      rcases hr with h₁ | h₂ | h₃
+      · exact (arc_spec G.Adj h (tpole 0) (tpole 1) ti).mpr u.2 _ _ h₁
+      · exact (arc_spec G.Adj h (tpole 0) (tpole 1) tj).mpr v.2 _ _ h₂
+      · exact (arc_spec G.Adj h (tpole 0) (tpole 1) tm).mpr s.2 _ _ h₃
+    exact ⟨h, fun {a b} hab => hab.2.elim (H a b) (fun hba => (H b a hba).symm)⟩
+  left_inv h := by
+    apply DFunLike.ext; rintro (b|u|v|s) <;> try rfl
+    fin_cases b <;> rfl
+  right_inv := by rintro ⟨x,y,u,v,s⟩; rfl
+
+/-- Closed theta count in walk-matrix form. -/
+def thetaValue {n} (G : SimpleGraph (Fin n)) (i j m : ℕ) : ℝ :=
+  ∑ x, ∑ y, walkEntry G i x y * walkEntry G j x y * walkEntry G m x y
+
+lemma thetaValue_eq_card {n} (G : SimpleGraph (Fin n)) (i j m) :
+    thetaValue G (i+1) (j+1) (m+1) = Nat.card (thetaGraph i j m →g G) := by
+  rw [Nat.card_congr (thetaEquiv G i j m)]
+  simp only [Nat.card_sigma, Nat.card_prod, Nat.cast_sum, Nat.cast_mul, card_chain, thetaValue,
+    mul_assoc]
+
+/-- Kelly's lemma (checked `kelly_hom_count`) for the theta graph on `i + j + m + 2 < n` vertices. -/
+lemma kelly_thetaValue {n} (G K : SimpleGraph (Fin n))
+    (hc : ∀ v, Nonempty (Recon.card G v ≃g Recon.card K v)) (i j m : ℕ) (hs : i + j + m + 2 < n) :
+    thetaValue G (i+1) (j+1) (m+1) = thetaValue K (i+1) (j+1) (m+1) := by
+  let U := ThetaNodes i j m
+  let e := Fintype.equivFin U
+  let F := thetaGraph i j m
+  let iso : F ≃g F.map e.toEmbedding := SimpleGraph.Iso.map _ _
+  have hs' : Fintype.card U < n := by simp [U, ThetaNodes]; omega
+  have hk := Recon.Checked.L_kelly_hom_count n _ G K (F.map e.toEmbedding) hs' ⟨Equiv.refl _, hc⟩
+  have hcard := (Nat.card_congr (sourceEquiv iso G)).trans
+    (hk.trans (Nat.card_congr (sourceEquiv iso K)).symm)
+  rw [thetaValue_eq_card, thetaValue_eq_card]; exact_mod_cast hcard
+
+/-- Averaging the second pole over its orbit: an even number of odd arms survives. -/
+lemma thetaValue_avg {n} (G : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n)) (i j m) :
+    thetaValue G i j m = ∑ x, ∑ y,
+      (evenE G τ i x y * evenE G τ j x y * evenE G τ m x y +
+        evenE G τ m x y * (oddE G τ i x y * oddE G τ j x y) +
+        evenE G τ j x y * (oddE G τ i x y * oddE G τ m x y) +
+        evenE G τ i x y * (oddE G τ j x y * oddE G τ m x y)) := by
+  apply Finset.sum_congr rfl; intro x _
+  let t := fun y => walkEntry G i x y * walkEntry G j x y * walkEntry G m x y
+  change ∑ y, t y = _
+  calc _ = ((∑ y, t y) + ∑ y, t (τ y)) / 2 := by rw [Equiv.sum_comp τ t]; ring
+       _ = _ := by
+        rw [← Finset.sum_add_distrib, Finset.sum_div]
+        exact Finset.sum_congr rfl fun y _ => by dsimp [t, evenE, oddE]; ring
+
+/-- The twist changes a theta count by the three two-signed-arm sectors. -/
+lemma thetaValue_twist {n} (G : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n))
+    (ht : Function.Involutive τ) (ha : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set _) ⊆ (matching G τ).edgeSet) (i j m) :
+    thetaValue (twist G τ Q) i j m - thetaValue G i j m =
+      sector G (twist G τ Q) τ i j m + sector G (twist G τ Q) τ i m j +
+        sector G (twist G τ Q) τ j m i := by
+  rw [thetaValue_avg G τ, thetaValue_avg _ τ]
+  simp only [evenE_twist G τ ht ha Q hQ, sector, ← Finset.sum_add_distrib,
+    ← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl; intro x _
+  apply Finset.sum_congr rfl; intro y _; ring
+
+/-- Below the length of the shortest Q-odd cycle every sector vanishes. -/
+lemma sector_short {n} (G : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n))
+    (ht : Function.Involutive τ) (hf : ∀ x, τ x ≠ x) (ha : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y)
+    (Q : Finset (Sym2 (Fin n))) (hQ : (Q : Set _) ⊆ (matching G τ).edgeSet) (L : ℕ)
+    (hmin : ∀ a (p : (matching G τ).Walk a a), p.IsCycle →
+      Odd (p.edges.toFinset ∩ Q).card → L ≤ p.length)
+    (i j r : ℕ) (hi : 0 < i) (hj : 0 < j) (hL : i + j < L) :
+    sector G (twist G τ Q) τ i j r = 0 := by
+  obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hi.ne'
+  obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj.ne'
+  rw [sector_slice G τ ht hf ha Q hQ i j r (fun a p hp ho => by have := hmin a p hp ho; omega)]
+  have hpool : cyclePool (matching G τ) Q (i + j + 2) = ∅ := by
+    apply Finset.eq_empty_of_forall_notMem
+    intro S hS
+    obtain ⟨a, z, hz, hl, he, ho⟩ := (mem_cyclePool ..).mp hS
+    have := hmin a z hz (he ▸ ho)
+    omega
+  rw [hpool, Finset.sum_empty, mul_zero]
+
+lemma sector_comm {n} (G K : SimpleGraph (Fin n)) (τ : Equiv.Perm (Fin n)) (i j r : ℕ) :
+    sector G K τ i j r = sector G K τ j i r := by
+  unfold sector
+  apply Finset.sum_congr rfl; intro x _
+  apply Finset.sum_congr rfl; intro y _; ring
+
+/-- **Step 1a.** On every ring `R(2,2;e,f)`, `e, f ≥ 0`, the main theta sector vanishes for
+`1 ≤ m ≤ min e f + 2`: three non-negative multiples of one number sum to zero. -/
+theorem ring_theta_sector :
+    ProductPatternRing.RingSettingFEmpty (fun p q _ _ => p = 2 ∧ q = 2)
+      (fun _ G τ Q _ _ e f => ∀ m : ℕ, 0 < m → m ≤ min e f + 2 →
+        sector G (twist G τ Q) τ (e + 2) (f + 2) m = 0) := by
+  intro n hn G τ ht hf ha h1 rep M T cut Q hQ hc hnc u v w z A C E F W hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh m hm0 hm
+  have hord := ring_order_bound n hn G τ ht hf ha h1 Q hQ hc hnc u v w z A C E F hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh
+  have hl : (W true true).length = E.length + F.length + 4 := by
+    simp only [W, Walk.length_append, hlen.1, hlen.2]; omega
+  have hmin' (a) (p : M.Walk a a) (hp : p.IsCycle) (ho : Odd (p.edges.toFinset ∩ Q).card) :
+      E.length + F.length + 4 ≤ p.length := hl ▸ hmin a p hp ho
+  obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm0.ne'
+  have hk := kelly_thetaValue G (twist G τ Q) hc (E.length + 1) (F.length + 1) r (by omega)
+  have htw := thetaValue_twist G τ ht ha Q hQ (E.length + 2) (F.length + 2) (r + 1)
+  rw [← hk, sub_self] at htw
+  -- the side sectors are zero or copies of the main one
+  have s1 : sector G (twist G τ Q) τ (E.length + 2) (r + 1) (F.length + 2) = 0 ∨
+      sector G (twist G τ Q) τ (E.length + 2) (r + 1) (F.length + 2) =
+        sector G (twist G τ Q) τ (E.length + 2) (F.length + 2) (r + 1) := by
+    rcases Nat.lt_or_ge (r + 1) (F.length + 2) with h | h
+    · exact .inl (sector_short G τ ht hf ha Q hQ _ hmin' _ _ _ (by omega) (by omega) (by omega))
+    · have : r + 1 = F.length + 2 := by omega
+      exact .inr (by rw [this])
+  have s2 : sector G (twist G τ Q) τ (F.length + 2) (r + 1) (E.length + 2) = 0 ∨
+      sector G (twist G τ Q) τ (F.length + 2) (r + 1) (E.length + 2) =
+        sector G (twist G τ Q) τ (E.length + 2) (F.length + 2) (r + 1) := by
+    rcases Nat.lt_or_ge (r + 1) (E.length + 2) with h | h
+    · exact .inl (sector_short G τ ht hf ha Q hQ _ hmin' _ _ _ (by omega) (by omega) (by omega))
+    · have : r + 1 = E.length + 2 := by omega
+      exact .inr (by rw [this, sector_comm])
+  rcases s1 with h | h <;> rcases s2 with h' | h' <;> rw [h, h'] at htw <;> linarith
+
+/-- **Step 1. C4.10(a) in Lean**, for all connector lengths `e, f ≥ 0`: the two twin differences
+are `A_G^m`-orthogonal for every `m ≤ min e f + 2`. No product sign pattern is assumed; the signs
+enter through `ring_extract` (`four_signs`, from the aligned diagonal). -/
+theorem ring_joint_moments : ProductPatternRing.RingJointMoments (fun e f => min e f + 2) := by
+  intro n hn G τ ht hf ha h1 rep M T cut Q hQ hc hnc u v w z A C E F W hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh m hm
+  have hLow : ∀ x y, M.Adj x y → x < τ x := fun x y h => h.2.elim (fun h => h.1) (fun h => h.2.1)
+  have hA2 : ∀ s, (A s).length = 2 := by intro s; cases s <;> simp [hA, hlen.1]
+  have hC2 : ∀ t, (C t).length = 2 := by intro t; cases t <;> simp [hC, hlen.2]
+  obtain ⟨pA, pC, hsA, hsC, hrA, hrC, hnot, hne, hin⟩ :=
+    winding_data τ M hLow A C E F hA2 hC2 hDA hDC hcyc
+  rw [twin_moment_eq G τ ht hf ha (fun s => (A s).support) (fun t => (C t).support) m
+      (pA true) (pA false) (pC true) (pC false) (by simp [hsA]) (by simp [hsA]) (by simp [hsC])
+      (by simp [hsC])]
+  rcases Nat.eq_zero_or_pos m with rfl | hm0
+  · -- `m = 0`: the four middle vertices lie in four different orbits
+    have h0 (s t : Bool) : evenE G τ 0 (pA s) (pC t) = 0 := by
+      have g1 : ((pA s : Low τ) : Fin n) ≠ pC t := fun h => hne s t (Subtype.ext h)
+      have g2 : ((pA s : Low τ) : Fin n) ≠ τ (pC t) := by
+        intro h
+        have h2 : τ (pA s : Fin n) = pC t := by rw [h]; exact ht _
+        have h3 := (pA s).2
+        have h4 := (pC t).2
+        rw [h2] at h3; rw [← h] at h4
+        exact lt_asymm h3 h4
+      simp [evenE, walkEntry, Matrix.one_apply, g1, g2]
+    simp [h0]
+  · have hsec := ring_theta_sector n hn G τ ht hf ha h1 Q hQ hc hnc u v w z A C E F hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh m hm0 hm
+    obtain ⟨xt, xf, yt, yf, e1, e2, e3, e4, hex⟩ := ring_extract n hn G τ ht hf ha h1 Q hQ hc hnc u v w z A C E F hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh
+    obtain ⟨c, hc0, -, hs⟩ := hex m
+    have q1 : (pA true : Fin n) = xt := by simpa [hsA] using e1
+    have q2 : (pA false : Fin n) = xf := by simpa [hsA] using e2
+    have q3 : (pC true : Fin n) = yt := by simpa [hsC] using e3
+    have q4 : (pC false : Fin n) = yf := by simpa [hsC] using e4
+    subst q1 q2 q3 q4
+    rw [hsec] at hs
+    rw [(mul_eq_zero.mp hs.symm).resolve_left (mul_ne_zero (by norm_num) hc0), mul_zero]
+
+/-- **Window, no hypothesis beyond the setting**, for all connector lengths `e, f ≥ 0`: the first
+separating walk lengths satisfy `p + q + min e f + 5 ≤ n ≤ e + f + 3 + p + q`. -/
+theorem ring_window_unconditional :
+    ProductPatternRing.RingSettingFEmpty (fun p q _ _ => p = 2 ∧ q = 2)
+      (fun n G _ _ RA RC e f =>
+        ∀ xt xf yt yf : Fin n, (RA true)[1]? = some xt → (RA false)[1]? = some xf →
+          (RC true)[1]? = some yt → (RC false)[1]? = some yf →
+          ∃ p q : ℕ, 0 < p ∧ 0 < q ∧
+            walkRow G p xt ≠ walkRow G p xf ∧ (∀ k < p, walkRow G k xt = walkRow G k xf) ∧
+            walkRow G q yt ≠ walkRow G q yf ∧ (∀ k < q, walkRow G k yt = walkRow G k yf) ∧
+            p + q + min e f + 5 ≤ n ∧ n + 1 ≤ e + f + 4 + p + q) :=
+  ring_window_plus glue_walk_identity ring_joint_moments
+
+/-- **Final statement.** The ring setting `F = ∅`, `p = q = 2` has no instance with
+`max e f ≤ 1`. No paper input. -/
+theorem ring_short_connectors_empty_unconditional :
+    ProductPatternRing.RingSettingFEmpty (fun p q _ _ => p = 2 ∧ q = 2)
+      (fun _ _ _ _ _ _ e f => max e f ≤ 1 → False) :=
+  ring_short_connectors_empty glue_walk_identity ring_joint_moments
+
+/-- Step 2: both connectors of length 1. -/
+theorem ring_one_one_empty :
+    ProductPatternRing.RingSettingFEmpty (fun p q e f => (p = 2 ∧ q = 2) ∧ e = 1 ∧ f = 1)
+      (fun _ _ _ _ _ _ _ _ => False) := by
+  intro n hn G τ ht hf ha h1 rep M T cut Q hQ hc hnc u v w z A C E F W hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh
+  exact ring_short_connectors_empty_unconditional n hn G τ ht hf ha h1 Q hQ hc hnc u v w z A C E F hlen.1 hA hC hp hq hDA hDC hcyc hodd hmin hexh (by omega)
+
+/-- Step 3a: one connector of length 0, the other of length 1. -/
+theorem ring_zero_one_empty :
+    ProductPatternRing.RingSettingFEmpty
+      (fun p q e f => (p = 2 ∧ q = 2) ∧ (e = 0 ∧ f = 1 ∨ e = 1 ∧ f = 0))
+      (fun _ _ _ _ _ _ _ _ => False) := by
+  intro n hn G τ ht hf ha h1 rep M T cut Q hQ hc hnc u v w z A C E F W hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh
+  exact ring_short_connectors_empty_unconditional n hn G τ ht hf ha h1 Q hQ hc hnc u v w z A C E F hlen.1 hA hC hp hq hDA hDC hcyc hodd hmin hexh (by omega)
+
+/-- Step 3b, C4.10(e): the `K_{2,4}` ring, both connectors of length 0. -/
+theorem ring_zero_zero_empty :
+    ProductPatternRing.RingSettingFEmpty (fun p q e f => (p = 2 ∧ q = 2) ∧ e = 0 ∧ f = 0)
+      (fun _ _ _ _ _ _ _ _ => False) := by
+  intro n hn G τ ht hf ha h1 rep M T cut Q hQ hc hnc u v w z A C E F W hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh
+  exact ring_short_connectors_empty_unconditional n hn G τ ht hf ha h1 Q hQ hc hnc u v w z A C E F hlen.1 hA hC hp hq hDA hDC hcyc hodd hmin hexh (by omega)
+
+end
+end B2Ring
+
+#print axioms B2Ring.ring_joint_moments
+#print axioms B2Ring.ring_window_unconditional
+#print axioms B2Ring.ring_short_connectors_empty_unconditional
+#print axioms B2Ring.ring_one_one_empty
+#print axioms B2Ring.ring_zero_one_empty
+#print axioms B2Ring.ring_zero_zero_empty

@@ -1,0 +1,15 @@
+borg schedule: J3063 queued 2 CPU 8333 MiB
+borg schedule: J3063 running 2 CPU 8668 MiB backend="affinity"
+Recon/Scratch/r87_loopwall/Tie.lean:187:8: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r87_loopwall/Tie.lean:187:40: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+'Recon.Scratch.R87Tie.pinned_tie' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R87Tie.pinned_tie_gamma' depends on axioms: [propext, Classical.choice, Quot.sound]
+borg schedule: J3063 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J3063 finished status=0 wall_ms=3909
+exit=0

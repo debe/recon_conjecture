@@ -1,0 +1,145 @@
+
+/-! ## Round 86 review additions (local compiler artifact; NOT checked) -/
+namespace Recon.Scratch.R85Blindloop
+open SimpleGraph Classical
+variable {n : ℕ}
+
+lemma inP_rep (τ : Fin n ≃ Fin n) (hτ : ∀ x, τ (τ x) = x) (b x : Fin n) :
+    inP τ (τ b) x ↔ inP τ b x := by
+  unfold inP; rw [hτ]; exact or_comm
+
+lemma blockRel_rep (τ : Fin n ≃ Fin n) (hτ : ∀ x, τ (τ x) = x) (a c x y : Fin n) :
+    blockRel τ a (τ c) x y ↔ blockRel τ a c x y := by
+  unfold blockRel; rw [inP_rep τ hτ, inP_rep τ hτ]
+
+/-- One card map, partner pair rotated in one step in EITHER direction: some graph `G1` that
+agrees with `G` off the block is preserved. -/
+theorem card_normal (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hτ : ∀ x, τ (τ x) = x) (hG : ∀ x y, G.Adj (τ x) (τ y) ↔ G.Adj x y) (a c : Fin n)
+    (ha : τ a ≠ a) (hac : c ≠ a) (hac' : τ c ≠ a)
+    (hKoff : ∀ x y, ¬ blockRel τ a c x y → (K.Adj x y ↔ G.Adj x y))
+    (hGac : G.Adj a c) (hGac' : ¬ G.Adj a (τ c)) (hKac : ¬ K.Adj a c) (hKac' : K.Adj a (τ c))
+    (f : Equiv.Perm (Fin n)) (hfu : f (τ a) = τ a) (hfa : f a = a)
+    (hf : ∀ x y, x ≠ τ a → y ≠ τ a → (G.Adj (f x) (f y) ↔ K.Adj x y))
+    (hfc : f (τ c) = c ∨ f c = τ c)
+    (hnorm : (∀ z, ¬ inP τ a z → f (τ z) = τ (f z)) ∨ (∀ z, ¬ inP τ a z → f (τ (f z)) = τ z)) :
+    ∃ G1 : SimpleGraph (Fin n), (∀ x y, ¬ blockRel τ a c x y → (G.Adj x y ↔ G1.Adj x y)) ∧
+      ∀ x y, G1.Adj (f x) (f y) ↔ G1.Adj x y := by
+  rcases hfc with hfc | hfc
+  · exact ⟨del G τ a c, fun x y hb => ⟨fun g => ⟨g, hb⟩, fun g => g.1⟩,
+      card_preserves_del G K τ hτ hG a c ha hKoff (iff_of_false hKac hGac') hGac' f hfu hfa hf hfc
+        hnorm⟩
+  · have h := card_preserves_del Gᶜ Kᶜ τ hτ
+      (fun x y => by simp only [compl_adj, hG, ne_eq, τ.injective.eq_iff]) a (τ c) ha
+      (fun x y hb => by
+        rw [compl_adj, compl_adj, hKoff x y (fun g => hb ((blockRel_rep τ hτ a c x y).2 g))])
+      (by rw [hτ]; simp only [compl_adj]; tauto)
+      (by rw [hτ]; simp only [compl_adj]; tauto) f hfu hfa
+      (fun x y hx hy => by
+        simp only [compl_adj, hf x y hx hy, ne_eq, f.injective.eq_iff])
+      (by rw [hτ]; exact hfc) hnorm
+    refine ⟨(del Gᶜ τ a (τ c))ᶜ, fun x y hb => ?_, fun x y => ?_⟩
+    · have hb' : ¬ blockRel τ a (τ c) x y := fun g => hb ((blockRel_rep τ hτ a c x y).1 g)
+      show G.Adj x y ↔ (x ≠ y ∧ ¬ (Gᶜ.Adj x y ∧ ¬ blockRel τ a (τ c) x y))
+      rw [compl_adj]
+      constructor
+      · intro g; exact ⟨g.ne, fun h' => h'.1.2 g⟩
+      · rintro ⟨g1, g2⟩; by_contra g3; exact g2 ⟨⟨g1, g3⟩, hb'⟩
+    · rw [compl_adj, compl_adj, h x y, ne_eq, ne_eq, f.injective.eq_iff]
+
+/-- The couple theorem for all four rotation directions; covers the d5 and r4_2 card maps, which
+`mutual_blind_no_common_neighbour` does not. -/
+theorem couple_no_common_neighbour (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (h1 : H1 G τ) (a c : Fin n) (ha : τ a ≠ a) (hc : τ c ≠ c) (hac : c ≠ a) (hac' : τ c ≠ a)
+    (hKoff : ∀ x y, ¬ blockRel τ a c x y → (K.Adj x y ↔ G.Adj x y))
+    (hGac : G.Adj a c) (hGac' : ¬ G.Adj a (τ c)) (hKac : ¬ K.Adj a c) (hKac' : K.Adj a (τ c))
+    (hKca' : K.Adj c (τ a))
+    (f : Equiv.Perm (Fin n)) (hfu : f (τ a) = τ a) (hfa : f a = a)
+    (hf : ∀ x y, x ≠ τ a → y ≠ τ a → (G.Adj (f x) (f y) ↔ K.Adj x y))
+    (hfc : f (τ c) = c ∨ f c = τ c)
+    (hfn : (∀ z, ¬ inP τ a z → f (τ z) = τ (f z)) ∨ (∀ z, ¬ inP τ a z → f (τ (f z)) = τ z))
+    (h : Equiv.Perm (Fin n)) (hhd : h (τ c) = τ c) (hhc : h c = c)
+    (hh : ∀ x y, x ≠ τ c → y ≠ τ c → (G.Adj (h x) (h y) ↔ K.Adj x y))
+    (hha : h (τ a) = a ∨ h a = τ a)
+    (hhn : (∀ z, ¬ inP τ c z → h (τ z) = τ (h z)) ∨ (∀ z, ¬ inP τ c z → h (τ (h z)) = τ z))
+    (v : Fin n) (hva : ¬ inP τ a v) (hvc : ¬ inP τ c v) :
+    ¬ (¬ (G.Adj v a ↔ G.Adj v (τ a)) ∧ ¬ (G.Adj v c ↔ G.Adj v (τ c))) := by
+  have hτ := h1.1
+  have hG := h1.2.1
+  obtain ⟨G1, o1, p1⟩ := card_normal G K τ hτ hG a c ha hac hac' hKoff hGac hGac' hKac hKac' f hfu
+    hfa hf hfc hfn
+  have e : G.Adj c (τ a) ↔ G.Adj a (τ c) := by
+    have := hG a (τ c); rw [hτ] at this
+    rw [G.adj_comm]; exact this
+  have hca' : τ a ≠ c := fun g => hac' (by rw [← g, hτ])
+  obtain ⟨G2, o2, p2⟩ := card_normal G K τ hτ hG c a hc hac.symm hca'
+    (fun x y hb => hKoff x y (fun hb' => hb (Or.symm hb'))) hGac.symm (fun g => hGac' (e.1 g))
+    (fun g => hKac g.symm) hKca' h hhd hhc hh hha hhn
+  have o1' : ∀ x y, ¬ (inP τ a x ∧ inP τ c y) → ¬ (inP τ c x ∧ inP τ a y) →
+      (G.Adj x y ↔ G1.Adj x y) := fun x y g1 g2 => o1 x y (fun hb => hb.elim g1 g2)
+  have o2' : ∀ x y, ¬ (inP τ a x ∧ inP τ c y) → ¬ (inP τ c x ∧ inP τ a y) →
+      (G.Adj x y ↔ G2.Adj x y) := fun x y g1 g2 => o2 x y (fun hb => hb.elim g2 g1)
+  have ra := inP_rep τ hτ a
+  have rc := inP_rep τ hτ c
+  have ha2 : τ (τ a) ≠ τ a := by rw [hτ]; exact ha.symm
+  have hc2 : τ (τ c) ≠ τ c := by rw [hτ]; exact hc.symm
+  rcases hfc with hfc | hfc <;> rcases hha with hha | hha
+  · exact mutual_no_common_neighbour G G1 G2 τ h1 f h a c ha hc o1' o2' p1 hfa hfu hfc p2 hhc hhd
+      hha v hva hvc
+  · have := mutual_no_common_neighbour G G1 G2 τ h1 f h (τ a) c ha2 hc
+      (by simpa only [ra] using o1') (by simpa only [ra] using o2') p1 hfu (by rw [hτ]; exact hfa)
+      hfc p2 hhc hhd (by rw [hτ]; exact hha) v (by rwa [ra]) hvc
+    rw [hτ] at this; tauto
+  · have := mutual_no_common_neighbour G G1 G2 τ h1 f h a (τ c) ha hc2
+      (by simpa only [rc] using o1') (by simpa only [rc] using o2') p1 hfa hfu
+      (by rw [hτ]; exact hfc) p2 hhd (by rw [hτ]; exact hhc) hha v hva (by rwa [rc])
+    rw [hτ] at this; tauto
+  · have := mutual_no_common_neighbour G G1 G2 τ h1 f h (τ a) (τ c) ha2 hc2
+      (by simpa only [ra, rc] using o1') (by simpa only [ra, rc] using o2') p1 hfu
+      (by rw [hτ]; exact hfa) (by rw [hτ]; exact hfc) p2 hhd (by rw [hτ]; exact hhc)
+      (by rw [hτ]; exact hha) v (by rwa [ra]) (by rwa [rc])
+    rw [hτ, hτ] at this; tauto
+
+/-- A pinned card map takes `N_K(a)` to `N_G(a)`, so `c` and `τ c` lie in one orbit of it:
+no H1, no normalisation. -/
+theorem pinned_partner_orbit (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (a c : Fin n)
+    (ha : τ a ≠ a)
+    (hKrow : ∀ y, y ≠ c → y ≠ τ c → (K.Adj a y ↔ G.Adj a y))
+    (hGac : G.Adj a c) (hKac : ¬ K.Adj a c)
+    (f : Equiv.Perm (Fin n)) (hfu : f (τ a) = τ a) (hfa : f a = a)
+    (hf : ∀ x y, x ≠ τ a → y ≠ τ a → (G.Adj (f x) (f y) ↔ K.Adj x y))
+    (hca : c ≠ τ a) : f.SameCycle c (τ c) := by
+  by_contra hno
+  -- along the forward orbit of `c` the row of `a` stays empty
+  have key : ∀ k : ℕ, ¬ G.Adj a ((f ^ (k + 1)) c) := by
+    intro k
+    induction k with
+    | zero =>
+      rw [zero_add, pow_one]
+      have := hf a c ha.symm hca
+      rw [hfa] at this; exact fun g => hKac (this.1 g)
+    | succ k ih =>
+      set y := (f ^ (k + 1)) c with hy
+      have hyu : y ≠ τ a := by
+        intro g
+        have g2 : (f ^ (k + 1)) (τ a) = τ a := by
+          exact Function.IsFixedPt.perm_pow hfu (k + 1)
+        exact hca ((f ^ (k + 1)).injective (by rw [← hy, g, g2]))
+      have hyd : y ≠ τ c := fun g => hno ⟨(k + 1 : ℕ), by rw [zpow_natCast]; exact hy.symm.trans g⟩
+      have hs : (f ^ (k + 1 + 1)) c = f y := by rw [pow_succ' f (k + 1)]; rfl
+      rw [hs]
+      have := hf a y ha.symm hyu
+      rw [hfa] at this
+      intro g
+      have hK := this.1 g
+      by_cases hyc : y = c
+      · exact hKac (hyc ▸ hK)
+      · exact ih ((hKrow y hyc hyd).1 hK)
+  have hpos : 0 < orderOf f := orderOf_pos f
+  have := key (orderOf f - 1)
+  rw [Nat.sub_add_cancel hpos, pow_orderOf_eq_one] at this
+  exact this hGac
+
+end Recon.Scratch.R85Blindloop
+#print axioms Recon.Scratch.R85Blindloop.couple_no_common_neighbour
+#print axioms Recon.Scratch.R85Blindloop.pinned_partner_orbit

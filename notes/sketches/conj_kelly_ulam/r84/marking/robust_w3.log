@@ -1,0 +1,5 @@
+W3 (D2H1, n=11): hole u; classes of T^x: [['{a}', '{c0}', '{c1,c2}', '{x0,y0}', '{x1,y2}', '{x2,y1}']]
+   card map preserves the classes: True ; torn pairs: ['c1', 'x0', 'x1', 'x2']
+G9* (D2H1, n=17): hole f; classes of T^x: [["{a,a'}"], ["{b,b'}"], ['{c0}'], ['{c1}'], ['{c2}'], ['{c3}'], ['{c4}'], ['{c5}'], ['{c6}'], ['{c7}'], ["{r,r'}", "{s,s'}"]]
+   card map preserves the classes: True ; torn pairs: []
+   card map preserves the classes: True ; torn pairs: []

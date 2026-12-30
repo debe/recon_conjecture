@@ -1,0 +1,15 @@
+Test A: trials=40, nonzero instances=628, failures=0, |D/rhs| seen=[(False, 4.0), (True, 4.0)]
+e,f = (0, 1): Test A: trials=12, nonzero instances=155, failures=0, |D/rhs| seen=[(False, 4.0)]
+e,f = (1, 0): Test A: trials=12, nonzero instances=185, failures=0, |D/rhs| seen=[(False, 4.0)]
+e,f = (0, 2): Test A: trials=12, nonzero instances=190, failures=0, |D/rhs| seen=[(False, 4.0)]
+e,f = (0, 0): Test A: trials=12, nonzero instances=159, failures=0, |D/rhs| seen=[(True, 4.0)]
+Test B: n=6 |F1|=4 |F2|=3: P=1238 rhs=1238 ok
+Test B: n=6 |F1|=4 |F2|=3: P=29908 rhs=29908 ok
+Test B: n=6 |F1|=4 |F2|=3: P=906 rhs=906 ok
+Test B: n=6 |F1|=4 |F2|=3: P=5488 rhs=5488 ok
+Test B: n=6 |F1|=4 |F2|=3: P=11512 rhs=11512 ok
+Test B: n=6 |F1|=4 |F2|=3: P=7584 rhs=7584 ok
+Test B: n=7 |F1|=5 |F2|=3: P=282644 rhs=282644 ok
+Test B: n=7 |F1|=5 |F2|=3: P=191074 rhs=191074 ok
+Test B: n=7 |F1|=5 |F2|=3: P=591252 rhs=591252 ok
+Test B all ok: True

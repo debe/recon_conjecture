@@ -1,0 +1,12 @@
+T22: n=22 m=95 tau involutive automorphism of G and K: True; rank=12 orbits=12 H1=True; diam G=3 diam Gc=2; K iso G: False
+   hole 0 (tau x = 1): card K-x iso G-x: True; number of card maps: 1; widow has a matching neighbour: True; pairs torn by the first map: [[5, 6], [7, 10], [8, 12], [9, 11]]
+   hole 1 (tau x = 0): card K-x iso G-x: True; number of card maps: 1; widow has a matching neighbour: True; pairs torn by the first map: [[5, 6], [7, 10], [8, 12], [9, 11]]
+   hole 2 (tau x = 3): card K-x iso G-x: True; number of card maps: 1; widow has a matching neighbour: True; pairs torn by the first map: [[14, 15], [16, 19], [17, 21], [18, 20]]
+   hole 3 (tau x = 2): card K-x iso G-x: True; number of card maps: 1; widow has a matching neighbour: True; pairs torn by the first map: [[14, 15], [16, 19], [17, 21], [18, 20]]
+   other vertices with K-x iso G-x: []
+T22* (frame): n=30 m=197 tau involutive automorphism of G and K: True; rank=20 orbits=20 H1=True; diam G=2 diam Gc=2; K iso G: False
+   hole 0 (tau x = 1): card K-x iso G-x: True; number of card maps: 1; widow has a matching neighbour: True; pairs torn by the first map: [[5, 6], [7, 10], [8, 12], [9, 11]]
+   hole 1 (tau x = 0): card K-x iso G-x: True; number of card maps: 1; widow has a matching neighbour: True; pairs torn by the first map: [[5, 6], [7, 10], [8, 12], [9, 11]]
+   hole 2 (tau x = 3): card K-x iso G-x: True; number of card maps: 1; widow has a matching neighbour: True; pairs torn by the first map: [[14, 15], [16, 19], [17, 21], [18, 20]]
+   hole 3 (tau x = 2): card K-x iso G-x: True; number of card maps: 1; widow has a matching neighbour: True; pairs torn by the first map: [[14, 15], [16, 19], [17, 21], [18, 20]]
+   other vertices with K-x iso G-x: []

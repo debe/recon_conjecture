@@ -227,3 +227,10 @@ E-cyc. D-noH1 and E-noH1 stay parked until a new formal reduction is on the tabl
   51 of 78). Card maps of a counterexample are pairwise distinct and their relative maps generate a group of
   order > n (`rev_hol_card`). `TwoGroupDead` (excludes 2-group systems, false for tournaments) is open.
   No leaf conjunct meets any constraint on card-map systems.
+
+- Rounds 84–87 (local compiles, nothing checked): diameter ≤ 2 can be added by framing and helps only through
+  fixed-vertex cards or counts. Small rings (F = ∅, digon routes 2, connectors ≤ 1) carry no aligned non-cut twist
+  (`ring_short_connectors_empty_unconditional`). Gluing gains one unit of Kelly budget and no more; counting line
+  stopped. `CycleBlindDead` implies the D2H1 class; best construction has half the pairs of an odd
+  loop blind. Signed closed-walk ties are already leaf conjuncts (round 56). Rounds 18–22 have no
+  round reports: list `deep/` first.

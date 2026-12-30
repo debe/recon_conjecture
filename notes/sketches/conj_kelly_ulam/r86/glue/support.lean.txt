@@ -1,0 +1,110 @@
+import Mathlib
+
+/-!
+# Round 86, line GLUE: a signed family whose point functions vanish below order `D` has at
+least `2 ^ D` members
+
+Compiler artifact only; nothing here is a gate verdict or a checked result.
+
+Intended reading (paper, not compiled): `F` = the vertex sets of the shortest Q-odd cycles,
+`σ` = their signs.  `∑_{Z ⊇ S} σ Z` is the `|S|`-point function.  The one-point function vanishes
+for every aligned twist (arf C4.4(a), compiled on rings as `rooted_slot_balance`), and so does
+the zero-point function; hence `D ≥ 2` and `|F| ≥ 4`.  If the two-point function vanishes too,
+`|F| ≥ 8`.  A graph of cycle rank `β` has fewer than `2 ^ β` cycles, so the first non-vanishing
+point function has order at most `β − 1`.
+-/
+
+namespace Recon.Scratch.R86Support
+
+open Finset
+
+/-- If `∑_{Z ∈ F, S ⊆ Z} σ Z = 0` for every `S` with fewer than `D` elements and `σ` does not
+vanish on the non-empty family `F`, then `F` has at least `2 ^ D` members. -/
+theorem two_pow_le_card {α : Type*} [DecidableEq α] (σ : Finset α → ℝ) :
+    ∀ (D : ℕ) (F : Finset (Finset α)), F.Nonempty → (∀ Z ∈ F, σ Z ≠ 0) →
+      (∀ S : Finset α, S.card < D → ∑ Z ∈ F.filter (fun Z => S ⊆ Z), σ Z = 0) →
+      2 ^ D ≤ F.card := by
+  intro D
+  induction D with
+  | zero =>
+    intro F hF _ _
+    simpa using hF.card_pos
+  | succ D ih =>
+    intro F hF hσ h
+    have h2 : ∃ Z₁ ∈ F, ∃ Z₂ ∈ F, Z₁ ≠ Z₂ := by
+      by_contra hcon
+      push_neg at hcon
+      obtain ⟨Z₀, hZ₀⟩ := hF
+      have hFe : F = {Z₀} := by
+        ext Z
+        simp only [mem_singleton]
+        exact ⟨fun hZ => hcon Z hZ Z₀ hZ₀, fun hZ => hZ ▸ hZ₀⟩
+      have h0 := h ∅ (by simp)
+      rw [hFe] at h0
+      simp at h0
+      exact hσ Z₀ hZ₀ h0
+    obtain ⟨Z₁, h1, Z₂, h2', hne⟩ := h2
+    obtain ⟨a, ha⟩ : ∃ a, ¬ (a ∈ Z₁ ↔ a ∈ Z₂) := by
+      by_contra hc
+      push_neg at hc
+      exact hne (Finset.ext hc)
+    have hF₁ : (F.filter (fun Z => a ∈ Z)).Nonempty := by
+      by_cases h1a : a ∈ Z₁
+      · exact ⟨Z₁, mem_filter.mpr ⟨h1, h1a⟩⟩
+      · exact ⟨Z₂, mem_filter.mpr ⟨h2', by tauto⟩⟩
+    have hF₀ : (F.filter (fun Z => a ∉ Z)).Nonempty := by
+      by_cases h1a : a ∈ Z₁
+      · exact ⟨Z₂, mem_filter.mpr ⟨h2', by tauto⟩⟩
+      · exact ⟨Z₁, mem_filter.mpr ⟨h1, h1a⟩⟩
+    have key1 : ∀ S : Finset α, S.card < D →
+        ∑ Z ∈ (F.filter (fun Z => a ∈ Z)).filter (fun Z => S ⊆ Z), σ Z = 0 := by
+      intro S hS
+      have hi := h (insert a S) (by have := card_insert_le a S; omega)
+      have he : F.filter (fun Z => insert a S ⊆ Z) =
+          (F.filter (fun Z => a ∈ Z)).filter (fun Z => S ⊆ Z) := by
+        ext Z
+        simp only [mem_filter, insert_subset_iff]
+        tauto
+      rw [he] at hi
+      exact hi
+    have key0 : ∀ S : Finset α, S.card < D →
+        ∑ Z ∈ (F.filter (fun Z => a ∉ Z)).filter (fun Z => S ⊆ Z), σ Z = 0 := by
+      intro S hS
+      have hall := h S (by omega)
+      have hsplit := Finset.sum_filter_add_sum_filter_not (F.filter (fun Z => S ⊆ Z))
+        (fun Z => a ∈ Z) σ
+      have e1 : (F.filter (fun Z => S ⊆ Z)).filter (fun Z => a ∈ Z) =
+          (F.filter (fun Z => a ∈ Z)).filter (fun Z => S ⊆ Z) := by
+        ext Z; simp only [mem_filter]; tauto
+      have e0 : (F.filter (fun Z => S ⊆ Z)).filter (fun Z => ¬ a ∈ Z) =
+          (F.filter (fun Z => a ∉ Z)).filter (fun Z => S ⊆ Z) := by
+        ext Z; simp only [mem_filter]; tauto
+      rw [e1, e0, key1 S hS, zero_add, hall] at hsplit
+      exact hsplit
+    have c1 := ih (F.filter (fun Z => a ∈ Z)) hF₁
+      (fun Z hZ => hσ Z (mem_filter.mp hZ).1) key1
+    have c0 := ih (F.filter (fun Z => a ∉ Z)) hF₀
+      (fun Z hZ => hσ Z (mem_filter.mp hZ).1) key0
+    have hc := Finset.card_filter_add_card_filter_not (s := F) (fun Z => a ∈ Z)
+    rw [pow_succ]
+    omega
+
+/-- The case used for shortest Q-odd cycles: total sum zero and every point balanced give at
+least four members. -/
+theorem four_le_card {α : Type*} [DecidableEq α] (σ : Finset α → ℝ) (F : Finset (Finset α))
+    (hF : F.Nonempty) (hσ : ∀ Z ∈ F, σ Z ≠ 0) (h0 : ∑ Z ∈ F, σ Z = 0)
+    (h1 : ∀ a : α, ∑ Z ∈ F.filter (fun Z => a ∈ Z), σ Z = 0) : 4 ≤ F.card := by
+  have := two_pow_le_card σ 2 F hF hσ (by
+    intro S hS
+    rcases Nat.lt_succ_iff_lt_or_eq.mp hS with h | h
+    · have hS0 : S = ∅ := card_eq_zero.mp (by omega)
+      subst hS0
+      simpa using h0
+    · obtain ⟨a, rfl⟩ := card_eq_one.mp h
+      simpa using h1 a)
+  simpa using this
+
+end Recon.Scratch.R86Support
+
+#print axioms Recon.Scratch.R86Support.two_pow_le_card
+#print axioms Recon.Scratch.R86Support.four_le_card

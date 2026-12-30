@@ -1,0 +1,487 @@
+
+/-! # Bridge: glued counts of a lollipop and a path in walk-matrix form -/
+
+namespace Recon.Scratch.R85Bridge
+open Classical Recon.Scratch.R85Glue
+noncomputable section
+
+variable {n : ℕ}
+
+/-- Transfer recursion with site weights. -/
+def Z (Y : SimpleGraph (Fin n)) : ℕ → (ℕ → Fin n → ℝ) → Fin n → ℝ
+  | 0, g, x => g 0 x
+  | m + 1, g, x => g 0 x * ∑ x', Y.adjMatrix ℝ x x' * Z Y m (fun i => g (i + 1)) x'
+
+/-- Weight of a sequence as a walk. -/
+def pathW (Y : SimpleGraph (Fin n)) (m : ℕ) (f : Fin (m + 1) → Fin n) : ℝ :=
+  ∏ i : Fin m, Y.adjMatrix ℝ (f i.castSucc) (f i.succ)
+
+/-- Site weights along a sequence. -/
+def siteW (m : ℕ) (g : ℕ → Fin n → ℝ) (f : Fin (m + 1) → Fin n) : ℝ :=
+  ∏ i : Fin (m + 1), g i (f i)
+
+lemma sum_cons (m : ℕ) (F : (Fin (m + 2) → Fin n) → ℝ) :
+    ∑ f, F f = ∑ x0 : Fin n, ∑ f' : Fin (m + 1) → Fin n, F (Fin.cons x0 f') := by
+  rw [← (Fin.consEquiv (fun _ : Fin (m + 2) => Fin n)).sum_comp, Fintype.sum_prod_type]
+  rfl
+
+lemma sum_delta (T : Fin n → ℝ) (x : Fin n) :
+    ∑ x0, (if x0 = x then (1 : ℝ) else 0) * T x0 = T x := by simp
+
+lemma Z_eq (Y : SimpleGraph (Fin n)) (m : ℕ) (g : ℕ → Fin n → ℝ) (x : Fin n) :
+    ∑ f : Fin (m + 1) → Fin n, (if f 0 = x then (1 : ℝ) else 0) * (pathW Y m f * siteW m g f) =
+      Z Y m g x := by
+  induction m generalizing g x with
+  | zero =>
+    rw [← (Equiv.funUnique (Fin 1) (Fin n)).symm.sum_comp]
+    simp [pathW, siteW, Z, Equiv.funUnique]
+  | succ m ih =>
+    rw [sum_cons]
+    have step : ∀ (x0 : Fin n) (f' : Fin (m + 1) → Fin n),
+        (if (Fin.cons x0 f' : Fin (m + 2) → Fin n) 0 = x then (1 : ℝ) else 0) *
+          (pathW Y (m + 1) (Fin.cons x0 f') * siteW (m + 1) g (Fin.cons x0 f')) =
+        (if x0 = x then (1 : ℝ) else 0) * (g 0 x0 * (Y.adjMatrix ℝ x0 (f' 0) *
+          (pathW Y m f' * siteW m (fun i => g (i + 1)) f'))) := by
+      intro x0 f'
+      simp only [pathW, siteW]
+      rw [Fin.prod_univ_succ (n := m), Fin.prod_univ_succ (n := m + 1)]
+      simp only [Fin.cons_zero, Fin.cons_succ, Fin.castSucc_zero, ← Fin.succ_castSucc,
+        Fin.val_zero, Fin.val_succ]
+      ring
+    simp only [step, ← Finset.mul_sum, sum_delta, Z]
+    congr 1
+    simp only [← ih, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl; intro f' _
+    rw [Finset.sum_eq_single (f' 0)]
+    · simp
+    · intro b _ hb; simp [Ne.symm hb]
+    · simp
+
+lemma Z_ones (Y : SimpleGraph (Fin n)) (m : ℕ) (x : Fin n) :
+    Z Y m (fun _ _ => 1) x = ∑ y, (Y.adjMatrix ℝ ^ m) x y := by
+  induction m generalizing x with
+  | zero => simp [Z, Matrix.one_apply]
+  | succ m ih =>
+    simp only [Z, one_mul, ih, pow_succ', Matrix.mul_apply, Finset.mul_sum]
+    rw [Finset.sum_comm]
+
+lemma Z_skip (Y : SimpleGraph (Fin n)) (a m : ℕ) (g : ℕ → Fin n → ℝ) (x : Fin n)
+    (h : ∀ i < a, ∀ v, g i v = 1) :
+    Z Y (a + m) g x = ∑ y, (Y.adjMatrix ℝ ^ a) x y * Z Y m (fun i => g (i + a)) y := by
+  induction a generalizing g x with
+  | zero => simp [Matrix.one_apply]
+  | succ a ih =>
+    have e : a + 1 + m = (a + m) + 1 := by omega
+    rw [e, Z, h 0 (by omega), one_mul]
+    have ih' := fun x' => ih (fun i => g (i + 1)) x' (fun i hi v => h (i + 1) (by omega) v)
+    simp only [ih', pow_succ', Matrix.mul_apply, Finset.mul_sum, Finset.sum_mul]
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl; intro y _
+    apply Finset.sum_congr rfl; intro z _
+    rw [mul_assoc]
+    rfl
+
+lemma Z_head (Y : SimpleGraph (Fin n)) (m : ℕ) (g : ℕ → Fin n → ℝ) (x : Fin n) :
+    Z Y m g x = g 0 x * Z Y m (fun i v => if i = 0 then 1 else g i v) x := by
+  cases m <;> simp [Z]
+
+lemma Z_marker (Y : SimpleGraph (Fin n)) (a m : ℕ) (g : ℕ → Fin n → ℝ) (x : Fin n)
+    (h : ∀ i < a, ∀ v, g i v = 1) :
+    Z Y (a + m) g x = ∑ y, (Y.adjMatrix ℝ ^ a) x y *
+      (g a y * Z Y m (fun i v => if i = 0 then 1 else g (i + a) v) y) := by
+  rw [Z_skip Y a m g x h]
+  apply Finset.sum_congr rfl; intro y _
+  rw [Z_head]
+  simp only [zero_add]
+
+lemma Z_one (Y : SimpleGraph (Fin n)) (a r : ℕ) (φ : Fin n → ℝ) (x : Fin n) :
+    Z Y (a + r) (fun i v => if i = a then φ v else 1) x =
+      ∑ y, (Y.adjMatrix ℝ ^ a) x y * (φ y * ∑ w, (Y.adjMatrix ℝ ^ r) y w) := by
+  rw [Z_marker Y a r _ x (fun i hi v => by simp [Nat.ne_of_lt hi])]
+  apply Finset.sum_congr rfl; intro y _
+  have hf : (fun (i : ℕ) (v : Fin n) => if i = 0 then (1 : ℝ) else if i + a = a then φ v else 1) =
+      fun _ _ => 1 := by
+    funext i v; by_cases hi : i = 0 <;> simp [hi]
+  simp only [hf, Z_ones, if_true]
+
+lemma Z_congr (Y : SimpleGraph (Fin n)) (m : ℕ) (g g' : ℕ → Fin n → ℝ) (x : Fin n)
+    (h : ∀ i v, g i v = g' i v) : Z Y m g x = Z Y m g' x := by
+  have : g = g' := by funext i v; exact h i v
+  rw [this]
+
+lemma Z_two (Y : SimpleGraph (Fin n)) (a c r : ℕ) (φ ψ : Fin n → ℝ) (x : Fin n) :
+    Z Y (a + (c + r)) (fun i v => (if i = a then φ v else 1) * (if i = a + c then ψ v else 1)) x =
+      ∑ y, ∑ z, (Y.adjMatrix ℝ ^ a) x y * φ y *
+        ((Y.adjMatrix ℝ ^ c) y z * ψ z * ∑ w, (Y.adjMatrix ℝ ^ r) z w) := by
+  rw [Z_marker Y a (c + r) _ x (fun i hi v => by
+    simp [Nat.ne_of_lt hi, Nat.ne_of_lt (Nat.lt_add_right c hi)])]
+  apply Finset.sum_congr rfl; intro y _
+  rcases Nat.eq_zero_or_pos c with hc | hc
+  · subst hc
+    rw [Z_congr Y _ _ (fun _ _ => 1) y (by intro i v; by_cases hi : i = 0 <;> simp [hi]), Z_ones]
+    simp only [zero_add, add_zero, if_true, pow_zero, Matrix.one_apply, ite_mul, one_mul,
+      zero_mul, mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ]
+    ring
+  · rw [Z_congr Y _ _ (fun i v => if i = c then ψ v else 1) y (by
+      intro i v
+      by_cases hi : i = 0
+      · subst hi; simp [Nat.ne_of_lt hc]
+      · have : (i + a = a + c) ↔ i = c := by omega
+        simp [hi, this]), Z_one Y c r ψ y]
+    have hac : a ≠ a + c := by omega
+    simp only [if_true, if_neg hac, mul_one, Finset.mul_sum]
+    apply Finset.sum_congr rfl; intro z _
+    ring_nf
+
+/-! ### Rooted counts -/
+
+/-- Homs with a prescribed value at one pattern vertex. -/
+def rooted {U : Type} [Fintype U] (R : U → U → Prop) (Y : SimpleGraph (Fin n)) (u : U)
+    (y : Fin n) : ℝ :=
+  ∑ f : U → Fin n, if IsHomR R Y f ∧ f u = y then 1 else 0
+
+/-- On `Fin (m + 1)` the sum may be taken with the standard instances. -/
+lemma rooted_fin (m : ℕ) (R : Fin (m + 1) → Fin (m + 1) → Prop) (Y : SimpleGraph (Fin n))
+    (u : Fin (m + 1)) (y : Fin n) :
+    rooted R Y u y = ∑ f : Fin (m + 1) → Fin n, if IsHomR R Y f ∧ f u = y then (1 : ℝ) else 0 := by
+  unfold rooted
+  apply Finset.sum_congr (by ext f; simp)
+  intro f _
+  by_cases h : IsHomR R Y f ∧ f u = y
+  · rw [if_pos h]
+  · rw [if_neg h]
+
+lemma coll_sum {U₁ U₂ : Type} [Fintype U₁] [Fintype U₂] (f₁ : U₁ → Fin n) (f₂ : U₂ → Fin n) :
+    (coll f₁ f₂ : ℝ) = ∑ y : Fin n, (∑ u, if f₁ u = y then (1 : ℝ) else 0) *
+      (∑ v, if f₂ v = y then (1 : ℝ) else 0) := by
+  have h1 : (coll f₁ f₂ : ℝ) = ∑ u, ∑ v, if f₁ u = f₂ v then (1 : ℝ) else 0 := by
+    rw [← Fintype.sum_prod_type (f := fun p : U₁ × U₂ => if f₁ p.1 = f₂ p.2 then (1 : ℝ) else 0)]
+    simp only [coll, collSet, Finset.card_filter, Nat.cast_sum]
+    apply Finset.sum_congr rfl; intro p _
+    by_cases h : f₁ p.1 = f₂ p.2 <;> simp [h]
+  have key : ∀ u v, (if f₁ u = f₂ v then (1 : ℝ) else 0) =
+      ∑ y : Fin n, (if f₁ u = y then (1 : ℝ) else 0) * (if f₂ v = y then (1 : ℝ) else 0) := by
+    intro u v
+    by_cases h : f₁ u = f₂ v <;> simp [h, eq_comm]
+  rw [h1]
+  simp only [key]
+  calc _ = ∑ u, ∑ y : Fin n, ∑ v,
+          (if f₁ u = y then (1 : ℝ) else 0) * (if f₂ v = y then (1 : ℝ) else 0) :=
+        Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+    _ = ∑ y : Fin n, ∑ u, ∑ v,
+          (if f₁ u = y then (1 : ℝ) else 0) * (if f₂ v = y then (1 : ℝ) else 0) := Finset.sum_comm
+    _ = _ := by simp only [Finset.sum_mul_sum]
+
+lemma glueCount_rooted {U₁ U₂ : Type} [Fintype U₁] [Fintype U₂] (R₁ : U₁ → U₁ → Prop)
+    (R₂ : U₂ → U₂ → Prop) (Y : SimpleGraph (Fin n)) :
+    glueCount R₁ R₂ Y = ∑ y, (∑ u, rooted R₁ Y u y) * (∑ v, rooted R₂ Y v y) := by
+  have key : ∀ (f₁ : U₁ → Fin n) (f₂ : U₂ → Fin n),
+      (if IsHomR R₁ Y f₁ ∧ IsHomR R₂ Y f₂ then (coll f₁ f₂ : ℝ) else 0) =
+      ∑ y : Fin n, (∑ u, if IsHomR R₁ Y f₁ ∧ f₁ u = y then (1 : ℝ) else 0) *
+        (∑ v, if IsHomR R₂ Y f₂ ∧ f₂ v = y then (1 : ℝ) else 0) := by
+    intro f₁ f₂
+    by_cases a : IsHomR R₁ Y f₁ <;> by_cases b : IsHomR R₂ Y f₂ <;>
+      simp only [a, b, true_and, false_and, and_self, if_true, if_false]
+    · exact coll_sum f₁ f₂
+    all_goals simp
+  simp only [glueCount, rooted, key]
+  calc _ = ∑ f₁ : U₁ → Fin n, ∑ y : Fin n, ∑ f₂ : U₂ → Fin n,
+          (∑ u, if IsHomR R₁ Y f₁ ∧ f₁ u = y then (1 : ℝ) else 0) *
+          (∑ v, if IsHomR R₂ Y f₂ ∧ f₂ v = y then (1 : ℝ) else 0) :=
+        Finset.sum_congr rfl fun _ _ => Finset.sum_comm
+    _ = ∑ y : Fin n, ∑ f₁ : U₁ → Fin n, ∑ f₂ : U₂ → Fin n,
+          (∑ u, if IsHomR R₁ Y f₁ ∧ f₁ u = y then (1 : ℝ) else 0) *
+          (∑ v, if IsHomR R₂ Y f₂ ∧ f₂ v = y then (1 : ℝ) else 0) := Finset.sum_comm
+    _ = ∑ y : Fin n, (∑ f₁ : U₁ → Fin n, ∑ u, if IsHomR R₁ Y f₁ ∧ f₁ u = y then (1 : ℝ) else 0) *
+          (∑ f₂ : U₂ → Fin n, ∑ v, if IsHomR R₂ Y f₂ ∧ f₂ v = y then (1 : ℝ) else 0) := by
+        simp only [Finset.sum_mul_sum]
+    _ = _ := by
+        apply Finset.sum_congr rfl; intro y _
+        congr 1 <;> exact Finset.sum_comm
+
+lemma pathW_eq (Y : SimpleGraph (Fin n)) (m : ℕ) (f : Fin (m + 1) → Fin n) :
+    pathW Y m f = if ∀ i : Fin m, Y.Adj (f i.castSucc) (f i.succ) then 1 else 0 := by
+  simp only [pathW, SimpleGraph.adjMatrix_apply]
+  by_cases h : ∀ i : Fin m, Y.Adj (f i.castSucc) (f i.succ)
+  · rw [if_pos h]; exact Finset.prod_eq_one (fun i _ => if_pos (h i))
+  · rw [if_neg h]
+    obtain ⟨i, hi⟩ := not_forall.mp h
+    exact Finset.prod_eq_zero (Finset.mem_univ i) (if_neg hi)
+
+lemma siteW_marker (m : ℕ) (v : Fin (m + 1)) (φ : Fin n → ℝ) (f : Fin (m + 1) → Fin n) :
+    siteW m (fun i w => if i = (v : ℕ) then φ w else 1) f = φ (f v) := by
+  simp only [siteW]
+  rw [Finset.prod_eq_single v]
+  · simp
+  · intro b _ hb; simp [Fin.val_ne_of_ne hb]
+  · simp
+
+lemma siteW_two (m : ℕ) (u v : Fin (m + 1)) (φ ψ : Fin n → ℝ) (f : Fin (m + 1) → Fin n) :
+    siteW m (fun i w => (if i = (u : ℕ) then φ w else 1) * (if i = (v : ℕ) then ψ w else 1)) f =
+      φ (f u) * ψ (f v) := by
+  have h1 := siteW_marker m u φ f
+  have h2 := siteW_marker m v ψ f
+  simp only [siteW] at h1 h2 ⊢
+  rw [Finset.prod_mul_distrib, h1, h2]
+
+lemma sum_start (m : ℕ) (F : (Fin (m + 1) → Fin n) → ℝ) :
+    ∑ f, F f = ∑ x : Fin n, ∑ f : Fin (m + 1) → Fin n, (if f 0 = x then (1 : ℝ) else 0) * F f := by
+  rw [Finset.sum_comm]
+  apply Finset.sum_congr rfl; intro f _
+  simp
+
+/-- The path with `q` edges. -/
+def pathRel (q : ℕ) (a b : Fin (q + 1)) : Prop := (b : ℕ) = a + 1
+
+/-- The lollipop: cycle `0, …, L`, pendant path `L, L+1, …, L+p`. -/
+def lolliRel (L p : ℕ) (a b : Fin (L + p + 1)) : Prop :=
+  (b : ℕ) = a + 1 ∨ ((a : ℕ) = L ∧ (b : ℕ) = 0)
+
+lemma isHom_path (Y : SimpleGraph (Fin n)) (q : ℕ) (f : Fin (q + 1) → Fin n) :
+    IsHomR (pathRel q) Y f ↔ ∀ i : Fin q, Y.Adj (f i.castSucc) (f i.succ) := by
+  constructor
+  · intro h i; exact h _ _ (by simp [pathRel])
+  · intro h a b hab
+    have hab' : (b : ℕ) = a + 1 := hab
+    have ha : (a : ℕ) < q := by have := b.2; omega
+    have e1 : (⟨a, ha⟩ : Fin q).castSucc = a := by ext; simp
+    have e2 : (⟨a, ha⟩ : Fin q).succ = b := by ext; simp [hab']
+    have := h ⟨a, ha⟩
+    rwa [e1, e2] at this
+
+lemma isHom_lolli (Y : SimpleGraph (Fin n)) (L p : ℕ) (f : Fin (L + p + 1) → Fin n) :
+    IsHomR (lolliRel L p) Y f ↔ (∀ i : Fin (L + p), Y.Adj (f i.castSucc) (f i.succ)) ∧
+      Y.Adj (f ⟨L, by omega⟩) (f 0) := by
+  constructor
+  · intro h
+    exact ⟨fun i => h _ _ (Or.inl (by simp)), h _ _ (Or.inr ⟨rfl, by simp⟩)⟩
+  · rintro ⟨h1, h2⟩ a b (hab | ⟨ha, hb⟩)
+    · have ha : (a : ℕ) < L + p := by have := b.2; omega
+      have e1 : (⟨a, ha⟩ : Fin (L + p)).castSucc = a := by ext; simp
+      have e2 : (⟨a, ha⟩ : Fin (L + p)).succ = b := by ext; simp [hab]
+      have := h1 ⟨a, ha⟩
+      rwa [e1, e2] at this
+    · have e1 : a = ⟨L, by omega⟩ := Fin.ext ha
+      have e2 : b = 0 := Fin.ext (by simp [hb])
+      rw [e1, e2]; exact h2
+
+lemma rooted_path (Y : SimpleGraph (Fin n)) (q : ℕ) (v : Fin (q + 1)) (y : Fin n) :
+    rooted (pathRel q) Y v y =
+      (∑ x, (Y.adjMatrix ℝ ^ (v : ℕ)) y x) * ∑ w, (Y.adjMatrix ℝ ^ (q - v)) y w := by
+  let g : ℕ → Fin n → ℝ := fun i w => if i = (v : ℕ) then (if w = y then 1 else 0) else 1
+  have h1 : ∀ f : Fin (q + 1) → Fin n,
+      (if IsHomR (pathRel q) Y f ∧ f v = y then (1 : ℝ) else 0) = pathW Y q f * siteW q g f := by
+    intro f
+    rw [pathW_eq, show siteW q g f = _ from siteW_marker q v (fun w => if w = y then 1 else 0) f,
+      isHom_path]
+    by_cases a : ∀ i : Fin q, Y.Adj (f i.castSucc) (f i.succ) <;> by_cases b : f v = y <;>
+      simp [a, b]
+  have h2 : rooted (pathRel q) Y v y = ∑ x, Z Y q g x := by
+    rw [rooted_fin]
+    simp only [h1]
+    rw [sum_start q (fun f => pathW Y q f * siteW q g f)]
+    exact Finset.sum_congr rfl fun x _ => Z_eq Y q g x
+  have hq : q = (v : ℕ) + (q - v) := by have := v.2; omega
+  have h3 : ∀ x, Z Y q g x =
+      (Y.adjMatrix ℝ ^ (v : ℕ)) x y * ∑ w, (Y.adjMatrix ℝ ^ (q - v)) y w := by
+    intro x
+    have e1 : Z Y q g x = Z Y ((v : ℕ) + (q - v)) g x := by rw [← hq]
+    exact (e1.trans (Z_one Y v (q - v) (fun w => if w = y then 1 else 0) x)).trans (by simp)
+  rw [h2, Finset.sum_mul]
+  apply Finset.sum_congr rfl; intro x _
+  rw [h3, (Y.isSymm_adjMatrix.pow (v : ℕ)).apply x y]
+
+lemma rooted_lolli (Y : SimpleGraph (Fin n)) (L p : ℕ) (u : Fin (L + p + 1)) (y : Fin n) :
+    rooted (lolliRel L p) Y u y =
+      if (u : ℕ) ≤ L then
+        ∑ z, (∑ w, (Y.adjMatrix ℝ ^ p) z w) *
+          ((Y.adjMatrix ℝ ^ ((u : ℕ) + 1)) z y * (Y.adjMatrix ℝ ^ (L - u)) z y)
+      else
+        ∑ z, (Y.adjMatrix ℝ ^ (L + 1)) z z * (Y.adjMatrix ℝ ^ ((u : ℕ) - L)) z y *
+          ∑ w, (Y.adjMatrix ℝ ^ (p - (u - L))) y w := by
+  have hL : L < L + p + 1 := by omega
+  let gx : Fin n → ℕ → Fin n → ℝ := fun x i w =>
+    (if i = L then Y.adjMatrix ℝ w x else 1) * (if i = (u : ℕ) then (if w = y then 1 else 0) else 1)
+  have h1 : ∀ (x : Fin n) (f : Fin (L + p + 1) → Fin n),
+      (if f 0 = x then (1 : ℝ) else 0) *
+        (if IsHomR (lolliRel L p) Y f ∧ f u = y then (1 : ℝ) else 0) =
+      (if f 0 = x then (1 : ℝ) else 0) * (pathW Y (L + p) f * siteW (L + p) (gx x) f) := by
+    intro x f
+    have hs := siteW_two (L + p) (⟨L, hL⟩ : Fin (L + p + 1)) u (fun w => Y.adjMatrix ℝ w x)
+      (fun w => if w = y then (1 : ℝ) else 0) f
+    rw [show siteW (L + p) (gx x) f = _ from hs, pathW_eq, isHom_lolli]
+    by_cases a : f 0 = x
+    · subst a
+      by_cases b : ∀ i : Fin (L + p), Y.Adj (f i.castSucc) (f i.succ) <;>
+        by_cases c : Y.Adj (f ⟨L, hL⟩) (f 0) <;> by_cases d : f u = y <;>
+        simp [b, c, d, SimpleGraph.adjMatrix_apply]
+    · simp [a]
+  have h2 : rooted (lolliRel L p) Y u y = ∑ x, Z Y (L + p) (gx x) x := by
+    rw [rooted_fin]
+    rw [sum_start (L + p)
+      (fun f => if IsHomR (lolliRel L p) Y f ∧ f u = y then (1 : ℝ) else 0)]
+    apply Finset.sum_congr rfl; intro x _
+    rw [Finset.sum_congr rfl (fun f _ => h1 x f)]
+    exact Z_eq Y (L + p) (gx x) x
+  rw [h2]
+  have hu2 : (u : ℕ) ≤ L + p := by have := u.2; omega
+  split_ifs with hu
+  · have hm : L + p = (u : ℕ) + ((L - u) + p) := by omega
+    have h3 : ∀ x, Z Y (L + p) (gx x) x = ∑ y', ∑ z,
+        (Y.adjMatrix ℝ ^ (u : ℕ)) x y' * (if y' = y then (1 : ℝ) else 0) *
+          ((Y.adjMatrix ℝ ^ (L - u)) y' z * Y.adjMatrix ℝ z x * ∑ w, (Y.adjMatrix ℝ ^ p) z w) := by
+      intro x
+      have e1 : Z Y (L + p) (gx x) x = Z Y ((u : ℕ) + ((L - u) + p)) (gx x) x := by rw [← hm]
+      have e2 : Z Y ((u : ℕ) + ((L - u) + p)) (gx x) x =
+          Z Y ((u : ℕ) + ((L - u) + p)) (fun i w =>
+            (if i = (u : ℕ) then (if w = y then (1 : ℝ) else 0) else 1) *
+            (if i = (u : ℕ) + (L - u) then Y.adjMatrix ℝ w x else 1)) x := by
+        apply Z_congr; intro i w
+        have : (u : ℕ) + (L - u) = L := by omega
+        simp only [gx, this]; ring
+      rw [e1, e2]
+      exact Z_two Y u (L - u) p (fun w => if w = y then 1 else 0) (fun w => Y.adjMatrix ℝ w x) x
+    have h4 : ∀ x, (∑ y', ∑ z,
+        (Y.adjMatrix ℝ ^ (u : ℕ)) x y' * (if y' = y then (1 : ℝ) else 0) *
+          ((Y.adjMatrix ℝ ^ (L - u)) y' z * Y.adjMatrix ℝ z x * ∑ w, (Y.adjMatrix ℝ ^ p) z w)) =
+        ∑ z, (Y.adjMatrix ℝ ^ (u : ℕ)) x y *
+          ((Y.adjMatrix ℝ ^ (L - u)) y z * Y.adjMatrix ℝ z x * ∑ w, (Y.adjMatrix ℝ ^ p) z w) := by
+      intro x
+      rw [Finset.sum_eq_single y]
+      · simp
+      · intro b _ hb; simp [hb]
+      · simp
+    simp only [h3, h4]
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl; intro z _
+    rw [pow_succ', Matrix.mul_apply, (Y.isSymm_adjMatrix.pow (L - u)).apply z y]
+    have e : ∀ x, (Y.adjMatrix ℝ ^ (u : ℕ)) x y *
+          ((Y.adjMatrix ℝ ^ (L - u)) z y * Y.adjMatrix ℝ z x * ∑ w, (Y.adjMatrix ℝ ^ p) z w) =
+        (∑ w, (Y.adjMatrix ℝ ^ p) z w) *
+          ((Y.adjMatrix ℝ z x * (Y.adjMatrix ℝ ^ (u : ℕ)) x y) * (Y.adjMatrix ℝ ^ (L - u)) z y) :=
+      fun x => by ring
+    rw [Finset.sum_congr rfl (fun x _ => e x), ← Finset.mul_sum, ← Finset.sum_mul]
+  · have hm : L + p = L + (((u : ℕ) - L) + (p - (u - L))) := by omega
+    have h3 : ∀ x, Z Y (L + p) (gx x) x = ∑ y', ∑ z,
+        (Y.adjMatrix ℝ ^ L) x y' * Y.adjMatrix ℝ y' x *
+          ((Y.adjMatrix ℝ ^ ((u : ℕ) - L)) y' z * (if z = y then (1 : ℝ) else 0) *
+            ∑ w, (Y.adjMatrix ℝ ^ (p - (u - L))) z w) := by
+      intro x
+      have e1 : Z Y (L + p) (gx x) x =
+          Z Y (L + (((u : ℕ) - L) + (p - (u - L)))) (gx x) x := by rw [← hm]
+      have e2 : Z Y (L + (((u : ℕ) - L) + (p - (u - L)))) (gx x) x =
+          Z Y (L + (((u : ℕ) - L) + (p - (u - L)))) (fun i w =>
+            (if i = L then Y.adjMatrix ℝ w x else 1) *
+            (if i = L + ((u : ℕ) - L) then (if w = y then (1 : ℝ) else 0) else 1)) x := by
+        apply Z_congr; intro i w
+        have : L + ((u : ℕ) - L) = u := by omega
+        simp only [gx, this]
+      rw [e1, e2]
+      exact Z_two Y L ((u : ℕ) - L) (p - (u - L)) (fun w => Y.adjMatrix ℝ w x)
+        (fun w => if w = y then 1 else 0) x
+    have h4 : ∀ x y', (∑ z,
+        (Y.adjMatrix ℝ ^ L) x y' * Y.adjMatrix ℝ y' x *
+          ((Y.adjMatrix ℝ ^ ((u : ℕ) - L)) y' z * (if z = y then (1 : ℝ) else 0) *
+            ∑ w, (Y.adjMatrix ℝ ^ (p - (u - L))) z w)) =
+        (Y.adjMatrix ℝ ^ L) x y' * Y.adjMatrix ℝ y' x *
+          ((Y.adjMatrix ℝ ^ ((u : ℕ) - L)) y' y * ∑ w, (Y.adjMatrix ℝ ^ (p - (u - L))) y w) := by
+      intro x y'
+      rw [Finset.sum_eq_single y]
+      · simp
+      · intro b _ hb; simp [hb]
+      · simp
+    simp only [h3, h4]
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl; intro z _
+    rw [pow_succ', Matrix.mul_apply, Finset.sum_mul, Finset.sum_mul]
+    apply Finset.sum_congr rfl; intro x _
+    ring
+
+/-! ### Assembly -/
+
+/-- Row sums of powers of the adjacency matrix (number of walks from `x`). -/
+def S (Y : SimpleGraph (Fin n)) (k : ℕ) (x : Fin n) : ℝ := ∑ y, (Y.adjMatrix ℝ ^ k) x y
+
+/-- The glued count in walk-matrix form (same expression as `B2Ring.glueSum`). -/
+def gsum (Y : SimpleGraph (Fin n)) (ℓ p q : ℕ) : ℝ :=
+  ∑ y, (S Y p y * (Y.adjMatrix ℝ ^ ℓ) y y
+        + ∑ k ∈ Finset.Ico 1 ℓ, ∑ x,
+            S Y p x * ((Y.adjMatrix ℝ ^ k) x y * (Y.adjMatrix ℝ ^ (ℓ - k)) x y)
+        + ∑ d ∈ Finset.Icc 1 p, ∑ x,
+            (Y.adjMatrix ℝ ^ ℓ) x x * (Y.adjMatrix ℝ ^ d) x y * S Y (p - d) y)
+      * ∑ a ∈ Finset.range (q + 1), S Y a y * S Y (q - a) y
+
+lemma sum_Icc_shift (T : ℕ → ℝ) (p : ℕ) :
+    ∑ d ∈ Finset.Icc 1 p, T d = ∑ j ∈ Finset.range p, T (j + 1) := by
+  induction p with
+  | zero => simp
+  | succ p ih => rw [Finset.sum_range_succ, ← ih, Finset.sum_Icc_succ_top (by omega)]
+
+lemma sum_Ico_shift (T : ℕ → ℝ) (L : ℕ) :
+    ∑ k ∈ Finset.Ico 1 (L + 1), T k = ∑ j ∈ Finset.range L, T (j + 1) := by
+  rw [Finset.sum_Ico_eq_sum_range]
+  simp [add_comm]
+
+theorem glueCount_lolli_path (Y : SimpleGraph (Fin n)) (L p q : ℕ) :
+    glueCount (lolliRel L p) (pathRel q) Y = gsum Y (L + 1) p q := by
+  rw [glueCount_rooted, gsum]
+  apply Finset.sum_congr rfl; intro y _
+  congr 1
+  · simp only [rooted_lolli]
+    have e : L + p + 1 = (L + 1) + p := by omega
+    rw [Fin.sum_univ_eq_sum_range (fun u => if u ≤ L then
+        ∑ z, (∑ w, (Y.adjMatrix ℝ ^ p) z w) *
+          ((Y.adjMatrix ℝ ^ (u + 1)) z y * (Y.adjMatrix ℝ ^ (L - u)) z y)
+      else
+        ∑ z, (Y.adjMatrix ℝ ^ (L + 1)) z z * (Y.adjMatrix ℝ ^ (u - L)) z y *
+          ∑ w, (Y.adjMatrix ℝ ^ (p - (u - L))) y w) (L + p + 1), e, Finset.sum_range_add,
+      Finset.sum_range_succ, sum_Ico_shift, sum_Icc_shift]
+    have A1 : ∀ j ∈ Finset.range L, (if j ≤ L then
+        ∑ z, (∑ w, (Y.adjMatrix ℝ ^ p) z w) *
+          ((Y.adjMatrix ℝ ^ (j + 1)) z y * (Y.adjMatrix ℝ ^ (L - j)) z y)
+      else
+        ∑ z, (Y.adjMatrix ℝ ^ (L + 1)) z z * (Y.adjMatrix ℝ ^ (j - L)) z y *
+          ∑ w, (Y.adjMatrix ℝ ^ (p - (j - L))) y w) =
+        ∑ x, S Y p x * ((Y.adjMatrix ℝ ^ (j + 1)) x y * (Y.adjMatrix ℝ ^ (L + 1 - (j + 1))) x y) := by
+      intro j hj
+      have hj' : j ≤ L := (Finset.mem_range.mp hj).le
+      rw [if_pos hj', Nat.add_sub_add_right]
+      rfl
+    have A3 : ∀ j ∈ Finset.range p, (if L + 1 + j ≤ L then
+        ∑ z, (∑ w, (Y.adjMatrix ℝ ^ p) z w) *
+          ((Y.adjMatrix ℝ ^ (L + 1 + j + 1)) z y * (Y.adjMatrix ℝ ^ (L - (L + 1 + j))) z y)
+      else
+        ∑ z, (Y.adjMatrix ℝ ^ (L + 1)) z z * (Y.adjMatrix ℝ ^ (L + 1 + j - L)) z y *
+          ∑ w, (Y.adjMatrix ℝ ^ (p - (L + 1 + j - L))) y w) =
+        ∑ x, (Y.adjMatrix ℝ ^ (L + 1)) x x * (Y.adjMatrix ℝ ^ (j + 1)) x y * S Y (p - (j + 1)) y := by
+      intro j _
+      have e1 : L + 1 + j - L = j + 1 := by omega
+      rw [if_neg (by omega), e1]
+      rfl
+    rw [Finset.sum_congr rfl A1, Finset.sum_congr rfl A3, if_pos le_rfl]
+    have A2 : (∑ z, (∑ w, (Y.adjMatrix ℝ ^ p) z w) *
+          ((Y.adjMatrix ℝ ^ (L + 1)) z y * (Y.adjMatrix ℝ ^ (L - L)) z y)) =
+        S Y p y * (Y.adjMatrix ℝ ^ (L + 1)) y y := by
+      rw [Nat.sub_self, Finset.sum_eq_single y]
+      · simp [S]
+      · intro b _ hb; simp [Matrix.one_apply, hb]
+      · simp
+    rw [A2]
+    ring
+  · simp only [rooted_path, S]
+    exact Fin.sum_univ_eq_sum_range
+      (fun a => (∑ x, (Y.adjMatrix ℝ ^ a) y x) * ∑ w, (Y.adjMatrix ℝ ^ (q - a)) y w) (q + 1)
+
+/-- **The glued-count identity in walk-matrix form** (Kocay's lemma for the lollipop and the path).
+Order-`n` deck information: at `ℓ + p + q = n` the two patterns together have `n + 1` vertices. -/
+theorem glue_walk_raw (G K : SimpleGraph (Fin n))
+    (hc : ∀ v, Nonempty (Recon.card G v ≃g Recon.card K v)) (ℓ p q : ℕ) (hℓ : 3 ≤ ℓ) (hq : 0 < q)
+    (h : ℓ + p + q ≤ n) : gsum G ℓ p q = gsum K ℓ p q := by
+  obtain ⟨L, rfl⟩ : ∃ L, ℓ = L + 1 := ⟨ℓ - 1, by omega⟩
+  rw [← glueCount_lolli_path, ← glueCount_lolli_path]
+  exact glue_count_eq _ _ G K hc (by simp only [Fintype.card_fin]; omega)
+    (by simp only [Fintype.card_fin]; omega) (by simp only [Fintype.card_fin]; omega)
+
+end
+end Recon.Scratch.R85Bridge

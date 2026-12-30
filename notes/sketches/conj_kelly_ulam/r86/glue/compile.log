@@ -1,0 +1,21 @@
+== cd lean && lake env lean Recon/Scratch/r86_glue/general.lean   (exit 0, no error)
+'Recon.Scratch.R86Glue.class_pair_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R86Glue.class_sum_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R86Glue.glue_match_count_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R86Glue.glued_sum_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R86Glue.glue_count_eq'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R86Glue.rooted_inner_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R86Glue.union_class_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+== cd lean && lake env lean Recon/Scratch/r86_glue/support.lean   (exit 0, no error)
+'Recon.Scratch.R86Support.two_pow_le_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R86Support.four_le_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+== cd lean && lake env lean Recon/Scratch/r86_glue/twist.lean   (exit 0, no error)
+'B2Ring.general_twist_glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.general_twist_glue_span' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.layerTwo_cycle_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.general_cycle_glue_span' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.general_cycle_glue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.ring_theta_sector_upto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.ring_joint_moments_upto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.ring_empty_upto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B2Ring.sideSectors_one' depends on axioms: [propext, Classical.choice, Quot.sound]

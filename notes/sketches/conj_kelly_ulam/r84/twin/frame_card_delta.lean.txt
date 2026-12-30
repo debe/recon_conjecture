@@ -1,0 +1,103 @@
+/- ===== r84 TWIN addition: one card at a frame vertex reflects isomorphism ===== -/
+namespace Recon.Scratch.R84Frame
+
+open SimpleGraph
+
+variable {n : ℕ}
+
+lemma diff_ncard_mem {m : ℕ} (S : Set (Fin m)) (x : Fin m) (h : x ∈ S) :
+    (S \ {x}).ncard = S.ncard - 1 := Set.ncard_diff_singleton_of_mem h
+
+lemma diff_ncard_not_mem {m : ℕ} (S : Set (Fin m)) (x : Fin m) (h : x ∉ S) :
+    (S \ {x}).ncard = S.ncard := by rw [Set.diff_singleton_eq_self h]
+
+/-- A card map preserves the degree inside the card. -/
+lemma isoOff_deg {m : ℕ} (X Y : SimpleGraph (Fin m)) (x : Fin m) (f : Equiv.Perm (Fin m))
+    (hf : IsoOff X Y x f) (p : Fin m) (hp : p ≠ x) :
+    (Y.neighborSet (f p) \ {x}).ncard = (X.neighborSet p \ {x}).ncard := by
+  have himg : Y.neighborSet (f p) \ {x} = f '' (X.neighborSet p \ {x}) := by
+    ext y
+    simp only [Set.mem_diff, SimpleGraph.mem_neighborSet, Set.mem_singleton_iff, Set.mem_image]
+    constructor
+    · rintro ⟨h, hy⟩
+      have hne : f.symm y ≠ x := fun h' => hy (by rw [← f.apply_symm_apply y, h', hf.1])
+      refine ⟨f.symm y, ⟨?_, hne⟩, f.apply_symm_apply y⟩
+      rw [← hf.2 p (f.symm y) hp hne, f.apply_symm_apply]
+      exact h
+    · rintro ⟨z, ⟨hz, hzx⟩, rfl⟩
+      exact ⟨(hf.2 p z hp hzx).mpr hz, fun h' => hzx (f.injective (h'.trans hf.1.symm))⟩
+  rw [himg, Set.ncard_image_of_injective _ f.injective]
+
+/-- Degrees of the frame vertices in the card of `sub G` at frame vertex 5. -/
+lemma frame_card_deg (G : SimpleGraph (Fin n)) (d : Fin 8) (hd : d ≠ 5) :
+    ((sub G).neighborSet (Fin.natAdd n d) \ {Fin.natAdd n 5}).ncard =
+      (if d.val < 4 then n else 0) + ![5, 2, 3, 3, 3, 0, 3, 5] d := by
+  have key : ∀ d : Fin 8, d ≠ 5 →
+      (if fr d 5 then 1 else 0) + ![5, 2, 3, 3, 3, 0, 3, 5] d = ![5, 2, 4, 3, 4, 2, 3, 5] d := by
+    decide
+  have hk := key d hd
+  by_cases h : fr d 5
+  · rw [diff_ncard_mem _ _ ((sub_rr G d 5).mpr h), deg_nat, frdeg_vals]
+    rw [if_pos h] at hk
+    split_ifs <;> omega
+  · rw [diff_ncard_not_mem _ _ (fun h' => h ((sub_rr G d 5).mp h')), deg_nat, frdeg_vals]
+    rw [if_neg h] at hk
+    split_ifs <;> omega
+
+/-- **One frame card reflects isomorphism.**  If `G` and `K` have all degrees in `[2, n - 3]`
+and the cards of `sub K` and `sub G` at frame vertex 5 are isomorphic, then `K ≅ G`.
+In that card the copies of the old vertices are exactly the vertices of degree in
+`[6, n + 1]`, so every card map restricts to the old vertex set.  No H1, no alignment. -/
+theorem frame_card_reflect (G K : SimpleGraph (Fin n)) (hG : DegWindow G) (hK : DegWindow K)
+    (h : Nonempty (Recon.card (sub K) (Fin.natAdd n 5) ≃g Recon.card (sub G) (Fin.natAdd n 5))) :
+    Nonempty (K ≃g G) := by
+  classical
+  obtain ⟨e0⟩ := h
+  obtain ⟨f, hf⟩ := isoOff_of_card (sub K) (sub G) (Fin.natAdd n 5) e0
+  have tbl : ∀ d : Fin 8, d ≠ 5 → (d.val < 4 ∧ 2 ≤ ![5, 2, 3, 3, 3, 0, 3, 5] d) ∨
+      (¬ d.val < 4 ∧ ![5, 2, 3, 3, 3, 0, 3, 5] d ≤ 5) := by decide
+  have key : ∀ (a : Fin n) (q : Fin (n + 8)), q ≠ Fin.natAdd n 5 →
+      ((sub G).neighborSet q \ {Fin.natAdd n 5}).ncard = (K.neighborSet a).ncard + 4 →
+      ∃ b : Fin n, q = Fin.castAdd 8 b := by
+    intro a q
+    refine Fin.addCases (fun b => ?_) (fun d => ?_) q
+    · exact fun _ _ => ⟨b, rfl⟩
+    · intro hq hd
+      have hd5 : d ≠ 5 := fun h' => hq (by rw [h'])
+      rw [frame_card_deg G d hd5] at hd
+      have hw := hK a
+      rcases tbl d hd5 with ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · rw [if_pos h1] at hd
+        omega
+      · rw [if_neg h1] at hd
+        omega
+  have hcast : ∀ a : Fin n, ∃ b : Fin n, f (Fin.castAdd 8 a) = Fin.castAdd 8 b := by
+    intro a
+    refine key a _ (fun h' => cast_ne_nat a 5 (f.injective (h'.trans hf.1.symm))) ?_
+    rw [isoOff_deg (sub K) (sub G) _ f hf (Fin.castAdd 8 a) (cast_ne_nat a 5),
+      diff_ncard_not_mem _ _ (fun h' => by
+        have h4 := (sub_lr K a 5).mp h'
+        exact absurd h4 (by decide)), deg_cast]
+  choose e he using hcast
+  have hinj : Function.Injective e := by
+    intro a a' h
+    have : f (Fin.castAdd 8 a) = f (Fin.castAdd 8 a') := by rw [he, he, h]
+    exact Fin.castAdd_injective _ _ (f.injective this)
+  refine ⟨{ toEquiv := Equiv.ofBijective e (Finite.injective_iff_bijective.mp hinj),
+            map_rel_iff' := ?_ }⟩
+  intro a b
+  show G.Adj (e a) (e b) ↔ K.Adj a b
+  rw [← sub_ll G, ← he, ← he, hf.2 _ _ (cast_ne_nat a 5) (cast_ne_nat b 5), sub_ll]
+
+/-- The same for a `τ`-symmetric local twist `K` of `G` (which has the degrees of `G`): in a
+framed graph, blindness of the single card at frame vertex 5 already forces `K ≅ G`. -/
+theorem frame_card_twist (G K : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n) (hG : DegWindow G)
+    (hLT : LocalTwist G K τ)
+    (h : Nonempty (Recon.card (sub K) (Fin.natAdd n 5) ≃g Recon.card (sub G) (Fin.natAdd n 5))) :
+    Nonempty (K ≃g G) :=
+  frame_card_reflect G K hG (fun a => by rw [twist_deg G K τ hLT a]; exact hG a) h
+
+end Recon.Scratch.R84Frame
+
+#print axioms Recon.Scratch.R84Frame.frame_card_reflect
+#print axioms Recon.Scratch.R84Frame.frame_card_twist

@@ -1,0 +1,24 @@
+== G9: n=9 edges=19 orbits=5 rank(walks,deg classes)=5 H1=True
+   (G conn, Gc conn, diam G, diam Gc) = (True, True, 3, 3)  min deg 2 max deg 6
+   E(MG) = [('a', 'b'), ('a', 'r'), ('a', 's'), ('b', 'r'), ('b', 's')]  Q = [('a', 'b')]  Q cut: False  K iso G: False
+   holes x with K - x iso G - x: ['f']
+   hole f (fixed): 2 card maps; orbitwise: 0; tearing a pair off the hole pair: 0; widow fixed: 2
+   frame degrees in G*: [14, 11, 13, 12, 4, 2, 3, 5]; distinct: True; disjoint from G-vertex degrees: True
+== G9* (frame m=8, k=4): n=17 edges=69 orbits=13 rank(walks,deg classes)=13 H1=True
+   (G conn, Gc conn, diam G, diam Gc) = (True, True, 2, 2)  min deg 2 max deg 14
+   E(MG) = [('a', 'b'), ('a', 'r'), ('a', 's'), ('b', 'r'), ('b', 's')]  Q = [('a', 'b')]  Q cut: False  K iso G: False
+   holes x with K - x iso G - x: ['f']
+   hole f (fixed): 2 card maps; orbitwise: 0; tearing a pair off the hole pair: 0; widow fixed: 2
+== G11: n=11 edges=24 orbits=6 rank(walks,deg classes)=6 H1=True
+   (G conn, Gc conn, diam G, diam Gc) = (True, True, 3, 2)  min deg 2 max deg 7
+   E(MG) = [('a', 'b'), ('a', 'r'), ('a', 's'), ('b', 'r'), ('b', 's')]  Q = [('a', 'b')]  Q cut: False  K iso G: False
+   holes x with K - x iso G - x: ['c', "c'"]
+   hole c (pair, deg_M = 0): 2 card maps; orbitwise: 0; tearing a pair off the hole pair: 0; widow fixed: 0
+   hole c' (pair, deg_M = 0): 2 card maps; orbitwise: 0; tearing a pair off the hole pair: 0; widow fixed: 0
+   frame degrees in G*: [16, 13, 15, 14, 4, 2, 3, 5]; distinct: True; disjoint from G-vertex degrees: True
+== G11* (frame m=8, k=4): n=19 edges=82 orbits=14 rank(walks,deg classes)=14 H1=True
+   (G conn, Gc conn, diam G, diam Gc) = (True, True, 2, 2)  min deg 2 max deg 16
+   E(MG) = [('a', 'b'), ('a', 'r'), ('a', 's'), ('b', 'r'), ('b', 's')]  Q = [('a', 'b')]  Q cut: False  K iso G: False
+   holes x with K - x iso G - x: ['c', "c'"]
+   hole c (pair, deg_M = 0): 2 card maps; orbitwise: 0; tearing a pair off the hole pair: 0; widow fixed: 0
+   hole c' (pair, deg_M = 0): 2 card maps; orbitwise: 0; tearing a pair off the hole pair: 0; widow fixed: 0

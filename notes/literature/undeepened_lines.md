@@ -4,6 +4,10 @@ Inventory, 2026-12-05. It covers paper work only. Nothing here is checked, and n
 result. No graph was enumerated and no search tool was run. Every cited claim keeps the status
 it has in its source.
 
+**Out of date (note added 2026-12-29).** Rounds 20–22 (2026-12-06 to 12-08) worked threads 1 and 13
+(`deep/arf_card_sums/`), 12 (`deep/marking_survives/`), and the chain and spanning-count ideas. "Never ran"
+below no longer holds for them. Check `deep/` before calling a thread new.
+
 **Target.** Lemma ML is stated in `notes/rounds/16.md` §2 and `t4.md` §9. Assume H1, and let
 K = G^Q be an aligned hypomorph with Q not a cut of M_τ. Then some card map f : K − x → G − x
 preserves the τ-orbits on the lift of some Q-odd cycle. Equivalently, Q is a cut.

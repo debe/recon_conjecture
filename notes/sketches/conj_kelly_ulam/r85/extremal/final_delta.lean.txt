@@ -1,0 +1,63 @@
+
+/- ===== r85 EXTREMAL: the deck input is discharged; unconditional forms ===== -/
+namespace B2Ring
+open SimpleGraph B2Window B2Leading Classical
+noncomputable section
+
+/-- The glued-count identity holds (Kocay's lemma, compiled above as `glue_count_eq`,
+transported to walk-matrix form by `glueCount_lolli_path`). -/
+theorem glue_walk_identity : GlueWalkIdentity := by
+  intro n G K hc ℓ p q hℓ _ hq h
+  exact Recon.Scratch.R85Bridge.glue_walk_raw G K hc ℓ p q hℓ hq h
+
+open Classical in
+/-- **Two-tip budget at order `n`, no extra hypothesis.** -/
+theorem ring_twin_budget_plus_unconditional :
+    ProductPatternRing.RingSettingFEmpty (fun p q _ _ => p = 2 ∧ q = 2)
+      (fun n G _ _ RA RC e f => 0 < e → 0 < f →
+        ∀ xt xf yt yf : Fin n, (RA true)[1]? = some xt → (RA false)[1]? = some xf →
+          (RC true)[1]? = some yt → (RC false)[1]? = some yf →
+          ∀ p q : ℕ, 0 < p → 0 < q →
+            walkRow G p xt ≠ walkRow G p xf → (∀ k < p, walkRow G k xt = walkRow G k xf) →
+            walkRow G q yt ≠ walkRow G q yf → (∀ k < q, walkRow G k yt = walkRow G k yf) →
+            n + 1 ≤ e + f + 4 + p + q) :=
+  ring_twin_budget_plus glue_walk_identity
+
+open Classical in
+/-- **Rings with both connectors of length 1 are empty**, given only the paper input C4.10(a)
+(`RingJointMoments` at range `min e f + 2`). -/
+theorem ring_short_connectors_empty_of_moments :
+    ProductPatternRing.RingJointMoments (fun e f => min e f + 2) →
+    ProductPatternRing.RingSettingFEmpty (fun p q _ _ => p = 2 ∧ q = 2)
+      (fun _ _ _ _ _ _ e f => 0 < e → 0 < f → max e f ≤ 1 → False) :=
+  ring_short_connectors_empty glue_walk_identity
+
+open Classical in
+/-- **One moment less than `b2_closes_ring`.**  Joint moments up to `e + f + 1` (instead of
+`e + f + 2`) now empty every ring `R(2,2;e,f)` with `e, f > 0`; at `e = f = 1` this range is
+`min e f + 2`, the range of C4.10(a). -/
+theorem ring_empty_of_moments_plus :
+    ProductPatternRing.RingJointMoments (fun e f => e + f + 1) →
+    ProductPatternRing.RingSettingFEmpty (fun p q _ _ => p = 2 ∧ q = 2)
+      (fun _ _ _ _ _ _ e f => 0 < e → 0 < f → False) := by
+  intro HB n hn G τ ht hf ha h1 rep M T cut Q hQ hc hnc u v w z A C E F W hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh hE hF
+  have hLow : ∀ x y, M.Adj x y → x < τ x := fun x y h => h.2.elim (fun h => h.1) (fun h => h.2.1)
+  have hA2 : ∀ s, (A s).length = 2 := by intro s; cases s <;> simp [hA, hlen.1]
+  have hC2 : ∀ t, (C t).length = 2 := by intro t; cases t <;> simp [hC, hlen.2]
+  obtain ⟨pA, pC, hsA, hsC, -⟩ := winding_data τ M hLow A C E F hA2 hC2 hDA hDC hcyc
+  obtain ⟨p, q, hp0, hq0, hpn, hpm, hqn, hqm, hup, -⟩ :=
+    ring_moment_window (fun e f => e + f + 1) HB n hn G τ ht hf ha h1 Q hQ hc hnc u v w z A C E F
+      hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh hE hF (pA true) (pA false) (pC true) (pC false)
+      (by simp [hsA]) (by simp [hsA]) (by simp [hsC]) (by simp [hsC])
+  have hlow := ring_twin_budget_plus_unconditional n hn G τ ht hf ha h1 Q hQ hc hnc u v w z A C E F
+      hlen hA hC hp hq hDA hDC hcyc hodd hmin hexh hE hF (pA true) (pA false) (pC true) (pC false)
+      (by simp [hsA]) (by simp [hsA]) (by simp [hsC]) (by simp [hsC]) p q hp0 hq0 hpn hpm hqn hqm
+  omega
+
+end
+end B2Ring
+
+#print axioms B2Ring.glue_walk_identity
+#print axioms B2Ring.ring_twin_budget_plus_unconditional
+#print axioms B2Ring.ring_short_connectors_empty_of_moments
+#print axioms B2Ring.ring_empty_of_moments_plus
