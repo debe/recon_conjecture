@@ -235,8 +235,8 @@ E-cyc. D-noH1 and E-noH1 stay parked until a new formal reduction is on the tabl
   loop blind. Signed closed-walk ties are already leaf conjuncts (round 56). Rounds 18–22 have no
   round reports: list `deep/` first.
 
-- Rounds 88–90 (local compiles, nothing checked): one H1 twist can hide at 8 of 26 holes, but that graph is far off the D
+- Rounds 88–90 (local compiles except the walk corank two step; no leaf closed): one H1 twist can hide at 8 of 26 holes, but that graph is far off the D
   leaf. Whether H1 forces a pinned card map at a pair with a matching neighbour is open. Re-planning (r89) gave no line that
-  could close a leaf. Walk corank two: reduced to p = q = 2, for which a paper argument exists; every example with
+  could close a leaf. Walk corank two: step `found_walk_corank_two` (round 90 addendum); every example found with
   p, q >= 2 already satisfies `walk_rigid_apex`, so the class may remove nothing from a leaf. Corank 3 and more: open, the
   reflection fails.
