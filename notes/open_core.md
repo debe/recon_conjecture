@@ -240,3 +240,7 @@ E-cyc. D-noH1 and E-noH1 stay parked until a new formal reduction is on the tabl
   could close a leaf. Walk corank two: step `found_walk_corank_two` (round 90 addendum); every example found with
   p, q >= 2 already satisfies `walk_rigid_apex`, so the class may remove nothing from a leaf. Corank 3 and more: open, the
   reflection fails.
+
+- Round 91 (local compiles, nothing checked): when the non-main polynomial is irreducible, one rational reflection inverts every
+  card map on one side of a cut, at any walk corank. Holes on the two sides constrain disjoint parts of it, and no joint
+  relation was found; `ReflectCore` is open. Reaches only the noH1 leaves, no member known (`notes/rounds/91.md`).

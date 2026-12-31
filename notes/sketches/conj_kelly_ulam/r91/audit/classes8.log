@@ -1,0 +1,8 @@
+G`WOiS diam 4 2 ('K', 4, 'notWR', 'notDWC1', 'Rnonperm', 'K=~G')
+   D [1, 1, 1, 1, -1, 1, -1, 1] Q perm True Q' perm False maps per hole [['=Q', 'exotic'], ['exotic', '=Q'], ['=Q', 'exotic'], ['=Q', 'exotic'], ['exotic'], ['=Q', 'exotic'], ['exotic'], ['exotic', '=Q']]
+   D [1, -1, 1, -1, 1, 1, 1, 1] Q perm True Q' perm False maps per hole [['=Q', 'exotic'], [], ['=Q', 'exotic'], [], ['=Q'], ['=Q', 'exotic'], ['=Q'], ['=Q', 'exotic']]
+   D [1, -1, 1, -1, -1, 1, -1, 1] Q perm True Q' perm False maps per hole [['=Q', 'exotic'], [], ['=Q', 'exotic'], [], ['exotic'], ['=Q', 'exotic'], ['exotic'], ['exotic', '=Q']]
+GtDju{ diam 2 4 ('K', 4, 'notWR', 'notDWC1', 'Rnonperm', 'K=~G')
+   D [1, 1, 1, -1, -1, 1, -1, -1] Q perm False Q' perm True maps per hole [['exotic'], ['exotic'], [], ['=Q', 'exotic'], ['=Q', 'exotic'], [], ['=Q', 'exotic'], ['=Q', 'exotic']]
+   D [1, 1, -1, 1, 1, -1, 1, 1] Q perm True Q' perm False maps per hole [['=Q'], ['=Q'], [], ['=Q', 'exotic'], ['=Q', 'exotic'], [], ['=Q', 'exotic'], ['=Q', 'exotic']]
+   D [1, 1, -1, -1, -1, -1, -1, -1] Q perm False Q' perm True maps per hole [['exotic'], ['exotic'], ['=Q', 'exotic'], ['=Q', 'exotic'], ['=Q', 'exotic'], ['=Q', 'exotic'], ['=Q', 'exotic'], ['=Q', 'exotic']]
