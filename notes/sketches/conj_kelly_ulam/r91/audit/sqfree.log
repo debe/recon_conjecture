@@ -1,0 +1,2 @@
+D@c, x=0, lam=0: x 0 R_xx(0) 0 (R1)_x(0) 0 | x 1 R_xx(0) oo (R1)_x(0) oo | x 2 R_xx(0) 0 (R1)_x(0) 0 | x 3 R_xx(0) 0 (R1)_x(0) -1 | x 4 R_xx(0) 0 (R1)_x(0) -1 | 
+aligned pairs 11 no common D 2 holes 14 T_x fails 0 T_x not symmetric 0 card maps 28 C not involution 0

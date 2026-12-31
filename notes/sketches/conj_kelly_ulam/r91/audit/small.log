@@ -1,0 +1,40 @@
+borg schedule: J3323 queued 12 CPU 1024 MiB
+borg schedule: J3323 running 12 CPU 10009 MiB backend="affinity"
+N 6 graphs (with repetition for N=8) 156
+keys: n, corank, K, inWR, R perm, every K has Q or Q' a permutation
+(6, 3, 'K', False, True, True) 4 [('EoCg', 'x**3 + x**2 - 2*x - 1'), ('EsW_', 'x**3 + 2*x**2 - x - 1'), ('E|d_', 'x**3 + x**2 - 2*x - 1'), ('E}Ww', 'x**3 + 2*x**2 - x - 1')]
+(6, 3, 'red') 46 []
+(6, 4, 'red') 28 []
+(6, 5, 'red') 8 []
+borg schedule: J3323 I/O peak_dev_tps=unavailable stall_pct=0.19 accounted_requests=unavailable
+borg schedule: J3323 finished status=0 wall_ms=501
+borg schedule: J3324 queued 12 CPU 1024 MiB
+borg schedule: J3324 running 12 CPU 10009 MiB backend="affinity"
+N 7 graphs (with repetition for N=8) 1044
+keys: n, corank, K, inWR, R perm, every K has Q or Q' a permutation
+(7, 3, 'K', True, True, True) 30 [('FiKO?', 'x**3 + 2*x**2 - x - 1'), ('FoCg?', 'x**3 + x**2 - 2*x - 1'), ('FpLYW', 'x**3 + x**2 - 2*x - 1'), ('Fp\\BW', 'x**3 + x**2 - 2*x - 1')]
+(7, 3, 'irr-noK') 2 []
+(7, 3, 'red') 272 []
+(7, 4, 'red') 138 []
+(7, 5, 'red') 44 []
+(7, 6, 'red') 6 []
+borg schedule: J3324 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J3324 finished status=0 wall_ms=752
+borg schedule: J3325 queued 12 CPU 1024 MiB
+borg schedule: J3325 running 12 CPU 10009 MiB backend="affinity"
+N 8 graphs (with repetition for N=8) 133632
+keys: n, corank, K, inWR, R perm, every K has Q or Q' a permutation
+(8, 3, 'K', True, False, True) 30 [('GpDz]o', 'x**3 + 3*x**2 - 3'), ('GpLZ]o', 'x**3 + 3*x**2 - 3'), ('GqWPhW', 'x**3 - 3*x + 1'), ('GqWPiW', 'x**3 - 3*x + 1')]
+(8, 3, 'K', True, True, True) 1282 [('G`@Gw?', 'x**3 + x**2 - 2*x - 1'), ('G`@HW?', 'x**3 + x**2 - 2*x - 1'), ('G`@M_?', 'x**3 + x**2 - 2*x - 1'), ('G`@N??', 'x**3 + x**2 - 2*x - 1')]
+(8, 3, 'irr-noK') 112 []
+(8, 3, 'red') 18720 []
+(8, 4, 'K', False, False, True) 28 [('G`WOiS', 'x**4 - 4*x**2 + 2'), ('G`WOiW', 'x**4 - 4*x**2 + 2'), ('GhKGeC', 'x**4 - 4*x**2 + 2'), ('GhKGeG', 'x**4 - 4*x**2 + 2')]
+(8, 4, 'K', True, False, True) 92 [('GhKGeS', 'x**4 + x**3 - 4*x**2 - x + 2'), ('GhKGeg', 'x**4 + x**3 - 4*x**2 - x + 2'), ('GoLq~[', 'x**4 + 3*x**3 - x**2 - 6*x - 1'), ('GpDz^g', 'x**4 + 3*x**3 - x**2 - 6*x - 1')]
+(8, 4, 'K', True, True, True) 360 [('G`@GgC', 'x**4 + x**3 - 3*x**2 - x + 1'), ('G`@HGC', 'x**4 + x**3 - 3*x**2 - x + 1'), ('G`@I_C', 'x**4 + x**3 - 3*x**2 - x + 1'), ('G`@J?C', 'x**4 + x**3 - 3*x**2 - x + 1')]
+(8, 4, 'irr-noK') 74 []
+(8, 4, 'red') 9182 []
+(8, 5, 'red') 2632 []
+(8, 6, 'red') 506 []
+(8, 7, 'red') 34 []
+borg schedule: J3325 I/O peak_dev_tps=unavailable stall_pct=0.00 accounted_requests=unavailable
+borg schedule: J3325 finished status=0 wall_ms=12481

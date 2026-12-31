@@ -1,0 +1,9 @@
+pairs (G,x) x outside X0: 394 violations of corank bound 0 equality 66
+non-trivial card automorphisms 378 not involutive (would contradict step 1) 0
+step 8: N_x shares an eigenvalue with A_G: 75
+   ('D@c', 0, 'x', 'x**2 + x - 1', {1: 1, 4: 2, 3: 3, 2: 4})
+   ('D@c', 2, 'x', 'x**2 + x - 1', {3: 0, 4: 4, 0: 3, 1: 1})
+   ('D@c', 3, 'x', 'x**2 + x - 1', {0: 0, 4: 4, 2: 1, 1: 2})
+   ('D@c', 3, 'x', 'x**2 + x - 1', {4: 0, 0: 4, 2: 1, 1: 2})
+   ('D@c', 4, 'x', 'x**2 + x - 1', {1: 0, 0: 1, 2: 2, 3: 3})
+   ('D@c', 4, 'x', 'x**2 + x - 1', {1: 0, 0: 1, 3: 2, 2: 3})

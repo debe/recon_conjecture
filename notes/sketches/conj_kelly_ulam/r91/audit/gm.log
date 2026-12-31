@@ -1,0 +1,25 @@
+gm 6 6 0 samples 300
+   ('K', 10, 'WR', 'notDWC1', 'Rnonperm', 'K!=~G') 11
+   ('reducible',) 289
+gm 6 6 1 samples 300
+   ('K', 10, 'WR', 'notDWC1', 'Rnonperm', 'K!=~G') 11
+   ('reducible',) 221
+   None 68
+gm 6 6 4 samples 300
+   ('K', 10, 'WR', 'notDWC1', 'Rnonperm', 'K!=~G') 8
+   ('reducible',) 284
+   None 8
+gm 4 6 3 samples 300
+   ('K', 8, 'WR', 'notDWC1', 'Rnonperm', 'K!=~G') 1
+   ('reducible',) 283
+   None 16
+gm 8 6 0 samples 300
+   ('K', 12, 'WR', 'notDWC1', 'Rnonperm', 'K!=~G') 44
+   ('reducible',) 256
+gm 8 6 3 samples 300
+   ('K', 12, 'WR', 'notDWC1', 'Rnonperm', 'K!=~G') 24
+   ('reducible',) 258
+   None 18
+gm 4 4 3 samples 300
+   ('reducible',) 277
+   None 23

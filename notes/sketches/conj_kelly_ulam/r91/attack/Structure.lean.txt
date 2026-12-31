@@ -1,0 +1,784 @@
+import Mathlib
+
+/-!
+Round 91, line ATTACK.  Card maps against an orthogonal map that fixes the hole.
+Scratch file, nothing here is checked.  Matrices over `ℚ`, vertices `Fin n`.
+
+Setting (abstract): `A` symmetric, `T` orthogonal with `T 1 = 1` and `T e_x = e_x`,
+`B = T A Tᵀ`, `f` a card map at `x` from `A` to `B`, and `1`, `e_x` jointly cyclic for `A`.
+For irreducible non-main polynomial `T` is the reflection `Q` (or `Q'`); for squarefree
+non-main polynomial `T` is the hole-dependent `T_x` of the audit (E1).
+-/
+
+namespace Recon.Scratch.R91A
+
+open Matrix
+
+variable {n : ℕ}
+
+/-- The matrix with `(pmI f) z = z ∘ f`. -/
+def pmI (f : Equiv.Perm (Fin n)) : Matrix (Fin n) (Fin n) ℚ :=
+  Matrix.of fun u v => if v = f u then 1 else 0
+
+/-- Padded matrix of the card at `x`. -/
+def cardM (A : Matrix (Fin n) (Fin n) ℚ) (x : Fin n) : Matrix (Fin n) (Fin n) ℚ :=
+  Matrix.of fun v w => if v = x ∨ w = x then 0 else A v w
+
+/-- The unit vector at `x`. -/
+def ev (x : Fin n) : Fin n → ℚ := Pi.single x 1
+
+/-- `E = (pmI f) T`, entries `T (f u) v`.  For a card map this is the commutant involution. -/
+def cmat (f : Equiv.Perm (Fin n)) (T : Matrix (Fin n) (Fin n) ℚ) : Matrix (Fin n) (Fin n) ℚ :=
+  pmI f * T
+
+/-- Joint cyclicity of `1` and `e_x` for `A`. -/
+def JC (A : Matrix (Fin n) (Fin n) ℚ) (x : Fin n) : Prop :=
+  ∀ d : Fin n → ℚ, (∀ k : ℕ, d ⬝ᵥ (A ^ k).mulVec 1 = 0) →
+    (∀ k : ℕ, d ⬝ᵥ (A ^ k).mulVec (ev x) = 0) → d = 0
+
+lemma pmI_mul (f : Equiv.Perm (Fin n)) (M : Matrix (Fin n) (Fin n) ℚ) (u v : Fin n) :
+    (pmI f * M) u v = M (f u) v := by
+  simp [Matrix.mul_apply, pmI]
+
+lemma mul_pmIT (f : Equiv.Perm (Fin n)) (M : Matrix (Fin n) (Fin n) ℚ) (u v : Fin n) :
+    (M * (pmI f)ᵀ) u v = M u (f v) := by
+  simp [Matrix.mul_apply, pmI]
+
+lemma pmI_mulVec (f : Equiv.Perm (Fin n)) (z : Fin n → ℚ) (u : Fin n) :
+    (pmI f).mulVec z u = z (f u) := by
+  simp [Matrix.mulVec, dotProduct, pmI]
+
+lemma pmI_orth (f : Equiv.Perm (Fin n)) : pmI f * (pmI f)ᵀ = 1 := by
+  ext u v
+  rw [pmI_mul, Matrix.transpose_apply, Matrix.one_apply]
+  simp [pmI]
+
+lemma cmat_apply (f : Equiv.Perm (Fin n)) (T : Matrix (Fin n) (Fin n) ℚ) (u v : Fin n) :
+    cmat f T u v = T (f u) v := pmI_mul f T u v
+
+lemma cmat_mulVec (f : Equiv.Perm (Fin n)) (T : Matrix (Fin n) (Fin n) ℚ) (z : Fin n → ℚ)
+    (u : Fin n) : (cmat f T).mulVec z u = T.mulVec z (f u) := by
+  rw [cmat, ← Matrix.mulVec_mulVec, pmI_mulVec]
+
+lemma ev_apply (x u : Fin n) : ev x u = if u = x then 1 else 0 := by
+  simp [ev, Pi.single_apply]
+
+lemma dot_ev (d : Fin n → ℚ) (x : Fin n) : d ⬝ᵥ ev x = d x := by
+  simp [ev]
+
+lemma mulVec_ev (M : Matrix (Fin n) (Fin n) ℚ) (x u : Fin n) : M.mulVec (ev x) u = M u x := by
+  simp [ev]
+
+lemma adj_sym (M : Matrix (Fin n) (Fin n) ℚ) (hM : Mᵀ = M) (a b : Fin n → ℚ) :
+    M.mulVec a ⬝ᵥ b = a ⬝ᵥ M.mulVec b := by
+  rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hM]
+
+lemma cardM_symm (A : Matrix (Fin n) (Fin n) ℚ) (hA : Aᵀ = A) (x : Fin n) :
+    (cardM A x)ᵀ = cardM A x := by
+  ext v w
+  have h : A w v = A v w := congrFun (congrFun hA v) w
+  simp [cardM, or_comm, h]
+
+lemma card_mulVec_hole (A : Matrix (Fin n) (Fin n) ℚ) (x : Fin n) (w : Fin n → ℚ) :
+    (cardM A x).mulVec w x = 0 := by
+  simp [Matrix.mulVec, dotProduct, cardM]
+
+lemma card_mulVec_apply (A : Matrix (Fin n) (Fin n) ℚ) (x : Fin n) (w : Fin n → ℚ) (v : Fin n)
+    (hv : v ≠ x) : (cardM A x).mulVec w v = A.mulVec w v - A v x * w x := by
+  simp only [Matrix.mulVec, dotProduct, cardM, Matrix.of_apply, hv, false_or]
+  have t : ∀ u, A v u * w u
+      = (if u = x then 0 else A v u) * w u + (if u = x then A v x * w x else 0) := by
+    intro u
+    by_cases hu : u = x
+    · subst hu; simp
+    · simp [hu]
+  rw [Finset.sum_congr rfl fun u _ => t u, Finset.sum_add_distrib, Finset.sum_ite_eq']
+  simp
+
+/-- `A w = A_x w + w_x • A e_x + c • e_x`. -/
+lemma A_split (A : Matrix (Fin n) (Fin n) ℚ) (x : Fin n) (w : Fin n → ℚ) :
+    A.mulVec w = (cardM A x).mulVec w + w x • A.mulVec (ev x)
+      + (A.mulVec w x - A x x * w x) • ev x := by
+  ext v
+  by_cases hv : v = x
+  · subst hv
+    simp [card_mulVec_hole, mulVec_ev, ev_apply]
+    ring
+  · simp [card_mulVec_apply A x w v hv, mulVec_ev, ev_apply, hv]
+    ring
+
+/-- `commutant_involution_two` of r90 (`NormalForm.lean`), copied: an orthogonal matrix commuting
+with the symmetric `T`, fixing `u` and `u'`, is symmetric when `u`, `u'`, `v` are jointly cyclic. -/
+theorem commutant_symm {m : ℕ} (T C : Matrix (Fin m) (Fin m) ℚ) (u u' v : Fin m → ℚ)
+    (hT : T.transpose = T) (hC : C * T = T * C) (ho : C.transpose * C = 1) (hu : C.mulVec u = u)
+    (hu' : C.mulVec u' = u')
+    (hcyc : ∀ d : Fin m → ℚ, (∀ k : ℕ, d ⬝ᵥ (T ^ k).mulVec u = 0) →
+      (∀ k : ℕ, d ⬝ᵥ (T ^ k).mulVec u' = 0) → (∀ k : ℕ, d ⬝ᵥ (T ^ k).mulVec v = 0) → d = 0) :
+    C.transpose = C := by
+  have hC' : C.transpose * T = T * C.transpose := by
+    have := congrArg Matrix.transpose hC
+    rw [Matrix.transpose_mul, Matrix.transpose_mul, hT] at this
+    exact this.symm
+  have hk : ∀ k : ℕ, C * T ^ k = T ^ k * C := fun k => ((show Commute C T from hC).pow_right k).eq
+  have hk' : ∀ k : ℕ, C.transpose * T ^ k = T ^ k * C.transpose :=
+    fun k => ((show Commute C.transpose T from hC').pow_right k).eq
+  have hTk : ∀ k : ℕ, (T ^ k).transpose = T ^ k := by
+    intro k; rw [Matrix.transpose_pow, hT]
+  have adj : ∀ (M : Matrix (Fin m) (Fin m) ℚ) (x y : Fin m → ℚ),
+      M.mulVec x ⬝ᵥ y = x ⬝ᵥ M.transpose.mulVec y := by
+    intro M x y
+    rw [Matrix.mulVec_transpose, dotProduct_comm, Matrix.dotProduct_mulVec, dotProduct_comm]
+  have fixed : ∀ u : Fin m → ℚ, C.mulVec u = u → ∀ (y : Fin m → ℚ) (k : ℕ),
+      (C.mulVec y - C.transpose.mulVec y) ⬝ᵥ (T ^ k).mulVec u = 0 := by
+    intro u hu y k
+    have hu' : C.transpose.mulVec u = u := by
+      conv_lhs => rw [← hu]
+      rw [Matrix.mulVec_mulVec, ho, Matrix.one_mulVec]
+    rw [sub_dotProduct, adj, adj, Matrix.transpose_transpose, Matrix.mulVec_mulVec,
+      Matrix.mulVec_mulVec, hk, hk', ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hu, hu',
+      sub_self]
+  have hv : C.mulVec v - C.transpose.mulVec v = 0 := by
+    apply hcyc _ (fixed u hu v) (fixed u' hu' v)
+    intro k
+    rw [sub_dotProduct, adj, Matrix.mulVec_mulVec, hk', ← Matrix.mulVec_mulVec,
+      Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hTk, dotProduct_comm, sub_self]
+  have key : ∀ y, C.mulVec y - C.transpose.mulVec y = 0 := by
+    intro y
+    apply hcyc _ (fixed u hu y) (fixed u' hu' y)
+    intro k
+    rw [sub_dotProduct, adj, adj, Matrix.transpose_transpose, Matrix.mulVec_mulVec,
+      Matrix.mulVec_mulVec, hk, hk', ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+      sub_eq_zero.mp hv, sub_self]
+  ext i j
+  have := congrFun (sub_eq_zero.mp (key (Pi.single j 1))) i
+  simpa using this.symm
+
+/-- Joint cyclicity passes to the padded card: `1`, `e_x`, `A e_x` generate everything. -/
+lemma card_cyclic (A : Matrix (Fin n) (Fin n) ℚ) (x : Fin n) (hA : Aᵀ = A) (hJC : JC A x)
+    (d : Fin n → ℚ) (h1 : ∀ k : ℕ, d ⬝ᵥ (cardM A x ^ k).mulVec 1 = 0)
+    (h2 : ∀ k : ℕ, d ⬝ᵥ (cardM A x ^ k).mulVec (ev x) = 0)
+    (h3 : ∀ k : ℕ, d ⬝ᵥ (cardM A x ^ k).mulVec (A.mulVec (ev x)) = 0) : d = 0 := by
+  have hS := cardM_symm A hA x
+  have hAk : ∀ k : ℕ, (A ^ k)ᵀ = A ^ k := fun k => by rw [Matrix.transpose_pow, hA]
+  -- the invariant property
+  have step : ∀ e : Fin n → ℚ, (e x = 0 ∧ (∀ k : ℕ, e ⬝ᵥ (cardM A x ^ k).mulVec 1 = 0) ∧
+        ∀ k : ℕ, e ⬝ᵥ (cardM A x ^ k).mulVec (A.mulVec (ev x)) = 0) →
+      (A.mulVec e x = 0 ∧ (∀ k : ℕ, A.mulVec e ⬝ᵥ (cardM A x ^ k).mulVec 1 = 0) ∧
+        ∀ k : ℕ, A.mulVec e ⬝ᵥ (cardM A x ^ k).mulVec (A.mulVec (ev x)) = 0) := by
+    rintro e ⟨e0, e1, e3⟩
+    have hx : A.mulVec e x = 0 := by
+      have := e3 0
+      rw [pow_zero, Matrix.one_mulVec, ← adj_sym A hA, dot_ev] at this
+      exact this
+    have he : A.mulVec e = (cardM A x).mulVec e := by
+      ext v
+      by_cases hv : v = x
+      · rw [hv, hx, card_mulVec_hole]
+      · rw [card_mulVec_apply A x e v hv, e0, mul_zero, sub_zero]
+    refine ⟨hx, fun k => ?_, fun k => ?_⟩
+    · rw [he, adj_sym _ hS, Matrix.mulVec_mulVec, ← pow_succ']; exact e1 (k + 1)
+    · rw [he, adj_sym _ hS, Matrix.mulVec_mulVec, ← pow_succ']; exact e3 (k + 1)
+  have all : ∀ k : ℕ, ((A ^ k).mulVec d x = 0 ∧
+      (∀ j : ℕ, (A ^ k).mulVec d ⬝ᵥ (cardM A x ^ j).mulVec 1 = 0) ∧
+      ∀ j : ℕ, (A ^ k).mulVec d ⬝ᵥ (cardM A x ^ j).mulVec (A.mulVec (ev x)) = 0) := by
+    intro k
+    induction k with
+    | zero =>
+      rw [pow_zero, Matrix.one_mulVec]
+      refine ⟨?_, h1, h3⟩
+      have := h2 0
+      rw [pow_zero, Matrix.one_mulVec, dot_ev] at this
+      exact this
+    | succ k ih =>
+      rw [pow_succ', ← Matrix.mulVec_mulVec]
+      exact step _ ih
+  apply hJC
+  · intro k
+    rw [← adj_sym _ (hAk k)]
+    have := (all k).2.1 0
+    rw [pow_zero, Matrix.one_mulVec] at this
+    exact this
+  · intro k
+    rw [← adj_sym _ (hAk k), dot_ev]
+    exact (all k).1
+
+/-- STEP 1 (any orthogonal `T` fixing the hole; no symmetry of `T`, no irreducibility).
+The matrix `E = (pmI f) T` of a card map is a symmetric involution commuting with the card
+and fixing `1` and `e_x`. -/
+theorem card_involution (A T : Matrix (Fin n) (Fin n) ℚ) (x : Fin n) (f : Equiv.Perm (Fin n))
+    (hA : Aᵀ = A) (hT : Tᵀ * T = 1) (hT1 : T.mulVec 1 = 1) (hTx : T.mulVec (ev x) = ev x)
+    (hfx : f x = x)
+    (hcard : ∀ v w, v ≠ x → w ≠ x → (T * A * Tᵀ) (f v) (f w) = A v w) (hJC : JC A x) :
+    (cmat f T)ᵀ = cmat f T ∧ cmat f T * cmat f T = 1 ∧
+      cmat f T * cardM A x = cardM A x * cmat f T ∧ (cmat f T).mulVec 1 = 1 ∧
+      (cmat f T).mulVec (ev x) = ev x := by
+  have hT' : T * Tᵀ = 1 := mul_eq_one_comm.mp hT
+  have hfx' : ∀ u, f u = x ↔ u = x := fun u => by
+    constructor
+    · intro h; exact f.injective (h.trans hfx.symm)
+    · intro h; rw [h, hfx]
+  have col : ∀ u, T u x = if u = x then 1 else 0 := fun u => by
+    have := congrFun hTx u
+    rw [mulVec_ev, ev_apply] at this
+    exact this
+  have row : ∀ u, T x u = if u = x then 1 else 0 := fun u => by
+    have h : Tᵀ.mulVec (ev x) = ev x := by
+      conv_lhs => rw [← hTx]
+      rw [Matrix.mulVec_mulVec, hT, Matrix.one_mulVec]
+    have := congrFun h u
+    rw [mulVec_ev, ev_apply, Matrix.transpose_apply] at this
+    exact this
+  -- the card of `B = T A Tᵀ` is `T (card A) Tᵀ`
+  have conj : ∀ a b, (T * cardM A x * Tᵀ) a b
+      = if a = x ∨ b = x then 0 else (T * A * Tᵀ) a b := by
+    intro a b
+    simp only [Matrix.mul_apply, Matrix.transpose_apply]
+    by_cases ha : a = x
+    · rw [ite_eq_left_of_eq_true _ _ (eq_true (Or.inl ha)), ha]
+      apply Finset.sum_eq_zero
+      intro d _
+      have : ∑ c, T x c * cardM A x c d = 0 := by
+        apply Finset.sum_eq_zero
+        intro c _
+        by_cases hc : c = x
+        · simp [cardM, hc]
+        · simp [row, hc]
+      rw [this, zero_mul]
+    · by_cases hb : b = x
+      · rw [ite_eq_left_of_eq_true _ _ (eq_true (Or.inr hb)), hb]
+        apply Finset.sum_eq_zero
+        intro d _
+        by_cases hd : d = x
+        · have : ∑ c, T a c * cardM A x c d = 0 := by
+            apply Finset.sum_eq_zero
+            intro c _
+            simp [cardM, hd]
+          rw [this, zero_mul]
+        · simp [row, hd]
+      · simp only [ha, hb, or_self, ite_false]
+        apply Finset.sum_congr rfl
+        intro d _
+        by_cases hd : d = x
+        · subst hd; simp [col, hb]
+        · congr 1
+          apply Finset.sum_congr rfl
+          intro c _
+          by_cases hc : c = x
+          · subst hc; simp [col, ha]
+          · simp [cardM, hc, hd]
+  have hE : cmat f T * cardM A x * (cmat f T)ᵀ = cardM A x := by
+    ext u v
+    have e : cmat f T * cardM A x * (cmat f T)ᵀ = pmI f * (T * cardM A x * Tᵀ) * (pmI f)ᵀ := by
+      simp only [cmat, Matrix.transpose_mul, Matrix.mul_assoc]
+    rw [e, mul_pmIT, pmI_mul, conj]
+    by_cases h : u = x ∨ v = x
+    · simp [cardM, hfx', h]
+    · have h' : ¬ (f u = x ∨ f v = x) := by simpa [hfx'] using h
+      push Not at h
+      simp only [h', ite_false]
+      rw [hcard u v h.1 h.2]
+      simp [cardM, h.1, h.2]
+  have hEo : cmat f T * (cmat f T)ᵀ = 1 := by
+    simp only [cmat, Matrix.transpose_mul]
+    rw [Matrix.mul_assoc, ← Matrix.mul_assoc T, hT', Matrix.one_mul, pmI_orth]
+  have hEo' : (cmat f T)ᵀ * cmat f T = 1 := mul_eq_one_comm.mp hEo
+  have hcomm : cmat f T * cardM A x = cardM A x * cmat f T := by
+    calc cmat f T * cardM A x = cmat f T * cardM A x * ((cmat f T)ᵀ * cmat f T) := by
+          rw [hEo', Matrix.mul_one]
+      _ = cmat f T * cardM A x * (cmat f T)ᵀ * cmat f T := by rw [Matrix.mul_assoc _ _ (cmat f T)]
+      _ = cardM A x * cmat f T := by rw [hE]
+  have h1 : (cmat f T).mulVec 1 = 1 := by
+    ext u; rw [cmat_mulVec, hT1]; rfl
+  have hx : (cmat f T).mulVec (ev x) = ev x := by
+    ext u; rw [cmat_mulVec, hTx, ev_apply, ev_apply]; simp [hfx']
+  have hsym : (cmat f T)ᵀ = cmat f T :=
+    commutant_symm (cardM A x) (cmat f T) 1 (ev x) (A.mulVec (ev x)) (cardM_symm A hA x) hcomm hEo'
+      h1 hx (card_cyclic A x hA hJC)
+  exact ⟨hsym, by rw [← hEo, hsym], hcomm, h1, hx⟩
+
+/-- STEP 1, entrywise.  `T (f u) v = T (f v) u`; for symmetric `T = Q` this is `Q P Q = P⁻¹`. -/
+theorem card_symm (A T : Matrix (Fin n) (Fin n) ℚ) (x : Fin n) (f : Equiv.Perm (Fin n))
+    (hA : Aᵀ = A) (hT : Tᵀ * T = 1) (hT1 : T.mulVec 1 = 1) (hTx : T.mulVec (ev x) = ev x)
+    (hfx : f x = x)
+    (hcard : ∀ v w, v ≠ x → w ≠ x → (T * A * Tᵀ) (f v) (f w) = A v w) (hJC : JC A x)
+    (u v : Fin n) : T (f u) v = T (f v) u := by
+  have h := (card_involution A T x f hA hT hT1 hTx hfx hcard hJC).1
+  have := congrFun (congrFun h u) v
+  rw [Matrix.transpose_apply, cmat_apply, cmat_apply] at this
+  exact this.symm
+
+/-- STEPS 3-5 with swap pairs (pure).  `Q` a symmetric involution and `Q (f u) v = Q u (f v)`:
+a row of `Q` containing an entry `1` is a unit vector, the set `S` of such rows is kept by `f`,
+and on `S` the partner map `σ` satisfies `σ (f u) = f⁻¹ (σ u)`. -/
+theorem swap_structure (Q : Matrix (Fin n) (Fin n) ℚ) (f : Equiv.Perm (Fin n))
+    (hQs : Qᵀ = Q) (hQ2 : Q * Q = 1) (hinv : ∀ u v, Q (f u) v = Q u (f v)) :
+    (∀ u v, Q u v = 1 → (∀ w, w ≠ v → Q u w = 0) ∧ Q v u = 1 ∧ Q (f u) (f.symm v) = 1) ∧
+    (∀ u, (∃ v, Q (f u) v = 1) ↔ ∃ v, Q u v = 1) ∧
+    (∀ u, Q u u = 1 → Q (f u) (f.symm u) = 1 ∧ (f (f u) = u → Q (f u) (f u) = 1)) := by
+  have sym : ∀ u v, Q v u = Q u v := fun u v => congrFun (congrFun hQs u) v
+  have mv : ∀ u v, Q u v = 1 → Q (f u) (f.symm v) = 1 := by
+    intro u v h; rw [hinv, Equiv.apply_symm_apply]; exact h
+  refine ⟨fun u v h => ⟨?_, (sym u v).trans h, mv u v h⟩, fun u => ⟨?_, ?_⟩, fun u h => ⟨mv u u h, ?_⟩⟩
+  · intro w hw
+    have h1 : ∑ w, Q u w * Q u w = 1 := by
+      have := congrFun (congrFun hQ2 u) u
+      simp only [Matrix.mul_apply, Matrix.one_apply_eq] at this
+      rw [← this]
+      exact Finset.sum_congr rfl fun w _ => by rw [sym u w]
+    rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ v), h, mul_one] at h1
+    have h0 : ∑ w ∈ Finset.univ.erase v, Q u w * Q u w = 0 := by linarith
+    have := (Finset.sum_eq_zero_iff_of_nonneg fun w _ => mul_self_nonneg (Q u w)).mp h0 w
+      (Finset.mem_erase.mpr ⟨hw, Finset.mem_univ w⟩)
+    exact mul_self_eq_zero.mp this
+  · rintro ⟨v, h⟩; exact ⟨f v, by rw [← hinv]; exact h⟩
+  · rintro ⟨v, h⟩; exact ⟨f.symm v, mv u v h⟩
+  · intro h2
+    have := mv u u h
+    have e : f.symm u = f u := by rw [Equiv.symm_apply_eq]; exact h2.symm
+    rw [e] at this
+    exact this
+
+/-- A vector negated by `E` and orthogonal to the walk vectors is zero (`N_x ∩ U = 0`). -/
+lemma neg_space_zero (A E : Matrix (Fin n) (Fin n) ℚ) (x : Fin n) (hA : Aᵀ = A) (hEs : Eᵀ = E)
+    (hEc : E * cardM A x = cardM A x * E) (hE1 : E.mulVec 1 = 1) (hEx : E.mulVec (ev x) = ev x)
+    (hJC : JC A x) (d : Fin n → ℚ) (hd : E.mulVec d = -d)
+    (hw : ∀ k : ℕ, d ⬝ᵥ (A ^ k).mulVec 1 = 0) : d = 0 := by
+  have hS := cardM_symm A hA x
+  have hAk : ∀ k : ℕ, (A ^ k)ᵀ = A ^ k := fun k => by rw [Matrix.transpose_pow, hA]
+  -- a vector negated by `E` is orthogonal to every vector fixed by `E`
+  have orth : ∀ e y : Fin n → ℚ, E.mulVec e = -e → E.mulVec y = y → e ⬝ᵥ y = 0 := by
+    intro e y he hy
+    have h : E.mulVec e ⬝ᵥ y = e ⬝ᵥ E.mulVec y := adj_sym E hEs e y
+    rw [he, hy, neg_dotProduct] at h
+    linarith
+  have step : ∀ e : Fin n → ℚ, (E.mulVec e = -e ∧ ∀ k : ℕ, e ⬝ᵥ (A ^ k).mulVec 1 = 0) →
+      (E.mulVec (A.mulVec e) = -A.mulVec e ∧ ∀ k : ℕ, A.mulVec e ⬝ᵥ (A ^ k).mulVec 1 = 0) := by
+    rintro e ⟨he, hk⟩
+    have e0 : e x = 0 := by
+      have := orth e _ he hEx
+      rwa [dot_ev] at this
+    have hc1 : E.mulVec ((cardM A x).mulVec 1) = (cardM A x).mulVec 1 := by
+      rw [Matrix.mulVec_mulVec, hEc, ← Matrix.mulVec_mulVec, hE1]
+    have s1 : A.mulVec e ⬝ᵥ 1 = 0 := by
+      have := hk 1
+      rw [pow_one, ← adj_sym A hA] at this
+      exact this
+    have s2 : (cardM A x).mulVec e ⬝ᵥ 1 = 0 := by
+      rw [adj_sym _ hS]; exact orth e _ he hc1
+    have hx : A.mulVec e x = 0 := by
+      have t : A.mulVec e = (cardM A x).mulVec e + (A.mulVec e x) • ev x := by
+        have := A_split A x e
+        rw [e0] at this
+        simpa using this
+      have t2 := congrArg (fun y => y ⬝ᵥ (1 : Fin n → ℚ)) t
+      simp only [add_dotProduct, smul_dotProduct, s1, s2] at t2
+      have t3 : ev x ⬝ᵥ (1 : Fin n → ℚ) = 1 := by simp [ev]
+      rw [t3] at t2
+      simpa using t2.symm
+    have heq : A.mulVec e = (cardM A x).mulVec e := by
+      ext v
+      by_cases hv : v = x
+      · rw [hv, hx, card_mulVec_hole]
+      · rw [card_mulVec_apply A x e v hv, e0, mul_zero, sub_zero]
+    refine ⟨?_, fun k => ?_⟩
+    · rw [heq, Matrix.mulVec_mulVec, hEc, ← Matrix.mulVec_mulVec, he, Matrix.mulVec_neg]
+    · rw [adj_sym A hA, Matrix.mulVec_mulVec, ← pow_succ']; exact hk (k + 1)
+  have all : ∀ k : ℕ, (E.mulVec ((A ^ k).mulVec d) = -(A ^ k).mulVec d ∧
+      ∀ j : ℕ, (A ^ k).mulVec d ⬝ᵥ (A ^ j).mulVec 1 = 0) := by
+    intro k
+    induction k with
+    | zero => rw [pow_zero, Matrix.one_mulVec]; exact ⟨hd, hw⟩
+    | succ k ih => rw [pow_succ', ← Matrix.mulVec_mulVec]; exact step _ ih
+  apply hJC _ hw
+  intro k
+  rw [← adj_sym _ (hAk k)]
+  exact orth _ _ (all k).1 hEx
+
+/-- NEW (beyond steps 1-5): `Fix(P) ⊆ Fix(T)`.  A vector constant on the cycles of a card map is
+fixed by the orthogonal map, provided that map fixes every walk vector. -/
+theorem fix_subset (A T : Matrix (Fin n) (Fin n) ℚ) (x : Fin n) (f : Equiv.Perm (Fin n))
+    (hA : Aᵀ = A) (hT : Tᵀ * T = 1) (hTx : T.mulVec (ev x) = ev x) (hfx : f x = x)
+    (hTW : ∀ k : ℕ, T.mulVec ((A ^ k).mulVec 1) = (A ^ k).mulVec 1)
+    (hcard : ∀ v w, v ≠ x → w ≠ x → (T * A * Tᵀ) (f v) (f w) = A v w) (hJC : JC A x)
+    (z : Fin n → ℚ) (hz : ∀ u, z (f u) = z u) : T.mulVec z = z := by
+  have hT1 : T.mulVec 1 = 1 := by simpa using hTW 0
+  obtain ⟨hEs, hE2, hEc, hE1, hEx⟩ := card_involution A T x f hA hT hT1 hTx hfx hcard hJC
+  have hT' : T * Tᵀ = 1 := mul_eq_one_comm.mp hT
+  -- `E (Tᵀ z) = z`
+  have a1 : (cmat f T).mulVec (Tᵀ.mulVec z) = z := by
+    ext u
+    rw [cmat_mulVec, Matrix.mulVec_mulVec, hT', Matrix.one_mulVec, hz]
+  have a2 : (cmat f T).mulVec z = Tᵀ.mulVec z := by
+    conv_lhs => rw [← a1]
+    rw [Matrix.mulVec_mulVec, hE2, Matrix.one_mulVec]
+  have hd : (cmat f T).mulVec (z - Tᵀ.mulVec z) = -(z - Tᵀ.mulVec z) := by
+    rw [Matrix.mulVec_sub, a1, a2]; simp
+  have hw : ∀ k : ℕ, (z - Tᵀ.mulVec z) ⬝ᵥ (A ^ k).mulVec 1 = 0 := by
+    intro k
+    rw [sub_dotProduct, Matrix.mulVec_transpose, ← Matrix.dotProduct_mulVec, hTW k, sub_self]
+  have h0 := neg_space_zero A (cmat f T) x hA hEs hEc hE1 hEx hJC _ hd hw
+  have h1 : Tᵀ.mulVec z = z := (sub_eq_zero.mp h0).symm
+  conv_lhs => rw [← h1]
+  rw [Matrix.mulVec_mulVec, hT', Matrix.one_mulVec]
+
+/-- A card map has no fixed vertex that the orthogonal map moves. -/
+theorem fixed_vertex (A T : Matrix (Fin n) (Fin n) ℚ) (x : Fin n) (f : Equiv.Perm (Fin n))
+    (hA : Aᵀ = A) (hT : Tᵀ * T = 1) (hTx : T.mulVec (ev x) = ev x) (hfx : f x = x)
+    (hTW : ∀ k : ℕ, T.mulVec ((A ^ k).mulVec 1) = (A ^ k).mulVec 1)
+    (hcard : ∀ v w, v ≠ x → w ≠ x → (T * A * Tᵀ) (f v) (f w) = A v w) (hJC : JC A x)
+    (u : Fin n) (hu : f u = u) : T.mulVec (ev u) = ev u := by
+  apply fix_subset A T x f hA hT hTx hfx hTW hcard hJC
+  intro w
+  rw [ev_apply, ev_apply]
+  have : f w = u ↔ w = u := by
+    constructor
+    · intro h; exact f.injective (h.trans hu.symm)
+    · intro h; rw [h, hu]
+  simp [this]
+
+/-- If `E` also fixes the neighbourhood vector of the hole then `E = 1`. -/
+lemma E_eq_one (A E : Matrix (Fin n) (Fin n) ℚ) (x : Fin n) (hEs : Eᵀ = E)
+    (hEc : E * cardM A x = cardM A x * E) (hE1 : E.mulVec 1 = 1) (hEx : E.mulVec (ev x) = ev x)
+    (hJC : JC A x) (hn : E.mulVec (A.mulVec (ev x)) = A.mulVec (ev x)) : E = 1 := by
+  have step : ∀ w : Fin n → ℚ, E.mulVec w = w → E.mulVec (A.mulVec w) = A.mulVec w := by
+    intro w hw
+    conv_lhs => rw [A_split A x w]
+    rw [Matrix.mulVec_add, Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul, hn, hEx,
+      Matrix.mulVec_mulVec, hEc, ← Matrix.mulVec_mulVec, hw]
+    exact (A_split A x w).symm
+  have all : ∀ (w : Fin n → ℚ), E.mulVec w = w → ∀ k : ℕ,
+      E.mulVec ((A ^ k).mulVec w) = (A ^ k).mulVec w := by
+    intro w hw k
+    induction k with
+    | zero => rw [pow_zero, Matrix.one_mulVec]; exact hw
+    | succ k ih => rw [pow_succ', ← Matrix.mulVec_mulVec]; exact step _ ih
+  have key : ∀ y : Fin n → ℚ, E.mulVec y - y = 0 := by
+    intro y
+    apply hJC
+    · intro k
+      rw [sub_dotProduct, adj_sym E hEs, all 1 hE1 k, sub_self]
+    · intro k
+      rw [sub_dotProduct, adj_sym E hEs, all (ev x) hEx k, sub_self]
+  ext i j
+  have := congrFun (sub_eq_zero.mp (key (Pi.single j 1))) i
+  rw [Matrix.one_apply]
+  simpa [Pi.single_apply] using this
+
+/-- STEP 2.  A card map extends over the hole only if `T` is its permutation matrix. -/
+theorem extends_only_if_perm (A T : Matrix (Fin n) (Fin n) ℚ) (x : Fin n) (f : Equiv.Perm (Fin n))
+    (hA : Aᵀ = A) (hT : Tᵀ * T = 1) (hT1 : T.mulVec 1 = 1) (hTx : T.mulVec (ev x) = ev x)
+    (hfx : f x = x)
+    (hcard : ∀ v w, v ≠ x → w ≠ x → (T * A * Tᵀ) (f v) (f w) = A v w) (hJC : JC A x)
+    (hext : ∀ v, (T * A * Tᵀ) (f v) x = A v x) (u v : Fin n) :
+    T (f u) v = if u = v then 1 else 0 := by
+  obtain ⟨hEs, -, hEc, hE1, hEx⟩ := card_involution A T x f hA hT hT1 hTx hfx hcard hJC
+  have hTx' : Tᵀ.mulVec (ev x) = ev x := by
+    conv_lhs => rw [← hTx]
+    rw [Matrix.mulVec_mulVec, hT, Matrix.one_mulVec]
+  have hn : (cmat f T).mulVec (A.mulVec (ev x)) = A.mulVec (ev x) := by
+    ext w
+    rw [cmat_mulVec, mulVec_ev, ← hext w, ← mulVec_ev (T * A * Tᵀ) x (f w)]
+    rw [← Matrix.mulVec_mulVec, hTx', ← Matrix.mulVec_mulVec]
+  have h := E_eq_one A (cmat f T) x hEs hEc hE1 hEx hJC hn
+  have := congrFun (congrFun h u) v
+  rw [cmat_apply, Matrix.one_apply] at this
+  exact this
+
+/-- Chain rule: a vector fixed by `E` that vanishes at the hole has `A z` fixed by `E`. -/
+theorem fix_chain (A E : Matrix (Fin n) (Fin n) ℚ) (x : Fin n)
+    (hEc : E * cardM A x = cardM A x * E) (hEx : E.mulVec (ev x) = ev x)
+    (z : Fin n → ℚ) (hz : E.mulVec z = z) (hzx : z x = 0) : E.mulVec (A.mulVec z) = A.mulVec z := by
+  have h := A_split A x z
+  rw [hzx, zero_smul, add_zero] at h
+  conv_lhs => rw [h]
+  rw [Matrix.mulVec_add, Matrix.mulVec_smul, hEx, Matrix.mulVec_mulVec, hEc,
+    ← Matrix.mulVec_mulVec, hz]
+  exact h.symm
+
+/-- Closing rule (the general form of r90's weight step): if `z` and `A z` are fixed by `E` and
+`z` is non-zero at the hole, then `E = 1`. -/
+theorem close_of_fixed_pair (A E : Matrix (Fin n) (Fin n) ℚ) (x : Fin n)
+    (hEs : Eᵀ = E) (hEc : E * cardM A x = cardM A x * E) (hE1 : E.mulVec 1 = 1)
+    (hEx : E.mulVec (ev x) = ev x) (hJC : JC A x)
+    (z : Fin n → ℚ) (hz : E.mulVec z = z) (hAz : E.mulVec (A.mulVec z) = A.mulVec z)
+    (hzx : z x ≠ 0) : E = 1 := by
+  apply E_eq_one A E x hEs hEc hE1 hEx hJC
+  have h := A_split A x z
+  have h2 := hAz
+  conv_lhs at h2 => rw [h]
+  rw [Matrix.mulVec_add, Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul, hEx,
+    Matrix.mulVec_mulVec, hEc, ← Matrix.mulVec_mulVec, hz] at h2
+  conv_rhs at h2 => rw [h]
+  have h3 : z x • E.mulVec (A.mulVec (ev x)) = z x • A.mulVec (ev x) := by
+    have := add_right_cancel h2
+    exact add_left_cancel this
+  ext v
+  have := congrFun h3 v
+  simp only [Pi.smul_apply, smul_eq_mul] at this
+  exact mul_left_cancel₀ hzx this
+
+
+/-! ### Rigidity (audit E2): with a simple non-main module, isomorphisms are pinned -/
+
+/-- Walk-orthogonal vectors (the space `U`). -/
+def WO (A : Matrix (Fin n) (Fin n) ℚ) (d : Fin n → ℚ) : Prop :=
+  ∀ k : ℕ, d ⬝ᵥ (A ^ k).mulVec 1 = 0
+
+/-- The non-main module is simple (this is what irreducibility of the non-main polynomial gives):
+every non-zero walk-orthogonal vector generates all walk-orthogonal vectors. -/
+def SimpleU (A : Matrix (Fin n) (Fin n) ℚ) : Prop :=
+  ∀ d : Fin n → ℚ, WO A d → d ≠ 0 → ∀ e : Fin n → ℚ, WO A e →
+    (∀ k : ℕ, e ⬝ᵥ (A ^ k).mulVec d = 0) → e = 0
+
+lemma adjT (M : Matrix (Fin n) (Fin n) ℚ) (a b : Fin n → ℚ) :
+    M.mulVec a ⬝ᵥ b = a ⬝ᵥ Mᵀ.mulVec b := by
+  rw [Matrix.mulVec_transpose, dotProduct_comm, Matrix.dotProduct_mulVec, dotProduct_comm]
+
+/-- An orthogonal matrix that commutes with the symmetric `A` and fixes `1` fixes every walk
+vector and is `+1` or `-1` on the walk-orthogonal space, when that space is a simple module. -/
+theorem commutant_sign (A O : Matrix (Fin n) (Fin n) ℚ) (hA : Aᵀ = A) (hO : Oᵀ * O = 1)
+    (hc : O * A = A * O) (h1 : O.mulVec 1 = 1) (hS : SimpleU A) :
+    (∀ k : ℕ, O.mulVec ((A ^ k).mulVec 1) = (A ^ k).mulVec 1) ∧
+      ((∀ d, WO A d → O.mulVec d = d) ∨ (∀ d, WO A d → O.mulVec d = -d)) := by
+  have hO' : O * Oᵀ = 1 := mul_eq_one_comm.mp hO
+  have hc' : Oᵀ * A = A * Oᵀ := by
+    have := congrArg Matrix.transpose hc
+    rw [Matrix.transpose_mul, Matrix.transpose_mul, hA] at this
+    exact this.symm
+  have hk : ∀ k : ℕ, O * A ^ k = A ^ k * O := fun k => ((show Commute O A from hc).pow_right k).eq
+  have hk' : ∀ k : ℕ, Oᵀ * A ^ k = A ^ k * Oᵀ :=
+    fun k => ((show Commute Oᵀ A from hc').pow_right k).eq
+  have hAk : ∀ k : ℕ, (A ^ k)ᵀ = A ^ k := fun k => by rw [Matrix.transpose_pow, hA]
+  have h1' : Oᵀ.mulVec 1 = 1 := by
+    conv_lhs => rw [← h1]
+    rw [Matrix.mulVec_mulVec, hO, Matrix.one_mulVec]
+  have fixW : ∀ k : ℕ, O.mulVec ((A ^ k).mulVec 1) = (A ^ k).mulVec 1 := fun k => by
+    rw [Matrix.mulVec_mulVec, hk, ← Matrix.mulVec_mulVec, h1]
+  have fixW' : ∀ k : ℕ, Oᵀ.mulVec ((A ^ k).mulVec 1) = (A ^ k).mulVec 1 := fun k => by
+    rw [Matrix.mulVec_mulVec, hk', ← Matrix.mulVec_mulVec, h1']
+  have woO : ∀ d, WO A d → WO A (O.mulVec d) := fun d hd k => by
+    rw [adjT, fixW']; exact hd k
+  have woO' : ∀ d, WO A d → WO A (Oᵀ.mulVec d) := fun d hd k => by
+    rw [adjT, Matrix.transpose_transpose, fixW]; exact hd k
+  -- `O` is symmetric on walk-orthogonal vectors
+  have symU : ∀ d, WO A d → O.mulVec d = Oᵀ.mulVec d := by
+    intro d hd
+    by_cases h0 : d = 0
+    · rw [h0, Matrix.mulVec_zero, Matrix.mulVec_zero]
+    · have hy : WO A (O.mulVec d - Oᵀ.mulVec d) := fun k => by
+        rw [sub_dotProduct, woO d hd k, woO' d hd k, sub_self]
+      have := hS d hd h0 _ hy (fun k => by
+        rw [sub_dotProduct, adjT O, Matrix.mulVec_mulVec, hk', ← Matrix.mulVec_mulVec,
+          ← adj_sym _ (hAk k), dotProduct_comm, sub_self])
+      exact sub_eq_zero.mp this
+  refine ⟨fixW, ?_⟩
+  by_cases h : ∀ d, WO A d → O.mulVec d = d
+  · exact Or.inl h
+  · right
+    push Not at h
+    obtain ⟨d0, hd0, hne⟩ := h
+    have hm : WO A (d0 - O.mulVec d0) := fun k => by
+      rw [sub_dotProduct, hd0 k, woO d0 hd0 k, sub_self]
+    have hm0 : d0 - O.mulVec d0 ≠ 0 := fun h => hne (sub_eq_zero.mp h).symm
+    have hOO : O.mulVec (O.mulVec d0) = d0 := by
+      rw [symU d0 hd0, Matrix.mulVec_mulVec, hO', Matrix.one_mulVec]
+    have hmneg : O.mulVec (d0 - O.mulVec d0) = -(d0 - O.mulVec d0) := by
+      rw [Matrix.mulVec_sub, hOO]; simp
+    intro e he
+    have hp : WO A (e + O.mulVec e) := fun k => by
+      rw [add_dotProduct, he k, woO e he k, add_zero]
+    have hOe : O.mulVec (O.mulVec e) = e := by
+      rw [symU e he, Matrix.mulVec_mulVec, hO', Matrix.one_mulVec]
+    have hpfix : O.mulVec (e + O.mulVec e) = e + O.mulVec e := by
+      rw [Matrix.mulVec_add, hOe, add_comm]
+    have := hS _ hm hm0 _ hp (fun k => by
+      have t : (e + O.mulVec e) ⬝ᵥ (A ^ k).mulVec (d0 - O.mulVec d0)
+          = -((e + O.mulVec e) ⬝ᵥ (A ^ k).mulVec (d0 - O.mulVec d0)) := by
+        conv_lhs => rw [← hpfix]
+        rw [adjT O, Matrix.mulVec_mulVec, hk', ← Matrix.mulVec_mulVec, ← symU _ hm, hmneg,
+          Matrix.mulVec_neg, dotProduct_neg]
+      linarith)
+    exact eq_neg_of_add_eq_zero_right this
+
+/-- An orthogonal matrix fixing the walk vectors and the walk-orthogonal vectors is `1`. -/
+lemma orth_eq_one (A E : Matrix (Fin n) (Fin n) ℚ) (hE : Eᵀ * E = 1)
+    (hW : ∀ k : ℕ, E.mulVec ((A ^ k).mulVec 1) = (A ^ k).mulVec 1)
+    (hU : ∀ d, WO A d → E.mulVec d = d) : E = 1 := by
+  have hW' : ∀ k : ℕ, Eᵀ.mulVec ((A ^ k).mulVec 1) = (A ^ k).mulVec 1 := fun k => by
+    conv_lhs => rw [← hW k]
+    rw [Matrix.mulVec_mulVec, hE, Matrix.one_mulVec]
+  have iso : ∀ a b : Fin n → ℚ, E.mulVec a ⬝ᵥ E.mulVec b = a ⬝ᵥ b := fun a b => by
+    rw [adjT, Matrix.mulVec_mulVec, hE, Matrix.one_mulVec]
+  have key : ∀ y : Fin n → ℚ, E.mulVec y - y = 0 := by
+    intro y
+    have hd : WO A (E.mulVec y - y) := fun k => by
+      rw [sub_dotProduct, adjT, hW' k, sub_self]
+    have h2 : E.mulVec (E.mulVec y) = E.mulVec y + (E.mulVec y - y) := by
+      have := hU _ hd
+      rw [Matrix.mulVec_sub] at this
+      rw [← this]; abel
+    have h3 : E.mulVec y ⬝ᵥ y = y ⬝ᵥ y := by
+      have t := iso (E.mulVec y) y
+      rw [h2, add_dotProduct, sub_dotProduct, iso, dotProduct_comm y (E.mulVec y)] at t
+      linarith
+    apply dotProduct_self_eq_zero.mp
+    rw [sub_dotProduct, dotProduct_sub, dotProduct_sub, iso, h3, dotProduct_comm y (E.mulVec y), h3]
+    ring
+  ext i j
+  have := congrFun (sub_eq_zero.mp (key (Pi.single j 1))) i
+  rw [Matrix.one_apply]
+  simpa [Pi.single_apply] using this
+
+/-- E2.  With a simple non-main module, an isomorphism `g` from `A` to `B = T A Tᵀ` is `T` itself
+(`T` is the permutation matrix of `g`), or `T` followed by the walk reflection:
+`(T d) ∘ g = -d` on walk-orthogonal `d` and `w ∘ g = w` on walk vectors.  With `T = 1`: a
+non-trivial automorphism is the walk reflection. -/
+theorem iso_pinned (A T : Matrix (Fin n) (Fin n) ℚ) (g : Equiv.Perm (Fin n)) (hA : Aᵀ = A)
+    (hT : Tᵀ * T = 1) (hTW : ∀ k : ℕ, T.mulVec ((A ^ k).mulVec 1) = (A ^ k).mulVec 1)
+    (hS : SimpleU A) (hiso : ∀ u v, (T * A * Tᵀ) (g u) (g v) = A u v) :
+    (∀ u v, T (g u) v = if u = v then 1 else 0) ∨
+      ((∀ d, WO A d → ∀ u, T.mulVec d (g u) = -d u) ∧
+        ∀ (k : ℕ) (u : Fin n), (A ^ k).mulVec 1 (g u) = (A ^ k).mulVec 1 u) := by
+  have hT' : T * Tᵀ = 1 := mul_eq_one_comm.mp hT
+  have hT1 : T.mulVec 1 = 1 := by simpa using hTW 0
+  have hE : cmat g T * A * (cmat g T)ᵀ = A := by
+    ext u v
+    have e : cmat g T * A * (cmat g T)ᵀ = pmI g * (T * A * Tᵀ) * (pmI g)ᵀ := by
+      simp only [cmat, Matrix.transpose_mul, Matrix.mul_assoc]
+    rw [e, mul_pmIT, pmI_mul, hiso]
+  have hEo : cmat g T * (cmat g T)ᵀ = 1 := by
+    simp only [cmat, Matrix.transpose_mul]
+    rw [Matrix.mul_assoc, ← Matrix.mul_assoc T, hT', Matrix.one_mul, pmI_orth]
+  have hEo' : (cmat g T)ᵀ * cmat g T = 1 := mul_eq_one_comm.mp hEo
+  have hcomm : cmat g T * A = A * cmat g T := by
+    calc cmat g T * A = cmat g T * A * ((cmat g T)ᵀ * cmat g T) := by rw [hEo', Matrix.mul_one]
+      _ = cmat g T * A * (cmat g T)ᵀ * cmat g T := by rw [Matrix.mul_assoc _ _ (cmat g T)]
+      _ = A * cmat g T := by rw [hE]
+  have h1 : (cmat g T).mulVec 1 = 1 := by
+    ext u; rw [cmat_mulVec, hT1]; rfl
+  obtain ⟨hW, hU | hU⟩ := commutant_sign A (cmat g T) hA hEo' hcomm h1 hS
+  · left
+    intro u v
+    have h := orth_eq_one A (cmat g T) hEo' hW hU
+    have := congrFun (congrFun h u) v
+    rw [cmat_apply, Matrix.one_apply] at this
+    exact this
+  · right
+    refine ⟨fun d hd u => ?_, fun k u => ?_⟩
+    · have := congrFun (hU d hd) u
+      rw [cmat_mulVec] at this
+      exact this
+    · have := congrFun (hW k) u
+      rw [cmat_mulVec, hTW k] at this
+      exact this
+
+
+/-- Unit entries without symmetry of `T` (squarefree case, audit E1): from `T (f u) v = T (f v) u`
+alone, an entry `1` at `(a, b)` moves to `(f b, f⁻¹ a)`, and `f` carries the columns that contain
+an entry `1` onto the rows that contain one. -/
+theorem unit_structure (T : Matrix (Fin n) (Fin n) ℚ) (f : Equiv.Perm (Fin n))
+    (hinv : ∀ u v, T (f u) v = T (f v) u) :
+    (∀ a b, T a b = 1 → T (f b) (f.symm a) = 1) ∧
+      (∀ b, (∃ a, T a b = 1) ↔ ∃ c, T (f b) c = 1) := by
+  have mv : ∀ a b, T a b = 1 → T (f b) (f.symm a) = 1 := by
+    intro a b h
+    rw [hinv b (f.symm a), Equiv.apply_symm_apply]; exact h
+  refine ⟨mv, fun b => ⟨?_, ?_⟩⟩
+  · rintro ⟨a, h⟩; exact ⟨f.symm a, mv a b h⟩
+  · rintro ⟨c, h⟩; exact ⟨f c, by rw [← hinv]; exact h⟩
+
+/-- Commuting regime.  If the card map is an involution, it flips every vector of the `-1` space
+of the reflection: `z ∘ f = -z` whenever `Q z = -z`.  (Uses `fix_subset`.) -/
+theorem involution_flips (A Q : Matrix (Fin n) (Fin n) ℚ) (x : Fin n) (f : Equiv.Perm (Fin n))
+    (hA : Aᵀ = A) (hQs : Qᵀ = Q) (hQ2 : Q * Q = 1) (hQx : Q.mulVec (ev x) = ev x) (hfx : f x = x)
+    (hQW : ∀ k : ℕ, Q.mulVec ((A ^ k).mulVec 1) = (A ^ k).mulVec 1)
+    (hcard : ∀ v w, v ≠ x → w ≠ x → (Q * A * Q) (f v) (f w) = A v w) (hJC : JC A x)
+    (hinvol : ∀ u, f (f u) = u) (z : Fin n → ℚ) (hz : Q.mulVec z = -z) (u : Fin n) :
+    z (f u) = -z u := by
+  have hT : Qᵀ * Q = 1 := by rw [hQs, hQ2]
+  have hcard' : ∀ v w, v ≠ x → w ≠ x → (Q * A * Qᵀ) (f v) (f w) = A v w := by
+    rw [hQs]; exact hcard
+  have hQ1 : Q.mulVec 1 = 1 := by simpa using hQW 0
+  have sym : ∀ a b, Q b a = Q a b := fun a b => congrFun (congrFun hQs a) b
+  have hinv := card_symm A Q x f hA hT hQ1 hQx hfx hcard' hJC
+  have hp : ∀ w, z (f w) + z (f (f w)) = z w + z (f w) := by
+    intro w
+    rw [hinvol]
+    ring
+  have hQp : Q.mulVec (fun u => z u + z (f u)) = fun u => z u + z (f u) :=
+    fix_subset A Q x f hA hT hQx hfx hQW hcard' hJC (fun u => z u + z (f u)) hp
+  have hQzf : Q.mulVec (fun u => z (f u)) = fun u => -(z (f u)) := by
+    ext w
+    have h1 : Q.mulVec (fun u => z (f u)) w = Q.mulVec z (f w) := by
+      simp only [Matrix.mulVec, dotProduct]
+      rw [← Equiv.sum_comp f (fun v => Q (f w) v * z v)]
+      apply Finset.sum_congr rfl
+      intro v _
+      rw [hinv w (f v), hinvol, sym]
+    rw [h1, hz]; rfl
+  have e : (fun u => z u + z (f u)) = z + fun u => z (f u) := rfl
+  rw [e, Matrix.mulVec_add, hz, hQzf] at hQp
+  have := congrFun hQp u
+  simp only [Pi.add_apply, Pi.neg_apply] at this
+  linarith
+
+/-- Krylov closing rule (r90's weight step at any corank, any orthogonal map): if `z` is fixed by
+`E`, the vectors `A^j z` vanish at the hole for `j < m` but `A^m z` does not, and `A^(m+1) z` is a
+combination of `z, …, A^m z`, then `E = 1`. -/
+theorem krylov_close (A E : Matrix (Fin n) (Fin n) ℚ) (x : Fin n)
+    (hEs : Eᵀ = E) (hEc : E * cardM A x = cardM A x * E) (hE1 : E.mulVec 1 = 1)
+    (hEx : E.mulVec (ev x) = ev x) (hJC : JC A x) (z : Fin n → ℚ) (hz : E.mulVec z = z) (m : ℕ)
+    (h0 : ∀ j, j < m → (A ^ j).mulVec z x = 0) (hm : (A ^ m).mulVec z x ≠ 0) (c : ℕ → ℚ)
+    (hdep : (A ^ (m + 1)).mulVec z = ∑ j ∈ Finset.range (m + 1), c j • (A ^ j).mulVec z) :
+    E = 1 := by
+  have fixj : ∀ j, j ≤ m → E.mulVec ((A ^ j).mulVec z) = (A ^ j).mulVec z := by
+    intro j
+    induction j with
+    | zero => intro _; rw [pow_zero, Matrix.one_mulVec]; exact hz
+    | succ j ih =>
+      intro hj
+      rw [pow_succ', ← Matrix.mulVec_mulVec]
+      exact fix_chain A E x hEc hEx _ (ih (by omega)) (h0 j (by omega))
+  apply close_of_fixed_pair A E x hEs hEc hE1 hEx hJC ((A ^ m).mulVec z) (fixj m le_rfl) ?_ hm
+  have e : A.mulVec ((A ^ m).mulVec z) = (A ^ (m + 1)).mulVec z := by
+    rw [Matrix.mulVec_mulVec, ← pow_succ']
+  rw [e, hdep, Matrix.mulVec_sum]
+  apply Finset.sum_congr rfl
+  intro j hj
+  rw [Matrix.mulVec_smul, fixj j (by have := Finset.mem_range.mp hj; omega)]
+
+
+/-- NEXT OBLIGATION (statement only, a candidate `Prop`, not a theorem).  The r43 normal form is
+taken as hypothesis: commuting symmetric involutions `Q`, `Q'` with `Q Q'` the walk reflection,
+each vertex fixed by one of them, `A_K = Q A_G Q`, simple non-main module, a card map at every
+vertex.  Conclusion: `Q` or `Q'` is a permutation matrix (by `iso_pinned` this is `G ≅ K`). -/
+def ReflectCore : Prop :=
+  ∀ (n : ℕ) (G K : SimpleGraph (Fin n)) [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (Q Q' : Matrix (Fin n) (Fin n) ℚ),
+    Qᵀ = Q → Q * Q = 1 → Q'ᵀ = Q' → Q' * Q' = 1 → Q * Q' = Q' * Q →
+    (∀ k : ℕ, Q.mulVec ((G.adjMatrix ℚ ^ k).mulVec 1) = (G.adjMatrix ℚ ^ k).mulVec 1) →
+    (∀ k : ℕ, Q'.mulVec ((G.adjMatrix ℚ ^ k).mulVec 1) = (G.adjMatrix ℚ ^ k).mulVec 1) →
+    (∀ d, WO (G.adjMatrix ℚ) d → (Q * Q').mulVec d = -d) →
+    Q * G.adjMatrix ℚ * Q = K.adjMatrix ℚ →
+    SimpleU (G.adjMatrix ℚ) →
+    (∀ x, Q.mulVec (ev x) = ev x ∨ Q'.mulVec (ev x) = ev x) →
+    (∀ x, ∃ f : Equiv.Perm (Fin n), f x = x ∧
+      ∀ v w, v ≠ x → w ≠ x → (K.Adj (f v) (f w) ↔ G.Adj v w)) →
+    (∃ g : Equiv.Perm (Fin n), ∀ u v, Q (g u) v = if u = v then 1 else 0) ∨
+      (∃ g : Equiv.Perm (Fin n), ∀ u v, Q' (g u) v = if u = v then 1 else 0)
+
+end Recon.Scratch.R91A
+
+#print axioms Recon.Scratch.R91A.card_involution
+#print axioms Recon.Scratch.R91A.card_symm
+#print axioms Recon.Scratch.R91A.swap_structure
+#print axioms Recon.Scratch.R91A.fix_subset
+#print axioms Recon.Scratch.R91A.fixed_vertex
+#print axioms Recon.Scratch.R91A.extends_only_if_perm
+#print axioms Recon.Scratch.R91A.fix_chain
+#print axioms Recon.Scratch.R91A.close_of_fixed_pair
+#print axioms Recon.Scratch.R91A.commutant_sign
+#print axioms Recon.Scratch.R91A.iso_pinned
+#print axioms Recon.Scratch.R91A.unit_structure
+#print axioms Recon.Scratch.R91A.involution_flips
+#print axioms Recon.Scratch.R91A.krylov_close
