@@ -245,6 +245,6 @@ E-cyc. D-noH1 and E-noH1 stay parked until a new formal reduction is on the tabl
   card map on one side of a cut, at any walk corank. Holes on the two sides constrain disjoint parts of it, and no joint
   relation was found; `ReflectCore` is open. Reaches only the noH1 leaves, no member known (`notes/rounds/91.md`).
 
-- Round 92 (local compiles; one step proposed, none checked): weighted Kelly lemma for all graphs, patterns may carry walks of any length. It
+- Round 92 (step `kelly_weighted_counts`; the rest local compiles): weighted Kelly lemma for all graphs, patterns may carry walks of any length. It
   adds walk-weighted signed ties on the H1 leaves and excludes the Q-blind twin in a range [paper]; dense twists survive. Rutz's
   preprint (distinct walk sequences) passed two AI referees, unchecked. Open: `CR(L)`, `BR1` (`notes/rounds/92.md`).

@@ -23,15 +23,12 @@ noncomputable def ad (G : SimpleGraph V) (u v : V) : ℝ := if G.Adj u v then 1 
 noncomputable def xv (t : ℝ) (G : SimpleGraph V) : V → ℝ :=
   ((t • (1 : Matrix V V ℝ) - Matrix.of (ad G))⁻¹).mulVec (fun _ => 1)
 
-omit [Fintype V] in
 lemma ad_nonneg (G : SimpleGraph V) (u v : V) : 0 ≤ ad G u v := by
   unfold ad; split_ifs <;> norm_num
 
-omit [Fintype V] in
 lemma ad_le (G : SimpleGraph V) (u v : V) : ad G u v ≤ 1 := by
   unfold ad; split_ifs <;> norm_num
 
-omit [Fintype V] in
 lemma ad_symm (G : SimpleGraph V) (u v : V) : ad G u v = ad G v u := by
   simp only [ad, G.adj_comm]
 
@@ -143,7 +140,6 @@ def cons (φ : W → V) (i : V) : Option W → V := fun o => o.elim i φ
 noncomputable def att (G : SimpleGraph V) (φ : W → V) (i : V) : Finset W :=
   Finset.univ.filter (fun a => G.Adj (φ a) i)
 
-omit [Fintype V] in
 lemma isInd_cons (F : SimpleGraph W) (G : SimpleGraph V) (J : Finset W) (φ : W → V) (i : V) :
     IsInd (ext F J) G (cons φ i) ↔ IsInd F G φ ∧ i ∉ Set.range φ ∧ J = att G φ i := by
   constructor
@@ -273,7 +269,6 @@ lemma gamma (F : SimpleGraph W) (G : SimpleGraph V) {t : ℝ} (ht : (Fintype.car
   rw [Finset.sum_congr rfl fun i _ => h3 i, Finset.sum_add_distrib]
   ring
 
-omit [Fintype V] in
 lemma prod_cons (x : V → ℝ) (φ : W → V) (i : V) (e : Option W → ℕ) :
     ∏ o, x (cons φ i o) ^ e o = x i ^ e none * ∏ a, x (φ a) ^ e (some a) := by
   rw [Fintype.prod_option]; rfl

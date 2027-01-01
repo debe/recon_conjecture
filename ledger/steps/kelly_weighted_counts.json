@@ -7,12 +7,12 @@
   "statement_imports": [],
   "statement_file": "lean/Recon/Statements/S_kelly_weighted_counts.lean",
   "statement_sha256": "1b09fef82c2ce397f44ed7181869f108c1f353cb7ee9c2f02b4429a72db7d7d7",
-  "status": "proposed",
+  "status": "checked",
   "author": "debe/r92-wk",
   "created": "2027-01-01T13:41:04+00:00",
   "parent": null,
   "is_root": true,
-  "human_approved": false,
+  "human_approved": true,
   "fidelity": [
     {
       "reviewer": "debe/fid-a",
@@ -34,7 +34,22 @@
   "negated_twin": "kelly_weighted_counts_neg",
   "dead_ends": [],
   "sketches": [],
-  "checked": null,
+  "checked": {
+    "file": "lean/Recon/Checked/L_kelly_weighted_counts.lean",
+    "sha256": "852df4641ca687c12df3f85bf13630d499abbadc3b786f1fc5cb41e4cd022559",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "at": "2027-01-01T14:58:53+00:00",
+    "by": "debe/r92-wk",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
   "refuted": null,
-  "priority": 50
+  "priority": 50,
+  "human_approved_sha256": "1b09fef82c2ce397f44ed7181869f108c1f353cb7ee9c2f02b4429a72db7d7d7",
+  "approved_by": "debe",
+  "frozen_at": "2027-01-01T14:58:23+00:00"
 }

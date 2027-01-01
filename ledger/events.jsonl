@@ -650,3 +650,7 @@
 {"ts": "2027-01-01T13:41:04+00:00", "kind": "proposed", "step": "kelly_weighted_counts", "actor": "debe/r92-wk", "title": "Kelly's lemma with walk weights from the full graph"}
 {"ts": "2027-01-01T13:41:56+00:00", "kind": "fidelity", "step": "kelly_weighted_counts", "actor": "debe/fid-a", "verdict": "pass"}
 {"ts": "2027-01-01T13:42:34+00:00", "kind": "fidelity", "step": "kelly_weighted_counts", "actor": "debe/fid-b", "verdict": "pass"}
+{"ts": "2027-01-01T14:58:19+00:00", "kind": "approved", "step": "kelly_weighted_counts", "actor": "debe/human"}
+{"ts": "2027-01-01T14:58:23+00:00", "kind": "frozen", "step": "kelly_weighted_counts", "actor": "debe/desk"}
+{"ts": "2027-01-01T14:58:53+00:00", "kind": "verdict", "step": "kelly_weighted_counts", "actor": "debe/r92-wk", "target": "kelly_weighted_counts", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_kelly_weighted_counts.lean"}
+{"ts": "2027-01-01T14:58:53+00:00", "kind": "checked", "step": "kelly_weighted_counts", "actor": "debe/r92-wk", "file": "lean/Recon/Checked/L_kelly_weighted_counts.lean"}
