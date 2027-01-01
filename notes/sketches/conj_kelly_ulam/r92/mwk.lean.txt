@@ -1,0 +1,333 @@
+import Mathlib
+import Recon.Basic
+
+/-!
+Round 92, multi-parameter weighted Kelly (MWK): two formal anchors.
+
+* `card_colour_extends`: an isomorphism of cards that preserves the walk values of the full graphs
+  extends to an isomorphism of the graphs. So every datum that names the walk values on a card
+  (position-fixed counts of order n - 1) restates reconstruction.
+* `rec_multi`: the descent identity with arbitrary weights on the pattern. The new vertex always
+  carries the walk value at the parameter of the identity; nothing else is available.
+
+The block from `IsInd` to `sum_split` is copied from `Recon/Scratch/r92_wkelly/WKelly.lean`.
+Scratch file: local compile only, nothing here is checked.
+-/
+
+namespace Recon.Checked.L_r92_mwk
+
+open SimpleGraph Classical
+
+variable {V W : Type} [Fintype V] [Fintype W]
+
+/-- Real adjacency entries. -/
+noncomputable def ad (G : SimpleGraph V) (u v : V) : ℝ := if G.Adj u v then 1 else 0
+
+omit [Fintype V] in
+lemma ad_symm (G : SimpleGraph V) (u v : V) : ad G u v = ad G v u := by
+  simp only [ad, G.adj_comm]
+
+/-- `x` solves the walk equation `(t I - A) x = 1`. -/
+def WalkSol (t : ℝ) (G : SimpleGraph V) (x : V → ℝ) : Prop :=
+  ∀ i, t * x i = 1 + ∑ j, ad G i j * x j
+
+/-- Walk-coloured cards reconstruct. `θ` is an isomorphism `G - v → K - θ v` and carries the walk
+values of `G` to those of `K` (at one parameter `t`, with `x v ≠ 0`). Then `θ` is an isomorphism
+`G → K`. Only the row of the walk equation at each `i ≠ v` is used. -/
+theorem card_colour_extends (G K : SimpleGraph V) (t : ℝ) (x y : V → ℝ)
+    (hx : WalkSol t G x) (hy : WalkSol t K y) (θ : V ≃ V) (v : V)
+    (hcard : ∀ i j, i ≠ v → j ≠ v → (K.Adj (θ i) (θ j) ↔ G.Adj i j))
+    (hcol : ∀ i, y (θ i) = x i) (hv : x v ≠ 0) :
+    ∀ i j, K.Adj (θ i) (θ j) ↔ G.Adj i j := by
+  have key : ∀ i, i ≠ v → (K.Adj (θ i) (θ v) ↔ G.Adj i v) := by
+    intro i hi
+    have h1 := hx i
+    have h2 := hy (θ i)
+    rw [hcol i] at h2
+    have h3 : ∑ j, ad K (θ i) j * y j = ∑ j, ad K (θ i) (θ j) * x j := by
+      rw [← Equiv.sum_comp θ]
+      exact Finset.sum_congr rfl fun j _ => by rw [hcol j]
+    rw [h3] at h2
+    have h4 : ∑ j, (ad K (θ i) (θ j) - ad G i j) * x j = 0 := by
+      simp_rw [sub_mul]
+      rw [Finset.sum_sub_distrib]
+      linarith
+    rw [Finset.sum_eq_single v] at h4
+    · have h5 : ad K (θ i) (θ v) = ad G i v := by
+        rcases mul_eq_zero.mp h4 with h | h
+        · linarith
+        · exact absurd h hv
+      unfold ad at h5
+      by_cases a : K.Adj (θ i) (θ v) <;> by_cases b : G.Adj i v <;> simp_all
+    · intro j _ hj
+      have : ad K (θ i) (θ j) = ad G i j := by
+        unfold ad
+        simp only [hcard i j hi hj]
+      rw [this, sub_self, zero_mul]
+    · simp
+  intro i j
+  by_cases hi : i = v
+  · by_cases hj : j = v
+    · subst hi; subst hj; simp
+    · subst hi
+      rw [K.adj_comm, G.adj_comm]
+      exact key j hj
+  · by_cases hj : j = v
+    · subst hj; exact key i hi
+    · exact hcard i j hi hj
+
+/-! Induced embeddings as functions -/
+
+
+/-- `φ` is an induced embedding of `F` in `G`. -/
+def IsInd (F : SimpleGraph W) (G : SimpleGraph V) (φ : W → V) : Prop :=
+  Function.Injective φ ∧ ∀ a b, G.Adj (φ a) (φ b) ↔ F.Adj a b
+
+/-- Sum of `f` over the induced embeddings of `F` in `G`. -/
+noncomputable def indSum {R : Type*} [AddCommMonoid R] (F : SimpleGraph W) (G : SimpleGraph V)
+    (f : (W → V) → R) : R :=
+  ∑ φ : W → V, if IsInd F G φ then f φ else 0
+
+/-- Weighted count with weights `x` and exponents `e`. -/
+noncomputable def wt (F : SimpleGraph W) (G : SimpleGraph V) (x : V → ℝ) (e : W → ℕ) : ℝ :=
+  indSum F G fun φ => ∏ a, x (φ a) ^ e a
+
+/-- `F` with a new vertex adjacent to exactly `J`. -/
+def ext (F : SimpleGraph W) (J : Finset W) : SimpleGraph (Option W) where
+  Adj p q := match p, q with
+    | some a, some b => F.Adj a b
+    | some a, none => a ∈ J
+    | none, some b => b ∈ J
+    | none, none => False
+  symm := ⟨fun p q h => by
+    rcases p with _ | p <;> rcases q with _ | q
+    · exact h
+    · exact h
+    · exact h
+    · exact (F.adj_comm _ _).mp h⟩
+  loopless := ⟨fun p h => by
+    rcases p with _ | p
+    · exact h
+    · exact F.irrefl h⟩
+
+/-- Extension of a map by the image of the new vertex. -/
+def cons (φ : W → V) (i : V) : Option W → V := fun o => o.elim i φ
+
+/-- Attachment set of an outside vertex. -/
+noncomputable def att (G : SimpleGraph V) (φ : W → V) (i : V) : Finset W :=
+  Finset.univ.filter (fun a => G.Adj (φ a) i)
+
+omit [Fintype V] in
+lemma isInd_cons (F : SimpleGraph W) (G : SimpleGraph V) (J : Finset W) (φ : W → V) (i : V) :
+    IsInd (ext F J) G (cons φ i) ↔ IsInd F G φ ∧ i ∉ Set.range φ ∧ J = att G φ i := by
+  constructor
+  · rintro ⟨h1, h2⟩
+    refine ⟨⟨fun a b hab => ?_, fun a b => h2 (some a) (some b)⟩, ?_, ?_⟩
+    · exact Option.some_injective _ (h1 (a₁ := some a) (a₂ := some b) hab)
+    · rintro ⟨a, ha⟩
+      have := h1 (a₁ := some a) (a₂ := none) ha
+      cases this
+    · ext a
+      rw [att, Finset.mem_filter]
+      have := h2 (some a) none
+      exact ⟨fun h => ⟨Finset.mem_univ _, this.mpr h⟩, fun h => this.mp h.2⟩
+  · rintro ⟨⟨h1, h2⟩, h3, rfl⟩
+    constructor
+    · intro p q hpq
+      rcases p with _ | p <;> rcases q with _ | q
+      · rfl
+      · exact absurd ⟨q, hpq.symm⟩ h3
+      · exact absurd ⟨p, hpq⟩ h3
+      · exact congrArg some (h1 hpq)
+    · intro p q
+      have hm : ∀ a, a ∈ att G φ i ↔ G.Adj (φ a) i := fun a => by simp [att]
+      rcases p with _ | p <;> rcases q with _ | q
+      · exact ⟨fun h => (G.irrefl h).elim, fun h => h.elim⟩
+      · exact (G.adj_comm _ _).trans (hm q).symm
+      · exact (hm p).symm
+      · exact h2 p q
+
+lemma sum_cons {R : Type*} [AddCommMonoid R] [DecidableEq (Option W)] (f : (Option W → V) → R) :
+    ∑ ψ, f ψ = ∑ φ : W → V, ∑ i : V, f (cons φ i) := by
+  rw [← Fintype.sum_prod_type']
+  refine Fintype.sum_equiv ((Equiv.piOptionEquivProd (β := fun _ => V)).trans
+    (Equiv.prodComm _ _)) _ _ fun ψ => ?_
+  congr 1
+  funext o
+  rcases o with _ | a <;> rfl
+
+/-- Summing over all one-vertex extensions is summing over outside vertices. -/
+lemma sum_ext {R : Type*} [CommSemiring R] (F : SimpleGraph W) (G : SimpleGraph V)
+    (c : Finset W → R) (f : (Option W → V) → R) :
+    ∑ J : Finset W, c J * indSum (ext F J) G f
+      = indSum F G fun φ =>
+          ∑ i : V, (if i ∉ Set.range φ then c (att G φ i) * f (cons φ i) else 0) := by
+  unfold indSum
+  simp_rw [sum_cons, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun φ _ => ?_
+  rw [Finset.sum_comm]
+  by_cases h : IsInd F G φ
+  · rw [ite_eq_left h]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    by_cases hi : i ∉ Set.range φ
+    · rw [ite_eq_left hi, Finset.sum_eq_single (att G φ i)]
+      · rw [ite_eq_left ((isInd_cons F G _ φ i).mpr ⟨h, hi, rfl⟩)]
+      · intro J _ hJ
+        rw [ite_eq_right (fun h' => hJ ((isInd_cons F G _ φ i).mp h').2.2), mul_zero]
+      · simp
+    · rw [ite_eq_right hi]
+      refine Finset.sum_eq_zero fun J _ => ?_
+      rw [ite_eq_right (fun h' => hi ((isInd_cons F G _ φ i).mp h').2.1), mul_zero]
+  · rw [ite_eq_right h]
+    refine Finset.sum_eq_zero fun i _ => Finset.sum_eq_zero fun J _ => ?_
+    rw [ite_eq_right (fun h' => h ((isInd_cons F G _ φ i).mp h').1), mul_zero]
+
+/-- Split a sum over `V` along the image of an injection. -/
+lemma sum_split {R : Type*} [AddCommMonoid R] {φ : W → V} (hφ : Function.Injective φ)
+    (f : V → R) :
+    ∑ i, f i = ∑ a, f (φ a) + ∑ i, if i ∉ Set.range φ then f i else 0 := by
+  rw [← Finset.sum_filter, ← Finset.sum_image (f := f) (g := φ) (fun a _ b _ h => hφ h),
+    ← Finset.sum_filter_add_sum_filter_not Finset.univ (fun i => i ∈ Set.range φ)]
+  congr 2
+  ext i
+  simp
+
+
+/-- The walk equation at an image vertex, split into pattern and outside. -/
+lemma walk_at (F : SimpleGraph W) (G : SimpleGraph V) {s : ℝ} {x : V → ℝ} (hx : WalkSol s G x)
+    {φ : W → V} (h : IsInd F G φ) (a : W) :
+    s * x (φ a) = 1 + ∑ b, ad F a b * x (φ b)
+      + ∑ i, if i ∉ Set.range φ then ad G (φ a) i * x i else 0 := by
+  rw [hx (φ a), sum_split h.1, add_assoc]
+  congr 3
+  funext b
+  simp only [ad, h.2 a b]
+
+/-- Total walk value outside the pattern, for one embedding. -/
+lemma gamma (F : SimpleGraph W) (G : SimpleGraph V) {s : ℝ} {x : V → ℝ} {xF : W → ℝ}
+    (hx : WalkSol s G x) (hF : WalkSol s F xF) {φ : W → V} (h : IsInd F G φ) :
+    ∑ i, x i - ∑ a, xF a
+      = ∑ i, if i ∉ Set.range φ then (1 + ∑ a ∈ att G φ i, xF a) * x i else 0 := by
+  have h1 : ∑ a, x (φ a) = ∑ a, xF a
+      + ∑ a, xF a * ∑ i, (if i ∉ Set.range φ then ad G (φ a) i * x i else 0) := by
+    have e1 : ∑ a, xF a * (s * x (φ a)) = ∑ a, xF a
+        + ∑ a, ∑ b, xF a * (ad F a b * x (φ b))
+        + ∑ a, xF a * ∑ i, (if i ∉ Set.range φ then ad G (φ a) i * x i else 0) := by
+      rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun a _ => ?_
+      rw [walk_at F G hx h, mul_add, mul_add, mul_one, Finset.mul_sum]
+    have e2 : ∑ a, xF a * (s * x (φ a)) = ∑ a, x (φ a)
+        + ∑ a, ∑ b, xF a * (ad F a b * x (φ b)) := by
+      rw [Finset.sum_comm, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun a _ => ?_
+      have := hF a
+      calc xF a * (s * x (φ a)) = (s * xF a) * x (φ a) := by ring
+        _ = _ := by
+          rw [this, add_mul, one_mul, Finset.sum_mul]
+          congr 1
+          refine Finset.sum_congr rfl fun b _ => ?_
+          rw [ad_symm F a b]; ring
+    linarith
+  rw [sum_split h.1 x, h1]
+  have h2 : ∑ a, xF a * ∑ i, (if i ∉ Set.range φ then ad G (φ a) i * x i else 0)
+      = ∑ i, if i ∉ Set.range φ then (∑ a ∈ att G φ i, xF a) * x i else 0 := by
+    simp_rw [Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    by_cases hi : i ∉ Set.range φ
+    · simp only [ite_eq_left hi, att, Finset.sum_filter, Finset.sum_mul, ad]
+      refine Finset.sum_congr rfl fun a _ => ?_
+      split_ifs <;> ring
+    · simp only [ite_eq_right hi, mul_zero, Finset.sum_const_zero]
+  rw [h2]
+  have h3 : ∀ i, (if i ∉ Set.range φ then (1 + ∑ a ∈ att G φ i, xF a) * x i else 0)
+      = (if i ∉ Set.range φ then x i else 0)
+        + (if i ∉ Set.range φ then (∑ a ∈ att G φ i, xF a) * x i else 0) := by
+    intro i; split_ifs <;> ring
+  rw [Finset.sum_congr rfl fun i _ => h3 i, Finset.sum_add_distrib]
+  ring
+
+/-- Multi-parameter descent. `f` is any weight of the embedding of `F` (for instance a product of
+arbitrary vertex functions, one per pattern vertex, or walk values at other parameters). The
+identity at parameter `s` puts the walk value `x` (at `s`) on the new vertex. -/
+theorem rec_multi (F : SimpleGraph W) (G : SimpleGraph V) {s : ℝ} {x : V → ℝ} {xF : W → ℝ}
+    (hx : WalkSol s G x) (hF : WalkSol s F xF) (f : (W → V) → ℝ) :
+    (∑ i, x i - ∑ a, xF a) * indSum F G f
+      = ∑ J : Finset W, (1 + ∑ a ∈ J, xF a)
+          * indSum (ext F J) G (fun ψ => x (ψ none) * f (fun a => ψ (some a))) := by
+  rw [sum_ext F G (fun J => 1 + ∑ a ∈ J, xF a)]
+  unfold indSum
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun φ _ => ?_
+  by_cases h : IsInd F G φ
+  · rw [ite_eq_left h, ite_eq_left h, gamma F G hx hF h, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    by_cases hi : i ∉ Set.range φ
+    · rw [ite_eq_left hi, ite_eq_left hi]
+      show _ = (1 + ∑ a ∈ att G φ i, xF a) * (x i * f φ)
+      ring
+    · rw [ite_eq_right hi, ite_eq_right hi, zero_mul]
+  · rw [ite_eq_right h, ite_eq_right h, mul_zero]
+
+/-! Naming: words with indicator letters read off single closed walks -/
+
+section naming
+
+variable {I : Type} [Fintype I] [DecidableEq I]
+
+/-- Weight of the walk `a, j₁, …, j_k, b` in `B`. -/
+def chain (B : Matrix I I ℚ) : I → List I → I → ℚ
+  | a, [], b => B a b
+  | a, j :: js, b => B a j * chain B j js b
+
+/-- The indicator letter of `a`. -/
+def ind (a : I) : Matrix I I ℚ := Matrix.diagonal (Pi.single a 1)
+
+lemma named_entry (B : Matrix I I ℚ) (js : List I) (a i b : I) :
+    (ind a * B * (js.map fun j => ind j * B).prod) i b
+      = if i = a then chain B a js b else 0 := by
+  induction js generalizing a i with
+  | nil =>
+    simp only [List.map_nil, List.prod_nil, mul_one, ind, Matrix.diagonal_mul, chain,
+      Pi.single_apply]
+    split_ifs with h
+    · subst h; simp
+    · simp
+  | cons j js ih =>
+    rw [List.map_cons, List.prod_cons, Matrix.mul_apply]
+    simp_rw [ih j]
+    simp only [ind, Matrix.diagonal_mul, Pi.single_apply, chain, mul_ite, mul_zero,
+      Finset.sum_ite_eq', Finset.mem_univ, ite_true]
+    split_ifs with h
+    · subst h; simp
+    · simp
+
+/-- A word whose letters are indicators has the weight of one closed walk as its trace. -/
+theorem named_trace (B : Matrix I I ℚ) (a : I) (js : List I) :
+    Matrix.trace (ind a * B * (js.map fun j => ind j * B).prod) = chain B a js a := by
+  rw [Matrix.trace]
+  simp only [Matrix.diag_apply, named_entry]
+  simp
+
+/-- If two matrices have equal traces on all words with arbitrary diagonal letters (the cycle case
+of MWK after extension by linearity, when the letters span all functions), then every closed walk
+has the same weight in both. For signed matrices this says the two signings differ by a cut. -/
+theorem closed_walks_of_words (B B' : Matrix I I ℚ)
+    (h : ∀ hs : List (I → ℚ), Matrix.trace ((hs.map fun f => Matrix.diagonal f * B').prod)
+      = Matrix.trace ((hs.map fun f => Matrix.diagonal f * B).prod)) :
+    ∀ a js, chain B' a js a = chain B a js a := by
+  intro a js
+  have := h ((a :: js).map fun j => Pi.single j 1)
+  simp only [List.map_cons, List.map_map, List.prod_cons] at this
+  rw [← named_trace B' a js, ← named_trace B a js]
+  simpa [ind, Function.comp_def] using this
+
+end naming
+
+end Recon.Checked.L_r92_mwk
+
+#print axioms Recon.Checked.L_r92_mwk.card_colour_extends
+#print axioms Recon.Checked.L_r92_mwk.rec_multi
+#print axioms Recon.Checked.L_r92_mwk.named_trace
+#print axioms Recon.Checked.L_r92_mwk.closed_walks_of_words
