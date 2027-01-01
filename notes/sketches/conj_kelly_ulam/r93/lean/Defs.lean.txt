@@ -1,0 +1,548 @@
+import Mathlib
+import Recon.Basic
+import Recon.Checked.L_kelly_weighted_counts
+
+/-!
+Round 93, shared definitions for the formalization of Rutz's theorem (zenodo 25721868, UNVERIFIED
+preprint): graphs on at least 14 vertices with pairwise distinct walk sequences.
+
+Setting. The ambient field is `Hyperreal` (real closed by transfer, non-archimedean) and the
+parameter `t` of the preprint is the infinite element `Hyperreal.omega`. Identities valid for all
+real `t > n` transfer to `omega` through `seqHom`. Scalars of the preprint that are rational
+functions of `t` live in the subfield `ratSub`, where every nonzero element has an exact integer
+order in `1 / omega`. Nothing here is checked; this file only has to compile without placeholders.
+
+Names are chosen not to clash with `Recon.Checked.L_kelly_weighted_counts`.
+-/
+
+namespace Recon.R93
+
+open Classical Filter
+
+/-! ### Sequences and transfer -/
+
+/-- Real sequences to hyperreals, as a ring homomorphism (`Hyperreal.ofSeq`). -/
+noncomputable def seqHom : (ℕ → ℝ) →+* Hyperreal :=
+  Filter.Germ.coeRingHom (hyperfilter ℕ : Filter ℕ)
+
+lemma seqHom_apply (f : ℕ → ℝ) : seqHom f = Hyperreal.ofSeq f := rfl
+
+/-- Transfer of an equation that holds for all large indices. -/
+lemma seqHom_congr {f g : ℕ → ℝ} (N : ℕ) (h : ∀ k : ℕ, N < k → f k = g k) :
+    seqHom f = seqHom g := by
+  refine Filter.Germ.coe_eq.mpr (Nat.hyperfilter_le_atTop ?_)
+  filter_upwards [Filter.eventually_gt_atTop N] with k hk using h k hk
+
+/-- Transfer of a strict inequality that holds for all large indices. -/
+lemma seqHom_lt {f g : ℕ → ℝ} (N : ℕ) (h : ∀ k : ℕ, N < k → f k < g k) :
+    seqHom f < seqHom g := by
+  refine Hyperreal.ofSeq_lt_ofSeq.mpr (Nat.hyperfilter_le_atTop ?_)
+  filter_upwards [Filter.eventually_gt_atTop N] with k hk using h k hk
+
+lemma seqHom_const (c : ℝ) : seqHom (fun _ => c) = (c : Hyperreal) := rfl
+
+lemma seqHom_natCast : seqHom (fun k => (k : ℝ)) = Hyperreal.omega := rfl
+
+/-- Every family of hyperreals is represented by a sequence of real families. -/
+lemma exists_seq_rep {ι : Type*} (v : ι → Hyperreal) :
+    ∃ f : ℕ → ι → ℝ, ∀ i, v i = seqHom (fun k => f k i) := by
+  choose g hg using fun i => Hyperreal.ofSeq_surjective (v i)
+  exact ⟨fun k i => g i k, fun i => (hg i).symm⟩
+
+/-- An equation between hyperreals holds at almost every index of any representatives. -/
+lemma seqHom_eq_iff {f g : ℕ → ℝ} :
+    seqHom f = seqHom g ↔ ∀ᶠ k in (hyperfilter ℕ : Filter ℕ), f k = g k :=
+  Filter.Germ.coe_eq
+
+lemma seqHom_lt_iff {f g : ℕ → ℝ} :
+    seqHom f < seqHom g ↔ ∀ᶠ k in (hyperfilter ℕ : Filter ℕ), f k < g k :=
+  Hyperreal.ofSeq_lt_ofSeq
+
+/-! ### Walk vectors over an ordered field -/
+
+/-- Adjacency entries in a ring. -/
+noncomputable def aE (R : Type*) [Zero R] [One R] {V : Type} (G : SimpleGraph V) (i j : V) : R :=
+  if G.Adj i j then 1 else 0
+
+lemma aE_nonneg {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {V : Type}
+    (G : SimpleGraph V) (i j : V) : 0 ≤ aE K G i j := by
+  unfold aE; split_ifs <;> simp
+
+lemma aE_le_one {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K] {V : Type}
+    (G : SimpleGraph V) (i j : V) : aE K G i j ≤ 1 := by
+  unfold aE; split_ifs <;> simp
+
+lemma aE_intCast {K : Type*} [Field K] {V : Type} (G : SimpleGraph V) (i j : V) :
+    ((aE ℤ G i j : ℤ) : K) = aE K G i j := by
+  unfold aE; split_ifs <;> simp
+
+section Walk
+
+variable {V : Type} [Fintype V]
+
+/-- Integer walk counts: `wc G k v` is the number of walks of length `k` from `v`. -/
+noncomputable def wc (G : SimpleGraph V) : ℕ → V → ℤ
+  | 0 => fun _ => 1
+  | (k + 1) => fun i => ∑ j, aE ℤ G i j * wc G k j
+
+lemma wc_one (G : SimpleGraph V) (v : V) : wc G 1 v = G.degree v := by
+  simp [wc, aE, SimpleGraph.degree, SimpleGraph.neighborFinset_eq_filter]
+
+variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+
+/-- `x` solves the walk equation of `G` at the parameter `t`. -/
+def IsWalkVec (G : SimpleGraph V) (t : K) (x : V → K) : Prop :=
+  ∀ v, t * x v = 1 + ∑ u, aE K G v u * x u
+
+lemma walk_pos {G : SimpleGraph V} {t : K} {x : V → K} (hx : IsWalkVec G t x)
+    (ht : (Fintype.card V : K) < t) (v : V) : 0 < x v := by
+  have : Nonempty V := ⟨v⟩
+  obtain ⟨m, hm⟩ := Finite.exists_min x
+  refine lt_of_lt_of_le ?_ (hm v)
+  by_contra hle
+  push Not at hle
+  have h1 : Fintype.card V * x m ≤ ∑ u, aE K G m u * x u := by
+    calc (Fintype.card V : K) * x m = ∑ _u : V, x m := by simp
+      _ ≤ _ := by
+        refine Finset.sum_le_sum fun u _ => ?_
+        nlinarith [aE_le_one (K := K) G m u, aE_nonneg (K := K) G m u, hm u]
+  have h2 := hx m
+  nlinarith
+
+lemma walk_le {G : SimpleGraph V} {t : K} {x : V → K} (hx : IsWalkVec G t x)
+    (ht : 2 * (Fintype.card V : K) ≤ t) (ht0 : 0 < t) (v : V) : t * x v ≤ 2 := by
+  have hc : (Fintype.card V : K) < t := by
+    rcases Nat.eq_zero_or_pos (Fintype.card V) with h | h
+    · simpa [h] using ht0
+    · have : (0 : K) < Fintype.card V := by exact_mod_cast h
+      linarith
+  have : Nonempty V := ⟨v⟩
+  obtain ⟨m, hm⟩ := Finite.exists_max x
+  have hpos := walk_pos hx hc
+  have h1 : ∑ u, aE K G m u * x u ≤ Fintype.card V * x m := by
+    calc _ ≤ ∑ _u : V, x m := by
+          refine Finset.sum_le_sum fun u _ => ?_
+          nlinarith [aE_le_one (K := K) G m u, aE_nonneg (K := K) G m u, hm u, hpos u]
+      _ = _ := by simp
+  have h2 := hx m
+  have h3 : t * x m ≤ 2 := by nlinarith [hpos m]
+  nlinarith [hm v]
+
+/-- Remainders of the expansion of the walk vector. -/
+noncomputable def walkRem (G : SimpleGraph V) (x : V → K) : ℕ → V → K
+  | 0 => x
+  | (N + 1) => fun v => ∑ u, aE K G v u * walkRem G x N u
+
+lemma walkRem_step {G : SimpleGraph V} {t : K} {x : V → K} (hx : IsWalkVec G t x) (ht0 : 0 < t)
+    (N : ℕ) (v : V) :
+    walkRem G x N v = t⁻¹ * (wc G N v : K) + t⁻¹ * walkRem G x (N + 1) v := by
+  induction N generalizing v with
+  | zero =>
+    have := hx v
+    simp only [walkRem, wc, Int.cast_one]
+    field_simp
+    linarith
+  | succ N ih =>
+    have e1 : walkRem G x (N + 1) v = ∑ u, aE K G v u * walkRem G x N u := rfl
+    have e2 : walkRem G x (N + 1 + 1) v = ∑ u, aE K G v u * walkRem G x (N + 1) u := rfl
+    have e3 : ((wc G (N + 1) v : ℤ) : K) = ∑ u, aE K G v u * (wc G N u : K) := by
+      simp [wc, aE_intCast]
+    rw [e1, e2, e3, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun u _ => ?_
+    rw [ih u]; ring
+
+lemma walkRem_bound {G : SimpleGraph V} {t : K} {x : V → K} (hx : IsWalkVec G t x)
+    (ht : 2 * (Fintype.card V : K) ≤ t) (ht0 : 0 < t) (N : ℕ) (v : V) :
+    0 ≤ walkRem G x N v ∧ t * walkRem G x N v ≤ 2 * (Fintype.card V : K) ^ N := by
+  have hc : (Fintype.card V : K) < t := by
+    rcases Nat.eq_zero_or_pos (Fintype.card V) with h | h
+    · simpa [h] using ht0
+    · have : (0 : K) < Fintype.card V := by exact_mod_cast h
+      linarith
+  induction N generalizing v with
+  | zero => exact ⟨(walk_pos hx hc v).le, by simpa [walkRem] using walk_le hx ht ht0 v⟩
+  | succ N ih =>
+    refine ⟨Finset.sum_nonneg fun u _ => mul_nonneg (aE_nonneg G v u) (ih u).1, ?_⟩
+    rw [walkRem, Finset.mul_sum]
+    calc ∑ u, t * (aE K G v u * walkRem G x N u)
+        ≤ ∑ _u : V, 2 * (Fintype.card V : K) ^ N := by
+          refine Finset.sum_le_sum fun u _ => ?_
+          have h1 := (ih u).2
+          have h2 := (ih u).1
+          nlinarith [aE_le_one (K := K) G v u, aE_nonneg (K := K) G v u, mul_nonneg ht0.le h2]
+      _ = _ := by simp; ring
+
+/-- Expansion of the walk vector to every order. -/
+lemma walk_sum {G : SimpleGraph V} {t : K} {x : V → K} (hx : IsWalkVec G t x) (ht0 : 0 < t)
+    (N : ℕ) (v : V) :
+    x v = ∑ k ∈ Finset.range N, (wc G k v : K) * t⁻¹ ^ (k + 1) + t⁻¹ ^ N * walkRem G x N v := by
+  induction N with
+  | zero => simp [walkRem]
+  | succ N ih =>
+    conv_lhs => rw [ih, walkRem_step hx ht0 N v]
+    rw [Finset.sum_range_succ]; ring
+
+/-- The rescaled walk value `t^2 x - t` agrees with `d + l/t + f/t^2 + ...` to every order. -/
+lemma walk_expand {G : SimpleGraph V} {t : K} {x : V → K} (hx : IsWalkVec G t x)
+    (ht : 2 * (Fintype.card V : K) ≤ t) (ht0 : 0 < t) (N : ℕ) (v : V) :
+    0 ≤ t ^ 2 * x v - t - ∑ j ∈ Finset.range N, (wc G (j + 1) v : K) * t⁻¹ ^ j ∧
+      t ^ 2 * x v - t - ∑ j ∈ Finset.range N, (wc G (j + 1) v : K) * t⁻¹ ^ j
+        ≤ 2 * (Fintype.card V : K) ^ (N + 1) * t⁻¹ ^ N := by
+  have key : t ^ 2 * x v - t - ∑ j ∈ Finset.range N, (wc G (j + 1) v : K) * t⁻¹ ^ j
+      = t⁻¹ ^ N * (t * walkRem G x (N + 1) v) := by
+    have h := walk_sum hx ht0 (N + 1) v
+    rw [Finset.sum_range_succ'] at h
+    rw [h, mul_add, mul_add, Finset.mul_sum]
+    have h0 : (wc G 0 v : K) = 1 := by simp [wc]
+    have hte : t * t⁻¹ = 1 := mul_inv_cancel₀ ht0.ne'
+    have e : ∀ j ∈ Finset.range N, t ^ 2 * ((wc G (j + 1) v : K) * t⁻¹ ^ (j + 1 + 1))
+        = (wc G (j + 1) v : K) * t⁻¹ ^ j := fun j _ => by
+      linear_combination ((wc G (j + 1) v : K) * t⁻¹ ^ j * (t * t⁻¹ + 1)) * hte
+    rw [Finset.sum_congr rfl e, h0]
+    linear_combination (t + t * t⁻¹ ^ N * walkRem G x (N + 1) v) * hte
+  rw [key]
+  obtain ⟨h1, h2⟩ := walkRem_bound hx ht ht0 (N + 1) v
+  have hp : (0 : K) ≤ t⁻¹ ^ N := pow_nonneg (inv_nonneg.mpr ht0.le) N
+  refine ⟨mul_nonneg hp (mul_nonneg ht0.le h1), ?_⟩
+  calc t⁻¹ ^ N * (t * walkRem G x (N + 1) v) ≤ t⁻¹ ^ N * (2 * (Fintype.card V : K) ^ (N + 1)) :=
+        mul_le_mul_of_nonneg_left h2 hp
+    _ = _ := by ring
+
+end Walk
+
+section Unique
+
+variable {V : Type} [Fintype V] {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
+
+/-- The walk equation has at most one solution when `t` exceeds the number of vertices. -/
+lemma walk_unique {G : SimpleGraph V} {t : K} {x y : V → K} (hx : IsWalkVec G t x)
+    (hy : IsWalkVec G t y) (ht : (Fintype.card V : K) < t) : x = y := by
+  by_contra hne
+  obtain ⟨w, hw⟩ := Function.ne_iff.mp hne
+  have : Nonempty V := ⟨w⟩
+  obtain ⟨v, hv⟩ := Finite.exists_max (fun v => |x v - y v|)
+  have hpos : 0 < |x v - y v| := lt_of_lt_of_le (abs_pos.mpr (sub_ne_zero.mpr hw)) (hv w)
+  have he : t * (x v - y v) = ∑ u, aE K G v u * (x u - y u) := by
+    have h1 := hx v
+    have h2 := hy v
+    simp only [mul_sub, Finset.sum_sub_distrib]
+    linarith
+  have h1 : |t * (x v - y v)| ≤ Fintype.card V * |x v - y v| := by
+    rw [he]
+    calc |∑ u, aE K G v u * (x u - y u)| ≤ ∑ u, |aE K G v u * (x u - y u)| :=
+          Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _u : V, |x v - y v| := by
+        refine Finset.sum_le_sum fun u _ => ?_
+        rw [abs_mul, abs_of_nonneg (aE_nonneg G v u)]
+        nlinarith [aE_le_one (K := K) G v u, aE_nonneg (K := K) G v u, hv u, abs_nonneg (x u - y u)]
+      _ = _ := by simp
+  have ht0 : 0 < t := lt_of_le_of_lt (Nat.cast_nonneg _) ht
+  rw [abs_mul, abs_of_pos ht0] at h1
+  nlinarith
+
+end Unique
+
+/-! ### The walk vector at omega -/
+
+lemma aE_hyper {V : Type} (G : SimpleGraph V) (i j : V) :
+    aE Hyperreal G i j = seqHom (fun _ => Recon.Checked.L_kelly_weighted_counts.ad G i j) := by
+  rw [seqHom_const]
+  unfold aE Recon.Checked.L_kelly_weighted_counts.ad
+  split_ifs
+  · exact Hyperreal.coe_one.symm
+  · exact Hyperreal.coe_zero.symm
+
+lemma coe_natCast_hyper (m : ℕ) : ((m : ℝ) : Hyperreal) = (m : Hyperreal) :=
+  map_natCast Hyperreal.coeRingHom m
+
+lemma coe_intCast_hyper (m : ℤ) : ((m : ℝ) : Hyperreal) = (m : Hyperreal) :=
+  map_intCast Hyperreal.coeRingHom m
+
+lemma natCast_lt_omega (m : ℕ) : (m : Hyperreal) < Hyperreal.omega := by
+  rw [← coe_natCast_hyper]
+  exact Hyperreal.coe_lt_omega (m : ℝ)
+
+section Omega
+
+
+variable {V : Type} [Fintype V]
+
+/-- The hyperreal walk vector `(omega I - A)⁻¹ 1`, as the germ of the real walk vectors. -/
+noncomputable def xs (G : SimpleGraph V) (v : V) : Hyperreal :=
+  seqHom (fun k => Recon.Checked.L_kelly_weighted_counts.xv (k : ℝ) G v)
+
+/-- The walk equation at omega. -/
+lemma xs_isWalkVec (G : SimpleGraph V) : IsWalkVec G Hyperreal.omega (xs G) := by
+  intro v
+  simp only [xs, aE_hyper, ← seqHom_natCast, ← map_mul, ← map_sum, ← map_one seqHom, ← map_add]
+  refine seqHom_congr (Fintype.card V) fun k hk => ?_
+  have := Recon.Checked.L_kelly_weighted_counts.xv_eq G (t := (k : ℝ)) (by exact_mod_cast hk) v
+  simpa using this
+
+lemma xs_pos (G : SimpleGraph V) (v : V) : 0 < xs G v :=
+  walk_pos (xs_isWalkVec G) (natCast_lt_omega _) v
+
+/-- Rescaled walk value `omega^2 x - omega`; the `X` of the preprint. -/
+noncomputable def Xv (G : SimpleGraph V) (v : V) : Hyperreal :=
+  Hyperreal.omega ^ 2 * xs G v - Hyperreal.omega
+
+/-- Expansion `X = d + eps l + eps^2 f + ...` with an explicit remainder bound. -/
+lemma Xv_expand (G : SimpleGraph V) (N : ℕ) (v : V) :
+    0 ≤ Xv G v - ∑ j ∈ Finset.range N, (wc G (j + 1) v : Hyperreal) * Hyperreal.epsilon ^ j ∧
+      Xv G v - ∑ j ∈ Finset.range N, (wc G (j + 1) v : Hyperreal) * Hyperreal.epsilon ^ j
+        ≤ 2 * (Fintype.card V : Hyperreal) ^ (N + 1) * Hyperreal.epsilon ^ N := by
+  have h2 : 2 * (Fintype.card V : Hyperreal) ≤ Hyperreal.omega := by
+    have := natCast_lt_omega (2 * Fintype.card V)
+    push_cast at this
+    exact this.le
+  have := walk_expand (xs_isWalkVec G) h2 Hyperreal.omega_pos N v
+  rwa [Hyperreal.inv_omega] at this
+
+/-- **Expansion fact.** The standard part of `omega^2 x_v - omega` is the degree of `v`. -/
+theorem stdPart_Xv (G : SimpleGraph V) (v : V) :
+    ArchimedeanClass.stdPart (Xv G v) = G.degree v := by
+  obtain ⟨h0, h1⟩ := Xv_expand G 1 v
+  simp only [Finset.range_one, Finset.sum_singleton, pow_zero, mul_one, zero_add, pow_one,
+    wc_one] at h0 h1
+  rw [show (1 + 1 : ℕ) = 2 from rfl] at h1
+  refine ArchimedeanClass.stdPart_eq Hyperreal.coeRingHom (fun s hs => ?_) (fun s hs => ?_)
+  · have h3 : ((s : ℝ) : Hyperreal) ≤ ((G.degree v : ℝ) : Hyperreal) :=
+      Hyperreal.coe_le_coe.mpr hs.le
+    have h4 : ((G.degree v : ℝ) : Hyperreal) = ((G.degree v : ℤ) : Hyperreal) := by
+      norm_cast
+    change ((s : ℝ) : Hyperreal) ≤ Xv G v
+    rw [h4] at h3
+    linarith
+  · set c : ℝ := 2 * (Fintype.card V : ℝ) ^ 2 with hc
+    have hcpos : 0 ≤ c := by positivity
+    have hδ : 0 < (s - G.degree v) / (c + 1) := div_pos (sub_pos.mpr hs) (by linarith)
+    have he := Hyperreal.epsilon_lt_of_pos hδ
+    have h5 : (c : Hyperreal) * Hyperreal.epsilon ≤ ((c * ((s - G.degree v) / (c + 1)) : ℝ) : Hyperreal) := by
+      rw [Hyperreal.coe_mul]
+      exact mul_le_mul_of_nonneg_left he.le (Hyperreal.coe_nonneg.mpr hcpos)
+    have h6 : c * ((s - G.degree v) / (c + 1)) ≤ s - G.degree v := by
+      rw [← mul_div_assoc, div_le_iff₀ (by linarith)]
+      nlinarith [sub_pos.mpr hs]
+    have h7 : ((c * ((s - G.degree v) / (c + 1)) : ℝ) : Hyperreal) ≤ ((s - G.degree v : ℝ) : Hyperreal) :=
+      Hyperreal.coe_le_coe.mpr h6
+    have h8 : (c : Hyperreal) = 2 * (Fintype.card V : Hyperreal) ^ 2 := by
+      rw [hc]; push_cast; rfl
+    have h9 : ((s - G.degree v : ℝ) : Hyperreal) = (s : Hyperreal) - ((G.degree v : ℤ) : Hyperreal) := by
+      push_cast; rfl
+    change Xv G v ≤ ((s : ℝ) : Hyperreal)
+    rw [h8] at h5
+    rw [h9] at h7
+    linarith
+
+end Omega
+
+/-- **Transfer of the weighted Kelly lemma to omega.** -/
+theorem xs_weighted_kelly {n : ℕ} (hn : 3 ≤ n) (G H : SimpleGraph (Fin n))
+    (hGH : Recon.Hypomorphic G H) {W : Type} [Fintype W]
+    (F : SimpleGraph W) (e : W → ℕ) (he : ∀ a, 1 ≤ e a) (hlt : ∑ a, e a < n) :
+    ∑ᶠ φ : F ↪g G, ∏ a, xs G (φ a) ^ e a = ∑ᶠ φ : F ↪g H, ∏ a, xs H (φ a) ^ e a := by
+  have key : ∀ X : SimpleGraph (Fin n), ∑ᶠ φ : F ↪g X, ∏ a, xs X (φ a) ^ e a
+      = seqHom (fun k => ∑ᶠ φ : F ↪g X,
+          ∏ a, Recon.Checked.L_kelly_weighted_counts.xv (k : ℝ) X (φ a) ^ e a) := by
+    intro X
+    have : Fintype (F ↪g X) := Fintype.ofFinite _
+    rw [finsum_eq_sum_of_fintype]
+    simp only [xs, ← map_pow, ← map_prod, ← map_sum]
+    congr 1
+    funext k
+    simp [finsum_eq_sum_of_fintype]
+  rw [key G, key H]
+  exact seqHom_congr n fun k hk =>
+    Recon.Checked.L_kelly_weighted_counts.weighted_kelly hn G H hGH (k : ℝ)
+      (by exact_mod_cast hk) F e he hlt
+
+/-! ### Rational scalars -/
+
+/-- The subfield generated by the reals and omega: the rational functions of the parameter. -/
+noncomputable def ratSub : Subfield Hyperreal :=
+  Subfield.closure (Set.range Hyperreal.ofReal ∪ {Hyperreal.omega})
+
+lemma omega_mem_ratSub : Hyperreal.omega ∈ ratSub :=
+  Subfield.subset_closure (Or.inr rfl)
+
+lemma coe_mem_ratSub (r : ℝ) : (r : Hyperreal) ∈ ratSub :=
+  Subfield.subset_closure (Or.inl ⟨r, rfl⟩)
+
+/-! ### Residues of real rational functions and standard parts of polynomials -/
+
+/-- Coefficient of `(z - a)^(μ - 1)` in the Taylor expansion of `N / D` at `a` (for `D a ≠ 0`):
+the residue at `a` of `N / (D (z - a)^μ)`. -/
+noncomputable def resid (N D : Polynomial ℝ) (a : ℝ) (μ : ℕ) : ℝ :=
+  PowerSeries.coeff (μ - 1)
+    (((N.comp (Polynomial.X + Polynomial.C a) : Polynomial ℝ) : PowerSeries ℝ) *
+      ((D.comp (Polynomial.X + Polynomial.C a) : Polynomial ℝ) : PowerSeries ℝ)⁻¹)
+
+/-- Coefficientwise standard part of a hyperreal polynomial. -/
+noncomputable def stP (F : Polynomial Hyperreal) : Polynomial ℝ :=
+  ∑ k ∈ Finset.range (F.natDegree + 1),
+    Polynomial.monomial k (ArchimedeanClass.stdPart (F.coeff k))
+
+/-! ### The aligned pair of graphs -/
+
+section Pair
+
+variable {n : ℕ}
+
+/-- Standing hypotheses: order at least 14, cards matched by the identity, distinct walk
+sequences in `G`, and no isomorphism. The goal of the whole development is `Pair G H → False`. -/
+def Pair (G H : SimpleGraph (Fin n)) : Prop :=
+  14 ≤ n ∧ (∀ v, Nonempty (Recon.card G v ≃g Recon.card H v)) ∧
+    (∀ a b, (∀ k, wc G k a = wc G k b) → a = b) ∧ ¬ Nonempty (G ≃g H)
+
+/-- The difference `M = A - A'` of the adjacency matrices, with entries in `{-1, 0, 1}`. -/
+noncomputable def dM (G H : SimpleGraph (Fin n)) (i j : Fin n) : ℤ := aE ℤ G i j - aE ℤ H i j
+
+lemma dM_symm (G H : SimpleGraph (Fin n)) (i j : Fin n) : dM G H i j = dM G H j i := by
+  simp only [dM, aE, G.adj_comm i j, H.adj_comm i j]
+
+lemma dM_self (G H : SimpleGraph (Fin n)) (i : Fin n) : dM G H i i = 0 := by
+  simp [dM, aE]
+
+lemma dM_cases (G H : SimpleGraph (Fin n)) (i j : Fin n) :
+    dM G H i j = 0 ∨ dM G H i j = 1 ∨ dM G H i j = -1 := by
+  unfold dM aE
+  split_ifs <;> simp
+
+/-- The changed set `S`: indices of the nonzero rows of `M`. -/
+noncomputable def chg (G H : SimpleGraph (Fin n)) : Finset (Fin n) :=
+  Finset.univ.filter fun i => ∃ j, dM G H i j ≠ 0
+
+/-- Degrees occurring on the changed set; its cardinality is the `D` of the preprint. -/
+noncomputable def dS (G H : SimpleGraph (Fin n)) : Finset ℕ :=
+  (chg G H).image fun i => G.degree i
+
+/-- Number `l_i` of entries `+1` in row `i` of `M` (equal to the number of entries `-1`). -/
+noncomputable def lrow (G H : SimpleGraph (Fin n)) (i : Fin n) : ℕ :=
+  (Finset.univ.filter fun j => dM G H i j = 1).card
+
+/-- The vector `M x^a`. -/
+noncomputable def mxp (G H : SimpleGraph (Fin n)) (a : ℕ) (i : Fin n) : Hyperreal :=
+  ∑ j, (dM G H i j : Hyperreal) * xs G j ^ a
+
+/-- `p = min {a : M x^a ≠ 0}`. -/
+noncomputable def pIdx (G H : SimpleGraph (Fin n)) : ℕ := sInf {a | mxp G H a ≠ 0}
+
+/-- The neighbour sum `Y = A x^2` (not rescaled). -/
+noncomputable def Yv (G : SimpleGraph (Fin n)) (i : Fin n) : Hyperreal :=
+  ∑ j, aE Hyperreal G i j * xs G j ^ 2
+
+/-- An integer vector in the kernel of `M`. -/
+def kerM (G H : SimpleGraph (Fin n)) (g : Fin n → ℤ) : Prop := ∀ i, ∑ j, dM G H i j * g j = 0
+
+/-- Indicator vector. -/
+noncomputable def ind (P : Fin n → Prop) : Fin n → ℤ := fun i => if P i then 1 else 0
+
+/-- Number of neighbours of `i` inside `Cs`. -/
+noncomputable def nb (G : SimpleGraph (Fin n)) (Cs : Finset (Fin n)) (i : Fin n) : ℤ :=
+  ∑ j ∈ Cs, aE ℤ G i j
+
+/-- Coefficient of `eps^k` in the formal expansion of `X^a`, where `X = Σ_j wc (j+1) eps^j`. -/
+noncomputable def Xc (G : SimpleGraph (Fin n)) : ℕ → ℕ → Fin n → ℤ
+  | 0, k => fun _ => if k = 0 then 1 else 0
+  | (a + 1), k => fun i => ∑ j ∈ Finset.range (k + 1), wc G (j + 1) i * Xc G a (k - j) i
+
+/-! #### Rooted profiles (Section 2.2 of the preprint)
+
+`Prof G H d u u'` says that `(u, u')` is obtained from `(1, 1)` by the operations below, with
+cost at most `d`: it is a linear combination, with the same coefficients on both graphs, of
+rooted weighted tree homomorphism counts, non-root exponents positive. The definition is the
+impredicative closure, so the introduction rules are immediate and elimination is by choosing
+the predicate. -/
+
+/-- Pairs of rooted profiles of cost at most `d`. -/
+def Prof (G H : SimpleGraph (Fin n)) (d : ℕ) (u u' : Fin n → Hyperreal) : Prop :=
+  ∀ P : ℕ → (Fin n → Hyperreal) → (Fin n → Hyperreal) → Prop,
+    P 0 (fun _ => 1) (fun _ => 1) →
+    (∀ d u u', P d u u' → P (d + 1) (fun i => xs G i * u i) (fun i => xs H i * u' i)) →
+    (∀ d e u u' v v', P d u u' → P e v v' →
+      P (d + e) (fun i => u i * v i) (fun i => u' i * v' i)) →
+    (∀ d u u', P d u u' → P (d + 1) (fun i => ∑ j, aE Hyperreal G i j * (xs G j * u j))
+      (fun i => ∑ j, aE Hyperreal H i j * (xs H j * u' j))) →
+    (∀ d u u' v v' (c : Hyperreal), P d u u' → P d v v' →
+      P d (fun i => u i + c * v i) (fun i => u' i + c * v' i)) →
+    (∀ d e u u', d ≤ e → P d u u' → P e u u') →
+    P d u u'
+
+lemma Prof.one (G H : SimpleGraph (Fin n)) : Prof G H 0 (fun _ => 1) (fun _ => 1) :=
+  fun _ h1 _ _ _ _ _ => h1
+
+lemma Prof.mulx {G H : SimpleGraph (Fin n)} {d : ℕ} {u u' : Fin n → Hyperreal}
+    (h : Prof G H d u u') :
+    Prof G H (d + 1) (fun i => xs G i * u i) (fun i => xs H i * u' i) :=
+  fun P h1 h2 h3 h4 h5 h6 => h2 d u u' (h P h1 h2 h3 h4 h5 h6)
+
+lemma Prof.mul {G H : SimpleGraph (Fin n)} {d e : ℕ} {u u' v v' : Fin n → Hyperreal}
+    (hu : Prof G H d u u') (hv : Prof G H e v v') :
+    Prof G H (d + e) (fun i => u i * v i) (fun i => u' i * v' i) :=
+  fun P h1 h2 h3 h4 h5 h6 =>
+    h3 d e u u' v v' (hu P h1 h2 h3 h4 h5 h6) (hv P h1 h2 h3 h4 h5 h6)
+
+lemma Prof.adj {G H : SimpleGraph (Fin n)} {d : ℕ} {u u' : Fin n → Hyperreal}
+    (h : Prof G H d u u') :
+    Prof G H (d + 1) (fun i => ∑ j, aE Hyperreal G i j * (xs G j * u j))
+      (fun i => ∑ j, aE Hyperreal H i j * (xs H j * u' j)) :=
+  fun P h1 h2 h3 h4 h5 h6 => h4 d u u' (h P h1 h2 h3 h4 h5 h6)
+
+lemma Prof.lin {G H : SimpleGraph (Fin n)} {d : ℕ} {u u' v v' : Fin n → Hyperreal}
+    (hu : Prof G H d u u') (hv : Prof G H d v v') (c : Hyperreal) :
+    Prof G H d (fun i => u i + c * v i) (fun i => u' i + c * v' i) :=
+  fun P h1 h2 h3 h4 h5 h6 =>
+    h5 d u u' v v' c (hu P h1 h2 h3 h4 h5 h6) (hv P h1 h2 h3 h4 h5 h6)
+
+lemma Prof.mono {G H : SimpleGraph (Fin n)} {d e : ℕ} {u u' : Fin n → Hyperreal}
+    (h : Prof G H d u u') (hde : d ≤ e) : Prof G H e u u' :=
+  fun P h1 h2 h3 h4 h5 h6 => h6 d e u u' hde (h P h1 h2 h3 h4 h5 h6)
+
+/-- Common profile of cost at most `d`: the same vector on both graphs. -/
+def CProf (G H : SimpleGraph (Fin n)) (d : ℕ) (W : Fin n → Hyperreal) : Prop := Prof G H d W W
+
+/-! #### The pole (Sections 5 to 7) -/
+
+/-- Conclusion of Proposition 5.1 for the pole `ρ`, with all scalars rational in omega. -/
+def PoleData (G H : SimpleGraph (Fin n)) (ρ : Hyperreal) : Prop :=
+  ρ ∈ ratSub ∧ ∃ f0 f1 f2 c : Hyperreal, f0 ∈ ratSub ∧ f1 ∈ ratSub ∧ f2 ∈ ratSub ∧ c ∈ ratSub ∧
+    c ≠ 0 ∧ ∀ i ∈ chg G H, xs G i ≠ ρ ∧
+      Yv G i = f0 + f1 * xs G i + f2 * xs G i ^ 2 + c / (xs G i - ρ)
+
+/-- The vector `M (x - ρ)^(-a)`; on the changed set `(x - ρ)^(-1)` is the profile `U`. -/
+noncomputable def mrp (G H : SimpleGraph (Fin n)) (ρ : Hyperreal) (a : ℕ) (i : Fin n) : Hyperreal :=
+  ∑ j, (dM G H i j : Hyperreal) * ((xs G j - ρ)⁻¹) ^ a
+
+/-- `s = min {a ≥ 1 : M U^a ≠ 0}`. -/
+noncomputable def sIdx (G H : SimpleGraph (Fin n)) (ρ : Hyperreal) : ℕ :=
+  sInf {a | 1 ≤ a ∧ mrp G H ρ a ≠ 0}
+
+/-- `q = min (p, 2 s + 1 + 2 δ)` with `δ = [ρ = 0]`. -/
+noncomputable def qIdx (G H : SimpleGraph (Fin n)) (ρ : Hyperreal) : ℕ :=
+  min (pIdx G H) (2 * sIdx G H ρ + 1 + if ρ = 0 then 2 else 0)
+
+/-- The nonzero vector in the image of `M` chosen in Section 6.2, up to a nonzero scalar. -/
+noncomputable def vsel (G H : SimpleGraph (Fin n)) (ρ : Hyperreal) : Fin n → Hyperreal :=
+  if pIdx G H = qIdx G H ρ then mxp G H (pIdx G H) else mrp G H ρ (sIdx G H ρ)
+
+/-- `J = ⌊(n - q - 2) / 2⌋`. -/
+noncomputable def Jn (G H : SimpleGraph (Fin n)) (ρ : Hyperreal) : ℕ := (n - qIdx G H ρ - 2) / 2
+
+/-- The pole lies outside the interval of nodes of the changed set. -/
+def Ext (G H : SimpleGraph (Fin n)) (ρ : Hyperreal) : Prop :=
+  (∀ i ∈ chg G H, ρ < xs G i) ∨ (∀ i ∈ chg G H, xs G i < ρ)
+
+/-- Rescaled pole `R = omega^2 ρ - omega`. -/
+noncomputable def Rr (ρ : Hyperreal) : Hyperreal := Hyperreal.omega ^ 2 * ρ - Hyperreal.omega
+
+/-- Equation (18) in the only form used later: for every integer vector `g` in the kernel of `M`,
+the sum of `g_i (X_i - R)^J Λ(X_i) / Π'(X_i)` vanishes, with `Λ ≠ 0` of degree at most `q - 1 - J`. -/
+def IsLam (G H : SimpleGraph (Fin n)) (ρ : Hyperreal) (Lam : Polynomial Hyperreal) : Prop :=
+  Lam ≠ 0 ∧ Lam.natDegree + Jn G H ρ + 1 ≤ qIdx G H ρ ∧
+    ∀ g : Fin n → ℤ, kerM G H g →
+      ∑ i, (g i : Hyperreal) * ((Xv G i - Rr ρ) ^ Jn G H ρ * Lam.eval (Xv G i) /
+        ∏ j ∈ Finset.univ.erase i, (Xv G i - Xv G j)) = 0
+
+end Pair
+
+end Recon.R93

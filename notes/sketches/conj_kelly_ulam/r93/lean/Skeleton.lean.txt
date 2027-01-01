@@ -1,0 +1,1217 @@
+import Mathlib
+import Recon.Basic
+import Recon.Checked.L_kelly_weighted_counts
+import Recon.Scratch.r93_rutz.Defs
+
+/-!
+Round 93, skeleton of the formalization of Rutz's theorem for `n ≥ 14`
+(zenodo 25721868, UNVERIFIED preprint; referee notes r92/refA.md, r92/refB.md).
+
+Every block still to be built is a statement closed by the placeholder tactic; the blocks, their
+dependencies and proof hints are in `notes/sketches/conj_kelly_ulam/r93/plan.md`.
+Declarations without the placeholder are real proofs from the blocks:
+`row_sys_card, rigidity, pair_of_hyp, pair_xs, pair_inj, prof_pairing, cprof_one, cprof_mulx,
+cprof_mul, cprof_lin, cprof_mono, lem41, pole51, row_bounds, lem62, rho_ne_zero, q_le, q_ge_five,
+p_s_ge, R0_degree, sec9_three, sec9, main, wc_succ_indicator, rutz`.
+Nothing in this file is checked. A builder proves one block and may use only the blocks listed
+as its dependencies in the plan.
+-/
+
+namespace Recon.R93
+
+open Classical Polynomial
+
+/-! ## Part N. Node lemmas: no graphs -/
+
+section Node
+
+/-- Running sum of `w` over the nodes not above `u i`. -/
+noncomputable def psum {K : Type*} [Field K] [LinearOrder K] {ι : Type} [Fintype ι]
+    (u w : ι → K) (i : ι) : K :=
+  ∑ h ∈ Finset.univ.filter (fun h => u h ≤ u i), w h
+
+/-- **N1** (preprint p.5, the test after (3)). Vanishing power sums through degree `a` force
+`a` sign changes of the running sums: an alternating subsequence of length `a + 1`. -/
+theorem sign_test {ι : Type} [Fintype ι] (u : ι → Hyperreal) (hu : Function.Injective u)
+    (w : ι → Hyperreal) (hw : w ≠ 0) (a : ℕ) (h : ∀ j ≤ a, ∑ i, w i * u i ^ j = 0) :
+    ∃ s : Fin (a + 1) → ι, StrictMono (fun k => u (s k)) ∧ (∀ k, psum u w (s k) ≠ 0) ∧
+      ∀ k : Fin a, psum u w (s k.castSucc) * psum u w (s k.succ) < 0 := by
+  sorry
+
+/-- **N1c** Counting form of N1 with classes that are intervals in the order of the nodes and
+on which `w` sums to zero. Used for (4). -/
+theorem sign_test_classes {ι : Type} [Fintype ι] (u : ι → Hyperreal) (hu : Function.Injective u)
+    (w : ι → Hyperreal) (hw : w ≠ 0) (a : ℕ) (h : ∀ j ≤ a, ∑ i, w i * u i ^ j = 0)
+    (d : ι → ℤ) (hd : ∀ i i', d i < d i' → u i < u i')
+    (hcl : ∀ b : ℤ, ∑ i ∈ Finset.univ.filter (fun i => d i = b), w i = 0) :
+    a + (Finset.univ.image d).card + 1 ≤ Fintype.card ι := by
+  sorry
+
+/-- **N13** (preprint (13), Section 6.3). Descartes-type test for Laurent moments at positive
+nodes, in counting form with classes. -/
+theorem laurent_test_classes {ι : Type} [Fintype ι] (y : ι → Hyperreal)
+    (hy : Function.Injective y) (hpos : ∀ i, 0 < y i)
+    (w : ι → Hyperreal) (hw : w ≠ 0) (Kn Nn : ℕ)
+    (h : ∀ k : ℤ, -(Kn : ℤ) ≤ k → k ≤ Nn → ∑ i, w i * y i ^ k = 0)
+    (d : ι → ℤ) (hd : ∀ i i', d i < d i' → y i < y i')
+    (hcl : ∀ b : ℤ, ∑ i ∈ Finset.univ.filter (fun i => d i = b), w i = 0) :
+    Kn + Nn + (Finset.univ.image d).card + 1 ≤ Fintype.card ι := by
+  sorry
+
+/-- **N6** (preprint (6)). Interpolation with vanishing moments: `k` vanishing moments lower the
+degree of the numerator polynomial by `k`. Any field. -/
+theorem interp_moments {F : Type*} [Field F] {ι : Type} [Fintype ι] (u : ι → F)
+    (hu : Function.Injective u) (w : ι → F) (k : ℕ) (h : ∀ j < k, ∑ i, w i * u i ^ j = 0) :
+    ∃ L : Polynomial F, (∀ i, L.eval (u i) = w i * ∏ j ∈ Finset.univ.erase i, (u i - u j)) ∧
+      ∀ d, Fintype.card ι < d + k + 1 → L.coeff d = 0 := by
+  sorry
+
+/-- **N12** (preprint (12)). Vanishing reciprocal moments at `ρ` give a root of high
+multiplicity of the numerator. Any field. -/
+theorem recip_div {F : Type*} [Field F] {ι : Type} [Fintype ι] (u : ι → F) (w : ι → F) (ρ : F)
+    (hρ : ∀ i, u i ≠ ρ) (J : ℕ) (h : ∀ j, 1 ≤ j → j ≤ J → ∑ i, w i * ((u i - ρ)⁻¹) ^ j = 0) :
+    (X - C ρ) ^ J ∣ ∑ i, C (w i) * ∏ k ∈ Finset.univ.erase i, (X - C (u k)) := by
+  sorry
+
+/-- Monic polynomial on the nodes of sign `c`. -/
+noncomputable def sgnPoly {F : Type*} [Field F] {ι : Type} [Fintype ι] (u : ι → F) (σ : ι → ℤ)
+    (c : ℤ) : Polynomial F :=
+  ∏ j ∈ Finset.univ.filter (fun j => σ j = c), (X - C (u j))
+
+/-- **NI** Newton's identities for a sign vector: if the signed power sums of orders `< k`
+vanish (order zero included), `P₊ - P₋` has degree at most `l - k`. Characteristic zero. -/
+theorem newton_coeff {F : Type*} [Field F] [CharZero F] {ι : Type} [Fintype ι] (u : ι → F)
+    (σ : ι → ℤ) (hσ : ∀ j, σ j = 0 ∨ σ j = 1 ∨ σ j = -1) (k : ℕ) (hk : 1 ≤ k)
+    (h : ∀ a < k, ∑ j, (σ j : F) * u j ^ a = 0) (d : ℕ)
+    (hd : (Finset.univ.filter (fun j => σ j = 1)).card < d + k) :
+    (sgnPoly u σ 1 - sgnPoly u σ (-1)).coeff d = 0 := by
+  sorry
+
+/-- **N5b** (preprint Prop. 5.1, paragraph "Rational form"). Any field. -/
+theorem rational_form {F : Type*} [Field F] {ι : Type} [Fintype ι] (u : ι → F)
+    (hu : Function.Injective u) (y : ι → F) (Hh : Polynomial F) (hH : Hh ≠ 0) (r : ℕ)
+    (hr : Hh.natDegree ≤ r) (hm : 2 * r + 5 ≤ Fintype.card ι)
+    (hQ : ∀ j : ℕ, ∃ Q : Polynomial F, Q.natDegree ≤ r + 2 * j ∧
+      ∀ i, Q.eval (u i) = Hh.eval (u i) * y i ^ j) :
+    ∃ B Cc : Polynomial F, IsCoprime B Cc ∧ Cc ≠ 0 ∧ Cc.natDegree ≤ 1 ∧ B.natDegree ≤ 3 ∧
+      ∀ i, Hh.eval (u i) ≠ 0 → Cc.eval (u i) ≠ 0 ∧ y i * Cc.eval (u i) = B.eval (u i) := by
+  sorry
+
+/-! ### Lemma 4.2 as a statement about a signed symmetric matrix on distinct nodes -/
+
+/-- Hypotheses of Lemma 4.2: distinct nodes, a symmetric matrix with entries in `{-1,0,1}`, zero
+diagonal and no zero row, `p ≥ 3`, power sums of orders `< p` of every row vanish, and the
+reciprocal identity (3) at every row. -/
+def RowSys {ι : Type} [Fintype ι] (u : ι → Hyperreal) (M : ι → ι → ℤ) (p : ℕ) : Prop :=
+  Function.Injective u ∧ (∀ i j, M i j = M j i) ∧ (∀ i, M i i = 0) ∧
+    (∀ i j, M i j = 0 ∨ M i j = 1 ∨ M i j = -1) ∧ (∀ i, ∃ j, M i j ≠ 0) ∧ 3 ≤ p ∧
+    (∀ a < p, ∀ i, ∑ j, (M i j : Hyperreal) * u j ^ a = 0) ∧
+    (∀ i, ∑ j, (M i j : Hyperreal) / (u i - u j) = 0)
+
+/-- Number of entries `+1` in row `i`. -/
+noncomputable def rl {ι : Type} [Fintype ι] (M : ι → ι → ℤ) (i : ι) : ℕ :=
+  (Finset.univ.filter fun j => M i j = 1).card
+
+/-- Number of support nodes of row `i` below the node of `i`. -/
+noncomputable def belowS {ι : Type} [Fintype ι] (u : ι → Hyperreal) (M : ι → ι → ℤ) (i : ι) : ℕ :=
+  (Finset.univ.filter fun j => M i j ≠ 0 ∧ u j < u i).card
+
+/-- Number of support nodes of row `i` above the node of `i`. -/
+noncomputable def aboveS {ι : Type} [Fintype ι] (u : ι → Hyperreal) (M : ι → ι → ℤ) (i : ι) : ℕ :=
+  (Finset.univ.filter fun j => M i j ≠ 0 ∧ u i < u j).card
+
+/-- Rank (from zero) of the node `j` inside the support of row `i`. -/
+noncomputable def rk {ι : Type} [Fintype ι] (u : ι → Hyperreal) (M : ι → ι → ℤ) (i j : ι) : ℕ :=
+  (Finset.univ.filter fun j' => M i j' ≠ 0 ∧ u j' < u j).card
+
+/-- The pattern `+ - - + + - - + ...` of Lemma 4.2, indexed from zero. -/
+def tauA (r : ℕ) : ℤ := (-1) ^ ((r + 1) / 2)
+
+/-- The pattern `- - + + + - - + ...`: `tauA` negated at ranks zero and two. -/
+def tauB (r : ℕ) : ℤ := if r = 0 ∨ r = 2 then -tauA r else tauA r
+
+/-- **N42a** (Lemma 4.2, "The basic lower bound"). Every row has `l ≥ p`; a row with at most one
+support node on one side has `l ≥ p + 1`. -/
+theorem row_count {ι : Type} [Fintype ι] (u : ι → Hyperreal) (M : ι → ι → ℤ) (p : ℕ)
+    (h : RowSys u M p) (i : ι) :
+    p ≤ rl M i ∧ ((belowS u M i ≤ 1 ∨ aboveS u M i ≤ 1) → p + 1 ≤ rl M i) := by
+  sorry
+
+/-- **N42b** (Lemma 4.2, "The possible sign patterns"). A row with `l = p + 1` and at most one
+support node below it is `± tauA` (no support node below) or `± tauB` (one support node below)
+along its support. The right ends follow by applying this to `-u`. -/
+theorem row_shape {ι : Type} [Fintype ι] (u : ι → Hyperreal) (M : ι → ι → ℤ) (p : ℕ)
+    (h : RowSys u M p) (i : ι) (hb : belowS u M i ≤ 1) (hl : rl M i = p + 1) :
+    ∃ c : ℤ, (c = 1 ∨ c = -1) ∧ ∀ j, M i j ≠ 0 →
+      M i j = c * (if belowS u M i = 0 then tauA (rk u M i j) else tauB (rk u M i j)) := by
+  sorry
+
+/-- **N42c** (Lemma 4.2, the external-support argument). Two distinct rows with `l = p + 1`, the
+same support, each on one side of that support, cannot exist. -/
+theorem row_exterior {ι : Type} [Fintype ι] (u : ι → Hyperreal) (M : ι → ι → ℤ) (p : ℕ)
+    (h : RowSys u M p) (i k : ι) (hik : i ≠ k) (hli : rl M i = p + 1) (hlk : rl M k = p + 1)
+    (hsupp : ∀ j, M i j ≠ 0 ↔ M k j ≠ 0)
+    (hi : (∀ j, M i j ≠ 0 → u i < u j) ∨ (∀ j, M i j ≠ 0 → u j < u i))
+    (hk : (∀ j, M k j ≠ 0 → u k < u j) ∨ (∀ j, M k j ≠ 0 → u j < u k)) : False := by
+  sorry
+
+/-- **N42d** (Lemma 4.2, "The two smallest orders", first case). -/
+theorem row_sys_ne_a {ι : Type} [Fintype ι] (u : ι → Hyperreal) (M : ι → ι → ℤ) (p : ℕ)
+    (h : RowSys u M p) : Fintype.card ι ≠ 2 * p + 3 := by
+  sorry
+
+/-- **N42e** (Lemma 4.2, "The two smallest orders", second case, and "The last comparison"). -/
+theorem row_sys_ne_b {ι : Type} [Fintype ι] (u : ι → Hyperreal) (M : ι → ι → ℤ) (p : ℕ)
+    (h : RowSys u M p) : Fintype.card ι ≠ 2 * p + 4 := by
+  sorry
+
+/-- **N42f** (Lemma 4.2, "Thus `l ≥ p + 1` at the end positions, giving `m ≥ 2p + 3`"). -/
+theorem row_sys_ge {ι : Type} [Fintype ι] [Nonempty ι] (u : ι → Hyperreal) (M : ι → ι → ℤ)
+    (p : ℕ) (h : RowSys u M p) : 2 * p + 3 ≤ Fintype.card ι := by
+  sorry
+
+/-- **N42** (Lemma 4.2). Real proof from N42d, N42e, N42f. -/
+theorem row_sys_card {ι : Type} [Fintype ι] [Nonempty ι] (u : ι → Hyperreal) (M : ι → ι → ℤ)
+    (p : ℕ) (h : RowSys u M p) : 2 * p + 5 ≤ Fintype.card ι := by
+  have h1 := row_sys_ge u M p h
+  have h2 := row_sys_ne_a u M p h
+  have h3 := row_sys_ne_b u M p h
+  omega
+
+/-! ### Single rows with a pole (Sections 6.1, 7 and Lemma 10.1) -/
+
+/-- A sign row with `p` vanishing power sums and `s - 1` vanishing reciprocal power sums at the
+pole `ρ`: the data of (8). -/
+def RowData {ι : Type} [Fintype ι] (u : ι → Hyperreal) (σ : ι → ℤ) (ρ : Hyperreal) (p s : ℕ) :
+    Prop :=
+  Function.Injective u ∧ (∀ j, σ j = 0 ∨ σ j = 1 ∨ σ j = -1) ∧ (∃ j, σ j ≠ 0) ∧
+    (∀ j, σ j ≠ 0 → u j ≠ ρ) ∧ 1 ≤ p ∧ 1 ≤ s ∧
+    (∀ a < p, ∑ j, (σ j : Hyperreal) * u j ^ a = 0) ∧
+    (∀ a, 1 ≤ a → a < s → ∑ j, (σ j : Hyperreal) * ((u j - ρ)⁻¹) ^ a = 0)
+
+/-- Number of entries `+1` of a sign row. -/
+noncomputable def sl {ι : Type} [Fintype ι] (σ : ι → ℤ) : ℕ :=
+  (Finset.univ.filter fun j => σ j = 1).card
+
+/-- **N8** (preprint (8), (9) and the exterior form). -/
+theorem row_bound {ι : Type} [Fintype ι] (u : ι → Hyperreal) (σ : ι → ℤ) (ρ : Hyperreal)
+    (p s : ℕ) (h : RowData u σ ρ p s) :
+    s ≤ sl σ ∧ p + s ≤ sl σ + 2 ∧
+      (((∀ j, σ j ≠ 0 → ρ < u j) ∨ (∀ j, σ j ≠ 0 → u j < ρ)) → p + s ≤ sl σ + 1) := by
+  sorry
+
+/-- **N61** (Lemma 6.1 for one row). Exterior pole and an extreme own node: `l ≥ p + s`. -/
+theorem extreme_row {ι : Type} [Fintype ι] (u : ι → Hyperreal) (σ : ι → ℤ) (ρ : Hyperreal)
+    (p s : ℕ) (h : RowData u σ ρ p s) (i0 : ι) (h0 : σ i0 = 0)
+    (hrec : ∑ j, (σ j : Hyperreal) / (u i0 - u j) = 0)
+    (hside : (ρ < u i0 ∧ ∀ j, σ j ≠ 0 → ρ < u j) ∨ (u i0 < ρ ∧ ∀ j, σ j ≠ 0 → u j < ρ))
+    (hext : (∀ j, σ j ≠ 0 → u i0 < u j) ∨ (∀ j, σ j ≠ 0 → u j < u i0)) :
+    p + s ≤ sl σ := by
+  sorry
+
+/-- **N71** (Lemma 7.1 for one row). Own node with at most one support node on one side, `s ≥ 2`,
+pole anywhere off the nodes: `l ≥ p + s - 1`. -/
+theorem end_row {ι : Type} [Fintype ι] (u : ι → Hyperreal) (σ : ι → ℤ) (ρ : Hyperreal)
+    (p s : ℕ) (h : RowData u σ ρ p s) (hs : 2 ≤ s) (i0 : ι) (h0 : σ i0 = 0) (hρ0 : u i0 ≠ ρ)
+    (hrec : ∑ j, (σ j : Hyperreal) / (u i0 - u j) = 0)
+    (hend : (Finset.univ.filter fun j => σ j ≠ 0 ∧ u j < u i0).card ≤ 1 ∨
+      (Finset.univ.filter fun j => σ j ≠ 0 ∧ u i0 < u j).card ≤ 1) :
+    p + s ≤ sl σ + 1 := by
+  sorry
+
+/-- **N101** (Lemma 10.1 for one row). Nodes finite with standard parts `a` or `b`, pole with
+standard part `a`, own node extreme with standard part `b`, `l = p + s - 1`, and both signs
+occurring equally often at `a`: each sign occurs at least `s` times at `a`. -/
+theorem pole_class_row {ι : Type} [Fintype ι] (u : ι → Hyperreal) (σ : ι → ℤ) (ρ : Hyperreal)
+    (p s : ℕ) (h : RowData u σ ρ p s) (a b : ℝ) (hab : a ≠ b)
+    (hfin : ∀ j, 0 ≤ ArchimedeanClass.mk (u j))
+    (hst : ∀ j, ArchimedeanClass.stdPart (u j) = a ∨ ArchimedeanClass.stdPart (u j) = b)
+    (hρf : 0 ≤ ArchimedeanClass.mk ρ) (hρa : ArchimedeanClass.stdPart ρ = a)
+    (hl : sl σ + 1 = p + s) (i0 : ι) (h0 : σ i0 = 0)
+    (hb : ArchimedeanClass.stdPart (u i0) = b)
+    (hrec : ∑ j, (σ j : Hyperreal) / (u i0 - u j) = 0)
+    (hext : (∀ j, σ j ≠ 0 → u i0 < u j) ∨ (∀ j, σ j ≠ 0 → u j < u i0))
+    (hbal : (Finset.univ.filter fun j => σ j = 1 ∧ ArchimedeanClass.stdPart (u j) = a).card =
+      (Finset.univ.filter fun j => σ j = -1 ∧ ArchimedeanClass.stdPart (u j) = a).card) :
+    s ≤ (Finset.univ.filter fun j => σ j = 1 ∧ ArchimedeanClass.stdPart (u j) = a).card := by
+  sorry
+
+/-! ### Residues: the limit of sums over clusters of nodes (Section 8) -/
+
+/-- **SP1** Standard parts of polynomials with finite coefficients: products. -/
+theorem stP_mul (F1 F2 : Polynomial Hyperreal) (h1 : ∀ k, 0 ≤ ArchimedeanClass.mk (F1.coeff k))
+    (h2 : ∀ k, 0 ≤ ArchimedeanClass.mk (F2.coeff k)) :
+    (∀ k, 0 ≤ ArchimedeanClass.mk ((F1 * F2).coeff k)) ∧ stP (F1 * F2) = stP F1 * stP F2 := by
+  sorry
+
+/-- **SP2** Sums. -/
+theorem stP_add (F1 F2 : Polynomial Hyperreal) (h1 : ∀ k, 0 ≤ ArchimedeanClass.mk (F1.coeff k))
+    (h2 : ∀ k, 0 ≤ ArchimedeanClass.mk (F2.coeff k)) : stP (F1 + F2) = stP F1 + stP F2 := by
+  sorry
+
+/-- **SP3** Constants and the variable. -/
+theorem stP_C_X (c : Hyperreal) :
+    stP (C c) = C (ArchimedeanClass.stdPart c) ∧ stP (X : Polynomial Hyperreal) = X := by
+  sorry
+
+/-- **SP4** Evaluation at a finite point. -/
+theorem stP_eval (F : Polynomial Hyperreal) (hF : ∀ k, 0 ≤ ArchimedeanClass.mk (F.coeff k))
+    (z : Hyperreal) (hz : 0 ≤ ArchimedeanClass.mk z) :
+    0 ≤ ArchimedeanClass.mk (F.eval z) ∧
+      ArchimedeanClass.stdPart (F.eval z) = (stP F).eval (ArchimedeanClass.stdPart z) := by
+  sorry
+
+/-- Denominator of the limiting differential at level `a`: the other levels with multiplicity. -/
+noncomputable def lvlDen (A : Finset ℝ) (m : ℝ → ℕ) (a : ℝ) : Polynomial ℝ :=
+  ∏ b ∈ A.erase a, (X - C b) ^ m b
+
+/-- Sum of `Fn(Z_i) / (Q(Z_i) Π_{j ≠ i} (Z_i - Z_j))` over the nodes with standard part `a`. -/
+noncomputable def clSum {ι : Type} [Fintype ι] (Z : ι → Hyperreal) (Fn Q : Polynomial Hyperreal)
+    (a : ℝ) : Hyperreal :=
+  ∑ i ∈ Finset.univ.filter (fun i => ArchimedeanClass.stdPart (Z i) = a),
+    Fn.eval (Z i) / (Q.eval (Z i) * ∏ j ∈ Finset.univ.erase i, (Z i - Z j))
+
+/-- **CRL** Cluster residue limit. For finite distinct hyperreal nodes `Z`, polynomials `Fn`, `Q`
+with finite coefficients and a level `a` with `st Q (a) ≠ 0`, the sum of
+`Fn(Z_i) / (Q(Z_i) Π_{j ≠ i} (Z_i - Z_j))` over the nodes with standard part `a` is finite and its
+standard part is the residue at `a` of the limiting rational function. -/
+theorem cluster_residue {ι : Type} [Fintype ι] (Z : ι → Hyperreal) (hZ : Function.Injective Z)
+    (hfin : ∀ i, 0 ≤ ArchimedeanClass.mk (Z i)) (Fn Q : Polynomial Hyperreal)
+    (hF : ∀ k, 0 ≤ ArchimedeanClass.mk (Fn.coeff k)) (hQ : ∀ k, 0 ≤ ArchimedeanClass.mk (Q.coeff k))
+    (a : ℝ) (hQa : (stP Q).eval a ≠ 0)
+    (ha : a ∈ Finset.univ.image (fun i => ArchimedeanClass.stdPart (Z i))) :
+    0 ≤ ArchimedeanClass.mk (clSum Z Fn Q a) ∧
+      ArchimedeanClass.stdPart (clSum Z Fn Q a)
+        = resid (stP Fn)
+            (stP Q * lvlDen (Finset.univ.image (fun i => ArchimedeanClass.stdPart (Z i)))
+              (fun b => (Finset.univ.filter (fun i => ArchimedeanClass.stdPart (Z i) = b)).card) a)
+            a (Finset.univ.filter (fun i => ArchimedeanClass.stdPart (Z i) = a)).card := by
+  sorry
+
+/-- **RA1** Residues are linear in the numerator. -/
+theorem resid_lin (N1 N2 D : Polynomial ℝ) (c : ℝ) (a : ℝ) (μ : ℕ) :
+    resid (N1 + C c * N2) D a μ = resid N1 D a μ + c * resid N2 D a μ := by
+  sorry
+
+/-- **RA2** A factor `(z - a)^J` of the numerator lowers the order of the pole. -/
+theorem resid_shift (N D : Polynomial ℝ) (a : ℝ) (μ J : ℕ) (hμ : 1 ≤ μ) :
+    resid ((X - C a) ^ J * N) D a μ = if J < μ then resid N D a (μ - J) else 0 := by
+  sorry
+
+/-- **RA3** A constant factor of the denominator. -/
+theorem resid_const_den (N D : Polynomial ℝ) (c : ℝ) (hc : c ≠ 0) (a : ℝ) (μ : ℕ) :
+    resid N (C c * D) a μ = c⁻¹ * resid N D a μ := by
+  sorry
+
+/-- **R-cancel** A common factor that does not vanish at `a` cancels in a residue. -/
+theorem resid_cancel (N D E : Polynomial ℝ) (a : ℝ) (μ : ℕ) (hD : D.eval a ≠ 0)
+    (hE : E.eval a ≠ 0) : resid (N * E) (D * E) a μ = resid N D a μ := by
+  sorry
+
+/-- **R80** Constant numerator over at least two levels: some residue is nonzero (the one at
+the lowest level). -/
+theorem resid_const (A : Finset ℝ) (hA : 2 ≤ A.card) (m : ℝ → ℕ) (hm : ∀ a ∈ A, 1 ≤ m a)
+    (c : ℝ) (hc : c ≠ 0) : ∃ a ∈ A, resid (C c) (lvlDen A m a) a (m a) ≠ 0 := by
+  sorry
+
+/-- **R81** (Lemma 8.1). -/
+theorem resid_lemma81 (A : Finset ℝ) (hA : 2 ≤ A.card) (m : ℝ → ℕ) (hm : ∀ a ∈ A, 1 ≤ m a)
+    (K : ℕ) (hK : K + 2 ≤ ∑ a ∈ A, m a) (u : ℝ) (hu : u ∉ A)
+    (hres : ∀ a ∈ A, resid ((X - C u) ^ K) (lvlDen A m a) a (m a) = 0) :
+    0 < K ∧ A.card = 2 ∧ ∃ x ∈ A, ∃ y ∈ A, x < u ∧ u < y := by
+  sorry
+
+/-- **R82** (Lemma 8.2). -/
+theorem resid_lemma82 (A : Finset ℝ) (hA : 2 ≤ A.card) (hA3 : A.card ≤ 3) (m : ℝ → ℕ)
+    (hm : ∀ a ∈ A, 1 ≤ m a) (u : ℝ) (K : ℕ) (hK : ∑ a ∈ A, m a ≤ K) :
+    ∃ a ∈ A, resid ((X - C u) ^ K) (lvlDen A m a) a (m a) ≠ 0 := by
+  sorry
+
+/-- **R-two** Two levels and a numerator of degree at most one: the residue at `l1` vanishes
+exactly when the root is `l1 + (a - 1) / (a + b - 2) (l2 - l1)` (and never for a nonzero
+constant numerator). -/
+theorem resid_two (l1 l2 : ℝ) (hne : l1 ≠ l2) (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b) (c1 c0 : ℝ) :
+    resid (C c1 * X + C c0) ((X - C l2) ^ b) l1 a = 0 ↔
+      c0 + c1 * (l1 + ((a : ℝ) - 1) / ((a : ℝ) + b - 2) * (l2 - l1)) = 0 := by
+  sorry
+
+end Node
+
+/-! ## Part R. Rational scalars -/
+
+section Rat
+
+/-- **RS1** The walk vector at omega has entries in the rational subfield (Cramer). -/
+theorem xs_mem_ratSub {V : Type} [Fintype V] (G : SimpleGraph V) (v : V) : xs G v ∈ ratSub := by
+  sorry
+
+/-- **RS2** Every nonzero rational scalar has an exact integer order in `1 / omega`. -/
+theorem ratSub_order (z : Hyperreal) (hz : z ∈ ratSub) (h0 : z ≠ 0) :
+    ∃ k : ℤ, ArchimedeanClass.mk (z * Hyperreal.omega ^ k) = 0 := by
+  sorry
+
+/-- **RS3** A finite rational scalar is its standard part plus `eps` times a finite rational
+scalar: expansions in `eps` can be continued to any order. -/
+theorem ratSub_step (z : Hyperreal) (hz : z ∈ ratSub) (hf : 0 ≤ ArchimedeanClass.mk z) :
+    (z - (ArchimedeanClass.stdPart z : ℝ)) * Hyperreal.omega ∈ ratSub ∧
+      0 ≤ ArchimedeanClass.mk ((z - (ArchimedeanClass.stdPart z : ℝ)) * Hyperreal.omega) := by
+  sorry
+
+end Rat
+
+/-! ## Part W. One graph: walk vector and walk counts -/
+
+section OneGraph
+
+variable {V : Type} [Fintype V]
+
+/-- **W1** Equal walk sequences give equal walk values. -/
+theorem xs_eq_of_wc (G : SimpleGraph V) (a b : V) (h : ∀ k, wc G k a = wc G k b) :
+    xs G a = xs G b := by
+  sorry
+
+/-- **W2** Equal walk values give equal walk sequences (first differing order in `Xv_expand`). -/
+theorem wc_eq_of_xs (G : SimpleGraph V) (a b : V) (h : xs G a = xs G b) :
+    ∀ k, wc G k a = wc G k b := by
+  sorry
+
+/-- **W3** The walk values are ordered by degree. -/
+theorem xs_lt_of_degree_lt (G : SimpleGraph V) (a b : V) (h : G.degree a < G.degree b) :
+    xs G a < xs G b := by
+  sorry
+
+/-- **W4** An equitable partition has cell-constant walk counts. -/
+theorem equitable_walks (G : SimpleGraph V) (f : V → ℤ)
+    (hf : ∀ i i', f i = f i' → ∀ b : ℤ,
+      (Finset.univ.filter fun j => G.Adj i j ∧ f j = b).card =
+        (Finset.univ.filter fun j => G.Adj i' j ∧ f j = b).card) :
+    ∀ k i i', f i = f i' → wc G k i = wc G k i' := by
+  sorry
+
+end OneGraph
+
+/-! ## Part A. Asymptotic expansions: from hyperreal identities to formal identities -/
+
+section Asymptotic
+
+/-- `z` has the asymptotic expansion `f` in powers of `eps`: for every `N` the remainder after
+`N` terms is `O(eps^N)`. -/
+def Asym (z : Hyperreal) (f : PowerSeries ℝ) : Prop :=
+  ∀ N : ℕ, 0 ≤ ArchimedeanClass.mk
+    ((z - ∑ j ∈ Finset.range N, ((PowerSeries.coeff j f : ℝ) : Hyperreal) * Hyperreal.epsilon ^ j)
+      * Hyperreal.omega ^ N)
+
+/-- Formal expansion of `X_i`: the generating series of the walk counts from length one. -/
+noncomputable def Xf {V : Type} [Fintype V] (G : SimpleGraph V) (i : V) : PowerSeries ℝ :=
+  PowerSeries.mk fun j => (wc G (j + 1) i : ℝ)
+
+/-- **AS1** The expansion of `X`. From `Xv_expand`. -/
+theorem asym_X {V : Type} [Fintype V] (G : SimpleGraph V) (i : V) : Asym (Xv G i) (Xf G i) := by
+  sorry
+
+/-- **AS2** Constants. -/
+theorem asym_C (c : ℝ) : Asym (c : Hyperreal) (PowerSeries.C c) := by
+  sorry
+
+/-- **AS3** The parameter. -/
+theorem asym_eps : Asym Hyperreal.epsilon (PowerSeries.X : PowerSeries ℝ) := by
+  sorry
+
+/-- **AS4** Sums. -/
+theorem asym_add {z w : Hyperreal} {f g : PowerSeries ℝ} (hz : Asym z f) (hw : Asym w g) :
+    Asym (z + w) (f + g) := by
+  sorry
+
+/-- **AS5** Products. -/
+theorem asym_mul {z w : Hyperreal} {f g : PowerSeries ℝ} (hz : Asym z f) (hw : Asym w g) :
+    Asym (z * w) (f * g) := by
+  sorry
+
+/-- **AS6** Uniqueness: the expansion of zero is zero. Hence a polynomial identity between
+hyperreals with expansions gives the same identity between the formal series, coefficient by
+coefficient. -/
+theorem asym_zero {f : PowerSeries ℝ} (h : Asym 0 f) : f = 0 := by
+  sorry
+
+/-- **AS7** The leading coefficient is the standard part. -/
+theorem asym_st {z : Hyperreal} {f : PowerSeries ℝ} (h : Asym z f) :
+    0 ≤ ArchimedeanClass.mk z ∧ ArchimedeanClass.stdPart z = PowerSeries.constantCoeff f := by
+  sorry
+
+end Asymptotic
+
+/-! ## Part L. Lemma 3.1 (rigidity), in formal power series in `eps = 1 / t` -/
+
+section Rigidity
+
+variable {V : Type} [Fintype V]
+
+/-- Formal `Y = 2 X - d + eps^2 B X^2`. -/
+noncomputable def Yf (G : SimpleGraph V) (B : V → V → ℝ) (i : V) : PowerSeries ℝ :=
+  2 * Xf G i - PowerSeries.C (G.degree i : ℝ) +
+    PowerSeries.X ^ 2 * ∑ j, PowerSeries.C (B i j) * Xf G j ^ 2
+
+/-- The formal quadratic relation `Y_i = A2 X_i^2 + A1 X_i + A0` with Laurent coefficients. -/
+def FRel (G : SimpleGraph V) (B : V → V → ℝ) : Prop :=
+  ∃ A0 A1 A2 : LaurentSeries ℝ, ∀ i,
+    ((Yf G B i : PowerSeries ℝ) : LaurentSeries ℝ) =
+      A2 * ((Xf G i : PowerSeries ℝ) : LaurentSeries ℝ) ^ 2 +
+        A1 * ((Xf G i : PowerSeries ℝ) : LaurentSeries ℝ) + A0
+
+/-- **L31a** `B` acts on the walk columns as the adjacency matrix. From the expansion. -/
+theorem rigid_walks (G : SimpleGraph V) (B : V → V → ℝ)
+    (hB : ∀ i, Hyperreal.omega * xs G i = 1 + ∑ j, (B i j : Hyperreal) * xs G j) (k : ℕ) (i : V) :
+    ∑ j, B i j * (wc G k j : ℝ) = (wc G (k + 1) i : ℝ) := by
+  sorry
+
+/-- **L31b** Bridge: a quadratic relation at omega gives the formal relation. From the AS kit:
+interpolate at three vertices, then every `4 × 4` determinant vanishes formally. -/
+theorem rigid_bridge (G : SimpleGraph V) (hV : 3 ≤ Fintype.card V)
+    (hinj : Function.Injective (xs G)) (B : V → V → ℝ)
+    (hB : ∀ i, Hyperreal.omega * xs G i = 1 + ∑ j, (B i j : Hyperreal) * xs G j)
+    (h : ∃ α β γ : Hyperreal, ∀ i,
+      ∑ j, (B i j : Hyperreal) * xs G j ^ 2 = α * xs G i ^ 2 + β * xs G i + γ) : FRel G B := by
+  sorry
+
+/-- **L31c** (Lemma 3.1, "We first show `α ≠ t`") In the formal relation `A2 = eps^2 α`. -/
+theorem frel_ne_eps (G : SimpleGraph V) (hV : 3 ≤ Fintype.card V)
+    (hW : ∀ a b, (∀ k, wc G k a = wc G k b) → a = b) (B : V → V → ℝ)
+    (hw : ∀ k i, ∑ j, B i j * (wc G k j : ℝ) = (wc G (k + 1) i : ℝ))
+    (A0 A1 A2 : LaurentSeries ℝ)
+    (h : ∀ i, ((Yf G B i : PowerSeries ℝ) : LaurentSeries ℝ) =
+      A2 * ((Xf G i : PowerSeries ℝ) : LaurentSeries ℝ) ^ 2 +
+        A1 * ((Xf G i : PowerSeries ℝ) : LaurentSeries ℝ) + A0) :
+    A2 ≠ ((PowerSeries.X : PowerSeries ℝ) : LaurentSeries ℝ) := by
+  sorry
+
+/-- **L31d** (Lemma 3.1, equation (7)) Change of parameter: if `ψ = eps^2 / A2 = 1 / α(1 / eps)`
+is a power series without constant term, then `X(ψ(eps))` is a quadratic polynomial in `X(eps)`
+with Laurent coefficients. -/
+theorem frel_subst (G : SimpleGraph V) (hV : 3 ≤ Fintype.card V)
+    (hW : ∀ a b, (∀ k, wc G k a = wc G k b) → a = b) (B : V → V → ℝ)
+    (hw : ∀ k i, ∑ j, B i j * (wc G k j : ℝ) = (wc G (k + 1) i : ℝ))
+    (A0 A1 A2 : LaurentSeries ℝ)
+    (h : ∀ i, ((Yf G B i : PowerSeries ℝ) : LaurentSeries ℝ) =
+      A2 * ((Xf G i : PowerSeries ℝ) : LaurentSeries ℝ) ^ 2 +
+        A1 * ((Xf G i : PowerSeries ℝ) : LaurentSeries ℝ) + A0)
+    (ψ : PowerSeries ℝ) (hψ0 : PowerSeries.constantCoeff ψ = 0)
+    (hψ : ((ψ : PowerSeries ℝ) : LaurentSeries ℝ) * A2 =
+      ((PowerSeries.X : PowerSeries ℝ) : LaurentSeries ℝ) ^ 2) :
+    ∃ U0 U1 U2 : LaurentSeries ℝ, ∀ i,
+      (((Xf G i).subst ψ : PowerSeries ℝ) : LaurentSeries ℝ) =
+        U2 * ((Xf G i : PowerSeries ℝ) : LaurentSeries ℝ) ^ 2 +
+          U1 * ((Xf G i : PowerSeries ℝ) : LaurentSeries ℝ) + U0 := by
+  sorry
+
+/-- **L31e** One degree: a regular graph has equal walk rows. -/
+theorem rigid_one (G : SimpleGraph V) (hV : 3 ≤ Fintype.card V)
+    (hW : ∀ a b, (∀ k, wc G k a = wc G k b) → a = b)
+    (h1 : (Finset.univ.image fun i => G.degree i).card ≤ 1) : False := by
+  sorry
+
+/-- **L31f** (Lemma 3.1, "At least three degrees"). To be split by its builder; see the plan. -/
+theorem rigid_three (G : SimpleGraph V) (hV : 3 ≤ Fintype.card V)
+    (hW : ∀ a b, (∀ k, wc G k a = wc G k b) → a = b) (B : V → V → ℝ)
+    (hw : ∀ k i, ∑ j, B i j * (wc G k j : ℝ) = (wc G (k + 1) i : ℝ)) (hF : FRel G B)
+    (h3 : 3 ≤ (Finset.univ.image fun i => G.degree i).card) : False := by
+  sorry
+
+/-- **L31g** (Lemma 3.1, "Two degrees", the complement symmetry). -/
+theorem rigid_compl (G : SimpleGraph V) (B : V → V → ℝ)
+    (hw : ∀ k i, ∑ j, B i j * (wc G k j : ℝ) = (wc G (k + 1) i : ℝ)) (hF : FRel G B) :
+    (∀ k i, ∑ j, ((if i = j then 0 else 1) - B i j) * (wc Gᶜ k j : ℝ) = (wc Gᶜ (k + 1) i : ℝ)) ∧
+      FRel Gᶜ (fun i j => (if i = j then 0 else 1) - B i j) := by
+  sorry
+
+/-- **L31h** (Lemma 3.1, "Two degrees"). To be split by its builder; see the plan. -/
+theorem rigid_two (G : SimpleGraph V) (hV : 3 ≤ Fintype.card V)
+    (hW : ∀ a b, (∀ k, wc G k a = wc G k b) → a = b) (B : V → V → ℝ)
+    (hw : ∀ k i, ∑ j, B i j * (wc G k j : ℝ) = (wc G (k + 1) i : ℝ)) (hF : FRel G B)
+    (h2 : (Finset.univ.image fun i => G.degree i).card = 2) : False := by
+  sorry
+
+/-- **L31** (Lemma 3.1, rigidity) at omega. Real proof from L31a, L31b, L31e, L31f, L31h, W1. -/
+theorem rigidity (G : SimpleGraph V) (hV : 3 ≤ Fintype.card V)
+    (hinj : Function.Injective (xs G)) (B : V → V → ℝ)
+    (hB : ∀ i, Hyperreal.omega * xs G i = 1 + ∑ j, (B i j : Hyperreal) * xs G j) :
+    ¬ ∃ α β γ : Hyperreal, ∀ i,
+      ∑ j, (B i j : Hyperreal) * xs G j ^ 2 = α * xs G i ^ 2 + β * xs G i + γ := by
+  intro hrel
+  have hW : ∀ a b, (∀ k, wc G k a = wc G k b) → a = b :=
+    fun a b hab => hinj (xs_eq_of_wc G a b hab)
+  have hw := rigid_walks G B hB
+  have hF := rigid_bridge G hV hinj B hB hrel
+  rcases Nat.lt_or_ge (Finset.univ.image fun i => G.degree i).card 2 with h1 | h1
+  · exact rigid_one G hV hW (by omega)
+  · rcases Nat.lt_or_ge (Finset.univ.image fun i => G.degree i).card 3 with h2 | h2
+    · exact rigid_two G hV hW B hw hF (by omega)
+    · exact rigid_three G hV hW B hw hF h2
+
+end Rigidity
+
+/-! ## Part K. The aligned pair: input from the deck (Section 2) -/
+
+section PairBasics
+
+variable {n : ℕ} {G H : SimpleGraph (Fin n)}
+
+/-- **K0** Alignment: a hypomorphic nonisomorphic mate can be relabelled so that the cards are
+matched by the identity. Real proof from the checked `align`. -/
+theorem pair_of_hyp (hn : 14 ≤ n) (G H : SimpleGraph (Fin n))
+    (hw : ∀ a b, (∀ k, wc G k a = wc G k b) → a = b) (hGH : Recon.Hypomorphic G H)
+    (hni : ¬ Nonempty (G ≃g H)) : ∃ H' : SimpleGraph (Fin n), Pair G H' := by
+  obtain ⟨σ, hσ⟩ := hGH
+  refine ⟨H.comap σ, hn, fun v => Recon.Checked.L_kelly_weighted_counts.align G H σ hσ v, hw, ?_⟩
+  rintro ⟨f⟩
+  exact hni ⟨f.trans (SimpleGraph.Iso.comap σ H)⟩
+
+/-- (Lemma 2.1) The walk vectors agree. Real proof: transfer of the checked `xv_al`. -/
+theorem pair_xs (hP : Pair G H) : xs G = xs H := by
+  funext v
+  refine seqHom_congr n fun k hk => ?_
+  have h3 : 3 ≤ n := by have := hP.1; omega
+  exact congrFun (Recon.Checked.L_kelly_weighted_counts.xv_al h3 G H hP.2.1 (t := (k : ℝ))
+    (by exact_mod_cast hk)) v
+
+/-- **B2** The walk counts agree. -/
+theorem pair_wc (hP : Pair G H) (k : ℕ) : wc G k = wc H k := by
+  sorry
+
+/-- **B3** The walk values are pairwise distinct. Real proof from W2. -/
+theorem pair_inj (hP : Pair G H) : Function.Injective (xs G) :=
+  fun a b h => hP.2.2.1 a b (wc_eq_of_xs G a b h)
+
+/-- **B4** `M` annihilates every walk column. -/
+theorem pair_ker_wc (hP : Pair G H) (k : ℕ) : kerM G H (wc G k) := by
+  sorry
+
+/-- **B5** `M x = 0` and `M 1 = 0`. -/
+theorem pair_mxp_low (hP : Pair G H) : mxp G H 0 = 0 ∧ mxp G H 1 = 0 := by
+  sorry
+
+/-- **B6** The changed set is nonempty, and `M` vanishes outside `S × S`. -/
+theorem pair_chg (hP : Pair G H) :
+    (chg G H).Nonempty ∧ ∀ i j, dM G H i j ≠ 0 → i ∈ chg G H ∧ j ∈ chg G H := by
+  sorry
+
+/-- **K4** (preprint (2)) Degree balance. -/
+theorem deg_balance (hP : Pair G H) (b : ℕ) : kerM G H (ind fun j => G.degree j = b) := by
+  sorry
+
+/-- **B7** A set whose indicator is in the kernel of `M` meets `S` in no single point. -/
+theorem class_two (hP : Pair G H) (P : Fin n → Prop) (hk : kerM G H (ind P)) (i : Fin n)
+    (hi : i ∈ chg G H) (hPi : P i) : ∃ j ∈ chg G H, j ≠ i ∧ P j := by
+  sorry
+
+/-- **K5** (Lemma 4.1, first paragraph; used again in Lemma 6.2 and (15)) With at most one
+unchanged vertex, the changed set carries at least two degrees. -/
+theorem two_degrees (hP : Pair G H) (he : n ≤ (chg G H).card + 1) : 2 ≤ (dS G H).card := by
+  sorry
+
+/-- **K1** (remark after Lemma 2.2) Weighted homomorphism counts with positive exponents of
+total less than `n` agree. -/
+theorem hom_weighted (hP : Pair G H) {W : Type} [Fintype W] (F : SimpleGraph W) (e : W → ℕ)
+    (he : ∀ a, 1 ≤ e a) (hlt : ∑ a, e a < n) :
+    (∑ φ : W → Fin n,
+        if (∀ a b, F.Adj a b → G.Adj (φ a) (φ b)) then ∏ a, xs G (φ a) ^ e a else 0) =
+      ∑ φ : W → Fin n,
+        if (∀ a b, F.Adj a b → H.Adj (φ a) (φ b)) then ∏ a, xs H (φ a) ^ e a else 0 := by
+  sorry
+
+/-- **K2** (Section 2.2) The total of a rooted profile pair of cost `d` with `d + 2 ≤ n` is the
+same on both graphs. This is the only way the deck enters after Section 2. -/
+theorem tree_total (hP : Pair G H) {d : ℕ} {u u' : Fin n → Hyperreal} (h : Prof G H d u u')
+    (hd : d + 2 ≤ n) : ∑ i, xs G i * u i = ∑ i, xs H i * u' i := by
+  sorry
+
+/-- **K3** (preprint (3), second half) The reciprocal identity in every row. -/
+theorem recip (hP : Pair G H) (i : Fin n) :
+    ∑ j, (dM G H i j : Hyperreal) / (xs G i - xs G j) = 0 := by
+  sorry
+
+/-- (preprint (5)) Common profiles are paired to zero through `M`. Real proof from K2, B1. -/
+theorem prof_pairing (hP : Pair G H) {dU dV : ℕ} {U V : Fin n → Hyperreal}
+    (hU : CProf G H dU U) (hV : CProf G H dV V) (hd : dU + dV + 2 < n) :
+    ∑ i, ∑ j, xs G i * U i * (dM G H i j : Hyperreal) * (xs G j * V j) = 0 := by
+  have hx := pair_xs hP
+  have h1 := tree_total hP (Prof.mul hU (Prof.adj hV)) (by omega)
+  rw [← hx] at h1
+  have h2 : ∀ i j, (dM G H i j : Hyperreal) = aE Hyperreal G i j - aE Hyperreal H i j := by
+    intro i j
+    simp only [dM, Int.cast_sub, aE_intCast]
+  simp only [h2]
+  have h3 : ∀ i, ∑ j, xs G i * U i * (aE Hyperreal G i j - aE Hyperreal H i j) * (xs G j * V j)
+      = xs G i * (U i * ∑ j, aE Hyperreal G i j * (xs G j * V j))
+        - xs G i * (U i * ∑ j, aE Hyperreal H i j * (xs G j * V j)) := by
+    intro i
+    rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun j _ => by ring
+  simp only [h3, Finset.sum_sub_distrib]
+  rw [h1, sub_self]
+
+/-- Common profiles: constants. -/
+theorem cprof_one (G H : SimpleGraph (Fin n)) : CProf G H 0 (fun _ => 1) := Prof.one G H
+
+/-- Common profiles: multiplication by `x`. -/
+theorem cprof_mulx (hP : Pair G H) {d : ℕ} {W : Fin n → Hyperreal} (h : CProf G H d W) :
+    CProf G H (d + 1) (fun i => xs G i * W i) := by
+  have h1 := Prof.mulx h
+  rwa [← pair_xs hP] at h1
+
+/-- Common profiles: products. -/
+theorem cprof_mul {d e : ℕ} {U W : Fin n → Hyperreal} (hU : CProf G H d U)
+    (hW : CProf G H e W) : CProf G H (d + e) (fun i => U i * W i) := Prof.mul hU hW
+
+/-- Common profiles: linear combinations. -/
+theorem cprof_lin {d : ℕ} {U W : Fin n → Hyperreal} (hU : CProf G H d U) (hW : CProf G H d W)
+    (c : Hyperreal) : CProf G H d (fun i => U i + c * W i) := Prof.lin hU hW c
+
+/-- Common profiles: larger cost bound. -/
+theorem cprof_mono {d e : ℕ} {U : Fin n → Hyperreal} (hU : CProf G H d U) (hde : d ≤ e) :
+    CProf G H e U := Prof.mono hU hde
+
+/-- **B8** The index `p` is well defined. -/
+theorem pIdx_spec (hP : Pair G H) :
+    mxp G H (pIdx G H) ≠ 0 ∧ ∀ a, a < pIdx G H → mxp G H a = 0 := by
+  sorry
+
+/-- **B9** (preprint, after (3)) `2 ≤ p ≤ m - 1`. -/
+theorem pIdx_bounds (hP : Pair G H) : 2 ≤ pIdx G H ∧ pIdx G H + 1 ≤ (chg G H).card := by
+  sorry
+
+/-- **B10** (preprint (3), first half). -/
+theorem pow_form (hP : Pair G H) (a b : ℕ) (hab : a + b < n) :
+    ∑ i, ∑ j, xs G i ^ a * (dM G H i j : Hyperreal) * xs G j ^ b = 0 := by
+  sorry
+
+/-- **B11** (preprint (4)) `p ≥ e + D`. -/
+theorem p_ge (hP : Pair G H) : n + (dS G H).card ≤ pIdx G H + (chg G H).card := by
+  sorry
+
+/-- **B12** `M` annihilates every coefficient of `X^a` for `a < p`. -/
+theorem M_Xc (hP : Pair G H) (a : ℕ) (ha : a < pIdx G H) (k : ℕ) : kerM G H (Xc G a k) := by
+  sorry
+
+end PairBasics
+
+/-! ## Part 4. The second power and the size of the change (Section 4) -/
+
+section Sec4
+
+variable {n : ℕ} {G H : SimpleGraph (Fin n)}
+
+/-- **B41a** (Lemma 4.1, through "Thus `H(z) = (t + z) L(z)` has two simple roots"). -/
+theorem lem41_lin (hP : Pair G H) (h2 : pIdx G H = 2) :
+    ∃ c lam : Hyperreal, c ≠ 0 ∧ 0 ≤ ArchimedeanClass.mk lam ∧
+      (∀ i, ArchimedeanClass.stdPart lam ≠ (G.degree i : ℝ)) ∧
+      ∀ i, (∏ j ∈ Finset.univ.erase i, (Xv G i - Xv G j)) * mxp G H 2 i = c * (Xv G i - lam) := by
+  sorry
+
+/-- **B41b** (Lemma 4.1, the stars and the contradiction with Lemma 3.1). -/
+theorem lem41_false (hP : Pair G H) (h2 : pIdx G H = 2) : False := by
+  sorry
+
+/-- (Lemma 4.1) Real proof from B9 and B41b. -/
+theorem lem41 (hP : Pair G H) : 3 ≤ pIdx G H := by
+  have h1 := (pIdx_bounds hP).1
+  have h2 : pIdx G H ≠ 2 := fun h => lem41_false hP h
+  omega
+
+/-- **B42** (Lemma 4.2) From N42 on the changed set. -/
+theorem lem42 (hP : Pair G H) : 2 * pIdx G H + 5 ≤ (chg G H).card := by
+  sorry
+
+end Sec4
+
+/-! ## Part 5. A single pole in the neighbour sum (Section 5) -/
+
+section Sec5
+
+variable {n : ℕ} {G H : SimpleGraph (Fin n)}
+
+/-- `r = p - e`. -/
+noncomputable def rIdx (G H : SimpleGraph (Fin n)) : ℕ := pIdx G H + (chg G H).card - n
+
+/-- The polynomial `H = z L` of Proposition 5.1 with its interpolation property. -/
+def IsH (G H : SimpleGraph (Fin n)) (Hh : Polynomial Hyperreal) : Prop :=
+  Hh ≠ 0 ∧ Hh.natDegree ≤ rIdx G H ∧
+    ((chg G H).filter fun i => Hh.eval (xs G i) = 0).card + 1 ≤ rIdx G H ∧
+    ∀ (d0 : ℕ) (W : Fin n → Hyperreal), CProf G H d0 W →
+      ∃ Q : Polynomial Hyperreal, Q.natDegree ≤ rIdx G H + d0 ∧
+        ∀ i ∈ chg G H, Q.eval (xs G i) = Hh.eval (xs G i) * W i
+
+/-- **B51a** (Prop. 5.1, first two paragraphs). -/
+theorem exists_H (hP : Pair G H) : ∃ Hh, IsH G H Hh := by
+  sorry
+
+/-- **B51y** The powers of `Y = A x^2` are common profiles of cost `2 j`. -/
+theorem cprof_Ypow (hP : Pair G H) (j : ℕ) : CProf G H (2 * j) (fun i => Yv G i ^ j) := by
+  sorry
+
+/-- **B51b** (Prop. 5.1, "Rational form") From N5b. -/
+theorem rat_form (hP : Pair G H) (Hh : Polynomial Hyperreal) (hH : IsH G H Hh) :
+    ∃ B Cc : Polynomial Hyperreal, IsCoprime B Cc ∧ Cc ≠ 0 ∧ Cc.natDegree ≤ 1 ∧
+      B.natDegree ≤ 3 ∧ ∀ i ∈ chg G H, Hh.eval (xs G i) ≠ 0 →
+        Cc.eval (xs G i) ≠ 0 ∧ Yv G i * Cc.eval (xs G i) = B.eval (xs G i) := by
+  sorry
+
+/-- **B51c** (Prop. 5.1, "Removing exceptional nodes", first part). -/
+theorem remove_exc (hP : Pair G H) (Hh : Polynomial Hyperreal) (hH : IsH G H Hh)
+    (W : Fin n → Hyperreal) (hW : CProf G H (max (n - (chg G H).card + 2) 3) W)
+    (h0 : ∀ i ∈ chg G H, Hh.eval (xs G i) ≠ 0 → W i = 0) : ∀ i ∈ chg G H, W i = 0 := by
+  sorry
+
+/-- **B51d** (Prop. 5.1, "Removing exceptional nodes", binary profiles). -/
+theorem binary_const (hP : Pair G H) (W : Fin n → Hyperreal)
+    (hW : CProf G H (n - (chg G H).card + 2) W) (hb : ∀ i ∈ chg G H, W i = 0 ∨ W i = 1) :
+    ∃ c : Hyperreal, ∀ i ∈ chg G H, W i = c := by
+  sorry
+
+/-- **B51e** (Prop. 5.1, "Excluding a quadratic"). Uses Lemma 3.1 on an induced subgraph. -/
+theorem no_quadratic (hP : Pair G H)
+    (h : ∃ f0 f1 f2 : Hyperreal, ∀ i ∈ chg G H,
+      Yv G i = f0 + f1 * xs G i + f2 * xs G i ^ 2) : False := by
+  sorry
+
+/-- **B51f** (Prop. 5.1, "Excluding a cubic"). -/
+theorem no_cubic (hP : Pair G H)
+    (h : ∃ f0 f1 f2 f3 : Hyperreal, f3 ≠ 0 ∧ ∀ i ∈ chg G H,
+      Yv G i = f0 + f1 * xs G i + f2 * xs G i ^ 2 + f3 * xs G i ^ 3) : False := by
+  sorry
+
+/-- **B51g** (Prop. 5.1, conclusion, scalars not yet known to be rational). -/
+theorem pole_raw (hP : Pair G H) :
+    ∃ ρ f0 f1 f2 c : Hyperreal, c ≠ 0 ∧ ∀ i ∈ chg G H, xs G i ≠ ρ ∧
+      Yv G i = f0 + f1 * xs G i + f2 * xs G i ^ 2 + c / (xs G i - ρ) := by
+  sorry
+
+/-- **B51r** The scalars of the pole form are unique, hence rational in omega. -/
+theorem pole_rat (hP : Pair G H) (ρ f0 f1 f2 c : Hyperreal) (hc : c ≠ 0)
+    (h : ∀ i ∈ chg G H, xs G i ≠ ρ ∧
+      Yv G i = f0 + f1 * xs G i + f2 * xs G i ^ 2 + c / (xs G i - ρ)) :
+    ρ ∈ ratSub ∧ f0 ∈ ratSub ∧ f1 ∈ ratSub ∧ f2 ∈ ratSub ∧ c ∈ ratSub := by
+  sorry
+
+/-- (Proposition 5.1) Real proof from B51g and B51r. -/
+theorem pole51 (hP : Pair G H) : ∃ ρ, PoleData G H ρ := by
+  obtain ⟨ρ, f0, f1, f2, c, hc, h⟩ := pole_raw hP
+  obtain ⟨h1, h2, h3, h4, h5⟩ := pole_rat hP ρ f0 f1 f2 c hc h
+  exact ⟨ρ, h1, f0, f1, f2, c, h2, h3, h4, h5, hc, h⟩
+
+end Sec5
+
+/-! ## Part 6. Positive and reciprocal moments (Section 6) -/
+
+section Sec6
+
+variable {n : ℕ} {G H : SimpleGraph (Fin n)} {ρ : Hyperreal}
+
+/-- **B6p** The profile `U` of Proposition 5.1. -/
+theorem pole_profile (hP : Pair G H) (hρ : PoleData G H ρ) :
+    ∃ U : Fin n → Hyperreal, CProf G H 2 U ∧ ∀ i ∈ chg G H, U i = (xs G i - ρ)⁻¹ := by
+  sorry
+
+/-- **B6s** The index `s` is well defined. -/
+theorem sIdx_spec (hP : Pair G H) (hρ : PoleData G H ρ) :
+    1 ≤ sIdx G H ρ ∧ mrp G H ρ (sIdx G H ρ) ≠ 0 ∧
+      ∀ a, 1 ≤ a → a < sIdx G H ρ → mrp G H ρ a = 0 := by
+  sorry
+
+/-- **B6r** Every changed row carries the data of (8). -/
+theorem row_data (hP : Pair G H) (hρ : PoleData G H ρ) (i : Fin n) (hi : i ∈ chg G H) :
+    RowData (xs G) (dM G H i) ρ (pIdx G H) (sIdx G H ρ) := by
+  sorry
+
+/-- (preprint (8), (9)) Real proof from N8, B6r, B6. -/
+theorem row_bounds (hP : Pair G H) (hρ : PoleData G H ρ) (i : Fin n) (hi : i ∈ chg G H) :
+    sIdx G H ρ ≤ lrow G H i ∧ pIdx G H + sIdx G H ρ ≤ lrow G H i + 2 ∧
+      (Ext G H ρ → pIdx G H + sIdx G H ρ ≤ lrow G H i + 1) := by
+  have h := row_bound (xs G) (dM G H i) ρ _ _ (row_data hP hρ i hi)
+  refine ⟨h.1, h.2.1, fun hE => h.2.2 ?_⟩
+  rcases hE with hE | hE
+  · exact Or.inl fun j hj => hE j ((pair_chg hP).2 i j hj).2
+  · exact Or.inr fun j hj => hE j ((pair_chg hP).2 i j hj).2
+
+/-- **B61** (Lemma 6.1). -/
+theorem lem61 (hP : Pair G H) (hρ : PoleData G H ρ) (hE : Ext G H ρ) :
+    2 * pIdx G H + 2 * sIdx G H ρ + 1 ≤ (chg G H).card := by
+  sorry
+
+/-- **B6v** The vector `v` of Section 6.2 (up to a nonzero scalar): nonzero, supported on `S`,
+orthogonal to the integer kernel of `M`. -/
+theorem vsel_spec (hP : Pair G H) (hρ : PoleData G H ρ) :
+    vsel G H ρ ≠ 0 ∧ (∀ i, i ∉ chg G H → vsel G H ρ i = 0) ∧
+      ∀ g : Fin n → ℤ, kerM G H g → ∑ i, (g i : Hyperreal) * vsel G H ρ i = 0 := by
+  sorry
+
+/-- **B611** (preprint (11)). -/
+theorem moments11 (hP : Pair G H) (hρ : PoleData G H ρ) :
+    (∀ a, a + qIdx G H ρ + 1 ≤ n → ∑ i, vsel G H ρ i * xs G i ^ a = 0) ∧
+      ∀ j, 1 ≤ j → j ≤ Jn G H ρ →
+        ∑ i, xs G i * vsel G H ρ i * ((xs G i - ρ)⁻¹) ^ j = 0 := by
+  sorry
+
+/-- **B612** (preprint (12)) From N6 and N12. -/
+theorem lam12 (hP : Pair G H) (hρ : PoleData G H ρ) :
+    ∃ L : Polynomial Hyperreal, L ≠ 0 ∧
+      L.natDegree + (n - (chg G H).card) + 1 ≤ qIdx G H ρ ∧
+      (∀ i ∈ chg G H, L.eval (xs G i) =
+        (∏ j ∈ (chg G H).erase i, (xs G i - xs G j)) * vsel G H ρ i) ∧
+      (X - C ρ) ^ Jn G H ρ ∣ X * L := by
+  sorry
+
+/-- **B6m** (end of Section 6.2) `m ≤ 3 q - 3 e + 1` when `ρ ≠ 0`. -/
+theorem m_upper (hP : Pair G H) (hρ : PoleData G H ρ) (h0 : ρ ≠ 0) :
+    (chg G H).card + 3 * (n - (chg G H).card) ≤ 3 * qIdx G H ρ + 1 := by
+  sorry
+
+/-- **B62a** (Lemma 6.2 through (14)) An exterior pole is zero, and `(e, D)` is one of
+`(0, 2)`, `(0, 3)`, `(1, 2)`. -/
+theorem ext_cases (hP : Pair G H) (hρ : PoleData G H ρ) (hE : Ext G H ρ) :
+    ρ = 0 ∧ (((chg G H).card = n ∧ (dS G H).card = 2) ∨
+      ((chg G H).card = n ∧ (dS G H).card = 3) ∨
+      ((chg G H).card + 1 = n ∧ (dS G H).card = 2)) := by
+  sorry
+
+/-- **B62b** (Lemma 6.2, "Recovering degree profiles" to the end). -/
+theorem ext_zero_false (hP : Pair G H) (hρ : PoleData G H ρ) (hE : Ext G H ρ) (h0 : ρ = 0) :
+    False := by
+  sorry
+
+/-- (Lemma 6.2) Real proof from B62a, B62b. -/
+theorem lem62 (hP : Pair G H) (hρ : PoleData G H ρ) : ¬ Ext G H ρ :=
+  fun hE => ext_zero_false hP hρ hE (ext_cases hP hρ hE).1
+
+/-- (Lemma 6.2, "In particular `ρ ≠ 0`") Real proof. -/
+theorem rho_ne_zero (hP : Pair G H) (hρ : PoleData G H ρ) : ρ ≠ 0 := by
+  intro h0
+  refine lem62 hP hρ (Or.inl fun i _ => ?_)
+  rw [h0]
+  exact xs_pos G i
+
+end Sec6
+
+/-! ## Part 7. A narrow range of orders and degrees (Section 7) -/
+
+section Sec7
+
+variable {n : ℕ} {G H : SimpleGraph (Fin n)} {ρ : Hyperreal}
+
+/-- `q ≤ p` and `q ≤ 2 s + 1`. Real proof. -/
+theorem q_le (hP : Pair G H) (hρ : PoleData G H ρ) :
+    qIdx G H ρ ≤ pIdx G H ∧ qIdx G H ρ ≤ 2 * sIdx G H ρ + 1 := by
+  have h0 := rho_ne_zero hP hρ
+  unfold qIdx
+  simp only [h0, ite_false, add_zero]
+  exact ⟨min_le_left _ _, min_le_right _ _⟩
+
+/-- `q ≥ 5`: the only use of `n ≥ 14` after Lemma 4.1. Real proof. -/
+theorem q_ge_five (hP : Pair G H) (hρ : PoleData G H ρ) : 5 ≤ qIdx G H ρ := by
+  have h1 := m_upper hP hρ (rho_ne_zero hP hρ)
+  have h2 : (chg G H).card ≤ n := by simpa using Finset.card_le_univ (chg G H)
+  have h3 := hP.1
+  omega
+
+/-- `p ≥ 5` and `s ≥ 2`. Real proof. -/
+theorem p_s_ge (hP : Pair G H) (hρ : PoleData G H ρ) : 5 ≤ pIdx G H ∧ 2 ≤ sIdx G H ρ := by
+  have h1 := q_ge_five hP hρ
+  have h2 := q_le hP hρ
+  omega
+
+/-- **B71** (Lemma 7.1) From N71. -/
+theorem lem71 (hP : Pair G H) (hρ : PoleData G H ρ) (i : Fin n) (hi : i ∈ chg G H)
+    (hend : ((chg G H).filter fun j => xs G j < xs G i).card ≤ 1 ∨
+      ((chg G H).filter fun j => xs G i < xs G j).card ≤ 1) :
+    pIdx G H + sIdx G H ρ ≤ lrow G H i + 1 := by
+  sorry
+
+/-- **B715** (preprint (15)). With `j = n - 2 p - 2 s`: `e = 0`, `n ≤ 3 q + 1` (which is
+`2 (p - q) + (2 s + 1 - q) + j ≤ 2`), the degree window, and `2 ≤ D ≤ j + 2`. -/
+theorem narrow15 (hP : Pair G H) (hρ : PoleData G H ρ) :
+    chg G H = Finset.univ ∧ 2 * pIdx G H + 2 * sIdx G H ρ ≤ n ∧ n ≤ 3 * qIdx G H ρ + 1 ∧
+      (∀ i, pIdx G H + sIdx G H ρ ≤ G.degree i + 1 ∧
+        G.degree i + pIdx G H + sIdx G H ρ ≤ n) ∧
+      2 ≤ (dS G H).card ∧ (dS G H).card + 2 * pIdx G H + 2 * sIdx G H ρ ≤ n + 2 := by
+  sorry
+
+/-- **B716** (preprint (16)) Spread of neighbour counts in a set whose indicator is in the
+kernel of `M`: at most `(j + 3) / 2`. -/
+theorem spread16 (hP : Pair G H) (hρ : PoleData G H ρ) (P : Fin n → Prop)
+    (hk : kerM G H (ind P)) (i i' : Fin n) (hd : G.degree i = G.degree i') (hm : P i ↔ P i') :
+    2 * |nb G (Finset.univ.filter P) i - nb G (Finset.univ.filter P) i'| ≤
+      (n : ℤ) + 3 - 2 * pIdx G H - 2 * sIdx G H ρ := by
+  sorry
+
+/-- **B7y** `Y = t^2 A x^2 = 2 X - d + eps^2 A X^2`. -/
+theorem Yv_expand (G : SimpleGraph (Fin n)) (i : Fin n) :
+    Hyperreal.omega ^ 2 * Yv G i = 2 * Xv G i - (G.degree i : Hyperreal) +
+      Hyperreal.epsilon ^ 2 * ∑ j, aE Hyperreal G i j * Xv G j ^ 2 := by
+  sorry
+
+/-- **B717** (preprint (17)) The pole form in the rescaled coordinates. -/
+theorem pole17 (hP : Pair G H) (hρ : PoleData G H ρ) :
+    ∃ α β γ τ : Hyperreal, α ∈ ratSub ∧ β ∈ ratSub ∧ γ ∈ ratSub ∧ τ ∈ ratSub ∧ τ ≠ 0 ∧
+      ∀ i, Xv G i ≠ Rr ρ ∧ Hyperreal.omega ^ 2 * Yv G i =
+        α * Xv G i ^ 2 + β * Xv G i + γ + τ / (Xv G i - Rr ρ) := by
+  sorry
+
+/-- **B7R** The rescaled pole is finite and rational, and `M` annihilates `(X - R)^(-1)`. -/
+theorem R_spec (hP : Pair G H) (hρ : PoleData G H ρ) :
+    Rr ρ ∈ ratSub ∧ 0 ≤ ArchimedeanClass.mk (Rr ρ) ∧
+      ∀ i, ∑ j, (dM G H i j : Hyperreal) * (Xv G j - Rr ρ)⁻¹ = 0 := by
+  sorry
+
+/-- **B7X** The data of (8) in the rescaled coordinates. -/
+theorem row_data_X (hP : Pair G H) (hρ : PoleData G H ρ) (i : Fin n) (hi : i ∈ chg G H) :
+    RowData (Xv G) (dM G H i) (Rr ρ) (pIdx G H) (sIdx G H ρ) ∧
+      ∑ j, (dM G H i j : Hyperreal) / (Xv G i - Xv G j) = 0 := by
+  sorry
+
+/-- **B718** (preprint (18)). -/
+theorem lam18 (hP : Pair G H) (hρ : PoleData G H ρ) : ∃ Lam, IsLam G H ρ Lam := by
+  sorry
+
+end Sec7
+
+/-! ## Part 8. The limit of the pole (Section 8) -/
+
+section Sec8
+
+variable {n : ℕ} {G H : SimpleGraph (Fin n)} {ρ : Hyperreal} {Lam : Polynomial Hyperreal}
+
+/-- Vertices sharing the first `k` coefficients of `X` with `i0`. -/
+noncomputable def tcl (G : SimpleGraph (Fin n)) (k : ℕ) (i0 : Fin n) : Finset (Fin n) :=
+  Finset.univ.filter fun i => ∀ j < k, wc G (j + 1) i = wc G (j + 1) i0
+
+/-- The levels of the coefficient of `eps^k` on the cell of `i0`. -/
+noncomputable def lvls (G : SimpleGraph (Fin n)) (k : ℕ) (i0 : Fin n) : Finset ℝ :=
+  (tcl G k i0).image fun i => (wc G (k + 1) i : ℝ)
+
+/-- Multiplicity of a level. -/
+noncomputable def lmul (G : SimpleGraph (Fin n)) (k : ℕ) (i0 : Fin n) (c : ℝ) : ℕ :=
+  ((tcl G k i0).filter fun i => (wc G (k + 1) i : ℝ) = c).card
+
+/-- The common truncation `L_eps` of `X` on the cell of `i0`. -/
+noncomputable def Ltr (G : SimpleGraph (Fin n)) (k : ℕ) (i0 : Fin n) : Hyperreal :=
+  ∑ j ∈ Finset.range k, (wc G (j + 1) i0 : Hyperreal) * Hyperreal.epsilon ^ j
+
+/-- The numerator of (19) in the variable `w`, where `z = L_eps + eps^k w`. -/
+noncomputable def numP (G H : SimpleGraph (Fin n)) (ρ : Hyperreal) (Lam : Polynomial Hyperreal)
+    (k : ℕ) (i0 : Fin n) : Polynomial Hyperreal :=
+  (C (Ltr G k i0 - Rr ρ) + C (Hyperreal.epsilon ^ k) * X) ^ Jn G H ρ *
+    Lam.comp (C (Ltr G k i0) + C (Hyperreal.epsilon ^ k) * X)
+
+/-- **B820** (test (20), general form) If `M` annihilates the level indicators of a cell that
+splits at the coefficient of `eps^k` (`k = 0`: the degrees), then for every scaling `κ` that
+makes the numerator finite, the limiting differential has zero residue at every level. -/
+theorem split_test (hP : Pair G H) (hρ : PoleData G H ρ) (hL : IsLam G H ρ Lam) (k : ℕ)
+    (i0 : Fin n)
+    (hker : ∀ c : ℤ, kerM G H (ind fun i => i ∈ tcl G k i0 ∧ wc G (k + 1) i = c))
+    (κ : Hyperreal)
+    (hκ : ∀ d, 0 ≤ ArchimedeanClass.mk ((C κ * numP G H ρ Lam k i0).coeff d))
+    (a : ℝ) (ha : a ∈ lvls G k i0) :
+    resid (stP (C κ * numP G H ρ Lam k i0)) (lvlDen (lvls G k i0) (lmul G k i0) a) a
+      (lmul G k i0 a) = 0 := by
+  sorry
+
+/-- **B83a** (Prop. 8.3, `D ≥ 3`) From B820 at `k = 0` and R81. -/
+theorem R0_three (hP : Pair G H) (hρ : PoleData G H ρ) (hL : IsLam G H ρ Lam)
+    (hD : 3 ≤ (dS G H).card) : ∃ i, ArchimedeanClass.stdPart (Rr ρ) = (G.degree i : ℝ) := by
+  sorry
+
+/-- **B83b** (Prop. 8.3, "The first split", first paragraph). -/
+theorem first_split_ker (hP : Pair G H) (hρ : PoleData G H ρ) (hL : IsLam G H ρ Lam)
+    (hD : (dS G H).card = 2) (hN : ∀ i, ArchimedeanClass.stdPart (Rr ρ) ≠ (G.degree i : ℝ))
+    (a c : ℤ) : kerM G H (ind fun i => (G.degree i : ℤ) = a ∧ wc G 2 i = c) := by
+  sorry
+
+/-- Outcome of "The first split": one degree splits into exactly two levels of the second walk
+count, the other degree does not split, and `Λ` is linear with root `u + eps μ`, where the
+standard part of `μ` lies strictly between the two levels. -/
+def SplitShape (G : SimpleGraph (Fin n)) (Lam : Polynomial Hyperreal) : Prop :=
+  ∃ (i1 i2 : Fin n) (c lam : Hyperreal),
+    G.degree i1 = G.degree i2 ∧ wc G 2 i1 < wc G 2 i2 ∧
+    (∀ i, G.degree i = G.degree i1 → wc G 2 i = wc G 2 i1 ∨ wc G 2 i = wc G 2 i2) ∧
+    (∀ i i', G.degree i ≠ G.degree i1 → G.degree i' = G.degree i → wc G 2 i' = wc G 2 i) ∧
+    c ≠ 0 ∧ Lam = C c * (X - C lam) ∧
+    0 ≤ ArchimedeanClass.mk ((lam - (G.degree i1 : Hyperreal)) * Hyperreal.omega) ∧
+    (wc G 2 i1 : ℝ) <
+      ArchimedeanClass.stdPart ((lam - (G.degree i1 : Hyperreal)) * Hyperreal.omega) ∧
+    ArchimedeanClass.stdPart ((lam - (G.degree i1 : Hyperreal)) * Hyperreal.omega) <
+      (wc G 2 i2 : ℝ)
+
+/-- **B83c** (Prop. 8.3, "The first split", second paragraph). -/
+theorem first_split_shape (hP : Pair G H) (hρ : PoleData G H ρ) (hL : IsLam G H ρ Lam)
+    (hD : (dS G H).card = 2) (hN : ∀ i, ArchimedeanClass.stdPart (Rr ρ) ≠ (G.degree i : ℝ)) :
+    SplitShape G Lam := by
+  sorry
+
+/-- **B83d** (Prop. 8.3, "The next walk count"). -/
+theorem R0_two_next (hP : Pair G H) (hρ : PoleData G H ρ) (hL : IsLam G H ρ Lam)
+    (hD : (dS G H).card = 2) (hN : ∀ i, ArchimedeanClass.stdPart (Rr ρ) ≠ (G.degree i : ℝ))
+    (hS : SplitShape G Lam) : False := by
+  sorry
+
+/-- (Proposition 8.3) Real proof from B715, B83a, B83c, B83d. -/
+theorem R0_degree (hP : Pair G H) (hρ : PoleData G H ρ) (hL : IsLam G H ρ Lam) :
+    ∃ i, ArchimedeanClass.stdPart (Rr ρ) = (G.degree i : ℝ) := by
+  by_contra hne
+  have hN : ∀ i, ArchimedeanClass.stdPart (Rr ρ) ≠ (G.degree i : ℝ) := fun i h => hne ⟨i, h⟩
+  have hD := (narrow15 hP hρ).2.2.2.2.1
+  rcases Nat.lt_or_ge (dS G H).card 3 with h3 | h3
+  · have hD2 : (dS G H).card = 2 := by omega
+    exact R0_two_next hP hρ hL hD2 hN (first_split_shape hP hρ hL hD2 hN)
+  · obtain ⟨i, hi⟩ := R0_three hP hρ hL h3
+    exact hN i hi
+
+end Sec8
+
+/-! ## Part 9. Orders `3 q` and `3 q + 1` (Section 9) -/
+
+section Sec9
+
+variable {n : ℕ} {G H : SimpleGraph (Fin n)} {ρ : Hyperreal} {Lam : Polynomial Hyperreal}
+
+/-- **B90** (Section 9, opening) The cell of the limiting pole has at most `J` vertices, and
+there are two degrees, or three with the pole at the middle one. -/
+theorem sec9_open (hP : Pair G H) (hρ : PoleData G H ρ) (hL : IsLam G H ρ Lam)
+    (h9 : 3 * qIdx G H ρ ≤ n) (i0 : Fin n)
+    (h0 : ArchimedeanClass.stdPart (Rr ρ) = (G.degree i0 : ℝ)) :
+    (Finset.univ.filter fun i => G.degree i = G.degree i0).card ≤ Jn G H ρ ∧
+      ((dS G H).card = 2 ∨ ((dS G H).card = 3 ∧ (∃ i, G.degree i < G.degree i0) ∧
+        ∃ i, G.degree i0 < G.degree i)) := by
+  sorry
+
+/-- **B9t** (Section 9, opening, last sentence) No cell splits into two or three levels whose
+indicators are annihilated by `M`. From B820, R80, R82. -/
+theorem no_split9 (hP : Pair G H) (hρ : PoleData G H ρ) (hL : IsLam G H ρ Lam)
+    (h9 : 3 * qIdx G H ρ ≤ n) (k : ℕ) (hk : 1 ≤ k) (i0 : Fin n)
+    (hlv : (lvls G k i0).card = 2 ∨ (lvls G k i0).card = 3)
+    (hker : ∀ c : ℤ, kerM G H (ind fun i => i ∈ tcl G k i0 ∧ wc G (k + 1) i = c)) : False := by
+  sorry
+
+/-- **B91** (Section 9.1) Two degrees. -/
+theorem sec9_two (hP : Pair G H) (hρ : PoleData G H ρ) (hL : IsLam G H ρ Lam)
+    (h9 : 3 * qIdx G H ρ ≤ n) (hD : (dS G H).card = 2) : False := by
+  sorry
+
+/-- **B92a** (Section 9.2, "At most one degree can split at the second walk count"). -/
+theorem sec9_one_split (hP : Pair G H) (hρ : PoleData G H ρ) (hL : IsLam G H ρ Lam)
+    (h9 : 3 * qIdx G H ρ ≤ n) (hD : (dS G H).card = 3) (i i' j j' : Fin n)
+    (hd : G.degree i = G.degree i') (hne : wc G 2 i ≠ wc G 2 i')
+    (hd' : G.degree j = G.degree j') (hne' : wc G 2 j ≠ wc G 2 j') :
+    G.degree i = G.degree j := by
+  sorry
+
+/-- **B92b** (Section 9.2, the case `v0 = u`). -/
+theorem sec9_mid (hP : Pair G H) (hρ : PoleData G H ρ) (hL : IsLam G H ρ Lam)
+    (h9 : 3 * qIdx G H ρ ≤ n) (hD : (dS G H).card = 3) (i i' : Fin n)
+    (hi : ArchimedeanClass.stdPart (Rr ρ) = (G.degree i : ℝ))
+    (hd : G.degree i' = G.degree i) (hne : wc G 2 i ≠ wc G 2 i')
+    (hoth : ∀ j j', G.degree j ≠ G.degree i → G.degree j' = G.degree j →
+      wc G 2 j' = wc G 2 j) : False := by
+  sorry
+
+/-- **B92c** (Section 9.2, "An outer degree cannot split at the second walk count"). -/
+theorem sec9_outer (hP : Pair G H) (hρ : PoleData G H ρ) (hL : IsLam G H ρ Lam)
+    (h9 : 3 * qIdx G H ρ ≤ n) (hD : (dS G H).card = 3) (i i' : Fin n)
+    (hi : ArchimedeanClass.stdPart (Rr ρ) ≠ (G.degree i : ℝ))
+    (hd : G.degree i' = G.degree i) (hne : wc G 2 i ≠ wc G 2 i')
+    (hoth : ∀ j j', G.degree j ≠ G.degree i → G.degree j' = G.degree j →
+      wc G 2 j' = wc G 2 j) : False := by
+  sorry
+
+/-- **B92d** (Section 9.2, "The third walk count"). -/
+theorem sec9_third (hP : Pair G H) (hρ : PoleData G H ρ) (hL : IsLam G H ρ Lam)
+    (h9 : 3 * qIdx G H ρ ≤ n) (hD : (dS G H).card = 3)
+    (hc : ∀ i i', G.degree i = G.degree i' → wc G 2 i = wc G 2 i') : False := by
+  sorry
+
+/-- (Section 9.2) Three degrees. Real proof from B92a to B92d. -/
+theorem sec9_three (hP : Pair G H) (hρ : PoleData G H ρ) (hL : IsLam G H ρ Lam)
+    (h9 : 3 * qIdx G H ρ ≤ n) (hD : (dS G H).card = 3) : False := by
+  by_cases hc : ∀ i i', G.degree i = G.degree i' → wc G 2 i = wc G 2 i'
+  · exact sec9_third hP hρ hL h9 hD hc
+  · obtain ⟨i, i', hd, hne⟩ : ∃ i i', G.degree i = G.degree i' ∧ wc G 2 i ≠ wc G 2 i' := by
+      by_contra h
+      exact hc fun i i' hd => by_contra fun hne => h ⟨i, i', hd, hne⟩
+    have hoth : ∀ j j', G.degree j ≠ G.degree i → G.degree j' = G.degree j →
+        wc G 2 j' = wc G 2 j := by
+      intro j j' hj hjj'
+      by_contra hne'
+      exact hj (sec9_one_split hP hρ hL h9 hD i i' j j' hd hne hjj'.symm
+        (fun h => hne' h.symm)).symm
+    by_cases hi : ArchimedeanClass.stdPart (Rr ρ) = (G.degree i : ℝ)
+    · exact sec9_mid hP hρ hL h9 hD i i' hi hd.symm hne hoth
+    · exact sec9_outer hP hρ hL h9 hD i i' hi hd.symm hne hoth
+
+/-- (Section 9) Orders `3 q` and `3 q + 1` are impossible. Real proof. -/
+theorem sec9 (hP : Pair G H) (hρ : PoleData G H ρ) (hL : IsLam G H ρ Lam)
+    (h9 : 3 * qIdx G H ρ ≤ n) : False := by
+  obtain ⟨i0, h0⟩ := R0_degree hP hρ hL
+  rcases (sec9_open hP hρ hL h9 i0 h0).2 with hD | ⟨hD, -, -⟩
+  · exact sec9_two hP hρ hL h9 hD
+  · exact sec9_three hP hρ hL h9 hD
+
+end Sec9
+
+/-! ## Part 10. The exceptional order `3 q - 1` (Section 10) -/
+
+section Sec10
+
+variable {n : ℕ} {G H : SimpleGraph (Fin n)} {ρ : Hyperreal} {Lam : Polynomial Hyperreal}
+
+/-- **B101** (Lemma 10.1) From N101. -/
+theorem lem101 (hP : Pair G H) (hρ : PoleData G H ρ) (hL : IsLam G H ρ Lam)
+    (h10 : n + 1 = 3 * qIdx G H ρ) (i0 : Fin n)
+    (h0 : ArchimedeanClass.stdPart (Rr ρ) = (G.degree i0 : ℝ)) :
+    2 * sIdx G H ρ ≤ (Finset.univ.filter fun i => G.degree i = G.degree i0).card := by
+  sorry
+
+/-- **B102** (Lemma 10.2). -/
+theorem lem102 (hP : Pair G H) (hρ : PoleData G H ρ) (hL : IsLam G H ρ Lam)
+    (h10 : n + 1 = 3 * qIdx G H ρ) (i i' : Fin n)
+    (hi : ArchimedeanClass.stdPart (Rr ρ) = (G.degree i : ℝ))
+    (hd : G.degree i' = G.degree i) : wc G 2 i' = wc G 2 i := by
+  sorry
+
+/-- **B103** (Section 10, conclusion). -/
+theorem sec10 (hP : Pair G H) (hρ : PoleData G H ρ) (hL : IsLam G H ρ Lam)
+    (h10 : n + 1 = 3 * qIdx G H ρ) : False := by
+  sorry
+
+end Sec10
+
+/-! ## The theorem -/
+
+/-- No aligned pair exists. Real proof from the blocks. -/
+theorem main {n : ℕ} {G H : SimpleGraph (Fin n)} (hP : Pair G H) : False := by
+  obtain ⟨ρ, hρ⟩ := pole51 hP
+  obtain ⟨Lam, hL⟩ := lam18 hP hρ
+  have h15 := narrow15 hP hρ
+  have hq := q_le hP hρ
+  rcases Nat.lt_or_ge n (3 * qIdx G H ρ) with h | h
+  · exact sec10 hP hρ hL (by omega)
+  · exact sec9 hP hρ hL h
+
+lemma wc_succ_indicator {V : Type} [Fintype V] (G : SimpleGraph V) (k : ℕ) (x : V) :
+    wc G (k + 1) x = ∑ y, Set.indicator (G.neighborSet x) (wc G k) y := by
+  show ∑ j, aE ℤ G x j * wc G k j = _
+  refine Finset.sum_congr rfl fun y _ => ?_
+  by_cases h : G.Adj x y <;> simp [aE, Set.indicator, h]
+
+/-- **Target.** Graphs on at least 14 vertices with pairwise distinct walk sequences are
+reconstructible. Real proof from `main` and `pair_of_hyp`; the only gaps are the blocks above. -/
+theorem rutz : Recon.ClassReconstructible (fun n G => 14 ≤ n ∧ ∀ w : ℕ → Fin n → ℤ,
+    (∀ x : Fin n, w 0 x = 1) →
+    (∀ k : ℕ, ∀ x : Fin n, w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) →
+    ∀ a b : Fin n, (∀ k : ℕ, w k a = w k b) → a = b) := by
+  intro n _ G hG H hGH
+  obtain ⟨h14, hw⟩ := hG
+  by_contra hni
+  have hwc : ∀ a b, (∀ k, wc G k a = wc G k b) → a = b :=
+    hw (wc G) (fun _ => rfl) (fun k x => wc_succ_indicator G k x)
+  obtain ⟨H', hP⟩ := pair_of_hyp h14 G H hwc hGH hni
+  exact main hP
+
+end Recon.R93

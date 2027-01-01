@@ -248,3 +248,8 @@ E-cyc. D-noH1 and E-noH1 stay parked until a new formal reduction is on the tabl
 - Round 92 (step `kelly_weighted_counts`; the rest local compiles): weighted Kelly lemma for all graphs, patterns may carry walks of any length. It
   adds walk-weighted signed ties on the H1 leaves and excludes the Q-blind twin in a range [paper]; dense twists survive. Rutz's
   preprint (distinct walk sequences) passed two AI referees, unchecked. Open: `CR(L)`, `BR1` (`notes/rounds/92.md`).
+
+- Round 93 (local compiles; steps `found_distinct_walks`, `found_one_twin_pair` proposed, not checked): Rutz's theorem for
+  n ≥ 14 compiles in full. With exactly one repeated walk pair and n ≥ 20 the two rows of the pair in A_G − A_H are opposite,
+  and the class is done when the pair are twins; open when both rows are zero. CR(3) is false as stated (W20). Bears on the
+  noH1 leaves only (`notes/rounds/93.md`).

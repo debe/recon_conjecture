@@ -654,3 +654,9 @@
 {"ts": "2027-01-01T14:58:23+00:00", "kind": "frozen", "step": "kelly_weighted_counts", "actor": "debe/desk"}
 {"ts": "2027-01-01T14:58:53+00:00", "kind": "verdict", "step": "kelly_weighted_counts", "actor": "debe/r92-wk", "target": "kelly_weighted_counts", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_kelly_weighted_counts.lean"}
 {"ts": "2027-01-01T14:58:53+00:00", "kind": "checked", "step": "kelly_weighted_counts", "actor": "debe/r92-wk", "file": "lean/Recon/Checked/L_kelly_weighted_counts.lean"}
+{"ts": "2027-01-01T17:13:17+00:00", "kind": "proposed", "step": "found_distinct_walks", "actor": "debe/r93-rutz", "title": "Graphs on at least 14 vertices with pairwise distinct walk sequences are reconstructible"}
+{"ts": "2027-01-01T17:14:09+00:00", "kind": "fidelity", "step": "found_distinct_walks", "actor": "debe/fid-a", "verdict": "pass"}
+{"ts": "2027-01-01T17:14:30+00:00", "kind": "fidelity", "step": "found_distinct_walks", "actor": "debe/fid-b", "verdict": "pass"}
+{"ts": "2027-01-01T22:20:39+00:00", "kind": "proposed", "step": "found_one_twin_pair", "actor": "debe/r93-br1", "title": "Graphs on at least 20 vertices whose only repeated walk sequence is shared by two twins are reconstructible"}
+{"ts": "2027-01-01T22:21:31+00:00", "kind": "fidelity", "step": "found_one_twin_pair", "actor": "debe/fid-a", "verdict": "pass"}
+{"ts": "2027-01-01T22:21:42+00:00", "kind": "fidelity", "step": "found_one_twin_pair", "actor": "debe/fid-b", "verdict": "pass"}
