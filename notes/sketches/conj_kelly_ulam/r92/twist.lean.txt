@@ -1,0 +1,118 @@
+import Mathlib
+
+/-!
+Round 92, repeated walk rows: what vanishing row-block sums mean when every cell has size
+at most two.  `τ` is the involution that swaps the two vertices of each cell of size two and
+fixes the singleton cells.
+-/
+
+namespace Recon.Scratch.r92_rep
+
+/-- Zero row-block sums over the orbits of an involution force the twist form:
+`M` is `τ`-invariant, changes sign when one argument is moved, and vanishes on fixed
+vertices and inside an orbit. -/
+theorem twist_form {V : Type*} (M : V → V → ℤ) (τ : V → V)
+    (hsymm : ∀ i j, M i j = M j i) (hdiag : ∀ i, M i i = 0)
+    (hpair : ∀ i j, τ j ≠ j → M i j + M i (τ j) = 0)
+    (hfix : ∀ i j, τ j = j → M i j = 0) :
+    (∀ i j, M i (τ j) = - M i j) ∧ (∀ i j, M (τ i) (τ j) = M i j) ∧
+      (∀ i, M i (τ i) = 0) ∧ (∀ i j, τ i = i → M i j = 0) := by
+  have h1 : ∀ i j, M i (τ j) = - M i j := by
+    intro i j
+    by_cases hj : τ j = j
+    · rw [hj, hfix i j hj]; rfl
+    · linarith [hpair i j hj]
+  refine ⟨h1, ?_, ?_, ?_⟩
+  · intro i j
+    rw [h1 (τ i) j, hsymm (τ i) j, h1 j i, hsymm j i]; ring
+  · intro i; rw [h1 i i, hdiag i]; rfl
+  · intro i j hi; rw [hsymm i j]; exact hfix j i hi
+
+/-- A symmetric integer matrix whose row sums over the orbits of an involution `τ` are the
+same at `i` and at `τ i` is `τ`-invariant. -/
+theorem invariant_of_equitable {V : Type*} (a : V → V → ℤ) (τ : V → V)
+    (hsymm : ∀ i j, a i j = a j i)
+    (heq2 : ∀ i j, τ j ≠ j → a i j + a i (τ j) = a (τ i) j + a (τ i) (τ j))
+    (heq1 : ∀ i j, τ j = j → a i j = a (τ i) j) :
+    ∀ i j, a (τ i) (τ j) = a i j := by
+  intro i j
+  by_cases hj : τ j = j
+  · rw [hj]; exact (heq1 i j hj).symm
+  · by_cases hi : τ i = i
+    · rw [hi]
+      have := heq1 j i hi
+      linarith [hsymm i j, hsymm i (τ j)]
+    · have e1 := heq2 i j hj
+      have e2 := heq2 j i hi
+      linarith [hsymm j i, hsymm j (τ i), hsymm (τ j) i, hsymm (τ j) (τ i)]
+
+/-- 0/1 adjacency indicator -/
+def ind {V : Type*} (G : SimpleGraph V) [DecidableRel G.Adj] (i j : V) : ℤ :=
+  if G.Adj i j then 1 else 0
+
+lemma ind_symm {V : Type*} (G : SimpleGraph V) [DecidableRel G.Adj] (i j : V) :
+    ind G i j = ind G j i := by
+  unfold ind; simp only [G.adj_comm i j]
+
+lemma ind_eq_iff {V : Type*} (G K : SimpleGraph V) [DecidableRel G.Adj] [DecidableRel K.Adj]
+    (i j i' j' : V) : ind G i j = ind K i' j' ↔ (G.Adj i j ↔ K.Adj i' j') := by
+  unfold ind
+  by_cases h1 : G.Adj i j <;> by_cases h2 : K.Adj i' j' <;> simp [h1, h2]
+
+lemma ind_01 {V : Type*} (G : SimpleGraph V) [DecidableRel G.Adj] (i j : V) :
+    ind G i j = 0 ∨ ind G i j = 1 := by
+  unfold ind; by_cases h1 : G.Adj i j <;> simp [h1]
+
+lemma ind_self {V : Type*} (G : SimpleGraph V) [DecidableRel G.Adj] (i : V) :
+    ind G i i = 0 := by
+  unfold ind; simp
+
+/-- Graph form.  Let `τ` be a map of the vertices (in the application: the involution that
+swaps the two vertices of each cell), `G` and `K` simple graphs on the same vertex set such
+that (i) every vertex has as many `G`-neighbours as `K`-neighbours in each `τ`-orbit and
+(ii) in `G`, the vertices `i` and `τ i` have equally many neighbours in each `τ`-orbit.
+Then `τ` preserves adjacency of `G` and of `K`, and `K` differs from `G` only by crossing
+perfect matchings between orbits of size two: a changed pair `i j` has `i`, `j` moved by
+`τ`, lies in two different orbits, and `G.Adj i (τ j) ↔ K.Adj i j`. -/
+theorem twist_of_common_equitable {V : Type*} (G K : SimpleGraph V)
+    [DecidableRel G.Adj] [DecidableRel K.Adj] (τ : V → V)
+    (hrow2 : ∀ i j, τ j ≠ j → ind G i j + ind G i (τ j) = ind K i j + ind K i (τ j))
+    (hrow1 : ∀ i j, τ j = j → ind G i j = ind K i j)
+    (heq2 : ∀ i j, τ j ≠ j → ind G i j + ind G i (τ j) = ind G (τ i) j + ind G (τ i) (τ j))
+    (heq1 : ∀ i j, τ j = j → ind G i j = ind G (τ i) j) :
+    (∀ i j, G.Adj (τ i) (τ j) ↔ G.Adj i j) ∧ (∀ i j, K.Adj (τ i) (τ j) ↔ K.Adj i j) ∧
+      (∀ i j, ¬ (G.Adj i j ↔ K.Adj i j) →
+        τ i ≠ i ∧ τ j ≠ j ∧ j ≠ τ i ∧ (G.Adj i (τ j) ↔ K.Adj i j)) := by
+  obtain ⟨hT1, hT2, hT3, hT4⟩ := twist_form (fun i j => ind G i j - ind K i j) τ
+    (fun i j => by simp only [ind_symm G i j, ind_symm K i j])
+    (fun i => by simp only [ind_self, sub_self])
+    (fun i j hj => by have := hrow2 i j hj; linarith)
+    (fun i j hj => by have := hrow1 i j hj; linarith)
+  have hGinv : ∀ i j, ind G (τ i) (τ j) = ind G i j :=
+    invariant_of_equitable (ind G) τ (ind_symm G) heq2 heq1
+  have hKinv : ∀ i j, ind K (τ i) (τ j) = ind K i j := by
+    intro i j
+    linarith [hT2 i j, hGinv i j]
+  refine ⟨fun i j => (ind_eq_iff G G _ _ _ _).mp (hGinv i j),
+    fun i j => (ind_eq_iff K K _ _ _ _).mp (hKinv i j), ?_⟩
+  intro i j hne
+  have hM : ind G i j - ind K i j ≠ 0 := by
+    intro h0
+    exact hne ((ind_eq_iff G K i j i j).mp (by linarith))
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro hi; exact hM (hT4 i j hi)
+  · intro hj
+    have := hT4 j i hj
+    apply hM; rw [ind_symm G i j, ind_symm K i j]; exact this
+  · intro hj; subst hj; exact hM (hT3 i)
+  · have h := hT1 i j
+    apply (ind_eq_iff G K i (τ j) i j).mp
+    have h1 := ind_01 G i j
+    have h2 := ind_01 K i j
+    have h3 := ind_01 G i (τ j)
+    have h4 := ind_01 K i (τ j)
+    omega
+
+end Recon.Scratch.r92_rep
+
+#print axioms Recon.Scratch.r92_rep.twist_of_common_equitable

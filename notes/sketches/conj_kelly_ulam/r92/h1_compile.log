@@ -1,0 +1,47 @@
+Recon/Scratch/r92_h1/h1_wk.lean:106:67: warning: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+Recon/Scratch/r92_h1/h1_wk.lean:129:2: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+Recon/Scratch/r92_h1/h1_wk.lean:131:19: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r92_h1/h1_wk.lean:131:34: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r92_h1/h1_wk.lean:131:49: warning: `if_true` has been deprecated: Use `ite_true` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+Recon/Scratch/r92_h1/h1_wk.lean:151:21: warning: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+Recon/Scratch/r92_h1/h1_wk.lean:152:10: warning: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Recon/Scratch/r92_h1/h1_wk.lean:201:4: warning: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+'Recon.Scratch.R92H1.walk_class_orbit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R92H1.pin_of_moments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R92H1.diag_of_trace_moments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R92H1.measure_zero_of_low_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R92H1.trace_twist_anti' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R92H1.pair_of_sum_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Recon.Scratch.R92H1.bead_product_ne_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+Recon.Scratch.R92H1.WKCycTarget : Prop
+Recon.Scratch.R92H1.WKIndTarget : Prop
