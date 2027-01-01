@@ -1,0 +1,40 @@
+{
+  "id": "found_distinct_walks",
+  "program": "found",
+  "title": "Graphs on at least 14 vertices with pairwise distinct walk sequences are reconstructible",
+  "statement_en": "Let G be a simple graph on n >= 14 vertices. For a vertex x and a length k >= 0 let w_k(x) be the number of walks of length k in G that start at x. If no two distinct vertices of G have the same walk sequence (w_0, w_1, w_2, ...), then G is reconstructible: every graph on n vertices that is hypomorphic to G is isomorphic to G.",
+  "statement_lean": "Recon.ClassReconstructible (fun n G => 14 ≤ n ∧ ∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ k : ℕ, ∀ x : Fin n, w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ a b : Fin n, (∀ k : ℕ, w k a = w k b) → a = b)",
+  "statement_imports": [],
+  "statement_file": "lean/Recon/Statements/S_found_distinct_walks.lean",
+  "statement_sha256": "bfba3cea8748213a18e16e0f7fb24396f5d6f592b5fb509ad2388d3479befe68",
+  "status": "proposed",
+  "author": "debe/r93-rutz",
+  "created": "2027-01-01T17:13:17+00:00",
+  "parent": null,
+  "is_root": true,
+  "human_approved": false,
+  "fidelity": [
+    {
+      "reviewer": "debe/fid-a",
+      "verdict": "pass",
+      "notes": "# Fidelity review A (back-translation): found_distinct_walks\n\nVerdict: pass. Meaning only; truth and usefulness are not judged.\n\n## Back-translation\n\nFor every n >= 3 and every simple graph G on Fin n: if n >= 14, and every integer-valued\nfamily w with w_0 = 1 everywhere and w_{k+1}(x) = sum of w_k(y) over the neighbours y of x\nseparates vertices (w_k(a) = w_k(b) for all k implies a = b), then every graph H on Fin n\nhypomorphic to G is isomorphic to G.\n\n## Checks\n\n- Quantifier over w: the two conditions determine w uniquely by induction on k, and the walk\n  counts satisfy them. So \"for all w\" means \"for the walk counts\": neither vacuous nor too\n  strong. A local Lean probe (not a gate result) compiled the equivalence of the class with\n  `14 <= n` and \"walk counts separate vertices\", with w_k(x) defined as the sum over y of the\n  number of Mathlib walks of length k from x to y.\n- Scope: `forall k` is inside the hypothesis on a, b, so only agreement of the whole sequence\n  forces a = b. This is \"no two distinct vertices share a whole sequence\".\n- Indicator: `Set.indicator (G.neighborSet x) (w k) y` is w_k(y) if x ~ y, else 0. Integer\n  values lose nothing.\n- 14 <= n sits in the class and implies the 3 <= n of `ClassReconstructible`, which is\n  redundant. The probe compiled the statement as equivalent to the version with only 14 <= n.\n- The hypothesis is on G only; H is an arbitrary graph on Fin n, as in the English.\n- `Fin n` against arbitrary types: the English says \"on n vertices\"; no loss up to isomorphism.\n- Hypothesis satisfiable: 193 of 200 random graphs G(14, 1/2) meet it.\n- No conclusion is smuggled into the hypothesis. The statement file elaborates.\n",
+      "sha256": "bfba3cea8748213a18e16e0f7fb24396f5d6f592b5fb509ad2388d3479befe68",
+      "at": "2027-01-01T17:14:09+00:00"
+    },
+    {
+      "reviewer": "debe/fid-b",
+      "verdict": "pass",
+      "notes": "# Fidelity review B (testing): found_distinct_walks. Verdict: pass\n\nMeaning only; nothing here is evidence that the statement is true.\nStatement sha256 bfba3cea8748213a18e16e0f7fb24396f5d6f592b5fb509ad2388d3479befe68.\n\nLocal compiler probes, `lean/Recon/Scratch/found_distinct_walks/fidb.lean` (gitignored; compiles,\naxioms propext, Classical.choice, Quot.sound only):\n- `uniq`, `cnt_isW`: exactly one w satisfies the two hypotheses, and it is the number of Mathlib\n  walks of length k from x with any end vertex. So the universal quantifier over w is neither\n  vacuous nor stronger than intended, and the integer values lose nothing.\n- `fidelity`: S_found_distinct_walks is equivalent to the literal English (n >= 14, any two\n  distinct vertices differ in the walk count at some length k, then every hypomorphic H on Fin n\n  is isomorphic to G).\n- `inhabited14`: an explicit 20-edge graph on 14 vertices is in the class (w_1, w_2, w_3 already\n  separate its vertices), so the class is not empty.\n- `twins_out`: two distinct vertices with equal neighbourhoods exclude G.\n- `regular_out`: a regular graph on n >= 2 vertices is never in the class.\n\nExact script `fidb.py` in the same folder: the recursion equals brute-force walk enumeration in\n1155 cases (n <= 5, k <= 4); no class member with n <= 7 has adjacent or non-adjacent twins or is\nregular; 1905 of 2000 random graphs on 14 vertices (p = 0.4) are in the class.\n\nOther points:\n- 14 <= n is stated in both title and English. The extra 3 <= n in ClassReconstructible is implied.\n- The hypothesis is on G only; H is arbitrary on Fin n. The English says the same.\n- Fin n against arbitrary n-vertex types is the repository convention and loses nothing.\n- Conclusion is not assumed: the hypothesis mentions neither H nor the deck.\n- Downstream use: none is stated in the record, so none was assessed.\n",
+      "sha256": "bfba3cea8748213a18e16e0f7fb24396f5d6f592b5fb509ad2388d3479befe68",
+      "at": "2027-01-01T17:14:30+00:00"
+    }
+  ],
+  "children": [],
+  "reductions": [],
+  "negated_twin": "found_distinct_walks_neg",
+  "dead_ends": [],
+  "sketches": [],
+  "checked": null,
+  "refuted": null,
+  "priority": 50
+}

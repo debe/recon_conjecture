@@ -1,7 +1,7 @@
 # Rutz 2026: graphs with distinct walk sequences
 
 L. Rutz, *The Kelly–Ulam reconstruction conjecture for graphs with distinct walk sequences*, 28 December 2026,
-https://zenodo.org/records/25721868. Preprint, written with heavy AI help, no outside review, not formalized.
+https://zenodo.org/records/25721868. Preprint, written with heavy AI help, no outside review. Formalized by us for n ≥ 14 (local compile, round 93; step `found_distinct_walks`, not checked yet).
 
 **Claim (UNVERIFIED as a result).** n ≥ 3 and pairwise distinct rows of the walk matrix imply reconstructible. Uses McKay's
 census for n ≤ 13 (cited there; not opened by us).

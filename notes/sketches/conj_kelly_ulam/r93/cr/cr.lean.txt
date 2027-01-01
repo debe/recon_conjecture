@@ -1,0 +1,400 @@
+import Mathlib
+import Recon.Basic
+
+/-!
+Round 93, part B: the powers-only statement CR(L) of `notes/sketches/conj_kelly_ulam/r92/mwk.md`
+(section 9) fails on graphs with two main eigenvalues.
+
+* `h1_of_degree_classes`: if every degree class is contained in a `τ`-orbit, the annihilator clause
+  of the frozen H1 statements (verbatim, as in `r92_h1/h1_wk.lean`) holds. The walk vectors are not
+  used, so integral H1 says nothing about them on such graphs.
+* `walk_affine`: if `A d = α d + β 1` (two main eigenvalues) and `t ≥ |V|`, the walk vector
+  `x = (t I - A)⁻¹ 1` is `a + b d` for two scalars.
+* `cr_powers_obstruction`: for such a graph, any set `S` of vertices with distinct degrees and any
+  `L` with `|V| ≤ L (|S| - 1)`, there is a measure `μ` on `L`-tuples, nonzero on every tuple from
+  `S`, that is orthogonal for every `t ≥ |V|` to all monomials `∏ x(j_m)^(e_m)` with `e_m ≥ 1` and
+  `∑ e < |V|`. So the hypothesis of CR(L) does not force `μ = 0` on closed walks inside `S`.
+
+Scratch file: local compile only, nothing here is checked.
+-/
+
+namespace Recon.Scratch.r93_cr
+
+open SimpleGraph Classical Polynomial
+
+variable {V : Type} [Fintype V]
+
+/-- Real adjacency entries. -/
+noncomputable def ad (G : SimpleGraph V) (u v : V) : ℝ := if G.Adj u v then 1 else 0
+
+/-- `x` solves the walk equation `(t I - A) x = 1`. -/
+def WalkSol (t : ℝ) (G : SimpleGraph V) (x : V → ℝ) : Prop :=
+  ∀ i, t * x i = 1 + ∑ j, ad G i j * x j
+
+/-- The degree as a real number. -/
+noncomputable def dg (G : SimpleGraph V) (i : V) : ℝ := ∑ j, ad G i j
+
+/-- `t I - A` is injective for `t ≥ |V|`. -/
+lemma kernel_trivial (G : SimpleGraph V) {t : ℝ} (ht : (Fintype.card V : ℝ) ≤ t) (z : V → ℝ)
+    (hz : ∀ i, t * z i = ∑ j, ad G i j * z j) : ∀ i, z i = 0 := by
+  intro i0
+  by_contra hne
+  obtain ⟨i, -, hi⟩ := Finset.exists_max_image Finset.univ (fun i => |z i|) ⟨i0, Finset.mem_univ _⟩
+  have hm : 0 < |z i| := lt_of_lt_of_le (abs_pos.mpr hne) (hi i0 (Finset.mem_univ _))
+  have hcard : (1 : ℝ) ≤ Fintype.card V := by
+    have : 0 < Fintype.card V := Fintype.card_pos_iff.mpr ⟨i0⟩
+    exact_mod_cast this
+  have hbound : ∀ j, |ad G i j * z j| ≤ if j = i then 0 else |z i| := by
+    intro j
+    by_cases hj : j = i
+    · subst hj
+      simp [ad]
+    · simp only [hj, ite_false, ad]
+      split_ifs
+      · simpa using hi j (Finset.mem_univ _)
+      · simp
+  have hsum : ∑ j, (if j = i then (0 : ℝ) else |z i|) = ((Fintype.card V : ℝ) - 1) * |z i| := by
+    have h1 : ∀ j, (if j = i then (0 : ℝ) else |z i|) = |z i| - (if j = i then |z i| else 0) := by
+      intro j
+      split_ifs <;> simp
+    simp only [h1, Finset.sum_sub_distrib, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
+      Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    ring
+  have habs : t * |z i| ≤ ((Fintype.card V : ℝ) - 1) * |z i| := by
+    have ht0 : 0 ≤ t := le_trans (by positivity) ht
+    calc t * |z i| = |t * z i| := by rw [abs_mul, abs_of_nonneg ht0]
+      _ = |∑ j, ad G i j * z j| := by rw [hz i]
+      _ ≤ ∑ j, |ad G i j * z j| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ j, (if j = i then (0 : ℝ) else |z i|) := Finset.sum_le_sum fun j _ => hbound j
+      _ = ((Fintype.card V : ℝ) - 1) * |z i| := hsum
+  nlinarith
+
+lemma sum_ad_affine (G : SimpleGraph V) {α β : ℝ}
+    (h2 : ∀ i, ∑ j, ad G i j * dg G j = α * dg G i + β) (a b : ℝ) (i : V) :
+    ∑ j, ad G i j * (a + b * dg G j) = a * dg G i + b * (α * dg G i + β) := by
+  rw [← h2 i, dg, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+  exact Finset.sum_congr rfl fun j _ => by ring
+
+/-- Two main eigenvalues: the walk vector is affine in the degree. -/
+theorem walk_affine (G : SimpleGraph V) {α β t : ℝ}
+    (h2 : ∀ i, ∑ j, ad G i j * dg G j = α * dg G i + β)
+    (ht : (Fintype.card V : ℝ) ≤ t) {x : V → ℝ} (hx : WalkSol t G x) :
+    ∃ a b : ℝ, ∀ i, x i = a + b * dg G i := by
+  by_cases hq : t ^ 2 - α * t - β = 0
+  · -- degenerate parameter: then the graph is regular of degree `α - t`
+    have hu : ∀ i, (t - α) + dg G i = 0 := by
+      apply kernel_trivial G ht
+      intro i
+      have := sum_ad_affine G h2 (t - α) 1 i
+      rw [show (∑ j, ad G i j * (t - α + dg G j)) = ∑ j, ad G i j * (t - α + 1 * dg G j) from
+        Finset.sum_congr rfl fun j _ => by ring, this]
+      linear_combination hq
+    rcases isEmpty_or_nonempty V with hV | ⟨⟨i0⟩⟩
+    · exact ⟨0, 0, fun i => (hV.false i).elim⟩
+    have hdle : ∀ i, dg G i ≤ (Fintype.card V : ℝ) - 1 := by
+      intro i
+      have h1 : ∀ j, ad G i j ≤ 1 - (if j = i then (1 : ℝ) else 0) := by
+        intro j
+        by_cases hj : j = i
+        · subst hj
+          simp [ad]
+        · simp only [ad, hj, ite_false]
+          split_ifs <;> norm_num
+      calc dg G i ≤ ∑ j : V, (1 - (if j = i then (1 : ℝ) else 0)) := Finset.sum_le_sum fun j _ => h1 j
+        _ = (Fintype.card V : ℝ) - 1 := by simp
+    have hden : 2 * t - α ≠ 0 := by
+      have h1 := hu i0
+      have h2' := hdle i0
+      intro h
+      linarith
+    refine ⟨(2 * t - α)⁻¹, 0, ?_⟩
+    have hc : (2 * t - α)⁻¹ * (2 * t - α) = 1 := inv_mul_cancel₀ hden
+    have hz : ∀ i, x i - (2 * t - α)⁻¹ = 0 := by
+      apply kernel_trivial G ht
+      intro i
+      have hdi : (∑ j, ad G i j) = α - t := by
+        have := hu i
+        unfold dg at this
+        linarith
+      rw [Finset.sum_congr rfl fun j _ => mul_sub (ad G i j) (x j) (2 * t - α)⁻¹,
+        Finset.sum_sub_distrib, ← Finset.sum_mul]
+      have hxi := hx i
+      linear_combination hxi - hc + (2 * t - α)⁻¹ * hdi
+    intro i
+    linarith [hz i]
+  · refine ⟨(t - α) * (t ^ 2 - α * t - β)⁻¹, (t ^ 2 - α * t - β)⁻¹, ?_⟩
+    have hqi : (t ^ 2 - α * t - β)⁻¹ * (t ^ 2 - α * t - β) = 1 := inv_mul_cancel₀ hq
+    have hz : ∀ i, x i - ((t - α) * (t ^ 2 - α * t - β)⁻¹ + (t ^ 2 - α * t - β)⁻¹ * dg G i) = 0 := by
+      apply kernel_trivial G ht
+      intro i
+      rw [Finset.sum_congr rfl fun j _ => mul_sub (ad G i j) (x j) _, Finset.sum_sub_distrib,
+        sum_ad_affine G h2]
+      have hxi := hx i
+      linear_combination hxi - hqi
+    intro i
+    linarith [hz i]
+
+omit [Fintype V] in
+/-- Divided differences kill low degrees: the weights `1 / ∏_{j ≠ i} (d_i - d_j)` on `S` are
+orthogonal to `(a + b d)^e` for `e + 1 < |S|`. -/
+lemma moment_zero (S : Finset V) (d : V → ℝ) (hinj : Set.InjOn d S) (a b : ℝ) (e : ℕ)
+    (he : e + 1 < S.card) :
+    ∑ i ∈ S, (a + b * d i) ^ e / ∏ j ∈ S.erase i, (d i - d j) = 0 := by
+  have hdeg1 : (C a + C b * X : ℝ[X]).natDegree ≤ 1 := by compute_degree
+  have hnat : ((C a + C b * X : ℝ[X]) ^ e).natDegree ≤ e :=
+    le_trans natDegree_pow_le (by simpa using Nat.mul_le_mul_left e hdeg1)
+  have hP : ((C a + C b * X : ℝ[X]) ^ e).degree < S.card :=
+    lt_of_le_of_lt degree_le_natDegree (by exact_mod_cast lt_of_le_of_lt hnat (by omega))
+  have h := Lagrange.coeff_eq_sum hinj hP
+  rw [coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hnat (by omega))] at h
+  rw [h]
+  exact Finset.sum_congr rfl fun i _ => by simp
+
+/-- A product measure with one vanishing factor is orthogonal to the monomial. -/
+lemma rank_one (w x : V → ℝ) (L : ℕ) (e : Fin L → ℕ) (m0 : Fin L)
+    (h0 : ∑ i, w i * x i ^ e m0 = 0) :
+    ∑ j : Fin L → V, (∏ m, w (j m)) * ∏ m, x (j m) ^ e m = 0 := by
+  have h : ∏ m : Fin L, ∑ i, w i * x i ^ e m = 0 := Finset.prod_eq_zero (Finset.mem_univ m0) h0
+  rw [Finset.prod_univ_sum] at h
+  rw [← h, Fintype.piFinset_univ]
+  exact Finset.sum_congr rfl fun j _ => by rw [Finset.prod_mul_distrib]
+
+/-- **Obstruction to the powers-only CR(L).** Two main eigenvalues (`A d = α d + β`), a set `S` of
+vertices with pairwise distinct degrees, and `|V| ≤ L (|S| - 1)`. Then a measure that is nonzero on
+every `L`-tuple from `S` satisfies the whole hypothesis of CR(L): for every `t ≥ |V|` and every
+exponent vector with entries `≥ 1` and sum `< |V|`. -/
+theorem cr_powers_obstruction (G : SimpleGraph V) {α β : ℝ}
+    (h2 : ∀ i, ∑ j, ad G i j * dg G j = α * dg G i + β)
+    (S : Finset V) (hinj : Set.InjOn (dg G) S) (L : ℕ)
+    (hL : Fintype.card V ≤ L * (S.card - 1)) :
+    ∃ μ : (Fin L → V) → ℝ, (∀ j : Fin L → V, (∀ m, j m ∈ S) → μ j ≠ 0) ∧
+      ∀ (t : ℝ) (x : V → ℝ), (Fintype.card V : ℝ) ≤ t → WalkSol t G x →
+        ∀ e : Fin L → ℕ, (∀ m, 1 ≤ e m) → ∑ m, e m < Fintype.card V →
+          ∑ j : Fin L → V, μ j * ∏ m, x (j m) ^ e m = 0 := by
+  let w : V → ℝ := fun i => if i ∈ S then (∏ j ∈ S.erase i, (dg G i - dg G j))⁻¹ else 0
+  refine ⟨fun j => ∏ m, w (j m), ?_, ?_⟩
+  · intro j hj
+    refine Finset.prod_ne_zero_iff.mpr fun m _ => ?_
+    simp only [w, hj m, ite_true]
+    refine inv_ne_zero (Finset.prod_ne_zero_iff.mpr fun k hk => ?_)
+    rw [Finset.mem_erase] at hk
+    exact sub_ne_zero.mpr fun h => hk.1 (hinj hk.2 (hj m) h.symm)
+  · intro t x ht hx e he1 hsum
+    obtain ⟨a, b, hab⟩ := walk_affine G h2 ht hx
+    -- some exponent is below |S| - 1
+    obtain ⟨m0, hm0⟩ : ∃ m0, e m0 < S.card - 1 := by
+      by_contra hcon
+      simp only [not_exists, not_lt] at hcon
+      have : L * (S.card - 1) ≤ ∑ m, e m := by
+        calc L * (S.card - 1) = ∑ _m : Fin L, (S.card - 1) := by simp
+          _ ≤ ∑ m, e m := Finset.sum_le_sum fun m _ => hcon m
+      omega
+    apply rank_one w x L e m0
+    have hmz := moment_zero S (dg G) hinj a b (e m0) (by omega)
+    rw [← hmz, ← Finset.sum_subset (Finset.subset_univ S)]
+    · refine Finset.sum_congr rfl fun i hi => ?_
+      simp only [w, hi, ite_true, hab i]
+      rw [div_eq_mul_inv, mul_comm]
+    · intro i _ hi
+      simp [w, hi]
+
+/-- **Integral H1 from degree classes.** If every degree class lies in one `τ`-orbit, the
+annihilator clause of the frozen H1 statements holds; the walk vectors play no role. -/
+theorem h1_of_degree_classes {n : ℕ} (G : SimpleGraph (Fin n)) (τ : Fin n ≃ Fin n)
+    (hdeg : ∀ x : Fin n, (G.neighborSet (τ x)).ncard = (G.neighborSet x).ncard)
+    (hcls : ∀ x y : Fin n, (G.neighborSet y).ncard = (G.neighborSet x).ncard → y = x ∨ y = τ x) :
+    ∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) →
+      (∀ (k : ℕ) (x : Fin n), w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) →
+      ∀ f : Fin n → ℤ, (∀ k : ℕ, ∑ x : Fin n, f x * w k x = 0) →
+      (∀ j : ℕ, ∑ x : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = j} f x = 0) →
+      ∀ x : Fin n, f (τ x) = -f x := by
+  intro w _ _ f _ hcl x
+  have h := hcl (G.neighborSet x).ncard
+  have hrew : ∀ y : Fin n, Set.indicator {y : Fin n | (G.neighborSet y).ncard = (G.neighborSet x).ncard} f y
+      = if y ∈ ({x, τ x} : Finset (Fin n)) then f y else 0 := by
+    intro y
+    by_cases hy : (G.neighborSet y).ncard = (G.neighborSet x).ncard
+    · have hmem : y ∈ ({x, τ x} : Finset (Fin n)) := by
+        rcases hcls x y hy with h1 | h1 <;> simp [h1]
+      rw [Set.indicator_of_mem (by exact hy)]; simp only [hmem, ite_true]
+    · have hmem : y ∉ ({x, τ x} : Finset (Fin n)) := by
+        intro hm
+        rcases Finset.mem_insert.mp hm with h1 | h1
+        · exact hy (by rw [h1])
+        · rw [Finset.mem_singleton] at h1
+          exact hy (by rw [h1]; exact hdeg x)
+      rw [Set.indicator_of_notMem (by exact hy)]; simp only [hmem, ite_false]
+  rw [Finset.sum_congr rfl fun y _ => hrew y, Finset.sum_ite_mem, Finset.univ_inter] at h
+  by_cases hfix : τ x = x
+  · rw [hfix] at h ⊢
+    simp at h
+    omega
+  · rw [Finset.sum_pair (Ne.symm hfix)] at h
+    omega
+
+/-! ### Statement probes (definitions only, no theorem about them) -/
+
+/-- Weighted tree profiles of cost at most `c` at the parameter of `x`: the least family that
+contains `1` at cost `0`, is a linear space at every cost, grows with the cost, and is closed under
+`f ↦ x f` and `f ↦ A (x f)` at cost `+1` and under products at additive cost. -/
+def Prof (G : SimpleGraph V) (x : V → ℝ) (c : ℕ) (f : V → ℝ) : Prop :=
+  ∀ P : ℕ → (V → ℝ) → Prop,
+    P 0 (fun _ => 1) →
+    (∀ c f g, P c f → P c g → P c (fun i => f i + g i)) →
+    (∀ c (r : ℝ) f, P c f → P c (fun i => r * f i)) →
+    (∀ c f, P c f → P (c + 1) f) →
+    (∀ c f, P c f → P (c + 1) (fun i => x i * f i)) →
+    (∀ c f, P c f → P (c + 1) (fun i => ∑ j, ad G i j * (x j * f j))) →
+    (∀ a b f g, P a f → P b g → P (a + b) (fun i => f i * g i)) →
+    P c f
+
+/-- Candidate replacement for CR(L) (a Prop, truth unknown): at every `t ≥ |V|` some cost `c` with
+`L (c + 1) < |V|` names every `τ`-orbit by a letter `x f`, `f` a profile of cost `c`. -/
+def ProfileFast (G : SimpleGraph V) (τ : V ≃ V) (L : ℕ) : Prop :=
+  ∀ (t : ℝ) (x : V → ℝ), (Fintype.card V : ℝ) ≤ t → WalkSol t G x →
+    ∃ c : ℕ, L * (c + 1) < Fintype.card V ∧
+      ∀ i : V, ∃ f : V → ℝ, Prof G x c f ∧ ∀ j, x j * f j = if j = i ∨ j = τ i then 1 else 0
+
+end Recon.Scratch.r93_cr
+
+namespace Recon.Scratch.r93_cr
+
+open SimpleGraph
+
+/-! ### The witness `W20`
+
+Twenty vertices `2 j + a` (`j < 10` the pair, `a < 2` the sheet), `τ` swaps the sheets. Pairs have
+degrees `4, …, 13`, `A d = 7 d + 21`, and the pairs `2, 4, 7` are joined pairwise by perfect
+matchings (a triangle of the matching graph). Both `W20` and its complement have diameter two
+(exact check in `cr_witness.py`, not in Lean). -/
+
+/-- Quotient matrix of `W20`: entry `2` complete block, `1` matching block (or the inner edge on the
+diagonal), `0` empty block. -/
+def c20 : List (List ℕ) :=
+  [[0,0,0,0,0,0,0,1,1,2],[0,0,0,0,1,0,1,0,1,2],[0,0,0,0,1,0,2,1,2,0],[0,0,0,1,0,2,1,2,0,1],
+   [0,1,1,0,0,2,0,1,2,1],[0,0,0,2,2,0,2,2,1,0],[0,1,2,1,0,2,0,1,1,2],[1,0,1,2,1,2,1,0,1,2],
+   [1,1,2,0,2,1,1,1,1,2],[2,2,0,1,1,0,2,2,2,1]]
+
+/-- The crossed matching blocks (as ordered pairs `j < k`). -/
+def crossed20 : List (ℕ × ℕ) := [(0,7),(0,8),(1,4),(3,6),(4,7),(4,9),(5,8)]
+
+def blk (j k : ℕ) : ℕ := (c20.getD j []).getD k 0
+
+/-- Boolean adjacency of `W20`. -/
+def adjB (u v : Fin 20) : Bool :=
+  let j := u.val / 2; let k := v.val / 2; let a := u.val % 2; let b := v.val % 2
+  if j = k then decide (blk j j = 1 ∧ a ≠ b)
+  else decide (blk j k = 2 ∨ (blk j k = 1 ∧
+    ((a = b) ↔ ¬ ((min j k, max j k) ∈ crossed20))))
+
+lemma adjB_symm : ∀ u v : Fin 20, adjB u v = adjB v u := by decide
+
+lemma adjB_irrefl : ∀ u : Fin 20, adjB u u = false := by decide
+
+def W20 : SimpleGraph (Fin 20) where
+  Adj u v := adjB u v = true
+  symm := ⟨fun u v h => by rw [← adjB_symm u v]; exact h⟩
+  loopless := ⟨fun u h => by rw [adjB_irrefl u] at h; exact Bool.false_ne_true h⟩
+
+/-- The sheet swap. -/
+def τ20 : Fin 20 ≃ Fin 20 where
+  toFun x := Fin.ofNat 20 (x.val ^^^ 1)
+  invFun x := Fin.ofNat 20 (x.val ^^^ 1)
+  left_inv := by decide
+  right_inv := by decide
+
+lemma nbr_card : ∀ x : Fin 20, (Finset.univ.filter fun y => adjB x y = true).card = x.val / 2 + 4 := by
+  decide
+
+lemma ncard20 (x : Fin 20) : (W20.neighborSet x).ncard = x.val / 2 + 4 := by
+  rw [← nbr_card x, ← Set.ncard_coe_finset]
+  congr 1
+  ext y
+  simp [W20]
+
+lemma ad20 (i j : Fin 20) : ad W20 i j = if adjB i j = true then 1 else 0 := by
+  unfold ad
+  by_cases h : adjB i j = true
+  · have h' : W20.Adj i j := h
+    simp only [h, h', ite_true]
+  · have h' : ¬ W20.Adj i j := h
+    simp [h, h']
+
+lemma dg20 (i : Fin 20) : dg W20 i = ((i.val / 2 + 4 : ℕ) : ℝ) := by
+  rw [← nbr_card i, dg, Finset.card_filter]
+  push_cast
+  exact Finset.sum_congr rfl fun j _ => ad20 i j
+
+lemma nbr_sum : ∀ i : Fin 20, ∑ j : Fin 20, (if adjB i j = true then (j.val / 2 + 4) else 0)
+    = 7 * (i.val / 2 + 4) + 21 := by
+  decide
+
+/-- `W20` has two main eigenvalues: `A d = 7 d + 21`. -/
+lemma two_main20 : ∀ i, ∑ j, ad W20 i j * dg W20 j = 7 * dg W20 i + 21 := by
+  intro i
+  have h := nbr_sum i
+  have h' : ((∑ j : Fin 20, (if adjB i j = true then (j.val / 2 + 4) else 0) : ℕ) : ℝ)
+      = ((7 * (i.val / 2 + 4) + 21 : ℕ) : ℝ) := by rw [h]
+  rw [dg20 i]
+  push_cast at h' ⊢
+  rw [← h']
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [ad20, dg20]
+  split_ifs <;> simp
+
+/-- `τ20` is an automorphism of `W20`. -/
+lemma adjB_aut : ∀ x y : Fin 20, adjB (τ20 x) (τ20 y) = adjB x y := by decide
+
+lemma aut20 (x y : Fin 20) : W20.Adj (τ20 x) (τ20 y) ↔ W20.Adj x y := by
+  show adjB (τ20 x) (τ20 y) = true ↔ adjB x y = true
+  rw [adjB_aut]
+
+/-- The pairs `2, 4, 7` (vertices `4,5`, `8,9`, `14,15`) are joined by matchings. -/
+lemma matching_triangle20 :
+    (adjB 4 8 = true ∧ adjB 4 9 = false) ∧ (adjB 4 14 = true ∧ adjB 4 15 = false) ∧
+      (adjB 8 15 = true ∧ adjB 8 14 = false) := by
+  decide
+
+/-- `W20` satisfies the annihilator clause of integral H1 (verbatim) with `τ20`. -/
+theorem h1_W20 : ∀ w : ℕ → Fin 20 → ℤ, (∀ x : Fin 20, w 0 x = 1) →
+    (∀ (k : ℕ) (x : Fin 20), w (k + 1) x = ∑ y : Fin 20, Set.indicator (W20.neighborSet x) (w k) y) →
+    ∀ f : Fin 20 → ℤ, (∀ k : ℕ, ∑ x : Fin 20, f x * w k x = 0) →
+    (∀ j : ℕ, ∑ x : Fin 20, Set.indicator {y : Fin 20 | (W20.neighborSet y).ncard = j} f x = 0) →
+    ∀ x : Fin 20, f (τ20 x) = -f x := by
+  apply h1_of_degree_classes
+  · intro x
+    rw [ncard20, ncard20]
+    revert x
+    decide
+  · intro x y
+    rw [ncard20, ncard20]
+    revert x y
+    decide
+
+/-- **CR(3) fails on `W20`.** A measure on ordered triples, nonzero on the triangle `(4, 8, 14)` of
+the matching graph (pairs `2, 4, 7`), satisfies the whole hypothesis of CR(3): for every `t ≥ 20`,
+the walk vector `x` at `t`, and every exponent triple with entries `≥ 1` and sum `≤ 19`. -/
+theorem cr3_fails_W20 : ∃ μ : (Fin 3 → Fin 20) → ℝ, μ ![4, 8, 14] ≠ 0 ∧
+    ∀ (t : ℝ) (x : Fin 20 → ℝ), (20 : ℝ) ≤ t → WalkSol t W20 x →
+      ∀ e : Fin 3 → ℕ, (∀ m, 1 ≤ e m) → ∑ m, e m < 20 →
+        ∑ j : Fin 3 → Fin 20, μ j * ∏ m, x (j m) ^ e m = 0 := by
+  have hinj : Set.InjOn (dg W20) (Finset.univ.filter fun i : Fin 20 => i.val % 2 = 0 :
+      Finset (Fin 20)) := by
+    intro i hi j hj hij
+    rw [dg20, dg20] at hij
+    have hij' : i.val / 2 + 4 = j.val / 2 + 4 := by exact_mod_cast hij
+    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hi hj
+    ext
+    omega
+  obtain ⟨μ, hμ, horth⟩ := cr_powers_obstruction W20 two_main20 _ hinj 3 (by decide)
+  refine ⟨μ, hμ _ (by decide), ?_⟩
+  intro t x ht hx e he hsum
+  exact horth t x (by simpa using ht) hx e he (by simpa using hsum)
+
+end Recon.Scratch.r93_cr
+
+#print axioms Recon.Scratch.r93_cr.cr_powers_obstruction
+#print axioms Recon.Scratch.r93_cr.h1_of_degree_classes
+#print axioms Recon.Scratch.r93_cr.h1_W20
+#print axioms Recon.Scratch.r93_cr.cr3_fails_W20
+#print axioms Recon.Scratch.r93_cr.matching_triangle20

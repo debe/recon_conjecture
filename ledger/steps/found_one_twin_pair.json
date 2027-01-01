@@ -1,0 +1,40 @@
+{
+  "id": "found_one_twin_pair",
+  "program": "found",
+  "title": "Graphs on at least 20 vertices whose only repeated walk sequence is shared by two twins are reconstructible",
+  "statement_en": "Let G be a simple graph on n >= 20 vertices. For a vertex x and a length k >= 0 let w_k(x) be the number of walks of length k in G that start at x. Suppose there are two distinct vertices a and b of G with the same neighbours outside {a, b} (a and b may or may not be adjacent), and that {a, b} is the only pair of distinct vertices with the same walk sequence (w_0, w_1, w_2, ...). Then G is reconstructible: every graph on n vertices that is hypomorphic to G is isomorphic to G.",
+  "statement_lean": "Recon.ClassReconstructible (fun n G => 20 ≤ n ∧ ∃ a b : Fin n, a ≠ b ∧ (∀ j : Fin n, j ≠ a → j ≠ b → (G.Adj a j ↔ G.Adj b j)) ∧ ∀ w : ℕ → Fin n → ℤ, (∀ x : Fin n, w 0 x = 1) → (∀ k : ℕ, ∀ x : Fin n, w (k + 1) x = ∑ y : Fin n, Set.indicator (G.neighborSet x) (w k) y) → ∀ i j : Fin n, (∀ k : ℕ, w k i = w k j) → i = j ∨ (i = a ∧ j = b) ∨ (i = b ∧ j = a))",
+  "statement_imports": [],
+  "statement_file": "lean/Recon/Statements/S_found_one_twin_pair.lean",
+  "statement_sha256": "99f805c48e202d4f04ac5d146f8d568123c677717054d7b8923b7ac8c5aed6f7",
+  "status": "proposed",
+  "author": "debe/r93-br1",
+  "created": "2027-01-01T22:20:39+00:00",
+  "parent": null,
+  "is_root": true,
+  "human_approved": false,
+  "fidelity": [
+    {
+      "reviewer": "debe/fid-a",
+      "verdict": "pass",
+      "notes": "# Fidelity review A (back-translation): found_one_twin_pair\n\nReviewer debe/fid-a. Verdict: **pass**. Meaning only; truth and usefulness were not judged.\n\n## English reading of the Lean, written before comparing\n\nFor every n >= 3 and every simple graph G on Fin n: suppose n >= 20 and there are distinct\nvertices a, b such that every third vertex j is adjacent to a iff it is adjacent to b, and\nsuch that for every integer family w with w_0 = 1 everywhere and\nw_{k+1}(x) = sum of w_k(y) over the neighbours y of x, any i, j with w_k(i) = w_k(j) for\nall k are equal or are a and b in some order. Then every H on Fin n hypomorphic to G is\nisomorphic to G.\n\n## Checks\n\n- **w is exactly the walk counts.** The two conditions on w have exactly one solution, so\n  the universal quantifier is neither vacuous nor stronger than intended. That solution is\n  the number of walks of length k starting at x. Both facts compile as Lean probes\n  (local compile, all n and k; the second via `adjMatrix_pow_apply_eq_card_walk`).\n  Values in the integers lose nothing.\n- **Twins.** j ranges over vertices other than a and b, and G.Adj a b is left free, so both\n  adjacent and non-adjacent twins are covered.\n- **\"The only pair\".** The Lean only says no other pair shares a sequence; it does not\n  assert that a and b do. They do automatically: swapping a and b is an automorphism of G\n  in both cases, so it preserves walk counts. The English is therefore equivalent.\n  Triples are excluded too, since a third vertex would give a further pair.\n- **Quantifier order.** a, b are chosen before w. As w is unique, the order is harmless.\n  i, j come after w, and \"for all k\" is inside the hypothesis on i, j, as it must be.\n- **20 <= n.** It is a conjunct of the class, so it is a hypothesis; the 3 <= n of\n  ClassReconstructible is then redundant. Same bound as in the English, no off-by-one.\n- **Hypothesis only on G.** H is any graph on Fin n with the same deck; nothing about its\n  twins or walks is assumed. This matches the English.\n- **Not vacuous.** 200 of 200 random twin graphs on 20 vertices (100 per twin type)\n  satisfy the hypothesis, and the twins shared their sequence in each (walk lengths 0..20).\n- **Definitions.** Hypomorphic, Reconstructible and ClassReconstructible are the trusted\n  ones. The conclusion is not smuggled into a hypothesis and there is no paper-only\n  dependency. The negated twin is the plain negation.\n- The statement file elaborates without errors or warnings.\n",
+      "sha256": "99f805c48e202d4f04ac5d146f8d568123c677717054d7b8923b7ac8c5aed6f7",
+      "at": "2027-01-01T22:21:31+00:00"
+    },
+    {
+      "reviewer": "debe/fid-b",
+      "verdict": "pass",
+      "notes": "# Fidelity review B (testing): found_one_twin_pair\n\nVerdict: **pass**. Statement sha256 99f805c4...; meaning only, truth and usefulness not judged.\n\nProbes: `lean/Recon/Scratch/found_one_twin_pair/fidb.lean` (local compile, no errors, axioms\npropext / Classical.choice / Quot.sound only) and `fidb.py` (exact integers).\n\n- `fidelity`: `S_found_one_twin_pair` is equivalent to the literal English: for n >= 20 and G on\n  `Fin n` with distinct a, b such that N(a) \\ {a,b} = N(b) \\ {a,b}, a and b have the same numbers of\n  Mathlib walks of every length, and every distinct pair with the same numbers is {a, b}; then every\n  hypomorphic H on `Fin n` is isomorphic to G.\n- The `w` quantifier is neither vacuous nor loose: the walk counts satisfy the recursion and are its\n  only solution (`cnt_isW`, `uniq`). Direction (start at x) and w_0 = 1 agree with the English.\n- `twin_same`: twins, adjacent or not, share the whole walk sequence. So the Lean may omit the clause\n  \"a and b have the same sequence\"; it is implied, not missing.\n- `inhabited20`, `adj01`: explicit 20-vertex members, one with non-adjacent and one with adjacent\n  twins. The class is not vacuous in either case.\n- `distinct_out`: a graph with pairwise distinct walk sequences is not in the class.\n- Script: the Lean and English predicates (order bound dropped) agree on all 1252 non-empty graphs\n  with n <= 7; walk counts were recomputed by direct recursion over walks for n <= 6.\n- The bound 20 <= n is in the title and the English. The 3 <= n of `ClassReconstructible` is implied\n  by it. Membership is asked of G only, H is arbitrary, as in the English.\n- No smuggled conclusion: the hypotheses speak about G alone. Only `Recon.Basic` is imported.\n",
+      "sha256": "99f805c48e202d4f04ac5d146f8d568123c677717054d7b8923b7ac8c5aed6f7",
+      "at": "2027-01-01T22:21:42+00:00"
+    }
+  ],
+  "children": [],
+  "reductions": [],
+  "negated_twin": "found_one_twin_pair_neg",
+  "dead_ends": [],
+  "sketches": [],
+  "checked": null,
+  "refuted": null,
+  "priority": 50
+}
