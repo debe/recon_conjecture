@@ -1,0 +1,38 @@
+{
+  "id": "found_one_twin_pair__doubled_node_system",
+  "program": "found",
+  "title": "A signed symmetric system with one doubled node and p vanishing moments has at least 2p+3 nodes, and at least 2p+4 for p >= 4",
+  "statement_en": "Let u be distinct hyperreal nodes indexed by a finite set, let k be one of the indices, and let M be a symmetric integer matrix with zero diagonal and no zero row, whose entries are in {-1,0,1} outside the row and column of k and in {-2,...,2} in the column of k. Let p >= 3 and assume that sum_j M(i,j) u(j)^e = 0 for every row i and every e < p, and that sum_j M(i,j)/(u(i)-u(j)) = 0 for every row i. Then there are at least 2p+3 nodes, and at least 2p+4 nodes if p >= 4.",
+  "statement_lean": "∀ (ι : Type) [Fintype ι] (u : ι → Hyperreal) (M : ι → ι → ℤ) (p : ℕ) (k : ι), (Function.Injective u ∧ (∀ i j, M i j = M j i) ∧ (∀ i, M i i = 0) ∧ (∀ i j, i ≠ k → j ≠ k → (M i j = 0 ∨ M i j = 1 ∨ M i j = -1)) ∧ (∀ i, -2 ≤ M i k ∧ M i k ≤ 2) ∧ (∀ i, ∃ j, M i j ≠ 0) ∧ 3 ≤ p ∧ (∀ e < p, ∀ i, ∑ j, (M i j : Hyperreal) * u j ^ e = 0) ∧ (∀ i, ∑ j, (M i j : Hyperreal) / (u i - u j) = 0)) → 2 * p + 3 ≤ Fintype.card ι ∧ (4 ≤ p → 2 * p + 4 ≤ Fintype.card ι)",
+  "statement_imports": [],
+  "statement_file": "lean/Recon/Statements/S_found_one_twin_pair__doubled_node_system.lean",
+  "statement_sha256": "3a67df09fece2c3772aacbc88a002c95eb3d170d14c8fa3992b26fd8c33b7af5",
+  "status": "checked",
+  "author": "debe/r93-br1",
+  "created": "2027-01-02T08:19:17+00:00",
+  "parent": "found_one_twin_pair",
+  "is_root": false,
+  "human_approved": false,
+  "fidelity": [],
+  "children": [],
+  "reductions": [],
+  "negated_twin": "found_one_twin_pair__doubled_node_system_neg",
+  "dead_ends": [],
+  "sketches": [],
+  "checked": {
+    "file": "lean/Recon/Checked/L_found_one_twin_pair__doubled_node_system.lean",
+    "sha256": "577d9345098e05cfae8426d1df291a594fa541065af6465a575df37b8728c1df",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "at": "2027-01-02T08:19:47+00:00",
+    "by": "debe/r93-br1",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
+  "refuted": null,
+  "priority": 50,
+  "frozen_at": "2027-01-02T08:19:17+00:00"
+}
