@@ -1,0 +1,55 @@
+{
+  "id": "kelly_adjacent_pair_deck",
+  "program": "kelly",
+  "title": "The deck determines the two-vertex-deleted subgraphs together with adjacency and degrees of the deleted pair",
+  "statement_en": "Let G and H be hypomorphic simple graphs on n >= 3 vertices. For every graph F on n-2 vertices and all natural numbers a and b, the number of ordered pairs (u, v) of adjacent vertices with deg u = a, deg v = b and G - u - v isomorphic to F is the same in G and in H; and the number of ordered pairs (u, v) of distinct non-adjacent vertices with deg u = a, deg v = b and G - u - v isomorphic to F is the same in G and in H. Degrees are taken in the full graph.",
+  "statement_lean": "∀ n : ℕ, 3 ≤ n → ∀ G H : SimpleGraph (Fin n), Recon.Hypomorphic G H →\n    ∀ (F : SimpleGraph (Fin (n - 2))) (a b : ℕ),\n      {p : Fin n × Fin n | G.Adj p.1 p.2 ∧\n          (G.neighborSet p.1).ncard = a ∧ (G.neighborSet p.2).ncard = b ∧\n          Nonempty (G.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g F)}.ncard =\n        {p : Fin n × Fin n | H.Adj p.1 p.2 ∧\n          (H.neighborSet p.1).ncard = a ∧ (H.neighborSet p.2).ncard = b ∧\n          Nonempty (H.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g F)}.ncard ∧\n      {p : Fin n × Fin n | p.1 ≠ p.2 ∧ ¬ G.Adj p.1 p.2 ∧\n          (G.neighborSet p.1).ncard = a ∧ (G.neighborSet p.2).ncard = b ∧\n          Nonempty (G.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g F)}.ncard =\n        {p : Fin n × Fin n | p.1 ≠ p.2 ∧ ¬ H.Adj p.1 p.2 ∧\n          (H.neighborSet p.1).ncard = a ∧ (H.neighborSet p.2).ncard = b ∧\n          Nonempty (H.induce ({p.1, p.2}ᶜ : Set (Fin n)) ≃g F)}.ncard",
+  "statement_imports": [],
+  "statement_file": "lean/Recon/Statements/S_kelly_adjacent_pair_deck.lean",
+  "statement_sha256": "2584a8963a5c29f7214e14425d3244c75bac712687d0045e72e3b4dedbe026fc",
+  "status": "checked",
+  "author": "debe/r96-pair",
+  "created": "2027-01-02T11:20:16+00:00",
+  "parent": null,
+  "is_root": true,
+  "human_approved": true,
+  "fidelity": [
+    {
+      "reviewer": "debe/fid-a",
+      "verdict": "pass",
+      "notes": "# Fidelity review A (back-translation): kelly_adjacent_pair_deck\n\nVerdict: pass. Meaning only; this says nothing about truth or provability.\n\n**Independent reading of the Lean.** Let n >= 3 and let G, H be simple graphs on Fin n\nwith a vertex bijection matching each card to an isomorphic card. For every simple graph F\non Fin (n - 2) and all naturals a, b: (1) the number of ordered pairs (u, v) with u ~ v,\nu having a neighbours, v having b neighbours, and the subgraph induced on all vertices\nexcept u and v isomorphic to F, is equal for G and H; (2) likewise for ordered pairs with\nu != v and u not adjacent to v.\n\n**Comparison with the English: same statement.**\n- Ordered pairs: the sets live in `Fin n × Fin n`; a and b attach to first and second entry.\n- Distinctness: implied by `Adj` (loopless) in part 1, explicit in part 2. `¬` binds only `Adj`.\n- Degrees: `(G.neighborSet u).ncard` uses G itself, not a card, so the other vertex counts.\n- Deleted graph: induced on `({u, v}ᶜ : Set (Fin n))`. With u != v it has n - 2 vertices.\n- `Fin (n - 2)`: natural subtraction is exact since n >= 3; at n = 3 F has one vertex.\n- `ncard`: subsets of finite types, so no infinite-set junk value 0.\n- Scope: F, a, b are quantified outside both conjuncts; each conjunct is one equation G = H.\n- The two conjuncts cover both adjacency values, and each is asserted separately.\n- `Nonempty (_ ≃g F)` is graph isomorphism preserving edges and non-edges.\n- Hypothesis is the trusted `Hypomorphic`, with n >= 3 present. It is satisfiable\n  (reflexive), and the conclusion is not assumed anywhere.\n\n**Downstream use.** The ledger record states no intended consumer, and none was checked.\n",
+      "sha256": "2584a8963a5c29f7214e14425d3244c75bac712687d0045e72e3b4dedbe026fc",
+      "at": "2027-01-02T11:20:40+00:00"
+    },
+    {
+      "reviewer": "debe/fid-b",
+      "verdict": "pass",
+      "notes": "# Fidelity review B (testing): kelly_adjacent_pair_deck\n\nVerdict: **pass**. The Lean statement means what its English says. This judges meaning only, not truth.\n\nProbes: `lean/Recon/Scratch/kelly_adjacent_pair_deck/fidb.lean` (compiles without errors) and `fidb.py` (exact).\n\n- **Counts.** Hand counts on the path 0-1-2-3 match the Lean sets: adjacent (1,2) with F = K2: 2;\n  adjacent (1,1) with F = K2: 0; adjacent (2,2) with F = 2K1: 2; non-adjacent (1,1) with F = K2: 2;\n  non-adjacent (1,2) with F = 2K1: 2.\n- **Full-graph degrees.** Both degrees are `(G.neighborSet _).ncard` in G. The pair (0,1) of the path counts at\n  (1,2) and not at (1,1), which a card degree would give.\n- **Two readings compared.** A networkx version of the English and a literal version of the Lean sets agree\n  for all F, a, b on all 207 isomorphism classes with n = 2..6.\n- **Equal vertices.** Compiled: (v,v) is in neither set. In the second set `p.1 ≠ p.2` excludes it\n  explicitly; the cardinality of F would exclude it too, so the clause is harmless.\n- **Not vacuous.** Positive counts as above; P3 and a relabelled P3 are hypomorphic and unequal as labelled\n  graphs (compiled). That pair is isomorphic; no non-isomorphic hypomorphic pair is offered here.\n- **n = 3.** F is the one-vertex graph, and the counts record adjacency and degrees only: on P3, adjacent\n  (1,2) gives 2 and non-adjacent (1,1) gives 2.\n- **n = 2.** The same claim is false for K2 and 2K1 (compiled, `fails_at_two`, a = b = 1: 2 against 0), so\n  `3 ≤ n` matters. With n ≥ 3 the truncated `n - 2` is exact.\n- **Scope.** F, a, b are quantified after G and H, and both equalities sit under the same quantifiers, as in\n  the English. F on `Fin (n-2)` loses nothing, since every graph on n-2 vertices is isomorphic to one.\n  `Hypomorphic` is the trusted definition; no conclusion appears as a hypothesis.\n\nThe record states no downstream use, so none was assessed.\n",
+      "sha256": "2584a8963a5c29f7214e14425d3244c75bac712687d0045e72e3b4dedbe026fc",
+      "at": "2027-01-02T11:21:34+00:00"
+    }
+  ],
+  "children": [],
+  "reductions": [],
+  "negated_twin": "kelly_adjacent_pair_deck_neg",
+  "dead_ends": [],
+  "sketches": [],
+  "checked": {
+    "file": "lean/Recon/Checked/L_kelly_adjacent_pair_deck.lean",
+    "sha256": "747636022a3f21105903628cb7f52a679eadd45793e06739064e158ef28137e0",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "at": "2027-01-02T11:38:18+00:00",
+    "by": "debe/r96-pair",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
+  "refuted": null,
+  "priority": 50,
+  "human_approved_sha256": "2584a8963a5c29f7214e14425d3244c75bac712687d0045e72e3b4dedbe026fc",
+  "approved_by": "debe",
+  "frozen_at": "2027-01-02T11:38:06+00:00"
+}
