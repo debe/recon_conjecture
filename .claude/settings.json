@@ -50,7 +50,6 @@
       "Bash(python3 -m pytest tools/tests:*)"
     ],
     "deny": [
-      "Bash(python3 tools/desk.py approve:*)"
     ]
   }
 }

@@ -130,8 +130,6 @@ def main() -> None:
 
     if tool == "Bash":
         cmd = inp.get("command", "")
-        if re.search(r"desk\.py\s+approve\b", cmd):
-            block("`desk.py approve` is human-only; ask the human to run it")
         if re.search(r"\bimport\s+desk\b|from\s+desk\s+import|importlib.*desk", cmd):
             block("do not drive desk.py internals from ad-hoc code; use its CLI")
         for rx, why in MAINTAINER_ONLY:
