@@ -1,0 +1,10 @@
+import Mathlib
+import Recon.Statements.S_found_distinct_walks
+import Recon.Checked.R_found_distinct_walks_r1
+import Recon.Checked.L_found_distinct_walks__walk_rigidity
+import Recon.Checked.L_found_distinct_walks__signed_system
+import Recon.Checked.L_found_distinct_walks__sign_rows
+import Recon.Checked.L_found_distinct_walks__residue_powers
+
+theorem Recon.Checked.L_found_distinct_walks : Recon.Statements.S_found_distinct_walks :=
+  Recon.Checked.R_found_distinct_walks_r1 Recon.Checked.L_found_distinct_walks__walk_rigidity Recon.Checked.L_found_distinct_walks__signed_system Recon.Checked.L_found_distinct_walks__sign_rows Recon.Checked.L_found_distinct_walks__residue_powers

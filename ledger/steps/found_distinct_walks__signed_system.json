@@ -1,0 +1,38 @@
+{
+  "id": "found_distinct_walks__signed_system",
+  "program": "found",
+  "title": "A signed symmetric system with p vanishing moments has at least 2p+5 nodes",
+  "statement_en": "Let u be distinct hyperreal nodes indexed by a nonempty finite set, and let M be a symmetric matrix with entries in {-1,0,1}, zero diagonal and no zero row. Let p >= 3 and assume that sum_j M(i,j) u(j)^a = 0 for every row i and every a < p, and that sum_j M(i,j)/(u(i)-u(j)) = 0 for every row i. Then there are at least 2p+5 nodes.",
+  "statement_lean": "∀ (ι : Type) [Fintype ι] [Nonempty ι] (u : ι → Hyperreal) (M : ι → ι → ℤ) (p : ℕ), (Function.Injective u ∧ (∀ i j, M i j = M j i) ∧ (∀ i, M i i = 0) ∧ (∀ i j, M i j = 0 ∨ M i j = 1 ∨ M i j = -1) ∧ (∀ i, ∃ j, M i j ≠ 0) ∧ 3 ≤ p ∧ (∀ a < p, ∀ i, ∑ j, (M i j : Hyperreal) * u j ^ a = 0) ∧ (∀ i, ∑ j, (M i j : Hyperreal) / (u i - u j) = 0)) → 2 * p + 5 ≤ Fintype.card ι",
+  "statement_imports": [],
+  "statement_file": "lean/Recon/Statements/S_found_distinct_walks__signed_system.lean",
+  "statement_sha256": "f6e1fd2bca269a6a0068273f879fa42c74cb8da17f2ad1631eacd4a86b9fb187",
+  "status": "checked",
+  "author": "debe/r93-rutz",
+  "created": "2027-01-02T08:00:18+00:00",
+  "parent": "found_distinct_walks",
+  "is_root": false,
+  "human_approved": false,
+  "fidelity": [],
+  "children": [],
+  "reductions": [],
+  "negated_twin": "found_distinct_walks__signed_system_neg",
+  "dead_ends": [],
+  "sketches": [],
+  "checked": {
+    "file": "lean/Recon/Checked/L_found_distinct_walks__signed_system.lean",
+    "sha256": "8d981dd43d4f26791dc89b75aa8ee51c4df7524aa1de35bfa23c2f4cd5c73a7b",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "at": "2027-01-02T08:01:27+00:00",
+    "by": "debe/r93-rutz",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
+  "refuted": null,
+  "priority": 50,
+  "frozen_at": "2027-01-02T08:00:18+00:00"
+}

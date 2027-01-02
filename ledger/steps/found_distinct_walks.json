@@ -7,12 +7,12 @@
   "statement_imports": [],
   "statement_file": "lean/Recon/Statements/S_found_distinct_walks.lean",
   "statement_sha256": "bfba3cea8748213a18e16e0f7fb24396f5d6f592b5fb509ad2388d3479befe68",
-  "status": "proposed",
+  "status": "checked",
   "author": "debe/r93-rutz",
   "created": "2027-01-01T17:13:17+00:00",
   "parent": null,
   "is_root": true,
-  "human_approved": false,
+  "human_approved": true,
   "fidelity": [
     {
       "reviewer": "debe/fid-a",
@@ -29,12 +29,52 @@
       "at": "2027-01-01T17:14:30+00:00"
     }
   ],
-  "children": [],
-  "reductions": [],
+  "children": [
+    "found_distinct_walks__residue_powers",
+    "found_distinct_walks__sign_rows",
+    "found_distinct_walks__signed_system",
+    "found_distinct_walks__walk_rigidity"
+  ],
+  "reductions": [
+    {
+      "name": "R_found_distinct_walks_r1",
+      "file": "lean/Recon/Checked/R_found_distinct_walks_r1.lean",
+      "children": [
+        "found_distinct_walks__walk_rigidity",
+        "found_distinct_walks__signed_system",
+        "found_distinct_walks__sign_rows",
+        "found_distinct_walks__residue_powers"
+      ],
+      "status": "checked",
+      "sha256": "804b31fd66fe7fc51ad899dd4b722a0e4bb65122704d34d42d96b2d9cc937c4b",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "at": "2027-01-02T08:00:18+00:00",
+      "by": "agent"
+    }
+  ],
   "negated_twin": "found_distinct_walks_neg",
   "dead_ends": [],
   "sketches": [],
-  "checked": null,
+  "checked": {
+    "file": "lean/Recon/Checked/L_found_distinct_walks.lean",
+    "sha256": "d9f75f55faba90e5f9f20e1f186dca39af8cef88b9771e284ef66b5352cd2834",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "at": "2027-01-02T08:02:07+00:00",
+    "by": "debe/r93-rutz",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
   "refuted": null,
-  "priority": 50
+  "priority": 50,
+  "human_approved_sha256": "bfba3cea8748213a18e16e0f7fb24396f5d6f592b5fb509ad2388d3479befe68",
+  "approved_by": "debe",
+  "frozen_at": "2027-01-02T07:55:13+00:00"
 }

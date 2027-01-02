@@ -7,12 +7,12 @@
   "statement_imports": [],
   "statement_file": "lean/Recon/Statements/S_found_one_twin_pair.lean",
   "statement_sha256": "99f805c48e202d4f04ac5d146f8d568123c677717054d7b8923b7ac8c5aed6f7",
-  "status": "proposed",
+  "status": "frozen",
   "author": "debe/r93-br1",
   "created": "2027-01-01T22:20:39+00:00",
   "parent": null,
   "is_root": true,
-  "human_approved": false,
+  "human_approved": true,
   "fidelity": [
     {
       "reviewer": "debe/fid-a",
@@ -36,5 +36,8 @@
   "sketches": [],
   "checked": null,
   "refuted": null,
-  "priority": 50
+  "priority": 50,
+  "human_approved_sha256": "99f805c48e202d4f04ac5d146f8d568123c677717054d7b8923b7ac8c5aed6f7",
+  "approved_by": "debe",
+  "frozen_at": "2027-01-02T07:58:18+00:00"
 }

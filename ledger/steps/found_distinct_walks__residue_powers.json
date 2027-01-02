@@ -1,0 +1,38 @@
+{
+  "id": "found_distinct_walks__residue_powers",
+  "program": "found",
+  "title": "Not all residues of a power over several real poles vanish",
+  "statement_en": "Let A be a finite set of at least two reals with a multiplicity m(a) >= 1 for each a in A, let u be real and K a natural number, and let r(a) be the residue at a of (z-u)^K divided by the product over b in A of (z-b)^m(b), computed as the Taylor coefficient of order m(a)-1 at a of (z-u)^K divided by the product over b different from a. (1) If u is not in A, K+2 is at most the sum of all m(a), and every r(a) is zero, then K > 0, A has exactly two elements and u lies strictly between them. (2) If A has at most three elements and K is at least the sum of all m(a), then some r(a) is nonzero.",
+  "statement_lean": "∀ R : Polynomial ℝ → Polynomial ℝ → ℝ → ℕ → ℝ, (∀ N D a μ, R N D a μ = PowerSeries.coeff (μ - 1) (((N.comp (Polynomial.X + Polynomial.C a) : Polynomial ℝ) : PowerSeries ℝ) * ((D.comp (Polynomial.X + Polynomial.C a) : Polynomial ℝ) : PowerSeries ℝ)⁻¹)) → ∀ A : Finset ℝ, 2 ≤ A.card → ∀ m : ℝ → ℕ, (∀ a ∈ A, 1 ≤ m a) → ∀ (u : ℝ) (K : ℕ), (K + 2 ≤ ∑ a ∈ A, m a → u ∉ A → (∀ a ∈ A, R ((Polynomial.X - Polynomial.C u) ^ K) (∏ b ∈ A.erase a, (Polynomial.X - Polynomial.C b) ^ m b) a (m a) = 0) → 0 < K ∧ A.card = 2 ∧ ∃ x ∈ A, ∃ y ∈ A, x < u ∧ u < y) ∧ (A.card ≤ 3 → ∑ a ∈ A, m a ≤ K → ∃ a ∈ A, R ((Polynomial.X - Polynomial.C u) ^ K) (∏ b ∈ A.erase a, (Polynomial.X - Polynomial.C b) ^ m b) a (m a) ≠ 0)",
+  "statement_imports": [],
+  "statement_file": "lean/Recon/Statements/S_found_distinct_walks__residue_powers.lean",
+  "statement_sha256": "3a5675b7312fa4df6780ce4872e31bc461faabce1ef82621d0c545c57a83b013",
+  "status": "checked",
+  "author": "debe/r93-rutz",
+  "created": "2027-01-02T08:00:18+00:00",
+  "parent": "found_distinct_walks",
+  "is_root": false,
+  "human_approved": false,
+  "fidelity": [],
+  "children": [],
+  "reductions": [],
+  "negated_twin": "found_distinct_walks__residue_powers_neg",
+  "dead_ends": [],
+  "sketches": [],
+  "checked": {
+    "file": "lean/Recon/Checked/L_found_distinct_walks__residue_powers.lean",
+    "sha256": "9c0392b6c4ed1e9d8b23093f6e8b873ab22c303281ef98f26cf19222d2f84a39",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "at": "2027-01-02T08:00:32+00:00",
+    "by": "debe/r93-rutz",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
+  "refuted": null,
+  "priority": 50,
+  "frozen_at": "2027-01-02T08:00:18+00:00"
+}

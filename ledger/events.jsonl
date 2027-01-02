@@ -660,3 +660,23 @@
 {"ts": "2027-01-01T22:20:39+00:00", "kind": "proposed", "step": "found_one_twin_pair", "actor": "debe/r93-br1", "title": "Graphs on at least 20 vertices whose only repeated walk sequence is shared by two twins are reconstructible"}
 {"ts": "2027-01-01T22:21:31+00:00", "kind": "fidelity", "step": "found_one_twin_pair", "actor": "debe/fid-a", "verdict": "pass"}
 {"ts": "2027-01-01T22:21:42+00:00", "kind": "fidelity", "step": "found_one_twin_pair", "actor": "debe/fid-b", "verdict": "pass"}
+{"ts": "2027-01-02T07:55:06+00:00", "kind": "approved", "step": "found_distinct_walks", "actor": "debe/human"}
+{"ts": "2027-01-02T07:55:13+00:00", "kind": "frozen", "step": "found_distinct_walks", "actor": "debe/desk"}
+{"ts": "2027-01-02T07:55:17+00:00", "kind": "verdict", "step": "found_distinct_walks", "actor": "debe/agent", "target": "R_found_distinct_walks_r1", "verdict": "REJECTED", "reason": "child found_distinct_walks__walk_rigidity: statement contains forbidden token 'open'"}
+{"ts": "2027-01-02T07:58:02+00:00", "kind": "approved", "step": "found_one_twin_pair", "actor": "debe/human"}
+{"ts": "2027-01-02T07:58:18+00:00", "kind": "frozen", "step": "found_one_twin_pair", "actor": "debe/desk"}
+{"ts": "2027-01-02T08:00:18+00:00", "kind": "frozen", "step": "found_distinct_walks__walk_rigidity", "actor": "debe/agent", "via": "reduction R_found_distinct_walks_r1"}
+{"ts": "2027-01-02T08:00:18+00:00", "kind": "frozen", "step": "found_distinct_walks__signed_system", "actor": "debe/agent", "via": "reduction R_found_distinct_walks_r1"}
+{"ts": "2027-01-02T08:00:18+00:00", "kind": "frozen", "step": "found_distinct_walks__sign_rows", "actor": "debe/agent", "via": "reduction R_found_distinct_walks_r1"}
+{"ts": "2027-01-02T08:00:18+00:00", "kind": "frozen", "step": "found_distinct_walks__residue_powers", "actor": "debe/agent", "via": "reduction R_found_distinct_walks_r1"}
+{"ts": "2027-01-02T08:00:18+00:00", "kind": "reduced", "step": "found_distinct_walks", "actor": "debe/agent", "reduction": "R_found_distinct_walks_r1", "children": ["found_distinct_walks__walk_rigidity", "found_distinct_walks__signed_system", "found_distinct_walks__sign_rows", "found_distinct_walks__residue_powers"]}
+{"ts": "2027-01-02T08:00:32+00:00", "kind": "verdict", "step": "found_distinct_walks__residue_powers", "actor": "debe/r93-rutz", "target": "found_distinct_walks__residue_powers", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_distinct_walks__residue_powers.lean"}
+{"ts": "2027-01-02T08:00:32+00:00", "kind": "checked", "step": "found_distinct_walks__residue_powers", "actor": "debe/r93-rutz", "file": "lean/Recon/Checked/L_found_distinct_walks__residue_powers.lean"}
+{"ts": "2027-01-02T08:00:52+00:00", "kind": "verdict", "step": "found_distinct_walks__sign_rows", "actor": "debe/r93-rutz", "target": "found_distinct_walks__sign_rows", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_distinct_walks__sign_rows.lean"}
+{"ts": "2027-01-02T08:00:52+00:00", "kind": "checked", "step": "found_distinct_walks__sign_rows", "actor": "debe/r93-rutz", "file": "lean/Recon/Checked/L_found_distinct_walks__sign_rows.lean"}
+{"ts": "2027-01-02T08:01:27+00:00", "kind": "verdict", "step": "found_distinct_walks__signed_system", "actor": "debe/r93-rutz", "target": "found_distinct_walks__signed_system", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_distinct_walks__signed_system.lean"}
+{"ts": "2027-01-02T08:01:27+00:00", "kind": "checked", "step": "found_distinct_walks__signed_system", "actor": "debe/r93-rutz", "file": "lean/Recon/Checked/L_found_distinct_walks__signed_system.lean"}
+{"ts": "2027-01-02T08:01:58+00:00", "kind": "verdict", "step": "found_distinct_walks__walk_rigidity", "actor": "debe/r93-rutz", "target": "found_distinct_walks__walk_rigidity", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_distinct_walks__walk_rigidity.lean"}
+{"ts": "2027-01-02T08:01:58+00:00", "kind": "checked", "step": "found_distinct_walks__walk_rigidity", "actor": "debe/r93-rutz", "file": "lean/Recon/Checked/L_found_distinct_walks__walk_rigidity.lean"}
+{"ts": "2027-01-02T08:02:07+00:00", "kind": "verdict", "step": "found_distinct_walks", "actor": "debe/r93-rutz", "target": "found_distinct_walks", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_distinct_walks.lean", "via": "assembly of R_found_distinct_walks_r1"}
+{"ts": "2027-01-02T08:02:07+00:00", "kind": "checked", "step": "found_distinct_walks", "actor": "debe/r93-rutz", "file": "lean/Recon/Checked/L_found_distinct_walks.lean"}
