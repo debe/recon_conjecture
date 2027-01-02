@@ -1,0 +1,8 @@
+import Mathlib
+import Recon.Statements.S_found_one_twin_pair
+import Recon.Checked.R_found_one_twin_pair_r1
+import Recon.Checked.L_found_one_twin_pair__pair_rigidity
+import Recon.Checked.L_found_one_twin_pair__doubled_node_system
+
+theorem Recon.Checked.L_found_one_twin_pair : Recon.Statements.S_found_one_twin_pair :=
+  Recon.Checked.R_found_one_twin_pair_r1 Recon.Checked.L_found_one_twin_pair__pair_rigidity Recon.Checked.L_found_one_twin_pair__doubled_node_system

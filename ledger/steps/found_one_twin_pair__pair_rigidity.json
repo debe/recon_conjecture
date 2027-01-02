@@ -1,0 +1,38 @@
+{
+  "id": "found_one_twin_pair__pair_rigidity",
+  "program": "found",
+  "title": "The walk values of a graph with at most one repeated value satisfy no quadratic relation",
+  "statement_en": "Let G be a simple graph on a finite vertex set with at least 12 vertices, let w be the standard infinite hyperreal omega, and let x be a solution of w x(v) = 1 + sum of x(u) over the neighbours u of v. Let a and b be vertices such that x(i) = x(j) for i different from j only if {i, j} = {a, b}. Then there are no hyperreals alpha, beta, gamma such that, for every vertex i, the sum of x(j)^2 over the neighbours j of i equals alpha x(i)^2 + beta x(i) + gamma.",
+  "statement_lean": "∀ (V : Type) [Fintype V] (G : SimpleGraph V) (a b : V), 12 ≤ Fintype.card V → ∀ x : V → Hyperreal, (∀ v, Hyperreal.omega * x v = 1 + ∑ u, @ite Hyperreal (G.Adj v u) (Classical.propDecidable _) 1 0 * x u) → (∀ i j, x i = x j → i = j ∨ (i = a ∧ j = b) ∨ (i = b ∧ j = a)) → ¬ ∃ α β γ : Hyperreal, ∀ i, ∑ j, @ite Hyperreal (G.Adj i j) (Classical.propDecidable _) 1 0 * x j ^ 2 = α * x i ^ 2 + β * x i + γ",
+  "statement_imports": [],
+  "statement_file": "lean/Recon/Statements/S_found_one_twin_pair__pair_rigidity.lean",
+  "statement_sha256": "473b7ca9e3d7fc0e2279caafb069f9959f206abe69b49f93d211067e1f653080",
+  "status": "checked",
+  "author": "debe/r93-br1",
+  "created": "2027-01-02T08:19:17+00:00",
+  "parent": "found_one_twin_pair",
+  "is_root": false,
+  "human_approved": false,
+  "fidelity": [],
+  "children": [],
+  "reductions": [],
+  "negated_twin": "found_one_twin_pair__pair_rigidity_neg",
+  "dead_ends": [],
+  "sketches": [],
+  "checked": {
+    "file": "lean/Recon/Checked/L_found_one_twin_pair__pair_rigidity.lean",
+    "sha256": "354552c57aae574f8f1c9c8dd578983cd561b2e25eb3f07020c806acddfae13a",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "at": "2027-01-02T08:20:39+00:00",
+    "by": "debe/r93-br1",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
+  "refuted": null,
+  "priority": 50,
+  "frozen_at": "2027-01-02T08:19:17+00:00"
+}
