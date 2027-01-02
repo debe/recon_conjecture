@@ -265,3 +265,6 @@ E-cyc. D-noH1 and E-noH1 stay parked until a new formal reduction is on the tabl
 - Round 96 (steps `kelly_adjacent_pair_deck`, `kelly_walk_class_iso` accepted by the gate; no leaf closed): vertex pairs with adjacency,
   degrees and two-vertex-deleted subgraph are in the deck, and walk classes induce isomorphic subgraphs. Triples stop at a rank-2
   kernel, two walk values stop at the transport wall. Near-symmetry, marginal and rigidity theorems do not apply (`notes/rounds/96.md`).
+
+- Round 97 (local compiles, nothing proposed): three attempts to invent a tool on the system of card maps (parity, linear repair,
+  descent) failed for stated reasons; main control is now the 5-point 3-uniform hypergraph pair, not tournaments (`notes/rounds/97.md`).
