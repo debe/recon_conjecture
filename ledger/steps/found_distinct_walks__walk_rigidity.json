@@ -1,0 +1,38 @@
+{
+  "id": "found_distinct_walks__walk_rigidity",
+  "program": "found",
+  "title": "The walk values of a graph satisfy no quadratic relation under a real matrix",
+  "statement_en": "Let G be a simple graph on a finite vertex set with at least 3 vertices, let w be the standard infinite hyperreal omega, and let x be the solution of w x(v) = 1 + sum of x(u) over the neighbours u of v. Assume the values x(v) are pairwise distinct. Let B be a real matrix with w x(i) = 1 + sum_j B(i,j) x(j) for every i. Then there are no hyperreals alpha, beta, gamma with sum_j B(i,j) x(j)^2 = alpha x(i)^2 + beta x(i) + gamma for every i.",
+  "statement_lean": "∀ (V : Type) [Fintype V] (G : SimpleGraph V), 3 ≤ Fintype.card V → ∀ x : V → Hyperreal, (∀ v, Hyperreal.omega * x v = 1 + ∑ u, @ite Hyperreal (G.Adj v u) (Classical.propDecidable _) 1 0 * x u) → Function.Injective x → ∀ B : V → V → ℝ, (∀ i, Hyperreal.omega * x i = 1 + ∑ j, (B i j : Hyperreal) * x j) → ¬ ∃ α β γ : Hyperreal, ∀ i, ∑ j, (B i j : Hyperreal) * x j ^ 2 = α * x i ^ 2 + β * x i + γ",
+  "statement_imports": [],
+  "statement_file": "lean/Recon/Statements/S_found_distinct_walks__walk_rigidity.lean",
+  "statement_sha256": "5c2cd597aae429053a42fe1f44eaac0d164a6fbcb0b347fcf21e5cac5a03a664",
+  "status": "checked",
+  "author": "debe/r93-rutz",
+  "created": "2027-01-02T08:00:18+00:00",
+  "parent": "found_distinct_walks",
+  "is_root": false,
+  "human_approved": false,
+  "fidelity": [],
+  "children": [],
+  "reductions": [],
+  "negated_twin": "found_distinct_walks__walk_rigidity_neg",
+  "dead_ends": [],
+  "sketches": [],
+  "checked": {
+    "file": "lean/Recon/Checked/L_found_distinct_walks__walk_rigidity.lean",
+    "sha256": "e1336b6658b2e6168d264976ca27b2444f2455be3ff065098f0d7881e43d60c8",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "at": "2027-01-02T08:01:58+00:00",
+    "by": "debe/r93-rutz",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
+  "refuted": null,
+  "priority": 50,
+  "frozen_at": "2027-01-02T08:00:18+00:00"
+}
