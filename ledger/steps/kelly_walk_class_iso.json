@@ -1,0 +1,55 @@
+{
+  "id": "kelly_walk_class_iso",
+  "program": "kelly",
+  "title": "Hypomorphic graphs induce isomorphic subgraphs on the vertices of equal walk value",
+  "statement_en": "Let G and H be hypomorphic simple graphs on n >= 3 vertices and let t > n be real. Let x be the vector of walk values of G, that is, the solution of t x(v) = 1 + sum of x(u) over the neighbours u of v in G (so x(v) is the sum over k >= 0 of the number of k-step walks from v divided by t^(k+1)), and let y be the same vector for H. Then for every real number xi that is not the walk value of all vertices of G, the subgraph of G induced on the vertices v with x(v) = xi is isomorphic to the subgraph of H induced on the vertices v with y(v) = xi.",
+  "statement_lean": "∀ n : ℕ, 3 ≤ n → ∀ G H : SimpleGraph (Fin n), Recon.Hypomorphic G H → ∀ t : ℝ, (n : ℝ) < t → ∀ x y : Fin n → ℝ, (∀ v : Fin n, t * x v = 1 + ∑ u : Fin n, Set.indicator (G.neighborSet v) x u) → (∀ v : Fin n, t * y v = 1 + ∑ u : Fin n, Set.indicator (H.neighborSet v) y u) → ∀ ξ : ℝ, (∃ v, x v ≠ ξ) → Nonempty (G.induce {v | x v = ξ} ≃g H.induce {v | y v = ξ})",
+  "statement_imports": [],
+  "statement_file": "lean/Recon/Statements/S_kelly_walk_class_iso.lean",
+  "statement_sha256": "a2d473e77f4a2867df0d5d01d6dd0dfd5c1005ba14492f6b605c699527e52d02",
+  "status": "checked",
+  "author": "debe/r96-marginals",
+  "created": "2027-01-02T11:55:02+00:00",
+  "parent": null,
+  "is_root": true,
+  "human_approved": true,
+  "fidelity": [
+    {
+      "reviewer": "debe/fid-a",
+      "verdict": "pass",
+      "notes": "# Fidelity review A (back-translation): kelly_walk_class_iso\n\nVerdict: **pass**. Statement sha256 `a2d473e7...2d02`. Meaning only; truth is not judged.\n\n## Own reading of the Lean\n\nFor every n >= 3, graphs G, H on Fin n with a vertex bijection matching isomorphic cards,\nevery real t > n, and every real x, y with t x(v) = 1 + sum_{u ~_G v} x(u) and\nt y(v) = 1 + sum_{u ~_H v} y(u) for all v: for every real xi such that some vertex of G has\nx-value other than xi, there is a graph isomorphism G[x = xi] -> H[y = xi].\n\nThis is the English statement.\n\n## Points checked\n\n- **Walk equation.** `Set.indicator (G.neighborSet v) x u` is x u if u ~ v, else 0. A Lean\n  probe confirms the sum equals the sum over `neighborFinset v`. Parsing is\n  `1 + (sum ...)`; y uses H's neighbourhoods.\n- **Existence and uniqueness.** A Lean probe confirms that for t > n the homogeneous system\n  has only the zero solution. So the solution is unique, and by finite dimension exists.\n  \"The solution\" in the English is justified, and quantifying over x, y with hypotheses is\n  neither vacuous nor wider than intended.\n- **Walk series.** The k-step walk counts satisfy W_0 = 1, W_{k+1}(v) = sum_{u ~ v} W_k(u),\n  and W_k <= (n-1)^k, so sum W_k(v)/t^(k+1) converges and solves the equation (paper).\n- **Same t, same xi** for G and H: one binder each, as in the English.\n- **Exclusion.** `∃ v, x v ≠ ξ` is the negation of \"xi is the value of all vertices of G\".\n  It is asked of G only, and the English says \"of all vertices of G\". No case for H is\n  hidden: if y is constantly xi then H is regular, so G is regular of the same degree\n  (n >= 3) and x is constantly xi too.\n- **Empty class.** If no vertex of G has value xi, the statement claims that none of H has it\n  either. The English \"for every real number xi\" includes this.\n- **Isomorphism** is `≃g` of `induce`d subgraphs on the two value classes. It is not claimed\n  to come from the card bijection or to extend to G, H; the English claims neither.\n- **Not the conjecture in disguise.** The classes concerned are proper vertex subsets of G,\n  and the excluded case is exactly G regular. No conclusion appears as a hypothesis.\n- **Dependencies.** Only `Recon.Basic`; the notion of deck is `Recon.Hypomorphic`.\n\n## Remarks (not mismatches)\n\n- No downstream use is stated in the record, so none was assessed.\n- The probes are development artifacts, not checked results.\n",
+      "sha256": "a2d473e77f4a2867df0d5d01d6dd0dfd5c1005ba14492f6b605c699527e52d02",
+      "at": "2027-01-02T11:55:45+00:00"
+    },
+    {
+      "reviewer": "debe/fid-b",
+      "verdict": "pass",
+      "notes": "# Fidelity review B (testing): kelly_walk_class_iso\n\nVerdict: **pass**. This judges meaning only; it is no evidence that the claim is true.\nProbe: `lean/Recon/Scratch/kelly_walk_class_iso/fidb.lean` (compiles; standard axioms only).\nExact rational script: run over the networkx atlas, 3 <= n <= 6, t = n + 1/2 and n + 1.\n\n- **Concrete graph.** P4 at t = 5 has walk values 5/19, 6/19, 6/19, 5/19. The Lean sets are\n  {0,3} at 5/19 and {1,2} at 6/19 (`p4_class_end`, `p4_class`), as in the script.\n- **Not vacuous.** P4 meets all hypotheses (`p4_hyp`, with H = G), and the class {1,2}\n  has two vertices and an edge (`p4_edge`). In the script, 272 of 376 non-regular (graph, t)\n  pairs have a class containing an edge.\n- **\"The solution\".** For t > n the equation has at most one solution (`unique`), so\n  quantifying over x and y with the equations matches the English. The script finds a solution\n  in each of 410 cases, within the exact geometric tail bound of the walk series\n  sum walks_k(v)/t^(k+1). The indicator sum is the sum over neighbours.\n- **xi that no vertex of G has.** The Lean then says exactly that no vertex of H has value xi\n  (`missing`). The English says the same: both induced graphs are empty.\n- **xi equal to all values of G.** Excluded by `∃ v, x v ≠ ξ`, the literal reading of \"not the\n  walk value of all vertices of G\". Without it the class is all of G and the conclusion\n  gives G ≃g H (`full`). In all 410 cases x is constant exactly when G is regular, so that\n  case would be reconstruction of regular graphs. For regular G and n >= 3 the\n  statement only says that no vertex of H has a value other than the constant.\n- **n >= 3 matters.** K2 and 2K1 at t = 3 have values 1/2 and 1/3. At xi = 1/3 the class is\n  empty in G and everything in H, so the body fails at n = 2 (`two_fails`).\n- **Scope.** xi is fixed before the isomorphism, which may differ for each xi; the English is\n  the same. The exclusion is on G only, in both. t is a real with strict t > n, in both.\n  `induce`, `≃g` and `Hypomorphic` are the right notions. No conclusion is smuggled in.\n\nDownstream use: none is stated in the record. The statement does not provide one isomorphism\nacross classes or edges between classes, so it is not reconstruction of G.\n",
+      "sha256": "a2d473e77f4a2867df0d5d01d6dd0dfd5c1005ba14492f6b605c699527e52d02",
+      "at": "2027-01-02T11:56:12+00:00"
+    }
+  ],
+  "children": [],
+  "reductions": [],
+  "negated_twin": "kelly_walk_class_iso_neg",
+  "dead_ends": [],
+  "sketches": [],
+  "checked": {
+    "file": "lean/Recon/Checked/L_kelly_walk_class_iso.lean",
+    "sha256": "43d92a251d55f43ce0927758c8e9fd5741772e8d8ec2d344d5793ab2218bcc3c",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "at": "2027-01-02T11:59:18+00:00",
+    "by": "debe/r96-marginals",
+    "toolchain": "leanprover/lean4:v4.36.0",
+    "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
+  },
+  "refuted": null,
+  "priority": 50,
+  "human_approved_sha256": "a2d473e77f4a2867df0d5d01d6dd0dfd5c1005ba14492f6b605c699527e52d02",
+  "approved_by": "debe",
+  "frozen_at": "2027-01-02T11:59:06+00:00"
+}

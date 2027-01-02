@@ -696,3 +696,10 @@
 {"ts": "2027-01-02T11:38:06+00:00", "kind": "frozen", "step": "kelly_adjacent_pair_deck", "actor": "debe/desk"}
 {"ts": "2027-01-02T11:38:18+00:00", "kind": "verdict", "step": "kelly_adjacent_pair_deck", "actor": "debe/r96-pair", "target": "kelly_adjacent_pair_deck", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_kelly_adjacent_pair_deck.lean"}
 {"ts": "2027-01-02T11:38:18+00:00", "kind": "checked", "step": "kelly_adjacent_pair_deck", "actor": "debe/r96-pair", "file": "lean/Recon/Checked/L_kelly_adjacent_pair_deck.lean"}
+{"ts": "2027-01-02T11:55:02+00:00", "kind": "proposed", "step": "kelly_walk_class_iso", "actor": "debe/r96-marginals", "title": "Hypomorphic graphs induce isomorphic subgraphs on the vertices of equal walk value"}
+{"ts": "2027-01-02T11:55:45+00:00", "kind": "fidelity", "step": "kelly_walk_class_iso", "actor": "debe/fid-a", "verdict": "pass"}
+{"ts": "2027-01-02T11:56:12+00:00", "kind": "fidelity", "step": "kelly_walk_class_iso", "actor": "debe/fid-b", "verdict": "pass"}
+{"ts": "2027-01-02T11:59:06+00:00", "kind": "approved", "step": "kelly_walk_class_iso", "actor": "debe/human"}
+{"ts": "2027-01-02T11:59:06+00:00", "kind": "frozen", "step": "kelly_walk_class_iso", "actor": "debe/desk"}
+{"ts": "2027-01-02T11:59:18+00:00", "kind": "verdict", "step": "kelly_walk_class_iso", "actor": "debe/r96-marginals", "target": "kelly_walk_class_iso", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_kelly_walk_class_iso.lean"}
+{"ts": "2027-01-02T11:59:18+00:00", "kind": "checked", "step": "kelly_walk_class_iso", "actor": "debe/r96-marginals", "file": "lean/Recon/Checked/L_kelly_walk_class_iso.lean"}

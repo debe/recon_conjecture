@@ -122,7 +122,7 @@ only for prefixes of length 2 (pair lemma, round 95 section 4); beyond that open
   𝒢 and valuations, the kernel at 6 vertices, the refuted census, the no-go of section 6.
 - Tournaments: the compiled lemmas hold for any binary relation; W is not a deck invariant there (round 95).
 - 3-uniform hypergraphs: the dictionary holds verbatim for hypergraphic polytopes (sums of simplices), and W
-  is a deck invariant there, so with Kocay's pairs (UNVERIFIED) no argument inside valuation theory can give
+  is a deck invariant there, so with the pair of section 9 (n = 5) no argument inside valuation theory can give
   FDS. A proof must use that Z_G is a zonotope.
 
 ## 8. Next formal obligation
@@ -133,3 +133,53 @@ removes a dependency is `ZonoBridge` (∀ n G H, `FwdEq G H ↔ ZonoEq G H`): di
 property of the greedy vertex, direction ← the chain formula for indicator functions; neither is in Mathlib.
 It is a restatement and does not shorten the distance to the root statement. Recommendation: do not fund it
 unless an argument using central symmetry of Z_G (section 5) is proposed first.
+
+## 9. Follow-up sitting: central symmetry (joint data, swaps). Verdict: it gives the pair level and stops at triangles
+
+New [local] in `Orders.lean` (no output, standard axioms): `fwd_add_back` (forward + backward degree = degree) and
+**`fwdEq_adj_degree_count`: `FwdEq G H →` for all a, b equally many ordered adjacent pairs (u, v) with
+deg u = a, deg v = b.** No deck. Proof: the first two letters give X(a,c) + Y(a,c+1) (X non-adjacent, Y adjacent
+pairs), X and Y are symmetric, Y(0,·) = 0, telescope along a + b = const. Scripts: `inv.c`, `gen.py`, and below.
+
+**Step 1, joint data.** J(G) = multiset of (word of τ, degree word of τ) = (word of τ, word of reversed τ).
+- Two letters are available (pair lemma; from W alone by the theorem above). Generalisation [paper; `wlin.py`
+  consistent at n = 6, 7]: for positions i_1 < i_2 < … with gaps ≥ 2, W determines the joint multiset of
+  (word, adj(τ(i_k), τ(i_k + 1)) for all k). Reason: on a line w + t(e_i − e_{i+1}) the multiplicity is μ_0 + μ_1,
+  μ_0 symmetric about s/2 and μ_1 about (s+1)/2; two such summands are unique. All of this is linear in W, so it
+  carries no information beyond W.
+- **Exact break: the third letter.** The degree of the third vertex, two overlapping swap bits, and the triple
+  data (degrees, induced pattern, rest) are not linear functions of the degree-labelled deck, and not of W
+  [script `dltest.py`, `wlin.py`: non-zero on the kernel at n = 6 (m = 6) and n = 7]. Witness, checked by hand:
+  κ = C6 + 2K3 − 6A + 6B − 2·net of section 3 has zero degree-labelled deck (at n = 6 the kernel of W is
+  exactly the kernel of the degree-labelled deck, rank 152 both; at n = 7 the deck has rank 900, W 872).
+- Local form [script `local3.py`, checked by hand]: for three consecutive positions, with (x_u, x_v, x_w) the
+  numbers of later neighbours outside the triple, the six words of each configuration satisfy
+  triangle(0,0,0) + 3·edge uw(0,1,1) = 3·path with centre v(0,0,1) + empty(1,1,1).
+  Two different non-negative local configurations, same words; for two positions the kernel is 0 (unknowns
+  against equations: 4/3 against 1). The relation is (s_uv − T_u)(s_vw − T_v)(s_wu − T_w) = 0 for Minkowski
+  products of segments s and translations T: a product of half-open segments along a cycle has Euler
+  characteristic 0 [paper]. Hexagons (triangles of G), and cycles in general, produce the kernel; whether
+  these cycle relations generate all of it is open.
+- Is J a deck invariant? Not refutable (n ≤ 13 is verified), no linear proof. Where J is a complete invariant
+  (n ≤ 7 by step 2), "J is a deck invariant" is the root statement itself, not a step.
+
+**Step 2, ranks** [script `rank2.py`; full rank mod a prime is a certificate]. J: 156 of 156 at n = 6 and
+1,044 of 1,044 at n = 7; it removes the dependence. (word, all swap bits): 156 and 1,026. W: 152 and 872. Data
+available from the deck or from W are linear in them and keep the kernel; the data that remove it are not
+available. By section 6, J is dependent for large n as well. The 8-vertex list was built (12,346 classes).
+
+**Step 3, swap graph.** The swap structure can be read off W fibre by fibre iff every swap bit is constant on the
+fibres of τ ↦ word, iff the fibres are exactly the orbits of Aut(G) [paper]. For n ≤ 7 only the complete and the
+empty graph qualify [script `rigid.py`]. Distant forward degrees do not help: telescoping gives the number of
+orderings in a fibre with each bit, never which ones.
+
+**Step 4, hypergraphs** [script `hyper.py`]. The 3-uniform hypergraphs on 5 vertices whose triples are the
+complements of the edges of P5 and of K3 ⊔ K2 are hypomorphic, not isomorphic, and have equal W: the analogue
+of FDS fails at n = 5. On this pair J and the pairs (deg u, deg v, codegree) differ, so J is not a deck
+invariant there and the analogue of `fwdEq_adj_degree_count` is false: a swap changes a letter by a codegree,
+and three or more symmetric summands are not unique. The two-letter step is graph-specific and gives nothing
+new; the three-letter step, which would, is blocked by a relation that exists because of triangles.
+
+**Odds.** FDS true for all n: about even, unchanged. A proof along this line: below 2%. Every graph-only fact
+used acts on two consecutive positions; the first relation among words lives on three. First open statement,
+if the line is kept: `FwdEq G H →` equal multisets of (word of τ, deg τ(3)); not linear in W [script].
