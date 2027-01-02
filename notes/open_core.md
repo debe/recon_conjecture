@@ -261,3 +261,7 @@ E-cyc. D-noH1 and E-noH1 stay parked until a new formal reduction is on the tabl
 - Round 95 (local compiles and scripts, nothing checked): openai/math release of 2026-12-31 scanned paper by paper, nothing usable.
   Deck-free forms: a one-graph restatement (`reconstructible_iff_l2g_univ`) and a stronger open statement FDS (forward-degree words
   over all orderings determine G), which implies the conjecture and has no proof route yet (`notes/rounds/95.md`).
+
+- Round 96 (steps `kelly_adjacent_pair_deck`, `kelly_walk_class_iso` accepted by the gate; no leaf closed): vertex pairs with adjacency,
+  degrees and two-vertex-deleted subgraph are in the deck, and walk classes induce isomorphic subgraphs. Triples stop at a rank-2
+  kernel, two walk values stop at the transport wall. Near-symmetry, marginal and rigidity theorems do not apply (`notes/rounds/96.md`).
