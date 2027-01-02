@@ -689,3 +689,10 @@
 {"ts": "2027-01-02T08:20:39+00:00", "kind": "checked", "step": "found_one_twin_pair__pair_rigidity", "actor": "debe/r93-br1", "file": "lean/Recon/Checked/L_found_one_twin_pair__pair_rigidity.lean"}
 {"ts": "2027-01-02T08:20:48+00:00", "kind": "verdict", "step": "found_one_twin_pair", "actor": "debe/r93-br1", "target": "found_one_twin_pair", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_found_one_twin_pair.lean", "via": "assembly of R_found_one_twin_pair_r1"}
 {"ts": "2027-01-02T08:20:48+00:00", "kind": "checked", "step": "found_one_twin_pair", "actor": "debe/r93-br1", "file": "lean/Recon/Checked/L_found_one_twin_pair.lean"}
+{"ts": "2027-01-02T11:20:16+00:00", "kind": "proposed", "step": "kelly_adjacent_pair_deck", "actor": "debe/r96-pair", "title": "The deck determines the two-vertex-deleted subgraphs together with adjacency and degrees of the deleted pair"}
+{"ts": "2027-01-02T11:20:40+00:00", "kind": "fidelity", "step": "kelly_adjacent_pair_deck", "actor": "debe/fid-a", "verdict": "pass"}
+{"ts": "2027-01-02T11:21:34+00:00", "kind": "fidelity", "step": "kelly_adjacent_pair_deck", "actor": "debe/fid-b", "verdict": "pass"}
+{"ts": "2027-01-02T11:38:01+00:00", "kind": "approved", "step": "kelly_adjacent_pair_deck", "actor": "debe/human"}
+{"ts": "2027-01-02T11:38:06+00:00", "kind": "frozen", "step": "kelly_adjacent_pair_deck", "actor": "debe/desk"}
+{"ts": "2027-01-02T11:38:18+00:00", "kind": "verdict", "step": "kelly_adjacent_pair_deck", "actor": "debe/r96-pair", "target": "kelly_adjacent_pair_deck", "verdict": "ACCEPTED", "file": "lean/Recon/Checked/L_kelly_adjacent_pair_deck.lean"}
+{"ts": "2027-01-02T11:38:18+00:00", "kind": "checked", "step": "kelly_adjacent_pair_deck", "actor": "debe/r96-pair", "file": "lean/Recon/Checked/L_kelly_adjacent_pair_deck.lean"}
