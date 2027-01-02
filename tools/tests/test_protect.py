@@ -31,7 +31,6 @@ def test_allows_untrusted_writes(path):
 
 
 @pytest.mark.parametrize("cmd", [
-    "python3 tools/desk.py approve found_iso_hypomorphic",
     "echo x > ledger/events.jsonl",
     "sed -i s/a/b/ lean/Recon/Basic.lean",
     "cd lean && rm Recon/Checked/L_x.lean",

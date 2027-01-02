@@ -191,7 +191,7 @@ proposed ──(2 fidelity passes + human approve, roots only)──► frozen �
 - `list [--status S] [--program P]`
 - `propose <id> --title T --en E --lean BODY --author A`
 - `fidelity <id> --reviewer R --verdict pass|fail --notes-file F`
-- `approve <id>` (**human only**)
+- `approve <id>` (**only for a step the human approved by name**, see §7)
 - `freeze <id>`
 - `next`
 - `lease` / `beat` / `release` / `leases`
@@ -276,8 +276,8 @@ The bundle lives at `notes/sketches/<id>/reduction.json`:
 - `tools/{desk,gate,audit}.py`, `tools/hooks/` and `tools/tests/`;
 - `.claude/settings*.json`.
 
-It also blocks agents from running `desk.py approve`, setting PR labels and pushing to
-`main`. It guards against accidents, not against a determined adversary. The backstops are
+It also blocks agents from setting PR labels and pushing to `main`. It guards against
+accidents, not against a determined adversary. The backstops are
 CI (`audit.py --clean` and `ci_policy.py` on every PR) and branch protection on `main`: a PR
 merges only when the `gate` check is green on a branch that is up to date with `main`.
 
@@ -299,8 +299,10 @@ Human-only decisions:
    - K₃ and its complement are not hypomorphic.
    Changing a definition invalidates every dependent result, so re-run `audit.py --clean`.
 2. **Approving root statements.** Any maintainer, after 2 fidelity passes:
-   `! python3 tools/desk.py approve <id>` (records `approved_by` = your `recon.handle`),
-   then `python3 tools/desk.py freeze <id>`.
+   `python3 tools/desk.py approve <id>` (records `approved_by` = your `recon.handle`),
+   then `python3 tools/desk.py freeze <id>`. The decision stays with the human; the main
+   session may type the command once the maintainer has approved that step by name in chat.
+   Subagents never approve, and no agent approves on its own judgment.
 3. **The `trusted-change` label.** A PR that changes the judge (any trusted file) fails CI
    until a maintainer labels it. That label is what makes agent merges safe.
 4. **Changing the gate, the desk or the toolchain pin.**
