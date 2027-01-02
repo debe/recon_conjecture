@@ -257,3 +257,7 @@ E-cyc. D-noH1 and E-noH1 stay parked until a new formal reduction is on the tabl
 - Round 94: `found_distinct_walks` (n ≥ 14) and `found_one_twin_pair` (n ≥ 20) accepted by the gate, no leaf closed. Many walk
   classes: block sums of A_G − A_H vanish when 2r ≤ n + 2D [local]; tree and walk identities alone cannot use that for the noH1
   leaves (srg(25) minus a vertex) [paper]. Missing: a class-preserving card map (`notes/rounds/94.md`).
+
+- Round 95 (local compiles and scripts, nothing checked): openai/math release of 2026-12-31 scanned paper by paper, nothing usable.
+  Deck-free forms: a one-graph restatement (`reconstructible_iff_l2g_univ`) and a stronger open statement FDS (forward-degree words
+  over all orderings determine G), which implies the conjecture and has no proof route yet (`notes/rounds/95.md`).
